@@ -103,6 +103,66 @@ abstract class NordayCoreLocalizations {
     Locale('pt'),
   ];
 
+  /// No description provided for @hojaNada.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada'**
+  String get hojaNada;
+
+  /// No description provided for @hojaEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'En uso'**
+  String get hojaEnUso;
+
+  /// No description provided for @hojaLoTienes.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo tienes'**
+  String get hojaLoTienes;
+
+  /// No description provided for @hojaNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo'**
+  String get hojaNuevo;
+
+  /// No description provided for @hojaDejar.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar'**
+  String get hojaDejar;
+
+  /// No description provided for @hojaComprarPoner.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar y poner'**
+  String get hojaComprarPoner;
+
+  /// No description provided for @hojaPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} puntos'**
+  String hojaPrecio(int n);
+
+  /// No description provided for @hojaTienes.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes {n}'**
+  String hojaTienes(int n);
+
+  /// No description provided for @hojaPruebaPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre} · {precio} puntos'**
+  String hojaPruebaPrecio(String nombre, int precio);
+
+  /// No description provided for @hojaPruebaQuedarian.
+  ///
+  /// In es, this message translates to:
+  /// **'Te quedarían {n} puntos'**
+  String hojaPruebaQuedarian(int n);
+
   /// Nombre del sitio Fondo de la casa de Nori en Decorar (y los otros cuatro sitios, igual)
   ///
   /// In es, this message translates to:

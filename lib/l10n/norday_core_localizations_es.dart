@@ -9,6 +9,44 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   NordayCoreLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get hojaNada => 'Nada';
+
+  @override
+  String get hojaEnUso => 'En uso';
+
+  @override
+  String get hojaLoTienes => 'Lo tienes';
+
+  @override
+  String get hojaNuevo => 'Nuevo';
+
+  @override
+  String get hojaDejar => 'Dejar';
+
+  @override
+  String get hojaComprarPoner => 'Comprar y poner';
+
+  @override
+  String hojaPrecio(int n) {
+    return '$n puntos';
+  }
+
+  @override
+  String hojaTienes(int n) {
+    return 'Tienes $n';
+  }
+
+  @override
+  String hojaPruebaPrecio(String nombre, int precio) {
+    return '$nombre · $precio puntos';
+  }
+
+  @override
+  String hojaPruebaQuedarian(int n) {
+    return 'Te quedarían $n puntos';
+  }
+
+  @override
   String get casaSitioFondo => 'Fondo';
 
   @override
