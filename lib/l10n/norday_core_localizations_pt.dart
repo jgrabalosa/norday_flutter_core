@@ -9,6 +9,24 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   NordayCoreLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get casaSitioFondo => 'Fundo';
+
+  @override
+  String get casaSitioSuelo => 'Chão';
+
+  @override
+  String get casaSitioIzquierda => 'Esquerda';
+
+  @override
+  String get casaSitioDerecha => 'Direita';
+
+  @override
+  String get casaSitioArriba => 'Em cima';
+
+  @override
+  String get casaProbando => 'A experimentar';
+
+  @override
   String get appTitulo => 'Norday';
 
   @override

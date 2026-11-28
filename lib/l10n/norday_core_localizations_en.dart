@@ -9,6 +9,24 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   NordayCoreLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get casaSitioFondo => 'Background';
+
+  @override
+  String get casaSitioSuelo => 'Floor';
+
+  @override
+  String get casaSitioIzquierda => 'Left';
+
+  @override
+  String get casaSitioDerecha => 'Right';
+
+  @override
+  String get casaSitioArriba => 'Top';
+
+  @override
+  String get casaProbando => 'Trying on';
+
+  @override
   String get appTitulo => 'Norday';
 
   @override

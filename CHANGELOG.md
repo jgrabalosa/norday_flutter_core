@@ -7,6 +7,13 @@ está en `git log`.
 
 ### Cambios
 
+- **La escena de la casa de Nori** (T-064, parte 1): `EscenaNori`, la casa a
+  pantalla completa, y `theme/casa_nori.dart` (`zonaCasa` con cinco sitios,
+  `casaEquipadaNotifier`, `aplicarCasaEquipada`). El mundo es de cada identidad
+  (Profundidad, Neotokyo+ y Dulce) y los fondos son momentos del cielo (noche,
+  atardecer, lluvia). Los sitios son datos. Solo piezas nuevas: nadie las monta
+  todavía. `CoposCayendo` deja de ser `@visibleForTesting` porque ahora la usa
+  la escena. Textos nuevos en es/en/pt. Ver `docs/funcionamiento/casa-nori.md`.
 - **Nori está lleno** (T-077b, D-71): la pantalla de Nori lee `comidasHoy` y
   `comidasMaxDia` de `getMascota`. Si ya ha comido el máximo, «Alimentar» sigue
   pulsable pero no llama al backend: Nori hace su gesto y sale el aviso nuevo

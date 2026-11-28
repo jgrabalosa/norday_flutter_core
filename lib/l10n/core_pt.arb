@@ -1,5 +1,11 @@
 {
   "@@locale": "pt",
+  "casaSitioFondo": "Fundo",
+  "casaSitioSuelo": "Chão",
+  "casaSitioIzquierda": "Esquerda",
+  "casaSitioDerecha": "Direita",
+  "casaSitioArriba": "Em cima",
+  "casaProbando": "A experimentar",
   "appTitulo": "Norday",
   "idioma": "Idioma",
   "zonaHoraria": "Fuso horário",

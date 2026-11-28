@@ -103,6 +103,42 @@ abstract class NordayCoreLocalizations {
     Locale('pt'),
   ];
 
+  /// Nombre del sitio Fondo de la casa de Nori en Decorar (y los otros cuatro sitios, igual)
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo'**
+  String get casaSitioFondo;
+
+  /// No description provided for @casaSitioSuelo.
+  ///
+  /// In es, this message translates to:
+  /// **'Suelo'**
+  String get casaSitioSuelo;
+
+  /// No description provided for @casaSitioIzquierda.
+  ///
+  /// In es, this message translates to:
+  /// **'Izquierda'**
+  String get casaSitioIzquierda;
+
+  /// No description provided for @casaSitioDerecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Derecha'**
+  String get casaSitioDerecha;
+
+  /// No description provided for @casaSitioArriba.
+  ///
+  /// In es, this message translates to:
+  /// **'Arriba'**
+  String get casaSitioArriba;
+
+  /// No description provided for @casaProbando.
+  ///
+  /// In es, this message translates to:
+  /// **'Probando'**
+  String get casaProbando;
+
   /// Caída neutra del nombre de la app. Cada app pone el suyo con TextosApp.nombre
   ///
   /// In es, this message translates to:

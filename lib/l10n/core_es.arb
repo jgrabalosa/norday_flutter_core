@@ -1,5 +1,12 @@
 {
   "@@locale": "es",
+  "casaSitioFondo": "Fondo",
+  "@casaSitioFondo": {"description": "Nombre del sitio Fondo de la casa de Nori en Decorar (y los otros cuatro sitios, igual)"},
+  "casaSitioSuelo": "Suelo",
+  "casaSitioIzquierda": "Izquierda",
+  "casaSitioDerecha": "Derecha",
+  "casaSitioArriba": "Arriba",
+  "casaProbando": "Probando",
   "appTitulo": "Norday",
   "@appTitulo": {
     "description": "Caída neutra del nombre de la app. Cada app pone el suyo con TextosApp.nombre"

@@ -84,7 +84,6 @@ class TerrarioIdentidad extends StatelessWidget {
 /// Los copos que caen sobre el terrario nevado. Un solo controlador y un solo
 /// pintor para todos (cuestan poco en móviles modestos). Con «reducir
 /// animaciones» se quedan quietos y no hay controlador.
-@visibleForTesting
 class CoposCayendo extends StatefulWidget {
   final FormaIdentidad forma;
   final TokensContextuales tokens;
