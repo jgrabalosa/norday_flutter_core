@@ -24,6 +24,7 @@ export 'services/version_minima_service.dart';
 export 'services/sesion_concentracion.dart';
 export 'services/motor_sesion.dart';
 export 'services/widget_nori.dart';
+export 'services/novedades_nori.dart';
 
 // ── Textos ───────────────────────────────────────────────
 export 'l10n/norday_core_localizations.dart';
@@ -62,6 +63,7 @@ export 'widgets/check_circular.dart';
 export 'widgets/cierre_del_dia.dart' hide cambiosCierreDelDia, veloCierreDelDia;
 export 'widgets/ramo_dulce.dart';
 export 'widgets/escena_nori.dart';
+export 'widgets/hoja_nori.dart';
 export 'widgets/ramo_del_dia.dart';
 export 'widgets/letrero_del_dia.dart';
 export 'widgets/letreros.dart' show nombreLetrero;

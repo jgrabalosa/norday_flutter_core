@@ -92,3 +92,53 @@ NORDAY_CASA_PNG=/ruta/carpeta flutter test test/escena_nori_test.dart --plain-na
 ```
 
 Deja 9 PNG (`casa_<identidad>_<fondo>.png`): 3 identidades × 3 fondos.
+
+## La hoja común: `HojaNori` (T-066)
+
+Comer, Vestir y Decorar se hacen igual: una hoja que sube hasta media pantalla,
+con pestañas por sitio y tarjetas, donde tocar pone y tocar lo que no tienes lo
+prueba. Una sola pieza para las tres (`widgets/hoja_nori.dart`, exportada). Nadie
+la monta todavía (T-065).
+
+- **No es un `showModalBottomSheet`**: es un panel que se pinta DENTRO de la
+  pantalla, en un `Stack`, pegado abajo; la escena de encima se sigue viendo y
+  tocando. `HojaNori.alturaMaxima(alto)` (la mitad) es lo que T-065 pasará como
+  `huecoInferior` de `EscenaNori`. Con más tarjetas, se desplazan dentro.
+- **Lleva**: asa, título y subtítulo, botón de cerrar (48 px, tooltip
+  `comunCerrar`), `cabecera` opcional (Vestir pondrá las fases), pestañas,
+  tarjetas en tres columnas, `pie` opcional y `prueba` (la franja).
+- **Datos**: `PestanaHoja(id, nombre, tarjetas)` y `TarjetaHoja(codigo, nombre,
+  dibujo, estado, precio, cantidad, nueva, ocupada, alTocar)`. `EstadoTarjeta`:
+  `nada`, `puesta`, `tuya`, `enTienda`, `probando`. La hoja ordena siempre:
+  «Nada» (o lo de serie), lo tuyo y lo de la tienda (estable dentro de cada
+  grupo). Textos: «Nada», «En uso», «Lo tienes», «{n} puntos» (o «Gratis»),
+  «Probando» (`casaProbando`) y «Tienes {n}» (`cantidad` > 1).
+- **`FranjaPrueba(nombre, precio, saldo, alDejar, alComprar, comprando)`**:
+  «{nombre} · {precio} puntos», «Te quedarían {saldo − precio} puntos», «Dejar» y
+  «Comprar y poner». Sin saldo: `tiendaTeFaltan` y «Comprar y poner»
+  desactivado. Con `comprando`, el botón va ocupado. La compra es ahí mismo:
+  quien monta la hoja llama a `TiendaScreen.comprar` y pone `comprando`.
+- **Reglas**: nunca una hoja encima de otra (al abrirse una, la anterior llama a
+  su `alCerrar`); Atrás cierra (`PopScope`) y quita la prueba; el botón de
+  cerrar también quita la prueba (llama a `prueba.alDejar` y luego a
+  `alCerrar`); una tarjeta `ocupada` no se puede volver a tocar.
+- **Accesibilidad**: cada tarjeta es un botón con «nombre, estado» (y «Nuevo»),
+  de 48 px como mínimo. Con «reducir movimiento», la hoja aparece sin animar.
+- Las superficies son `SuperficieIdentidad` y los botones usan los tokens.
+
+### «Nuevo»: `NovedadesNori`
+
+`services/novedades_nori.dart`, en `SharedPreferences` y por usuario
+(`novedades_nori_vistas_<usuarioId>`): guarda los códigos ya vistos.
+
+- `nuevas(tenidos)`: la PRIMERA vez todo lo que ya se tiene se da por visto y
+  no devuelve nada (para que no salga todo como nuevo al estrenar la pantalla);
+  después, lo que entra en el inventario y no está visto.
+- `marcarVistas(codigos)`: lo da por visto.
+- En la hoja, `TarjetaHoja.nueva` pone un punto en la tarjeta y en el botón de
+  su pestaña. Al enseñar una pestaña, la hoja llama a `alVerNuevas(códigos)`
+  con las nuevas de esa pestaña; quien monta la hoja llama a `marcarVistas`. El
+  punto desaparece cuando recalcula `nueva` (al volver a abrir la hoja).
+
+Exportar la hoja para verla: `NORDAY_HOJA_PNG=/ruta/carpeta flutter test
+test/hoja_nori_test.dart --plain-name exporta` (un PNG por identidad).

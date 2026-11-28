@@ -7,6 +7,12 @@ está en `git log`.
 
 ### Cambios
 
+- **La hoja común de Nori** (T-066, parte 2): `HojaNori`, `PestanaHoja`,
+  `TarjetaHoja` y `FranjaPrueba`, la hoja de Comer, Vestir y Decorar (un panel
+  dentro de la pantalla, con pestañas, tarjetas y franja de prueba con compra
+  ahí mismo), y `NovedadesNori`, lo «nuevo» por usuario. Textos nuevos en
+  es/en/pt. Solo piezas nuevas: nadie las monta todavía. Ver
+  `docs/funcionamiento/casa-nori.md`.
 - **La escena de la casa de Nori** (T-064, parte 1): `EscenaNori`, la casa a
   pantalla completa, y `theme/casa_nori.dart` (`zonaCasa` con cinco sitios,
   `casaEquipadaNotifier`, `aplicarCasaEquipada`). El mundo es de cada identidad
