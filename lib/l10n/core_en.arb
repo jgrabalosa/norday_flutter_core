@@ -1,5 +1,11 @@
 {
   "@@locale": "en",
+  "casaSitioFondo": "Background",
+  "casaSitioSuelo": "Floor",
+  "casaSitioIzquierda": "Left",
+  "casaSitioDerecha": "Right",
+  "casaSitioArriba": "Top",
+  "casaProbando": "Trying on",
   "appTitulo": "Norday",
   "idioma": "Language",
   "zonaHoraria": "Time zone",
