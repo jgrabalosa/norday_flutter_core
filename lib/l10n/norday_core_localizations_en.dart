@@ -1270,4 +1270,380 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String widgetNoriAccesible(String frase, String hechos, String total) {
     return 'Nori, $frase. $hechos of $total today. Tap to open Norday.';
   }
+
+  @override
+  String get logroHabitosPrimerHabito => 'Your first own habit';
+
+  @override
+  String get logroHabitosPrimeraCategoria => 'Organised from day one';
+
+  @override
+  String get logroHabitosRacha3 => 'Third time\'s the charm';
+
+  @override
+  String get logroHabitosRacha7 => 'Seven already';
+
+  @override
+  String get logroHabitosRachaRecuperada => 'Resilience';
+
+  @override
+  String get logroHabitosRacha10 => 'Double digits';
+
+  @override
+  String get logroHabitosRacha15 => 'Fifteen strong';
+
+  @override
+  String get logroHabitosRacha20 => 'Twenty done';
+
+  @override
+  String get logroHabitosRacha25 => 'A quarter of a hundred';
+
+  @override
+  String get logroHabitosRacha30 => 'Taking shape';
+
+  @override
+  String get logroHabitosRacha35 => 'Step by step';
+
+  @override
+  String get logroHabitosRacha40 => 'Forty';
+
+  @override
+  String get logroHabitosRacha45 => 'Proven consistency';
+
+  @override
+  String get logroHabitosRacha50 => 'Half a hundred';
+
+  @override
+  String get logroHabitosRacha55 => 'No looking back';
+
+  @override
+  String get logroHabitosRacha60 => 'Sixty';
+
+  @override
+  String get logroHabitosRacha65 => 'Settled routine';
+
+  @override
+  String get logroHabitosRacha70 => 'Seventy';
+
+  @override
+  String get logroHabitosRacha75 => 'Three quarters of a hundred';
+
+  @override
+  String get logroHabitosRacha80 => 'Eighty';
+
+  @override
+  String get logroHabitosRacha85 => 'Home stretch';
+
+  @override
+  String get logroHabitosRacha90 => 'Almost a hundred';
+
+  @override
+  String get logroHabitosRacha100 => 'Master of consistency';
+
+  @override
+  String get logroHabitosRacha365 => 'Legend';
+
+  @override
+  String get logroHabitosHabitosActivos3 => 'Habit collector';
+
+  @override
+  String get logroHabitosHabitosActivos5 => 'Balanced life';
+
+  @override
+  String get logroHabitosRegistros100 => 'A hundred is nothing';
+
+  @override
+  String get logroHabitosRegistros500 => 'Five hundred and counting';
+
+  @override
+  String get logroHabitosRegistros1000 => 'A thousand steps';
+
+  @override
+  String get logroHabitosCategorias3 => 'Category explorer';
+
+  @override
+  String get logroHabitosCategorias5 => 'All-rounder';
+
+  @override
+  String get logroHabitosPrimeraNota => 'Stories to tell';
+
+  @override
+  String get logroHabitosRitmoBueno => 'Find your stride';
+
+  @override
+  String get logroHabitosRitmoFuerte => 'Good stride';
+
+  @override
+  String get logroHabitosRitmoImparable => 'Steady stride';
+
+  @override
+  String get logroHabitosRitmoGeneralFuerte => 'All in motion';
+
+  @override
+  String get logroHabitosRitmoTodos => 'All together';
+
+  @override
+  String get logroHabitosRitmoVuelta => 'Back on track';
+
+  @override
+  String get logroDescHabitosPrimerHabito => 'Create your first custom habit';
+
+  @override
+  String get logroDescHabitosPrimeraCategoria =>
+      'Create your first custom category';
+
+  @override
+  String get logroDescHabitosRacha3 => 'Complete the same habit 3 times';
+
+  @override
+  String get logroDescHabitosRacha7 => 'Complete the same habit 7 times';
+
+  @override
+  String get logroDescHabitosRachaRecuperada =>
+      'Come back to a habit after a few days away';
+
+  @override
+  String get logroDescHabitosRacha10 => 'Complete the same habit 10 times';
+
+  @override
+  String get logroDescHabitosRacha15 => 'Complete the same habit 15 times';
+
+  @override
+  String get logroDescHabitosRacha20 => 'Complete the same habit 20 times';
+
+  @override
+  String get logroDescHabitosRacha25 => 'Complete the same habit 25 times';
+
+  @override
+  String get logroDescHabitosRacha30 => 'Complete the same habit 30 times';
+
+  @override
+  String get logroDescHabitosRacha35 => 'Complete the same habit 35 times';
+
+  @override
+  String get logroDescHabitosRacha40 => 'Complete the same habit 40 times';
+
+  @override
+  String get logroDescHabitosRacha45 => 'Complete the same habit 45 times';
+
+  @override
+  String get logroDescHabitosRacha50 => 'Complete the same habit 50 times';
+
+  @override
+  String get logroDescHabitosRacha55 => 'Complete the same habit 55 times';
+
+  @override
+  String get logroDescHabitosRacha60 => 'Complete the same habit 60 times';
+
+  @override
+  String get logroDescHabitosRacha65 => 'Complete the same habit 65 times';
+
+  @override
+  String get logroDescHabitosRacha70 => 'Complete the same habit 70 times';
+
+  @override
+  String get logroDescHabitosRacha75 => 'Complete the same habit 75 times';
+
+  @override
+  String get logroDescHabitosRacha80 => 'Complete the same habit 80 times';
+
+  @override
+  String get logroDescHabitosRacha85 => 'Complete the same habit 85 times';
+
+  @override
+  String get logroDescHabitosRacha90 => 'Complete the same habit 90 times';
+
+  @override
+  String get logroDescHabitosRacha100 => 'Complete the same habit 100 times';
+
+  @override
+  String get logroDescHabitosRacha365 => 'Complete the same habit 365 times';
+
+  @override
+  String get logroDescHabitosHabitosActivos3 => 'Keep 3 habits active at once';
+
+  @override
+  String get logroDescHabitosHabitosActivos5 => 'Keep 5 habits active at once';
+
+  @override
+  String get logroDescHabitosRegistros100 =>
+      'Reach 100 completed entries in total';
+
+  @override
+  String get logroDescHabitosRegistros500 =>
+      'Reach 500 completed entries in total';
+
+  @override
+  String get logroDescHabitosRegistros1000 =>
+      'Reach 1,000 completed entries in total';
+
+  @override
+  String get logroDescHabitosCategorias3 =>
+      'Use 3 different categories across your habits';
+
+  @override
+  String get logroDescHabitosCategorias5 => 'Use 5 different categories';
+
+  @override
+  String get logroDescHabitosPrimeraNota => 'Add a note to an entry';
+
+  @override
+  String get logroDescHabitosRitmoBueno => 'Bring a habit to “Good pace”';
+
+  @override
+  String get logroDescHabitosRitmoFuerte => 'Bring a habit to “Great pace”';
+
+  @override
+  String get logroDescHabitosRitmoImparable => 'Bring a habit to “Unstoppable”';
+
+  @override
+  String get logroDescHabitosRitmoGeneralFuerte =>
+      'Bring your overall pace to “Great pace”';
+
+  @override
+  String get logroDescHabitosRitmoTodos =>
+      'Have three or more habits, all at “Good pace” or above';
+
+  @override
+  String get logroDescHabitosRitmoVuelta =>
+      'Lift a habit from “Getting back” to “Good pace” in a week';
+
+  @override
+  String get logroEnfoquePrimeraSesion => 'First focus';
+
+  @override
+  String get logroEnfoqueDia => 'Focus day';
+
+  @override
+  String get logroEnfoqueConDestino => 'Minutes with a goal';
+
+  @override
+  String get logroEnfoqueDias3 => 'Three days';
+
+  @override
+  String get logroEnfoqueDias7 => 'A week of focus';
+
+  @override
+  String get logroEnfoqueDias30 => 'A month of focus';
+
+  @override
+  String get logroEnfoqueDias100 => 'A hundred days';
+
+  @override
+  String get logroEnfoqueRacha3 => 'Three in a row';
+
+  @override
+  String get logroEnfoqueRacha7 => 'Seven in a row';
+
+  @override
+  String get logroEnfoqueRacha30 => 'Thirty in a row';
+
+  @override
+  String get logroEnfoqueHoras5 => 'Five hours';
+
+  @override
+  String get logroEnfoqueHoras25 => 'Twenty-five hours';
+
+  @override
+  String get logroEnfoqueHoras100 => 'A hundred hours';
+
+  @override
+  String get logroEnfoqueHoras500 => 'Five hundred hours';
+
+  @override
+  String get logroEnfoqueSesion60 => 'A full hour';
+
+  @override
+  String get logroEnfoqueSesion120 => 'Marathon';
+
+  @override
+  String get logroEnfoqueCuatro => 'Four of a kind';
+
+  @override
+  String get logroEnfoqueSinRendirse => 'Never give up';
+
+  @override
+  String get logroEnfoqueTope => 'Maxed out';
+
+  @override
+  String get logroEnfoqueManana => 'Early bird';
+
+  @override
+  String get logroEnfoqueNoche => 'Night shift';
+
+  @override
+  String get logroDescEnfoquePrimeraSesion => 'Finish your first focus session';
+
+  @override
+  String get logroDescEnfoqueDia => 'Reach 50 minutes of focus in a day';
+
+  @override
+  String get logroDescEnfoqueConDestino =>
+      'Send a session to a habit in Norday Habits';
+
+  @override
+  String get logroDescEnfoqueDias3 => 'Focus on 3 different days';
+
+  @override
+  String get logroDescEnfoqueDias7 => 'Focus on 7 different days';
+
+  @override
+  String get logroDescEnfoqueDias30 => 'Focus on 30 different days';
+
+  @override
+  String get logroDescEnfoqueDias100 => 'Focus on 100 different days';
+
+  @override
+  String get logroDescEnfoqueRacha3 => 'Focus 3 days in a row';
+
+  @override
+  String get logroDescEnfoqueRacha7 => 'Focus 7 days in a row';
+
+  @override
+  String get logroDescEnfoqueRacha30 => 'Focus 30 days in a row';
+
+  @override
+  String get logroDescEnfoqueHoras5 => 'Reach 5 hours of focus';
+
+  @override
+  String get logroDescEnfoqueHoras25 => 'Reach 25 hours of focus';
+
+  @override
+  String get logroDescEnfoqueHoras100 => 'Reach 100 hours of focus';
+
+  @override
+  String get logroDescEnfoqueHoras500 => 'Reach 500 hours of focus';
+
+  @override
+  String get logroDescEnfoqueSesion60 =>
+      'Complete a session of 60 minutes or more';
+
+  @override
+  String get logroDescEnfoqueSesion120 => 'Complete a 120-minute session';
+
+  @override
+  String get logroDescEnfoqueCuatro => 'Complete 4 sessions in a day';
+
+  @override
+  String get logroDescEnfoqueSinRendirse =>
+      'Do 10 sessions in a row without losing any';
+
+  @override
+  String get logroDescEnfoqueTope =>
+      'Reach the daily points limit from sessions';
+
+  @override
+  String get logroDescEnfoqueManana => 'Start a session before 8:00';
+
+  @override
+  String get logroDescEnfoqueNoche => 'Start a session at 22:00 or later';
+
+  @override
+  String get logroOrigenHabits => 'Habits';
+
+  @override
+  String get logroOrigenFocus => 'Focus';
+
+  @override
+  String get logroOrigenAmbas => 'Both';
 }

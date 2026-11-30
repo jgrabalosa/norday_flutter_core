@@ -199,6 +199,12 @@ class _LogrosScreenState extends State<LogrosScreen> {
     final conseguido = _idsConseguidos.contains(logro['logroId']);
     final icono =
         iconosCategoria[logro['categoria']] ?? iconoCategoriaDesconocida;
+    // Etiqueta de origen (T-088): «Habits», «Focus» o «Las dos». Un origen que
+    // el core no conoce no lleva etiqueta.
+    final etiqueta = CatalogosCore.etiquetaOrigenLogro(
+      context,
+      CatalogosCore.origenDeLogro(logro),
+    );
 
     return Opacity(
       opacity: conseguido ? 1.0 : 0.55,
@@ -243,6 +249,10 @@ class _LogrosScreenState extends State<LogrosScreen> {
                       ),
                     ],
                   ),
+                  if (etiqueta != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    _etiquetaOrigen(id, t, etiqueta),
+                  ],
                   const SizedBox(height: 4),
                   Text(
                     l.logrosSubtitulo(
@@ -263,6 +273,35 @@ class _LogrosScreenState extends State<LogrosScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// La etiqueta pequeña de origen, en la forma de la identidad (como la
+  /// insignia): sin colores ni radios a mano.
+  Widget _etiquetaOrigen(
+    IdentidadPaleta id,
+    TokensContextuales t,
+    String texto,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: ShapeDecoration(
+        color: t.textMuted.withValues(alpha: 0.12),
+        shape: formaIdentidad(
+          id,
+          radio: id.radioSecundario,
+          lado: BorderSide(color: t.textMuted.withValues(alpha: 0.35)),
+        ),
+      ),
+      child: Text(
+        texto,
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: t.textMuted),
       ),
     );
   }

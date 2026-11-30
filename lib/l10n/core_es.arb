@@ -795,5 +795,489 @@
         "type": "String"
       }
     }
+  },
+  "logroHabitosPrimerHabito": "Tu primer hábito propio",
+  "@logroHabitosPrimerHabito": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosPrimeraCategoria": "Organizado desde el día 1",
+  "@logroHabitosPrimeraCategoria": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha3": "A la tercera",
+  "@logroHabitosRacha3": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha7": "Ya van siete",
+  "@logroHabitosRacha7": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRachaRecuperada": "Resiliencia",
+  "@logroHabitosRachaRecuperada": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha10": "Dos dígitos",
+  "@logroHabitosRacha10": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha15": "Quince firmes",
+  "@logroHabitosRacha15": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha20": "Veinte hechas",
+  "@logroHabitosRacha20": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha25": "Cuarto de cien",
+  "@logroHabitosRacha25": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha30": "Coge forma",
+  "@logroHabitosRacha30": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha35": "Paso a paso",
+  "@logroHabitosRacha35": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha40": "Cuarenta",
+  "@logroHabitosRacha40": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha45": "Constancia probada",
+  "@logroHabitosRacha45": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha50": "Medio centenar",
+  "@logroHabitosRacha50": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha55": "Sin mirar atrás",
+  "@logroHabitosRacha55": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha60": "Sesenta",
+  "@logroHabitosRacha60": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha65": "Rutina asentada",
+  "@logroHabitosRacha65": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha70": "Setenta",
+  "@logroHabitosRacha70": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha75": "Tres cuartos de cien",
+  "@logroHabitosRacha75": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha80": "Ochenta",
+  "@logroHabitosRacha80": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha85": "Recta final",
+  "@logroHabitosRacha85": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha90": "Casi cien",
+  "@logroHabitosRacha90": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha100": "Maestro de la constancia",
+  "@logroHabitosRacha100": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha365": "Leyenda",
+  "@logroHabitosRacha365": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosHabitosActivos3": "Coleccionista de hábitos",
+  "@logroHabitosHabitosActivos3": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosHabitosActivos5": "Vida equilibrada",
+  "@logroHabitosHabitosActivos5": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRegistros100": "Cien no es nada",
+  "@logroHabitosRegistros100": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRegistros500": "Quinientos y contando",
+  "@logroHabitosRegistros500": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRegistros1000": "Mil pasos",
+  "@logroHabitosRegistros1000": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosCategorias3": "Explorador de categorías",
+  "@logroHabitosCategorias3": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosCategorias5": "Todoterreno",
+  "@logroHabitosCategorias5": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosPrimeraNota": "Historias que contar",
+  "@logroHabitosPrimeraNota": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRitmoBueno": "Coge el paso",
+  "@logroHabitosRitmoBueno": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRitmoFuerte": "A buen paso",
+  "@logroHabitosRitmoFuerte": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRitmoImparable": "Paso firme",
+  "@logroHabitosRitmoImparable": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRitmoGeneralFuerte": "Todo en marcha",
+  "@logroHabitosRitmoGeneralFuerte": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRitmoTodos": "Todos a una",
+  "@logroHabitosRitmoTodos": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRitmoVuelta": "De vuelta",
+  "@logroHabitosRitmoVuelta": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroDescHabitosPrimerHabito": "Crea tu primer hábito personalizado",
+  "@logroDescHabitosPrimerHabito": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosPrimeraCategoria": "Crea tu primera categoría personalizada",
+  "@logroDescHabitosPrimeraCategoria": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha3": "Completa un mismo hábito 3 veces",
+  "@logroDescHabitosRacha3": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha7": "Completa un mismo hábito 7 veces",
+  "@logroDescHabitosRacha7": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRachaRecuperada": "Vuelve a un hábito después de unos días sin hacerlo",
+  "@logroDescHabitosRachaRecuperada": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha10": "Completa un mismo hábito 10 veces",
+  "@logroDescHabitosRacha10": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha15": "Completa un mismo hábito 15 veces",
+  "@logroDescHabitosRacha15": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha20": "Completa un mismo hábito 20 veces",
+  "@logroDescHabitosRacha20": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha25": "Completa un mismo hábito 25 veces",
+  "@logroDescHabitosRacha25": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha30": "Completa un mismo hábito 30 veces",
+  "@logroDescHabitosRacha30": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha35": "Completa un mismo hábito 35 veces",
+  "@logroDescHabitosRacha35": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha40": "Completa un mismo hábito 40 veces",
+  "@logroDescHabitosRacha40": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha45": "Completa un mismo hábito 45 veces",
+  "@logroDescHabitosRacha45": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha50": "Completa un mismo hábito 50 veces",
+  "@logroDescHabitosRacha50": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha55": "Completa un mismo hábito 55 veces",
+  "@logroDescHabitosRacha55": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha60": "Completa un mismo hábito 60 veces",
+  "@logroDescHabitosRacha60": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha65": "Completa un mismo hábito 65 veces",
+  "@logroDescHabitosRacha65": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha70": "Completa un mismo hábito 70 veces",
+  "@logroDescHabitosRacha70": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha75": "Completa un mismo hábito 75 veces",
+  "@logroDescHabitosRacha75": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha80": "Completa un mismo hábito 80 veces",
+  "@logroDescHabitosRacha80": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha85": "Completa un mismo hábito 85 veces",
+  "@logroDescHabitosRacha85": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha90": "Completa un mismo hábito 90 veces",
+  "@logroDescHabitosRacha90": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha100": "Completa un mismo hábito 100 veces",
+  "@logroDescHabitosRacha100": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha365": "Completa un mismo hábito 365 veces",
+  "@logroDescHabitosRacha365": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosHabitosActivos3": "Ten 3 hábitos activos a la vez",
+  "@logroDescHabitosHabitosActivos3": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosHabitosActivos5": "Ten 5 hábitos activos a la vez",
+  "@logroDescHabitosHabitosActivos5": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRegistros100": "Alcanza 100 registros completados en total",
+  "@logroDescHabitosRegistros100": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRegistros500": "Alcanza 500 registros completados en total",
+  "@logroDescHabitosRegistros500": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRegistros1000": "Alcanza 1000 registros completados en total",
+  "@logroDescHabitosRegistros1000": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosCategorias3": "Usa 3 categorías distintas en tus hábitos",
+  "@logroDescHabitosCategorias3": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosCategorias5": "Usa 5 categorías distintas",
+  "@logroDescHabitosCategorias5": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosPrimeraNota": "Añade una nota a un registro",
+  "@logroDescHabitosPrimeraNota": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRitmoBueno": "Lleva un hábito a «Buen ritmo»",
+  "@logroDescHabitosRitmoBueno": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRitmoFuerte": "Lleva un hábito a «Gran ritmo»",
+  "@logroDescHabitosRitmoFuerte": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRitmoImparable": "Lleva un hábito a «Imparable»",
+  "@logroDescHabitosRitmoImparable": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRitmoGeneralFuerte": "Lleva tu ritmo general a «Gran ritmo»",
+  "@logroDescHabitosRitmoGeneralFuerte": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRitmoTodos": "Ten tres hábitos o más, todos en «Buen ritmo» o por encima",
+  "@logroDescHabitosRitmoTodos": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRitmoVuelta": "Sube un hábito de «Retomando» a «Buen ritmo» en una semana",
+  "@logroDescHabitosRitmoVuelta": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroEnfoquePrimeraSesion": "Primer foco",
+  "@logroEnfoquePrimeraSesion": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueDia": "Día de enfoque",
+  "@logroEnfoqueDia": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueConDestino": "Minutos con destino",
+  "@logroEnfoqueConDestino": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueDias3": "Tres días",
+  "@logroEnfoqueDias3": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueDias7": "Una semana de foco",
+  "@logroEnfoqueDias7": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueDias30": "Un mes de foco",
+  "@logroEnfoqueDias30": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueDias100": "Cien días",
+  "@logroEnfoqueDias100": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueRacha3": "Tres seguidos",
+  "@logroEnfoqueRacha3": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueRacha7": "Siete seguidos",
+  "@logroEnfoqueRacha7": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueRacha30": "Treinta seguidos",
+  "@logroEnfoqueRacha30": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueHoras5": "Cinco horas",
+  "@logroEnfoqueHoras5": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueHoras25": "Veinticinco horas",
+  "@logroEnfoqueHoras25": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueHoras100": "Cien horas",
+  "@logroEnfoqueHoras100": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueHoras500": "Quinientas horas",
+  "@logroEnfoqueHoras500": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueSesion60": "Una hora seguida",
+  "@logroEnfoqueSesion60": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueSesion120": "Maratón",
+  "@logroEnfoqueSesion120": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueCuatro": "Cuatro seguidas",
+  "@logroEnfoqueCuatro": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueSinRendirse": "Sin rendirse",
+  "@logroEnfoqueSinRendirse": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueTope": "Al máximo",
+  "@logroEnfoqueTope": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueManana": "A primera hora",
+  "@logroEnfoqueManana": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroEnfoqueNoche": "Turno de noche",
+  "@logroEnfoqueNoche": {
+    "description": "Logro de Norday Focus: nombre"
+  },
+  "logroDescEnfoquePrimeraSesion": "Termina tu primera sesión de concentración",
+  "@logroDescEnfoquePrimeraSesion": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueDia": "Llega a 50 minutos de concentración en un día",
+  "@logroDescEnfoqueDia": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueConDestino": "Envía una sesión a un hábito de Norday Habits",
+  "@logroDescEnfoqueConDestino": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueDias3": "Concéntrate 3 días distintos",
+  "@logroDescEnfoqueDias3": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueDias7": "Concéntrate 7 días distintos",
+  "@logroDescEnfoqueDias7": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueDias30": "Concéntrate 30 días distintos",
+  "@logroDescEnfoqueDias30": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueDias100": "Concéntrate 100 días distintos",
+  "@logroDescEnfoqueDias100": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueRacha3": "Concéntrate 3 días seguidos",
+  "@logroDescEnfoqueRacha3": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueRacha7": "Concéntrate 7 días seguidos",
+  "@logroDescEnfoqueRacha7": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueRacha30": "Concéntrate 30 días seguidos",
+  "@logroDescEnfoqueRacha30": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueHoras5": "Suma 5 horas de concentración",
+  "@logroDescEnfoqueHoras5": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueHoras25": "Suma 25 horas de concentración",
+  "@logroDescEnfoqueHoras25": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueHoras100": "Suma 100 horas de concentración",
+  "@logroDescEnfoqueHoras100": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueHoras500": "Suma 500 horas de concentración",
+  "@logroDescEnfoqueHoras500": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueSesion60": "Completa una sesión de 60 minutos o más",
+  "@logroDescEnfoqueSesion60": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueSesion120": "Completa una sesión de 120 minutos",
+  "@logroDescEnfoqueSesion120": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueCuatro": "Completa 4 sesiones en un día",
+  "@logroDescEnfoqueCuatro": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueSinRendirse": "Haz 10 sesiones seguidas sin perder ninguna",
+  "@logroDescEnfoqueSinRendirse": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueTope": "Llega al tope de puntos de las sesiones en un día",
+  "@logroDescEnfoqueTope": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueManana": "Empieza una sesión antes de las 8:00",
+  "@logroDescEnfoqueManana": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroDescEnfoqueNoche": "Empieza una sesión a las 22:00 o más tarde",
+  "@logroDescEnfoqueNoche": {
+    "description": "Logro de Norday Focus: descripción"
+  },
+  "logroOrigenHabits": "Habits",
+  "@logroOrigenHabits": {
+    "description": "Etiqueta de un logro de Norday Habits"
+  },
+  "logroOrigenFocus": "Focus",
+  "@logroOrigenFocus": {
+    "description": "Etiqueta de un logro de Norday Focus"
+  },
+  "logroOrigenAmbas": "Las dos",
+  "@logroOrigenAmbas": {
+    "description": "Etiqueta de un logro compartido por las dos apps"
   }
 }

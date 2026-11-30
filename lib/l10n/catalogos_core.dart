@@ -11,12 +11,12 @@ import 'norday_core_localizations.dart';
 /// manda el backend tal cual. Nunca se enseña un código crudo ni una cadena
 /// vacía.
 ///
-/// Motor: aquí solo viven los códigos genéricos del ecosistema (productos de
-/// la tienda, niveles, categorías de logro y los logros que no saben de
-/// dominio). Los logros propios de cada app se enchufan con
-/// [registrarLogrosDeDominio]: el paquete no puede conocerlos, pero es él
-/// quien pinta la pantalla de logros y las celebraciones. Lo mismo con los
-/// productos propios, con [registrarProductosDeDominio].
+/// Motor: aquí viven los códigos genéricos del ecosistema (productos de la
+/// tienda, niveles, categorías de logro y los logros que no saben de dominio).
+/// Excepción (T-088): también los textos de los logros de Habits y de Focus,
+/// para que cada app nombre los de la otra. Lo que una app registre con
+/// [registrarLogrosDeDominio] solo cubre los códigos que el core no conoce.
+/// Lo mismo con los productos propios, con [registrarProductosDeDominio].
 class CatalogosCore {
   const CatalogosCore._();
 
@@ -103,8 +103,10 @@ class CatalogosCore {
     };
   }
 
-  /// Busca primero en los logros del motor y luego en los que haya registrado
-  /// la app. Si el código no está en ninguno de los dos, cae al nombre del
+  /// Busca primero en los logros que trae el core (los del motor y los de
+  /// Habits y Focus, T-088) y luego en los que haya registrado la app. Lo del
+  /// core manda: `registrarLogrosDeDominio` solo cubre los códigos que el core
+  /// no conoce. Si el código no está en ninguno de los dos, cae al nombre del
   /// backend.
   static String logro(
     BuildContext context,
@@ -143,6 +145,27 @@ class CatalogosCore {
   static String logroNivel(BuildContext context, String nivelBackend) =>
       traducir(_logrosNivel(context), nivelBackend, nivelBackend);
 
+  /// Origen de un logro tal como lo manda el backend (`origenApp`): `habitos`,
+  /// `enfoque` o `null` si es compartido. Un logro sin el campo cuenta como
+  /// compartido (T-088).
+  static String? origenDeLogro(Map<dynamic, dynamic> logro) {
+    final origen = logro['origenApp'];
+    return origen is String ? origen : null;
+  }
+
+  /// Etiqueta pequeña del origen de un logro: «Habits», «Focus» o, si es
+  /// compartido (`null`), «Las dos». Un valor que el core no conoce no tiene
+  /// etiqueta (`null`), así que no se muestra nada.
+  static String? etiquetaOrigenLogro(BuildContext context, String? origenApp) {
+    final l = NordayCoreLocalizations.of(context)!;
+    return switch (origenApp) {
+      null => l.logroOrigenAmbas,
+      'habitos' => l.logroOrigenHabits,
+      'enfoque' => l.logroOrigenFocus,
+      _ => null,
+    };
+  }
+
   /// La caída de siempre, expuesta para que los catálogos de dominio de cada
   /// app la reutilicen en vez de repetirla.
   static String traducir(
@@ -169,6 +192,65 @@ class CatalogosCore {
       'IDENTIDAD_DULCE': l.logroIdentidadDulce,
       'MASCOTA_CRIA': l.logroMascotaCria,
       'MASCOTA_ADULTO': l.logroMascotaAdulto,
+      'PRIMER_HABITO': l.logroHabitosPrimerHabito,
+      'PRIMERA_CATEGORIA': l.logroHabitosPrimeraCategoria,
+      'RACHA_3': l.logroHabitosRacha3,
+      'RACHA_7': l.logroHabitosRacha7,
+      'RACHA_RECUPERADA': l.logroHabitosRachaRecuperada,
+      'RACHA_10': l.logroHabitosRacha10,
+      'RACHA_15': l.logroHabitosRacha15,
+      'RACHA_20': l.logroHabitosRacha20,
+      'RACHA_25': l.logroHabitosRacha25,
+      'RACHA_30': l.logroHabitosRacha30,
+      'RACHA_35': l.logroHabitosRacha35,
+      'RACHA_40': l.logroHabitosRacha40,
+      'RACHA_45': l.logroHabitosRacha45,
+      'RACHA_50': l.logroHabitosRacha50,
+      'RACHA_55': l.logroHabitosRacha55,
+      'RACHA_60': l.logroHabitosRacha60,
+      'RACHA_65': l.logroHabitosRacha65,
+      'RACHA_70': l.logroHabitosRacha70,
+      'RACHA_75': l.logroHabitosRacha75,
+      'RACHA_80': l.logroHabitosRacha80,
+      'RACHA_85': l.logroHabitosRacha85,
+      'RACHA_90': l.logroHabitosRacha90,
+      'RACHA_100': l.logroHabitosRacha100,
+      'RACHA_365': l.logroHabitosRacha365,
+      'HABITOS_ACTIVOS_3': l.logroHabitosHabitosActivos3,
+      'HABITOS_ACTIVOS_5': l.logroHabitosHabitosActivos5,
+      'REGISTROS_100': l.logroHabitosRegistros100,
+      'REGISTROS_500': l.logroHabitosRegistros500,
+      'REGISTROS_1000': l.logroHabitosRegistros1000,
+      'CATEGORIAS_3': l.logroHabitosCategorias3,
+      'CATEGORIAS_5': l.logroHabitosCategorias5,
+      'PRIMERA_NOTA': l.logroHabitosPrimeraNota,
+      'RITMO_BUENO': l.logroHabitosRitmoBueno,
+      'RITMO_FUERTE': l.logroHabitosRitmoFuerte,
+      'RITMO_IMPARABLE': l.logroHabitosRitmoImparable,
+      'RITMO_GENERAL_FUERTE': l.logroHabitosRitmoGeneralFuerte,
+      'RITMO_TODOS': l.logroHabitosRitmoTodos,
+      'RITMO_VUELTA': l.logroHabitosRitmoVuelta,
+      'ENFOQUE_PRIMERA_SESION': l.logroEnfoquePrimeraSesion,
+      'ENFOQUE_DIA': l.logroEnfoqueDia,
+      'ENFOQUE_CON_DESTINO': l.logroEnfoqueConDestino,
+      'ENFOQUE_DIAS_3': l.logroEnfoqueDias3,
+      'ENFOQUE_DIAS_7': l.logroEnfoqueDias7,
+      'ENFOQUE_DIAS_30': l.logroEnfoqueDias30,
+      'ENFOQUE_DIAS_100': l.logroEnfoqueDias100,
+      'ENFOQUE_RACHA_3': l.logroEnfoqueRacha3,
+      'ENFOQUE_RACHA_7': l.logroEnfoqueRacha7,
+      'ENFOQUE_RACHA_30': l.logroEnfoqueRacha30,
+      'ENFOQUE_HORAS_5': l.logroEnfoqueHoras5,
+      'ENFOQUE_HORAS_25': l.logroEnfoqueHoras25,
+      'ENFOQUE_HORAS_100': l.logroEnfoqueHoras100,
+      'ENFOQUE_HORAS_500': l.logroEnfoqueHoras500,
+      'ENFOQUE_SESION_60': l.logroEnfoqueSesion60,
+      'ENFOQUE_SESION_120': l.logroEnfoqueSesion120,
+      'ENFOQUE_CUATRO': l.logroEnfoqueCuatro,
+      'ENFOQUE_SIN_RENDIRSE': l.logroEnfoqueSinRendirse,
+      'ENFOQUE_TOPE': l.logroEnfoqueTope,
+      'ENFOQUE_MANANA': l.logroEnfoqueManana,
+      'ENFOQUE_NOCHE': l.logroEnfoqueNoche,
     };
   }
 
@@ -184,6 +266,65 @@ class CatalogosCore {
       'IDENTIDAD_DULCE': l.logroDescIdentidadDulce,
       'MASCOTA_CRIA': l.logroDescMascotaCria,
       'MASCOTA_ADULTO': l.logroDescMascotaAdulto,
+      'PRIMER_HABITO': l.logroDescHabitosPrimerHabito,
+      'PRIMERA_CATEGORIA': l.logroDescHabitosPrimeraCategoria,
+      'RACHA_3': l.logroDescHabitosRacha3,
+      'RACHA_7': l.logroDescHabitosRacha7,
+      'RACHA_RECUPERADA': l.logroDescHabitosRachaRecuperada,
+      'RACHA_10': l.logroDescHabitosRacha10,
+      'RACHA_15': l.logroDescHabitosRacha15,
+      'RACHA_20': l.logroDescHabitosRacha20,
+      'RACHA_25': l.logroDescHabitosRacha25,
+      'RACHA_30': l.logroDescHabitosRacha30,
+      'RACHA_35': l.logroDescHabitosRacha35,
+      'RACHA_40': l.logroDescHabitosRacha40,
+      'RACHA_45': l.logroDescHabitosRacha45,
+      'RACHA_50': l.logroDescHabitosRacha50,
+      'RACHA_55': l.logroDescHabitosRacha55,
+      'RACHA_60': l.logroDescHabitosRacha60,
+      'RACHA_65': l.logroDescHabitosRacha65,
+      'RACHA_70': l.logroDescHabitosRacha70,
+      'RACHA_75': l.logroDescHabitosRacha75,
+      'RACHA_80': l.logroDescHabitosRacha80,
+      'RACHA_85': l.logroDescHabitosRacha85,
+      'RACHA_90': l.logroDescHabitosRacha90,
+      'RACHA_100': l.logroDescHabitosRacha100,
+      'RACHA_365': l.logroDescHabitosRacha365,
+      'HABITOS_ACTIVOS_3': l.logroDescHabitosHabitosActivos3,
+      'HABITOS_ACTIVOS_5': l.logroDescHabitosHabitosActivos5,
+      'REGISTROS_100': l.logroDescHabitosRegistros100,
+      'REGISTROS_500': l.logroDescHabitosRegistros500,
+      'REGISTROS_1000': l.logroDescHabitosRegistros1000,
+      'CATEGORIAS_3': l.logroDescHabitosCategorias3,
+      'CATEGORIAS_5': l.logroDescHabitosCategorias5,
+      'PRIMERA_NOTA': l.logroDescHabitosPrimeraNota,
+      'RITMO_BUENO': l.logroDescHabitosRitmoBueno,
+      'RITMO_FUERTE': l.logroDescHabitosRitmoFuerte,
+      'RITMO_IMPARABLE': l.logroDescHabitosRitmoImparable,
+      'RITMO_GENERAL_FUERTE': l.logroDescHabitosRitmoGeneralFuerte,
+      'RITMO_TODOS': l.logroDescHabitosRitmoTodos,
+      'RITMO_VUELTA': l.logroDescHabitosRitmoVuelta,
+      'ENFOQUE_PRIMERA_SESION': l.logroDescEnfoquePrimeraSesion,
+      'ENFOQUE_DIA': l.logroDescEnfoqueDia,
+      'ENFOQUE_CON_DESTINO': l.logroDescEnfoqueConDestino,
+      'ENFOQUE_DIAS_3': l.logroDescEnfoqueDias3,
+      'ENFOQUE_DIAS_7': l.logroDescEnfoqueDias7,
+      'ENFOQUE_DIAS_30': l.logroDescEnfoqueDias30,
+      'ENFOQUE_DIAS_100': l.logroDescEnfoqueDias100,
+      'ENFOQUE_RACHA_3': l.logroDescEnfoqueRacha3,
+      'ENFOQUE_RACHA_7': l.logroDescEnfoqueRacha7,
+      'ENFOQUE_RACHA_30': l.logroDescEnfoqueRacha30,
+      'ENFOQUE_HORAS_5': l.logroDescEnfoqueHoras5,
+      'ENFOQUE_HORAS_25': l.logroDescEnfoqueHoras25,
+      'ENFOQUE_HORAS_100': l.logroDescEnfoqueHoras100,
+      'ENFOQUE_HORAS_500': l.logroDescEnfoqueHoras500,
+      'ENFOQUE_SESION_60': l.logroDescEnfoqueSesion60,
+      'ENFOQUE_SESION_120': l.logroDescEnfoqueSesion120,
+      'ENFOQUE_CUATRO': l.logroDescEnfoqueCuatro,
+      'ENFOQUE_SIN_RENDIRSE': l.logroDescEnfoqueSinRendirse,
+      'ENFOQUE_TOPE': l.logroDescEnfoqueTope,
+      'ENFOQUE_MANANA': l.logroDescEnfoqueManana,
+      'ENFOQUE_NOCHE': l.logroDescEnfoqueNoche,
     };
   }
 
