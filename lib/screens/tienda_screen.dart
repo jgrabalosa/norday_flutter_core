@@ -46,11 +46,16 @@ class TiendaScreen extends StatefulWidget {
   /// esto, el «Probar» de siempre.
   final VoidCallback? alIrANori;
 
+  /// La pestaña en la que se abre el escaparate (T-070a). Solo cuenta con
+  /// `escaparate: true`; sin ella, Nori.
+  final PestanaTienda? pestanaInicial;
+
   const TiendaScreen({
     super.key,
     required this.usuarioId,
     this.escaparate = false,
     this.alIrANori,
+    this.pestanaInicial,
   });
 
   /// Seams de test: todo lo que la tienda pide al backend pasa por aquí (y por
@@ -149,6 +154,7 @@ class _TiendaScreenState extends State<TiendaScreen>
       _pestanas = TabController(
         length: PestanaTienda.values.length,
         vsync: this,
+        initialIndex: widget.pestanaInicial?.index ?? 0,
       );
     }
     _cargarDatos();

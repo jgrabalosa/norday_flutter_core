@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/models/escaparate_tienda.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/arte_prendas_service.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
@@ -132,6 +133,7 @@ void main() {
     WidgetTester tester, {
     bool escaparate = true,
     VoidCallback? alIrANori,
+    PestanaTienda? pestanaInicial,
     Size pantalla = const Size(400, 3000),
   }) async {
     tester.view.physicalSize = pantalla;
@@ -143,6 +145,7 @@ void main() {
           usuarioId: 7,
           escaparate: escaparate,
           alIrANori: alIrANori,
+          pestanaInicial: pestanaInicial,
         ),
       ),
     );
@@ -172,6 +175,25 @@ void main() {
       expect(find.text('Objeto raro'), findsNothing);
       expect(find.text('Temporada y novedades'), findsNothing);
       expect(find.byType(TabBar), findsNothing);
+    });
+  });
+
+  group('la pestaña inicial (T-070a)', () {
+    testWidgets('con pestanaInicial identidades, se abre en Identidades', (
+      tester,
+    ) async {
+      await montar(tester, pestanaInicial: PestanaTienda.identidades);
+
+      final barra = tester.widget<TabBar>(find.byType(TabBar));
+      expect(barra.controller!.index, 2);
+      expect(find.text('Tema raro'), findsOneWidget);
+    });
+
+    testWidgets('sin pestanaInicial, se abre en Nori', (tester) async {
+      await montar(tester);
+
+      final barra = tester.widget<TabBar>(find.byType(TabBar));
+      expect(barra.controller!.index, 0);
     });
   });
 
