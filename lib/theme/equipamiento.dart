@@ -6,17 +6,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/api_service_core.dart';
 import 'avatares.dart';
+import 'casa_nori.dart';
 import 'identidades_paleta.dart';
 import 'prendas.dart';
 
-/// Qué lleva puesto el usuario — tema, avatar y las prendas de Nori — contra
-/// el backend.
+/// Qué lleva puesto el usuario — tema, avatar, las prendas de Nori y lo de la
+/// casa (fondos) — contra el backend.
 ///
 /// La fuente de verdad es el inventario del servidor, no el dispositivo: el
 /// usuario puede equipar desde otro móvil y al volver a este tiene que verlo.
-/// Las únicas copias locales son la última identidad y las últimas prendas que
-/// el backend confirmó, por usuario, para no quedarse en Profundidad ni con
-/// Nori sin vestir si la red falla al arrancar.
+/// Las únicas copias locales son la última identidad, las últimas prendas y la
+/// última casa que el backend confirmó, por usuario, para no quedarse en
+/// Profundidad ni con Nori sin vestir si la red falla al arrancar. Las prendas
+/// y la casa tienen cada una su copia: nunca se mezclan.
 ///
 /// El puente entre el catálogo local (`catalogoIdentidades`, `catalogoAvatares`,
 /// que van por código: 'TEMA_PROFUNDIDAD', 'AVATAR_ZORRO') y el backend (que va
@@ -59,6 +61,7 @@ class Equipamiento {
   static Timer? _reintento;
   static String _clave(int usuarioId) => 'identidad_equipada_$usuarioId';
   static String _clavePrendas(int usuarioId) => 'prendas_equipadas_$usuarioId';
+  static String _claveCasa(int usuarioId) => 'casa_equipada_$usuarioId';
 
   /// Llamar cuando hay sesión: tras el login y tras el splash con sesión ya
   /// guardada. No se puede llamar antes —en `main()` no hay ni usuarioId ni
@@ -146,7 +149,7 @@ class Equipamiento {
     String codigo,
     String sitio,
   ) async {
-    _comprobarSitio(sitio);
+    _comprobarSitio(sitio, sitiosPrenda);
     final logros = await equiparEnBackend(usuarioId, productoId);
     final prendas = {...prendasEquipadasNotifier.value, sitio: codigo};
     aplicarPrendasEquipadas(prendas);
@@ -161,16 +164,52 @@ class Equipamiento {
     int productoId,
     String sitio,
   ) async {
-    _comprobarSitio(sitio);
+    _comprobarSitio(sitio, sitiosPrenda);
     await desequiparEnBackend(usuarioId, productoId);
     final prendas = {...prendasEquipadasNotifier.value}..remove(sitio);
     aplicarPrendasEquipadas(prendas);
     await _guardarPrendas(usuarioId, prendas);
   }
 
-  static void _comprobarSitio(String sitio) {
-    if (!sitiosPrenda.contains(sitio)) {
-      throw ArgumentError.value(sitio, 'sitio', 'no es un sitio de prenda');
+  /// Pone un fondo (u otro sitio de la casa) de Nori: lo dice el backend y, si
+  /// acepta, se pinta y se guarda como copia local. Otro en el mismo sitio lo
+  /// sustituye. Igual que [equiparPrenda], pero con los sitios de la casa: una
+  /// prenda nunca va a la casa ni al revés.
+  ///
+  /// Un [sitio] que no está en [sitiosCasa] se rechaza sin llamar al backend.
+  ///
+  /// Devuelve los logros que el backend haya otorgado por equiparlo.
+  static Future<List<String>> equiparCasa(
+    int usuarioId,
+    int productoId,
+    String codigo,
+    String sitio,
+  ) async {
+    _comprobarSitio(sitio, sitiosCasa);
+    final logros = await equiparEnBackend(usuarioId, productoId);
+    final casa = {...casaEquipadaNotifier.value, sitio: codigo};
+    aplicarCasaEquipada(casa);
+    await _guardarCasa(usuarioId, casa);
+    return logros;
+  }
+
+  /// Quita lo puesto en un sitio de la casa: lo dice el backend y, si acepta,
+  /// se deja de pintar y se guarda la copia local.
+  static Future<void> desequiparCasa(
+    int usuarioId,
+    int productoId,
+    String sitio,
+  ) async {
+    _comprobarSitio(sitio, sitiosCasa);
+    await desequiparEnBackend(usuarioId, productoId);
+    final casa = {...casaEquipadaNotifier.value}..remove(sitio);
+    aplicarCasaEquipada(casa);
+    await _guardarCasa(usuarioId, casa);
+  }
+
+  static void _comprobarSitio(String sitio, List<String> validos) {
+    if (!validos.contains(sitio)) {
+      throw ArgumentError.value(sitio, 'sitio', 'no es un sitio válido aquí');
     }
   }
 
@@ -189,11 +228,14 @@ class Equipamiento {
     );
     final prendas = _prendasEquipadas(inventario);
     aplicarPrendasEquipadas(prendas);
+    final casa = _casaEquipada(inventario);
+    aplicarCasaEquipada(casa);
     await _guardarCopia(
       usuarioId,
       equipados.where(catalogoIdentidades.containsKey).firstOrNull,
     );
     await _guardarPrendas(usuarioId, prendas);
+    await _guardarCasa(usuarioId, casa);
   }
 
   /// Guarda las prendas puestas como copia local, o la quita si no hay. Igual
@@ -201,38 +243,64 @@ class Equipamiento {
   static Future<void> _guardarPrendas(
     int usuarioId,
     Map<String, String> prendas,
+  ) => _guardarMapa(_clavePrendas(usuarioId), prendas);
+
+  static Future<void> _guardarCasa(int usuarioId, Map<String, String> casa) =>
+      _guardarMapa(_claveCasa(usuarioId), casa);
+
+  /// Guarda un mapa sitio → código como copia local, o la quita si está
+  /// vacío. Sin copia local, lo que se pierde es el aspecto sin red.
+  static Future<void> _guardarMapa(
+    String clave,
+    Map<String, String> mapa,
   ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (prendas.isEmpty) {
-        await prefs.remove(_clavePrendas(usuarioId));
+      if (mapa.isEmpty) {
+        await prefs.remove(clave);
       } else {
-        await prefs.setString(_clavePrendas(usuarioId), jsonEncode(prendas));
+        await prefs.setString(clave, jsonEncode(mapa));
       }
     } catch (_) {
-      // Sin copia local, sin red Nori sale sin prendas hasta que vuelva.
+      // Sin copia local, sin red Nori sale sin lo puesto hasta que vuelva.
     }
   }
 
-  /// Aplica la copia local de las prendas del usuario. A diferencia de la
-  /// identidad, sin copia (o con una corrupta) Nori se queda sin prendas: lo
-  /// que hubiera puesto podría ser de otra cuenta del mismo móvil.
-  static Future<void> _aplicarCopiaPrendas(int usuarioId) async {
-    var prendas = const <String, String>{};
+  /// Lee la copia local de un mapa sitio → código, solo con los [sitios] que
+  /// se le pasan. Sin copia (o corrupta) devuelve vacío.
+  static Future<Map<String, String>> _leerMapa(
+    String clave,
+    List<String> sitios,
+  ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final texto = prefs.getString(_clavePrendas(usuarioId));
+      final texto = prefs.getString(clave);
       final copia = texto == null ? null : jsonDecode(texto);
       if (copia is Map) {
-        prendas = {
-          for (final sitio in sitiosPrenda)
+        return {
+          for (final sitio in sitios)
             if (copia[sitio] is String) sitio: copia[sitio] as String,
         };
       }
     } catch (_) {
       // Copia ilegible: se trata como si no hubiera.
     }
-    aplicarPrendasEquipadas(prendas);
+    return const {};
+  }
+
+  /// Aplica la copia local de las prendas del usuario. A diferencia de la
+  /// identidad, sin copia (o con una corrupta) Nori se queda sin prendas: lo
+  /// que hubiera puesto podría ser de otra cuenta del mismo móvil.
+  static Future<void> _aplicarCopiaPrendas(int usuarioId) async {
+    aplicarPrendasEquipadas(
+      await _leerMapa(_clavePrendas(usuarioId), sitiosPrenda),
+    );
+  }
+
+  /// Igual que las prendas: sin copia de la casa, la casa queda vacía (la
+  /// noche de serie), que es lo que se ve sin red.
+  static Future<void> _aplicarCopiaCasa(int usuarioId) async {
+    aplicarCasaEquipada(await _leerMapa(_claveCasa(usuarioId), sitiosCasa));
   }
 
   /// Guarda el código de identidad equipada o quita la copia si no hay. Un
@@ -263,6 +331,7 @@ class Equipamiento {
       // Sin copia no hay nada que aplicar: se queda como estaba.
     }
     await _aplicarCopiaPrendas(usuarioId);
+    await _aplicarCopiaCasa(usuarioId);
   }
 
   /// Reintenta la carga en segundo plano hasta [_maxReintentos] veces. Cada
@@ -295,13 +364,26 @@ class Equipamiento {
     return codigos;
   }
 
-  /// Prendas puestas según el inventario: sitio → código. El sitio es la
-  /// `categoria` del producto; lo que no es de [sitiosPrenda] (temas, avatares,
-  /// un backend antiguo sin `categoria`) no cuenta. Si un sitio tiene dos
-  /// equipadas, que no debería (N-5), gana la de `usuarioProductoId` más alto,
-  /// la misma que deja la limpieza de N-5.
-  static Map<String, String> _prendasEquipadas(List<dynamic> inventario) {
-    final prendas = <String, String>{};
+  /// Prendas puestas según el inventario: sitio → código. Solo cuentan los
+  /// sitios de [sitiosPrenda].
+  static Map<String, String> _prendasEquipadas(List<dynamic> inventario) =>
+      _equipadosPorSitio(inventario, sitiosPrenda);
+
+  /// Lo puesto en la casa según el inventario: sitio → código. Solo cuentan
+  /// los sitios de [sitiosCasa]; una prenda nunca entra aquí.
+  static Map<String, String> _casaEquipada(List<dynamic> inventario) =>
+      _equipadosPorSitio(inventario, sitiosCasa);
+
+  /// Lo equipado por sitio, de entre [sitios]. El sitio es la `categoria` del
+  /// producto; lo que no es de [sitios] (temas, avatares, un backend antiguo
+  /// sin `categoria`) no cuenta. Si un sitio tiene dos equipadas, que no
+  /// debería (N-5), gana la de `usuarioProductoId` más alto, la misma que deja
+  /// la limpieza de N-5.
+  static Map<String, String> _equipadosPorSitio(
+    List<dynamic> inventario,
+    List<String> sitios,
+  ) {
+    final puestos = <String, String>{};
     final ids = <String, int>{};
     for (final up in inventario) {
       if (up is! Map || up['equipado'] != true) continue;
@@ -310,14 +392,14 @@ class Equipamiento {
       final sitio = producto['categoria'];
       final codigo = producto['codigo'];
       if (sitio is! String || codigo is! String) continue;
-      if (!sitiosPrenda.contains(sitio)) continue;
+      if (!sitios.contains(sitio)) continue;
       final id = up['usuarioProductoId'];
       final idNum = id is int ? id : -1;
       if ((ids[sitio] ?? -2) >= idNum) continue;
-      prendas[sitio] = codigo;
+      puestos[sitio] = codigo;
       ids[sitio] = idNum;
     }
-    return prendas;
+    return puestos;
   }
 
   /// Posee identidad si alguno de los productos del inventario tiene un

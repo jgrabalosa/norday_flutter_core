@@ -199,6 +199,36 @@ abstract class NordayCoreLocalizations {
   /// **'Probando'**
   String get casaProbando;
 
+  /// El fondo de serie de la casa de Nori: la noche. Tarjeta «Noche» de la pestaña Fondo
+  ///
+  /// In es, this message translates to:
+  /// **'Noche'**
+  String get casaFondoNoche;
+
+  /// Nombre del producto FONDO_ATARDECER (fondo de la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Atardecer'**
+  String get prodFondoAtardecer;
+
+  /// Nombre del producto FONDO_LLUVIA (fondo de la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Lluvia'**
+  String get prodFondoLluvia;
+
+  /// Descripción del producto FONDO_ATARDECER
+  ///
+  /// In es, this message translates to:
+  /// **'El cielo se tiñe de naranja detrás de la casa.'**
+  String get prodDescFondoAtardecer;
+
+  /// Descripción del producto FONDO_LLUVIA
+  ///
+  /// In es, this message translates to:
+  /// **'Llueve fuera; dentro, Nori está a gusto.'**
+  String get prodDescFondoLluvia;
+
   /// Caída neutra del nombre de la app. Cada app pone el suyo con TextosApp.nombre
   ///
   /// In es, this message translates to:

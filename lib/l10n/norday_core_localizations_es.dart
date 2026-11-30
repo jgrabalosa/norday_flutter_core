@@ -65,6 +65,22 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get casaProbando => 'Probando';
 
   @override
+  String get casaFondoNoche => 'Noche';
+
+  @override
+  String get prodFondoAtardecer => 'Atardecer';
+
+  @override
+  String get prodFondoLluvia => 'Lluvia';
+
+  @override
+  String get prodDescFondoAtardecer =>
+      'El cielo se tiñe de naranja detrás de la casa.';
+
+  @override
+  String get prodDescFondoLluvia => 'Llueve fuera; dentro, Nori está a gusto.';
+
+  @override
   String get appTitulo => 'Norday';
 
   @override

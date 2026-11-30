@@ -54,6 +54,10 @@ class EscenaNori extends StatelessWidget {
   /// El sitio donde se está probando algo: lleva la etiqueta «Probando».
   final String? sitioProbando;
 
+  /// El fondo que se está probando (sin equiparlo); si no es null, el cielo lo
+  /// pinta a él en lugar del puesto.
+  final String? fondoProbando;
+
   const EscenaNori({
     super.key,
     required this.nori,
@@ -64,6 +68,7 @@ class EscenaNori extends StatelessWidget {
     this.sitioElegido,
     this.alTocarSitio,
     this.sitioProbando,
+    this.fondoProbando,
   });
 
   /// El mínimo de una zona táctil.
@@ -117,7 +122,7 @@ class EscenaNori extends StatelessWidget {
         ValueListenableBuilder<Map<String, String>>(
           valueListenable: casaEquipadaNotifier,
           builder: (context, casa, _) => MundoCasa(
-            momento: momentoDeFondo(casa[sitioFondo]),
+            momento: momentoDeFondo(fondoProbando ?? casa[sitioFondo]),
             sueloY: area.height * lineaSuelo,
           ),
         ),

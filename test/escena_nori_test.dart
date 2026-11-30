@@ -146,6 +146,25 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('el fondo que se prueba pinta el cielo en lugar del puesto', (
+      tester,
+    ) async {
+      aplicarIdentidadEquipada('TEMA_DULCE');
+      aplicarCasaEquipada(const {'Fondo': 'FONDO_ATARDECER'});
+      await montar(
+        tester,
+        const EscenaNori(nori: noriFalso, fondoProbando: 'FONDO_LLUVIA'),
+      );
+      expect(momentoPuesto(tester), MomentoCielo.lluvia);
+    });
+
+    testWidgets('sin fondoProbando manda el fondo puesto', (tester) async {
+      aplicarIdentidadEquipada('TEMA_DULCE');
+      aplicarCasaEquipada(const {'Fondo': 'FONDO_ATARDECER'});
+      await montar(tester, const EscenaNori(nori: noriFalso));
+      expect(momentoPuesto(tester), MomentoCielo.atardecer);
+    });
   });
 
   group('la nieve', () {

@@ -142,3 +142,28 @@ la monta todavía (T-065).
 
 Exportar la hoja para verla: `NORDAY_HOJA_PNG=/ruta/carpeta flutter test
 test/hoja_nori_test.dart --plain-name exporta` (un PNG por identidad).
+
+## Equipar la casa (T-067b)
+
+- **El camino**: `Equipamiento.equiparCasa(usuarioId, productoId, codigo, sitio)`
+  y `desequiparCasa(usuarioId, productoId, sitio)` son el mismo camino que
+  `equiparPrenda`: primero el backend, luego se pinta (`aplicarCasaEquipada`)
+  y se guarda la copia. Un sitio que no está en `sitiosCasa` lanza
+  `ArgumentError` sin llamar al backend. Tras el inventario, lo puesto en los
+  sitios de la casa se publica en `casaEquipadaNotifier`.
+- **La copia local**: `casa_equipada_<usuarioId>`, igual que
+  `prendas_equipadas_<usuarioId>`. Sin red, se aplica la copia del usuario;
+  sin copia o corrupta, la casa queda vacía (la noche de serie).
+- **No se mezcla con la ropa**: prendas y casa tienen cada una su notifier, su
+  copia y su lista de sitios (`sitiosPrenda` y `sitiosCasa`). Una prenda nunca
+  va a la casa ni al revés. Ambas usan el mismo `_equipadosPorSitio`: si un
+  sitio tiene dos equipadas, gana la de `usuarioProductoId` más alto.
+- **El fondo de prueba**: `EscenaNori(fondoProbando: codigo)` pinta el cielo con
+  ese fondo en lugar del puesto, sin equiparlo. Sin él, manda el puesto.
+- **La pestaña Fondo**: `pestanaFondo(...)` (`widgets/decorar_casa.dart`) es una
+  función pura que devuelve la `PestanaHoja` de `sitioFondo`. Tarjetas: «Noche»
+  (puesta si no hay fondo; tocarla quita el fondo); los fondos del inventario
+  (puesta o tuya; tocar una tuya la pone); y los del catálogo que no tienes y
+  están a la venta hoy (la que se prueba sale `probando`; las demás, `enTienda`
+  con su precio, y tocarlas las prueba). Lo mal formado se salta.
+- Solo piezas nuevas: nadie las monta todavía (T-065).
