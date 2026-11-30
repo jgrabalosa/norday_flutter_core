@@ -673,6 +673,42 @@ abstract class NordayCoreLocalizations {
   /// **'Miel de flor'**
   String get prodComidaMiel;
 
+  /// Frase de Nori al dar agua fresca (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'¡Fresquita! Mis hojas lo agradecen.'**
+  String get fraseComidaAguaFresca;
+
+  /// Frase de Nori al dar bayas del bosque (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'Bayas del bosque… saben a paseo.'**
+  String get fraseComidaBasica;
+
+  /// Frase de Nori al dar chocolate caliente (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'Calentito por dentro, como una manta.'**
+  String get fraseComidaChocolate;
+
+  /// Frase de Nori al dar turrón (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'¡Turrón! Ya huele a Navidad.'**
+  String get fraseComidaTurron;
+
+  /// Frase de Nori al dar agua con gas (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'¡Burbujas! Creo que… ¡hip!'**
+  String get fraseComidaAguaGas;
+
+  /// Frase de Nori al dar miel de flor (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'Miel de flor… qué dulce eres conmigo.'**
+  String get fraseComidaMiel;
+
   /// Cabecera de la hoja Comer: las comidas de hoy frente al tope del día
   ///
   /// In es, this message translates to:

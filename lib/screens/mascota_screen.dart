@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../l10n/mensajes_error.dart';
 import '../l10n/catalogos_core.dart';
+import '../l10n/frases_comida.dart';
 import '../l10n/mensajes_mascota.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/manifiesto_arte.dart';
@@ -31,6 +32,7 @@ import '../widgets/burbuja_contexto.dart';
 import '../widgets/celebracion_nivel.dart';
 import '../widgets/decorar_casa.dart';
 import '../widgets/dibujo_comida.dart';
+import '../widgets/particulas_comida.dart';
 import '../widgets/escena_nori.dart';
 import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
@@ -207,6 +209,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// para que cada aviso sea un cambio.
   final ValueNotifier<int> _reaccion = ValueNotifier(0);
 
+  /// La reacción a la última comida (T-079b): el tipo de partículas (con un
+  /// contador, para que dos seguidas cuenten) y la frase, que se va a los 4 s.
+  final ValueNotifier<({ParticulaComida tipo, int vez})?> _disparoParticulas =
+      ValueNotifier(null);
+  int _vezParticulas = 0;
+  String? _fraseComida;
+  Timer? _timerFrase;
+
   /// Modo zona (T-065a1). Las medidas de la barra, el panel y la tarjeta del
   /// momento, tomadas después de pintar: el hueco de Nori sale de ellas.
   final ValueNotifier<_Medidas> _medidas = ValueNotifier(const _Medidas());
@@ -273,6 +283,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
     casaEquipadaNotifier.removeListener(_alPrendasCambian);
     peticionHojaNoriNotifier.removeListener(_atenderPeticion);
     _reaccion.dispose();
+    _disparoParticulas.dispose();
+    _timerFrase?.cancel();
     _medidas.dispose();
     _prendasConPrueba.dispose();
     super.dispose();
@@ -425,6 +437,29 @@ class _MascotaScreenState extends State<MascotaScreen> {
     }
   }
 
+  /// Nori reacciona a la comida que acaba de dar (T-079b): las partículas de su
+  /// tipo y la frase, de [codigoConsumido], que es el de la respuesta del
+  /// backend. Un código desconocido no hace nada. Solo en el modo zona.
+  void _reaccionarA(String? codigoConsumido) {
+    if (!widget.disenoZona || !mounted) return;
+    final particula = particulaDe(codigoConsumido);
+    if (particula != null) {
+      _vezParticulas++;
+      _disparoParticulas.value = (tipo: particula, vez: _vezParticulas);
+    }
+    final frase = fraseDeComida(
+      NordayCoreLocalizations.of(context)!,
+      codigoConsumido,
+    );
+    if (frase != null) {
+      _timerFrase?.cancel();
+      setState(() => _fraseComida = frase);
+      _timerFrase = Timer(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _fraseComida = null);
+      });
+    }
+  }
+
   /// La comida de la pantalla de hoy (`disenoZona: false`): la de siempre.
   Future<void> _alimentar() async {
     final productoId = _comidaProductoId;
@@ -449,6 +484,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
         productoId,
       );
       if (!mounted) return;
+      // Nori reacciona a lo que el backend dice que se comió (T-079b).
+      _reaccionarA(resultado['codigoConsumido'] as String?);
       // La XP la manda el backend: aquí no se cablea. Y se anima sólo si hay
       // XP de verdad — no todos los consumibles la dan, aunque hoy la comida
       // sea el único que existe.
@@ -1024,19 +1061,42 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     sitioProbando: _sitioProbando(),
                     fondoProbando: codigoFondoProbando,
                     nori: LayoutBuilder(
-                      builder: (context, caja) => MascotaAnimadaViva(
-                        // La ilustración manda la clave, como en la pantalla de
-                        // hoy: cruza cuando cambia lo que se ve.
-                        key: ValueKey(_imagenMascota),
-                        fase: _fase,
-                        estado: _estado,
-                        tamano: caja.maxWidth < caja.maxHeight
-                            ? caja.maxWidth
-                            : caja.maxHeight,
-                        permiteToque: true,
-                        reaccion: _reaccion,
-                        vestida: true,
-                        prendas: _prendasConPrueba,
+                      builder: (context, caja) => Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          MascotaAnimadaViva(
+                            // La ilustración manda la clave, como en la pantalla
+                            // de hoy: cruza cuando cambia lo que se ve.
+                            key: ValueKey(_imagenMascota),
+                            fase: _fase,
+                            estado: _estado,
+                            tamano: caja.maxWidth < caja.maxHeight
+                                ? caja.maxWidth
+                                : caja.maxHeight,
+                            permiteToque: true,
+                            reaccion: _reaccion,
+                            vestida: true,
+                            prendas: _prendasConPrueba,
+                          ),
+                          // Las partículas de la comida, sobre Nori (T-079b).
+                          Positioned.fill(
+                            child: ParticulasComida(
+                              disparo: _disparoParticulas,
+                            ),
+                          ),
+                          // La frase, en una burbuja encima de Nori, unos 4 s.
+                          if (_fraseComida != null)
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              child: IgnorePointer(
+                                child: Center(
+                                  child: BurbujaContexto(texto: _fraseComida!),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),

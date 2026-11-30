@@ -4,6 +4,7 @@ import 'package:norday_flutter_core/theme/comidas.dart';
 
 /// T-079a: las seis comidas de Nori y su icono.
 void main() {
+  particulasTest();
   test('son seis, en el orden de la hoja', () {
     expect(codigosComida, [
       'COMIDA_BASICA',
@@ -47,5 +48,19 @@ void main() {
     expect(iconoComida('COMIDA_NUEVA'), LucideIcons.apple);
     final iconos = {for (final c in codigosComida) iconoComida(c)};
     expect(iconos, hasLength(6));
+  });
+}
+
+/// T-079b: la partícula de cada comida, según el código de la respuesta.
+void particulasTest() {
+  test('particulaDe: una por comida; una desconocida y null, ninguna', () {
+    expect(particulaDe('COMIDA_AGUA_FRESCA'), ParticulaComida.gotas);
+    expect(particulaDe('COMIDA_BASICA'), ParticulaComida.semillas);
+    expect(particulaDe('COMIDA_CHOCOLATE'), ParticulaComida.vapor);
+    expect(particulaDe('COMIDA_TURRON'), ParticulaComida.migas);
+    expect(particulaDe('COMIDA_AGUA_GAS'), ParticulaComida.burbujas);
+    expect(particulaDe('COMIDA_MIEL'), ParticulaComida.corazones);
+    expect(particulaDe('COMIDA_NUEVA'), isNull);
+    expect(particulaDe(null), isNull);
   });
 }

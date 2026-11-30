@@ -341,6 +341,24 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get prodComidaMiel => 'Mel de flor';
 
   @override
+  String get fraseComidaAguaFresca => 'Fresquinha! As minhas folhas agradecem.';
+
+  @override
+  String get fraseComidaBasica => 'Bagas do bosque… sabem a passeio.';
+
+  @override
+  String get fraseComidaChocolate => 'Quentinho por dentro, como uma manta.';
+
+  @override
+  String get fraseComidaTurron => 'Torrão! Já cheira a Natal.';
+
+  @override
+  String get fraseComidaAguaGas => 'Bolhas! Acho que… hic!';
+
+  @override
+  String get fraseComidaMiel => 'Mel de flor… és tão doce comigo.';
+
+  @override
   String comerHoyDe(int n, int max) {
     return 'Hoje: $n de $max';
   }

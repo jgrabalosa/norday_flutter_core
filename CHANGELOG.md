@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Nori reacciona a cada comida con sus partículas y su frase** (T-079b): en la pantalla de Nori nueva, al dar una comida suelta sus partículas y dice su frase unos segundos. Con «reducir movimiento», solo la frase. Las frases son provisionales.
 - **La hoja Comer con las 6 comidas** (T-079a): Comer enseña las comidas que tienes (con cuánto) y las que están a la venta, con el tope del día arriba. `COMIDA_BASICA` se llama ahora «Bayas del bosque». Ver `docs/funcionamiento/casa-nori.md`.
 - **Apariencia: la pantalla para cambiar de identidad** (T-070a): enseña tus identidades con su vista previa, marca la equipada y, tocada otra, la equipa. Si te falta alguna, enlaza a la tienda en la pestaña Identidades. `TiendaScreen.pestanaInicial` abre el escaparate en una pestaña. Colección no cambia (se retirará tras la salida). Ver `docs/funcionamiento/identidades-y-equipamiento.md`.
 - **Probar desde la tienda lleva a Nori** (T-069a2, parte 2): en el escaparate,

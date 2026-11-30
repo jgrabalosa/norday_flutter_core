@@ -17,7 +17,10 @@ import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
+import 'package:norday_flutter_core/theme/comidas.dart';
+import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
 import 'package:norday_flutter_core/widgets/escena_nori.dart';
+import 'package:norday_flutter_core/widgets/particulas_comida.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
 import 'package:norday_flutter_core/widgets/mascota_animada_viva.dart';
 import 'package:norday_flutter_core/widgets/mundo_casa.dart';
@@ -50,6 +53,9 @@ class _Backend {
   /// Las comidas de hoy y el tope del día que manda `/mascota` (T-079a).
   int comidasHoy = 0;
   int? comidasMaxDia;
+
+  /// La comida que dice la respuesta de usar (T-079b).
+  String codigoConsumido = 'COMIDA_BASICA';
 
   /// Cada petición como `MÉTODO /ruta`, en orden.
   final List<String> peticiones = [];
@@ -168,7 +174,7 @@ class _Backend {
       }
       if (ruta.startsWith('/gamificacion/productos/usar/$_usuarioId/')) {
         return _json({
-          'codigoConsumido': 'COMIDA_BASICA',
+          'codigoConsumido': codigoConsumido,
           'subioNivel': false,
           'nivelNuevo': 0,
           'xpGanada': 0,
@@ -630,6 +636,111 @@ void main() {
           ),
           findsOneWidget,
         );
+      });
+
+      group('la reacción a la comida (T-079b)', () {
+        const fraseMiel = 'Miel de flor… qué dulce eres conmigo.';
+        const fraseGas = '¡Burbujas! Creo que… ¡hip!';
+
+        testWidgets('dar miel: sale su frase y el disparo es de corazones', (
+          tester,
+        ) async {
+          backend.codigoConsumido = 'COMIDA_MIEL';
+          backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
+          await entrarEnLaPantalla(tester);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
+          await tester.pump(const Duration(milliseconds: 300));
+
+          expect(find.text(fraseMiel), findsOneWidget);
+          expect(
+            tester
+                .widget<ParticulasComida>(find.byType(ParticulasComida))
+                .disparo
+                .value
+                ?.tipo,
+            ParticulaComida.corazones,
+          );
+        });
+
+        testWidgets('la frase se va a los 4 s', (tester) async {
+          backend.codigoConsumido = 'COMIDA_MIEL';
+          backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
+          await entrarEnLaPantalla(tester);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
+          await tester.pump(const Duration(milliseconds: 300));
+          await tester.pump(const Duration(seconds: 3));
+          expect(find.text(fraseMiel), findsOneWidget);
+          await tester.pump(const Duration(seconds: 2));
+          expect(find.text(fraseMiel), findsNothing);
+        });
+
+        testWidgets('manda la respuesta, no lo que se tocó: bayas, pero la '
+            'respuesta dice agua con gas', (tester) async {
+          backend.codigoConsumido = 'COMIDA_AGUA_GAS';
+          await entrarEnLaPantalla(tester);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
+          await tester.pump(const Duration(milliseconds: 300));
+
+          expect(find.text(fraseGas), findsOneWidget);
+          expect(
+            tester
+                .widget<ParticulasComida>(find.byType(ParticulasComida))
+                .disparo
+                .value
+                ?.tipo,
+            ParticulaComida.burbujas,
+          );
+        });
+
+        testWidgets('un código desconocido: ni frase ni partículas', (
+          tester,
+        ) async {
+          backend.codigoConsumido = 'COMIDA_NUEVA';
+          await entrarEnLaPantalla(tester);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
+          await tester.pump(const Duration(milliseconds: 300));
+
+          expect(find.byType(BurbujaContexto), findsNothing);
+          expect(
+            tester
+                .widget<ParticulasComida>(find.byType(ParticulasComida))
+                .disparo
+                .value,
+            isNull,
+          );
+        });
+
+        testWidgets('con «reducir movimiento» la frase sale y las partículas '
+            'no pintan', (tester) async {
+          backend.codigoConsumido = 'COMIDA_MIEL';
+          backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
+          await entrarEnLaPantalla(tester);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
+          await tester.pump(const Duration(milliseconds: 300));
+
+          expect(find.text(fraseMiel), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byType(ParticulasComida),
+              matching: find.byType(CustomPaint),
+            ),
+            findsNothing,
+          );
+        });
+
+        testWidgets('la pantalla de hoy no enseña frase', (tester) async {
+          await montar(tester, disenoZona: false);
+          await tester.tap(find.textContaining('Alimentar'));
+          await tester.pump(const Duration(seconds: 1));
+
+          expect(find.text('Bayas del bosque… saben a paseo.'), findsNothing);
+          expect(find.byType(ParticulasComida), findsNothing);
+        });
       });
 
       testWidgets('la pantalla de hoy sigue dando de comer COMIDA_BASICA', (
