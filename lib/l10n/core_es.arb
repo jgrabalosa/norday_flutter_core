@@ -520,6 +520,12 @@
   "@tiendaCompraRechazada": {
     "description": "La compra se rechazó (409: fuera de temporada, hay que actualizar la app o ya es tuyo) y la tienda se ha recargado"
   },
+  "aparienciaTitulo": "Apariencia",
+  "@aparienciaTitulo": {"description": "Título de la pantalla para cambiar de identidad"},
+  "aparienciaExplicacion": "Elige cómo se ve tu Norday: los colores, las letras y el mundo de Nori.",
+  "@aparienciaExplicacion": {"description": "Explicación corta debajo del título de Apariencia"},
+  "aparienciaVerTienda": "Ver más identidades en la tienda",
+  "@aparienciaVerTienda": {"description": "Enlace de Apariencia a las identidades de la tienda"},
   "tiendaProbar": "Probar",
   "tiendaPestanaNori": "Nori",
   "@tiendaPestanaNori": {"description": "Pestaña del escaparate con las prendas de Nori"},

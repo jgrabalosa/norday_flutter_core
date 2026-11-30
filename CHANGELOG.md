@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Apariencia: la pantalla para cambiar de identidad** (T-070a): enseña tus identidades con su vista previa, marca la equipada y, tocada otra, la equipa. Si te falta alguna, enlaza a la tienda en la pestaña Identidades. `TiendaScreen.pestanaInicial` abre el escaparate en una pestaña. Colección no cambia (se retirará tras la salida). Ver `docs/funcionamiento/identidades-y-equipamiento.md`.
 - **Probar desde la tienda lleva a Nori** (T-069a2, parte 2): en el escaparate,
   «Probar» de una prenda, un fondo o un objeto que no es tuyo vuelve a la
   pantalla de Nori con la hoja abierta y la prueba puesta (sin comprar). El botón

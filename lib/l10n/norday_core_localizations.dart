@@ -1633,6 +1633,24 @@ abstract class NordayCoreLocalizations {
   /// **'No se ha podido comprar. Hemos puesto la tienda al día.'**
   String get tiendaCompraRechazada;
 
+  /// Título de la pantalla para cambiar de identidad
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get aparienciaTitulo;
+
+  /// Explicación corta debajo del título de Apariencia
+  ///
+  /// In es, this message translates to:
+  /// **'Elige cómo se ve tu Norday: los colores, las letras y el mundo de Nori.'**
+  String get aparienciaExplicacion;
+
+  /// Enlace de Apariencia a las identidades de la tienda
+  ///
+  /// In es, this message translates to:
+  /// **'Ver más identidades en la tienda'**
+  String get aparienciaVerTienda;
+
   /// Botón para ver una prenda puesta en Nori antes de comprarla
   ///
   /// In es, this message translates to:

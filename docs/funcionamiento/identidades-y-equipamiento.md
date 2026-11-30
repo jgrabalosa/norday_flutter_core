@@ -85,3 +85,17 @@ las dos guardan por usuario la última identidad que el backend confirmó
 `cargarDeUsuario` deja subir el fallo de red. `cargarDeUsuarioSiSePuede` no:
 aplica esa copia y reintenta hasta 3 veces cada 15 s.
 
+
+## Dónde se cambia la identidad (T-070a)
+
+- **Apariencia** (`screens/apariencia_screen.dart`, `AparienciaScreen`): la
+  pantalla para cambiar de identidad. Enseña las que tienes, cada una con su
+  vista previa; la equipada va con «En uso» y su borde. Tocar otra la equipa
+  con `Equipamiento.equiparTema`, una vez. Si hay alguna que no tienes, abajo
+  enlaza al escaparate de la tienda en la pestaña Identidades
+  (`TiendaScreen.pestanaInicial`). En Habits, es el destino del Menú cuando el
+  interruptor de la pantalla de Nori está encendido.
+- **Colección** (`screens/coleccion_screen.dart`) y **la tienda**: como hasta
+  ahora, sin cambios.
+- **Colección se borrará después de la salida**: cuando Apariencia esté en
+  producción, `ColeccionScreen` se retira. No se toca ni se borra antes.

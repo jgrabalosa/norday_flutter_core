@@ -884,6 +884,16 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
       'No se ha podido comprar. Hemos puesto la tienda al día.';
 
   @override
+  String get aparienciaTitulo => 'Apariencia';
+
+  @override
+  String get aparienciaExplicacion =>
+      'Elige cómo se ve tu Norday: los colores, las letras y el mundo de Nori.';
+
+  @override
+  String get aparienciaVerTienda => 'Ver más identidades en la tienda';
+
+  @override
   String get tiendaProbar => 'Probar';
 
   @override
