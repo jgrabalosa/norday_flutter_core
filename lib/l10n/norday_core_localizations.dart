@@ -1639,6 +1639,48 @@ abstract class NordayCoreLocalizations {
   /// **'Probar'**
   String get tiendaProbar;
 
+  /// Pestaña del escaparate con las prendas de Nori
+  ///
+  /// In es, this message translates to:
+  /// **'Nori'**
+  String get tiendaPestanaNori;
+
+  /// Pestaña del escaparate con los fondos y los objetos de la casa
+  ///
+  /// In es, this message translates to:
+  /// **'Casa'**
+  String get tiendaPestanaCasa;
+
+  /// Pestaña del escaparate con los temas y los avatares
+  ///
+  /// In es, this message translates to:
+  /// **'Identidades'**
+  String get tiendaPestanaIdentidades;
+
+  /// Pestaña del escaparate con la comida y lo demás
+  ///
+  /// In es, this message translates to:
+  /// **'Comida y pausas'**
+  String get tiendaPestanaComida;
+
+  /// Título de la franja del escaparate con la temporada y lo nuevo
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada y novedades'**
+  String get tiendaTemporadaNovedades;
+
+  /// Etiqueta de una novedad en la franja del escaparate
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo'**
+  String get tiendaNuevo;
+
+  /// Texto de una pestaña del escaparate sin nada a la venta
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí no hay nada a la venta ahora mismo.'**
+  String get tiendaPestanaVacia;
+
   /// No description provided for @logroCatInicio.
   ///
   /// In es, this message translates to:

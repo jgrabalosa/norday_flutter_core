@@ -521,6 +521,20 @@
     "description": "La compra se rechazó (409: fuera de temporada, hay que actualizar la app o ya es tuyo) y la tienda se ha recargado"
   },
   "tiendaProbar": "Probar",
+  "tiendaPestanaNori": "Nori",
+  "@tiendaPestanaNori": {"description": "Pestaña del escaparate con las prendas de Nori"},
+  "tiendaPestanaCasa": "Casa",
+  "@tiendaPestanaCasa": {"description": "Pestaña del escaparate con los fondos y los objetos de la casa"},
+  "tiendaPestanaIdentidades": "Identidades",
+  "@tiendaPestanaIdentidades": {"description": "Pestaña del escaparate con los temas y los avatares"},
+  "tiendaPestanaComida": "Comida y pausas",
+  "@tiendaPestanaComida": {"description": "Pestaña del escaparate con la comida y lo demás"},
+  "tiendaTemporadaNovedades": "Temporada y novedades",
+  "@tiendaTemporadaNovedades": {"description": "Título de la franja del escaparate con la temporada y lo nuevo"},
+  "tiendaNuevo": "Nuevo",
+  "@tiendaNuevo": {"description": "Etiqueta de una novedad en la franja del escaparate"},
+  "tiendaPestanaVacia": "Aquí no hay nada a la venta ahora mismo.",
+  "@tiendaPestanaVacia": {"description": "Texto de una pestaña del escaparate sin nada a la venta"},
   "@tiendaProbar": {
     "description": "Botón para ver una prenda puesta en Nori antes de comprarla"
   },
