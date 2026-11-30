@@ -245,3 +245,37 @@ código, un `ObjetoCasa(codigo, sitio)`. El fondo no es un objeto y no entra
 - Decorar, las hojas y la compra de objetos no cambian en esta parte
   (T-068b2).
 - Ver `docs/funcionamiento/arte-prendas.md` (apartado `objetos`).
+
+## Decorar con los objetos (T-068b2)
+
+Decorar tiene una pestaña por sitio de la casa. **Fondo** es `pestanaFondo`
+(sin cambios). **Suelo, Izquierda, Derecha y Arriba** son `pestanaObjetosCasa`
+(`lib/widgets/decorar_casa.dart`), una función pura con el mismo orden de
+tarjetas: «Nada» primero (siempre con estado `nada`; tocarla quita lo puesto si
+hay algo), lo tuyo del sitio (puesto o tuyo) y lo de la tienda con su precio.
+Un objeto de otro sitio nunca sale.
+
+- Tocar un objeto tuyo lo pone (`Equipamiento.equiparCasa` con su sitio).
+- Tocar uno de la tienda lo **prueba**: la escena lo pinta en su sitio, en
+  lugar del puesto, y la franja compra y pone (`_comprarPrueba`, igual que el
+  fondo). Probar no compra.
+- Lo que se prueba en un sitio de objetos lo marca `sitioProbando` en la
+  escena.
+
+### La alfombra de regalo
+
+`codigoAlfombraRegalo` (`OBJETO_ALFOMBRA_REDONDA`, en `lib/theme/casa_nori.dart`)
+es el objeto que se regala al abrir la casa, una vez por cuenta:
+
+- Las cuentas nuevas la reciben del backend al registrarse con el core
+  0.65.0 o más (el backend lo da solo con esa cabecera).
+- A las cuentas de antes, `MascotaScreen._asegurarAlfombra`, al cargar la casa
+  (solo en el modo zona): si el inventario ya la tiene, pone la marca; si el
+  catálogo la trae a precio 0, la compra y, si `Suelo` está libre, la pone; y
+  deja la marca `casa_alfombra_regalo_<usuarioId>` en `SharedPreferences`.
+- Si algo falla, no hay marca ni aviso: se reintenta al abrir la casa otra
+  vez. Si el catálogo no la da a precio 0, tampoco hay marca.
+- Los logros que devuelve la compra se ignoran.
+
+La cabecera `X-Norday-Core` la lleva también `elegirIdentidad`, por lo mismo:
+el backend solo regala la alfombra a quien elige identidad con este core.

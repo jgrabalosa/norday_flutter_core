@@ -114,12 +114,46 @@ void main() {
       });
     }
 
-    testWidgets('con la ruta mala (../x.png), sin pedirla', (tester) async {
+    testWidgets('con la ruta mala (../x.png), el servicio no da fichero: '
+        'dibujo de reserva', (tester) async {
+      sinFichero.add('../x.png');
       await montar(tester, codigo: 'OBJETO_MALO', sitio: 'Suelo');
-      expect(pedidas, isEmpty);
+      expect(pedidas, ['../x.png']);
       expect(_imagenes, findsNothing);
       expect(_dibujos, findsWidgets);
+      expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('reconstruir varias veces pide la misma ruta UNA vez', (
+    tester,
+  ) async {
+    sinFichero.add('objetos/ban.webp');
+    await montar(tester, codigo: 'OBJETO_BANDERINES', sitio: 'Arriba');
+    for (var i = 0; i < 3; i++) {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          home: Center(
+            child: SizedBox(
+              width: 200,
+              height: 200,
+              child: ObjetoCasa(
+                codigo: 'OBJETO_BANDERINES',
+                sitio: 'Arriba',
+                manifiesto: manifiesto,
+                imagen: imagen,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+    expect(pedidas, ['objetos/ban.webp']);
+    expect(_dibujos, findsWidgets);
   });
 
   group('los nombres de los 11 objetos, en los tres idiomas', () {
