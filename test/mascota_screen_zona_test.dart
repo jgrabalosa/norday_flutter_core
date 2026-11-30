@@ -18,6 +18,7 @@ import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/theme/comidas.dart';
+import 'package:norday_flutter_core/theme/estado_comida.dart';
 import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
 import 'package:norday_flutter_core/widgets/escena_nori.dart';
 import 'package:norday_flutter_core/widgets/particulas_comida.dart';
@@ -219,6 +220,7 @@ void main() {
     faseMascotaNotifier.value = null;
     reiniciarManifiestoParaTest();
     peticionHojaNoriNotifier.value = null;
+    reiniciarEstadoComidaParaTest();
   });
 
   /// Deja acabar las cargas y las transiciones. No `pumpAndSettle`: Nori
@@ -661,6 +663,7 @@ void main() {
                 ?.tipo,
             ParticulaComida.corazones,
           );
+          reiniciarEstadoComidaParaTest();
         });
 
         testWidgets('la frase se va a los 4 s', (tester) async {
@@ -674,6 +677,7 @@ void main() {
           expect(find.text(fraseMiel), findsOneWidget);
           await tester.pump(const Duration(seconds: 2));
           expect(find.text(fraseMiel), findsNothing);
+          reiniciarEstadoComidaParaTest();
         });
 
         testWidgets('manda la respuesta, no lo que se tocó: bayas, pero la '
@@ -693,6 +697,7 @@ void main() {
                 ?.tipo,
             ParticulaComida.burbujas,
           );
+          reiniciarEstadoComidaParaTest();
         });
 
         testWidgets('un código desconocido: ni frase ni partículas', (
@@ -712,6 +717,7 @@ void main() {
                 .value,
             isNull,
           );
+          reiniciarEstadoComidaParaTest();
         });
 
         testWidgets('con «reducir movimiento» la frase sale y las partículas '
@@ -731,6 +737,51 @@ void main() {
             ),
             findsNothing,
           );
+          reiniciarEstadoComidaParaTest();
+        });
+
+        testWidgets('agua con gas: «Con hipo» bajo el nombre y Nori con hipo', (
+          tester,
+        ) async {
+          backend.codigoConsumido = 'COMIDA_AGUA_GAS';
+          await entrarEnLaPantalla(tester);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
+          await tester.pump(const Duration(milliseconds: 300));
+          await cerrar(tester);
+
+          expect(find.text('Con hipo'), findsOneWidget);
+          expect(
+            tester
+                .widget<MascotaAnimadaViva>(find.byType(MascotaAnimadaViva))
+                .estadoComida,
+            EstadoComida.hipo,
+          );
+          reiniciarEstadoComidaParaTest();
+        });
+
+        testWidgets('volver a abrir la pantalla dentro de los 10 min lo '
+            'mantiene', (tester) async {
+          backend.codigoConsumido = 'COMIDA_AGUA_GAS';
+          await entrarEnLaPantalla(tester);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
+          await tester.pump(const Duration(milliseconds: 300));
+          await cerrar(tester);
+
+          // El guardado en SharedPreferences va en tiempo real: se deja acabar.
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          // Como si se cerrara la app y se volviera a abrir.
+          reiniciarEstadoComidaParaTest();
+          await entrarEnLaPantalla(tester);
+          // Lo que hace la pantalla al cargar, con el reloj real (SharedPreferences
+          // va en tiempo real, fuera de la zona de prueba).
+          await tester.runAsync(() => cargarEstadoComida(7));
+          await tester.pump();
+          expect(find.text('Con hipo'), findsOneWidget);
+          reiniciarEstadoComidaParaTest();
         });
 
         testWidgets('la pantalla de hoy no enseña frase', (tester) async {

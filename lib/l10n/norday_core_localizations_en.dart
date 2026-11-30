@@ -360,6 +360,12 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get fraseComidaMiel => 'Blossom honey… you are so sweet to me.';
 
   @override
+  String get estadoComidaHipo => 'Has the hiccups';
+
+  @override
+  String get estadoComidaMimoso => 'Cuddly';
+
+  @override
   String comerHoyDe(int n, int max) {
     return 'Today: $n of $max';
   }

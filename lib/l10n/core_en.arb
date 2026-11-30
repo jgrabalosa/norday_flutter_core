@@ -105,6 +105,8 @@
   "fraseComidaTurron": "Turrón! It already smells like Christmas.",
   "fraseComidaAguaGas": "Bubbles! I think… hic!",
   "fraseComidaMiel": "Blossom honey… you are so sweet to me.",
+  "estadoComidaHipo": "Has the hiccups",
+  "estadoComidaMimoso": "Cuddly",
   "comerHoyDe": "Today: {n} of {max}",
   "@comerHoyDe": {"placeholders": {"n": {"type": "int"}, "max": {"type": "int"}}},
   "preferenciasSubtitulo": "Language and time zone",

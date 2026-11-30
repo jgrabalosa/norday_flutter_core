@@ -328,3 +328,26 @@ las partículas de esa comida y con su frase (`MascotaScreen._reaccionarA`):
   español.
 - La pantalla de hoy (`disenoZona: false`) no cambia: no tiene frase ni
   partículas.
+
+## Nori con hipo y mimoso (T-080)
+
+Dos comidas dejan a Nori en un estado de juego durante **10 minutos**
+(`lib/theme/estado_comida.dart`). Es un juego encima: no cambia el ánimo, la
+cara ni nada del backend.
+
+- **Agua con gas**: hipo. Cada 3 a 5 s, un saltito y una burbuja que sale de
+  encima de Nori, sube y se rompe.
+- **Miel de flor**: mimoso. Un balanceo lento de lado a lado (±4°) y un
+  corazoncito cada 4 a 6 s.
+- **Qué lo pone**: el `codigoConsumido` de la respuesta del backend, como la
+  reacción de T-079b. Una comida con estado nueva reinicia los 10 minutos con
+  su estado; una comida normal no cambia nada.
+- **Guardado**: en `SharedPreferences`, por usuario (`estado_comida_<id>`),
+  con su hora de fin. Al volver a abrir la app dentro de esos 10 minutos, el
+  estado sigue; pasados, se quita y se borra la clave. Un valor mal escrito se
+  ignora.
+- **Dónde se ve**: en la escena de la pantalla de Nori nueva (bajo el nombre del
+  panel sale «Con hipo» o «Mimoso», mientras el panel se ve) y en la mini Nori.
+- **Reducir movimiento**: ni saltitos, ni balanceo, ni burbujas, ni corazones.
+  La línea de texto sí sale.
+- La pantalla de hoy (`disenoZona: false`) no cambia.

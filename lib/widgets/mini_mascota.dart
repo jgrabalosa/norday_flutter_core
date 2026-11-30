@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service_core.dart';
 import '../theme/app_theme.dart';
 import '../theme/mascota_assets.dart';
+import '../theme/estado_comida.dart';
 import '../theme/mascota_refresh.dart';
 import 'burbuja_flotante.dart';
 import 'halo_identidad.dart';
@@ -93,6 +95,9 @@ class _MiniMascotaState extends State<MiniMascota> {
   void initState() {
     super.initState();
     _inicializar();
+    // El estado de la comida (T-080) se carga también aquí: la mini Nori vive
+    // fuera de la pantalla de Nori.
+    unawaited(cargarEstadoComida(widget.usuarioId));
     // La mini-mascota vive fuera de la pantalla que provoca el cambio, así
     // que sin esta señal se quedaría con el ánimo del último `_inicializar()`.
     refrescoMascotaNotifier.addListener(_onRefrescoSolicitado);
@@ -231,11 +236,15 @@ class _MiniMascotaState extends State<MiniMascota> {
             ),
             // El toque lo gestiona la burbuja (que además arrastra), así que
             // aquí va sin él: dos GestureDetector encajados se pelearían.
-            MascotaAnimadaViva(
-              fase: _fase,
-              estado: _estado,
-              tamano: tamano * _proporcionIlustracion,
-              vestida: true,
+            ValueListenableBuilder<EstadoComida?>(
+              valueListenable: estadoComidaNotifier,
+              builder: (context, estadoComida, _) => MascotaAnimadaViva(
+                fase: _fase,
+                estado: _estado,
+                tamano: tamano * _proporcionIlustracion,
+                vestida: true,
+                estadoComida: estadoComida,
+              ),
             ),
           ],
         ),
