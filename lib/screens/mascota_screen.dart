@@ -18,6 +18,7 @@ import '../theme/casa_nori.dart';
 import '../theme/equipamiento.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
+import '../theme/peticion_hoja_nori.dart';
 import '../theme/prendas.dart';
 import '../theme/mascota_assets.dart';
 import '../theme/mascota_refresh.dart';
@@ -251,6 +252,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     super.initState();
     prendasEquipadasNotifier.addListener(_alPrendasCambian);
     casaEquipadaNotifier.addListener(_alPrendasCambian);
+    peticionHojaNoriNotifier.addListener(_atenderPeticion);
     _prendasConPrueba.value = _mapaConPrueba();
     _cargarDatos();
   }
@@ -266,6 +268,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
   void dispose() {
     prendasEquipadasNotifier.removeListener(_alPrendasCambian);
     casaEquipadaNotifier.removeListener(_alPrendasCambian);
+    peticionHojaNoriNotifier.removeListener(_atenderPeticion);
     _reaccion.dispose();
     _medidas.dispose();
     _prendasConPrueba.dispose();
@@ -285,6 +288,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
       if (widget.disenoZona) _cargarCatalogo(),
     ]).then((_) {
       if (widget.disenoZona) unawaited(_asegurarAlfombra());
+      _atenderPeticion();
     });
   }
 
@@ -1400,14 +1404,54 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// La tienda, y al volver se recargan los datos y el saldo.
+  /// La tienda, y al volver se recargan los datos y el saldo. Con el escaparate,
+  /// «Probar» de lo que no es tuyo vuelve aquí y la hoja se abre con la prueba
+  /// (T-069a2).
   void _abrirTiendaZona() {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => TiendaScreen(usuarioId: widget.usuarioId),
+        builder: (ctx) => TiendaScreen(
+          usuarioId: widget.usuarioId,
+          escaparate: true,
+          alIrANori: () => Navigator.of(ctx).pop(),
+        ),
       ),
     ).then((_) => _cargarDatos());
+  }
+
+  /// Atiende la petición de la tienda (T-069a2): abre la hoja pedida con su
+  /// pestaña en el sitio y la prueba puesta. No compra: la franja, sí. Solo en
+  /// el modo zona, con la pantalla activa y ya cargada; si no, se espera a que
+  /// lo esté (la petición se queda puesta).
+  void _atenderPeticion() {
+    if (!widget.disenoZona || !widget.activa || _loading || !mounted) return;
+    final peticion = peticionHojaNoriNotifier.value;
+    if (peticion == null) return;
+    peticionHojaNoriNotifier.value = null;
+    final decorar = peticion.hoja == HojaPedida.decorar;
+    final tipo = !decorar
+        ? _TipoPrueba.prenda
+        : peticion.sitio == sitioFondo
+        ? _TipoPrueba.fondo
+        : _TipoPrueba.objeto;
+    setState(() {
+      _hojaAbierta = decorar ? _Hoja.decorar : _Hoja.vestir;
+      if (decorar) {
+        _pestanaDecorar = peticion.sitio;
+      } else {
+        _pestanaVestir = peticion.sitio;
+      }
+      _prueba = _Prueba(
+        tipo: tipo,
+        codigo: peticion.codigo,
+        sitio: peticion.sitio,
+        productoId: peticion.productoId,
+        precio: peticion.precio,
+        nombre: peticion.nombre,
+      );
+    });
+    _alPrendasCambian();
   }
 
   // ---- Hojas del modo zona (T-065a2) ---------------------------------------

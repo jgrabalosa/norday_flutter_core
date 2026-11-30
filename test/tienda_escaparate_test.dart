@@ -8,6 +8,7 @@ import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -56,6 +57,7 @@ void main() {
   late List<dynamic> catalogo;
   late List<dynamic> inventario;
   late int saldo;
+  late List<int> comprados;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({'pista_vista_tienda': true});
@@ -96,17 +98,22 @@ void main() {
     ];
     inventario = [];
     saldo = 500;
+    comprados = [];
     TiendaScreen.ahora = () => DateTime(2026, 12, 10, 23, 30);
     TiendaScreen.obtenerSaldo = (_) async => saldo;
     TiendaScreen.obtenerCatalogo = () async => catalogo;
     TiendaScreen.obtenerInventario = (_) async => inventario;
-    TiendaScreen.comprar = (u, p) async => const [];
+    TiendaScreen.comprar = (u, p) async {
+      comprados.add(p);
+      return const [];
+    };
     Equipamiento.equiparEnBackend = (u, p) async => const [];
     Equipamiento.desequiparEnBackend = (u, p) async {};
   });
 
   tearDown(() {
     TiendaScreen.reiniciarParaTest();
+    peticionHojaNoriNotifier.value = null;
     Equipamiento.reiniciarParaTest();
     reiniciarManifiestoParaTest();
     aplicarPrendasEquipadas(const {});
@@ -124,13 +131,20 @@ void main() {
   Future<void> montar(
     WidgetTester tester, {
     bool escaparate = true,
+    VoidCallback? alIrANori,
     Size pantalla = const Size(400, 3000),
   }) async {
     tester.view.physicalSize = pantalla;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      app(TiendaScreen(usuarioId: 7, escaparate: escaparate)),
+      app(
+        TiendaScreen(
+          usuarioId: 7,
+          escaparate: escaparate,
+          alIrANori: alIrANori,
+        ),
+      ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -158,6 +172,106 @@ void main() {
       expect(find.text('Objeto raro'), findsNothing);
       expect(find.text('Temporada y novedades'), findsNothing);
       expect(find.byType(TabBar), findsNothing);
+    });
+  });
+
+  group('«Probar» desde el escaparate (T-069a2)', () {
+    testWidgets(
+      'una prenda que no es tuya: pone la petición (vestir) y vuelve, '
+      'sin comprar',
+      (tester) async {
+        var vueltas = 0;
+        await montar(tester, alIrANori: () => vueltas++);
+
+        await tester.tap(find.text('Probar'));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        final p = peticionHojaNoriNotifier.value!;
+        expect(p.hoja, HojaPedida.vestir);
+        expect(p.sitio, 'Cabeza');
+        expect(p.codigo, 'PRENDA_RARA');
+        expect(p.productoId, 1);
+        expect(p.precio, 300);
+        expect(p.nombre, 'Prenda rara');
+        expect(vueltas, 1);
+        expect(comprados, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'un fondo que no es tuyo: «Probar» pone la petición (decorar)',
+      (tester) async {
+        catalogo = [
+          _producto(2, 'FONDO_RARO', 'Fondo raro', 'Fondo', precio: 100),
+        ];
+        var vueltas = 0;
+        await montar(tester, alIrANori: () => vueltas++);
+        await irA(tester, 'Casa');
+
+        await tester.tap(find.text('Probar'));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        final p = peticionHojaNoriNotifier.value!;
+        expect(p.hoja, HojaPedida.decorar);
+        expect(p.sitio, 'Fondo');
+        expect(p.codigo, 'FONDO_RARO');
+        expect(vueltas, 1);
+        expect(comprados, isEmpty);
+      },
+    );
+
+    testWidgets('un objeto que no es tuyo: «Probar» pone la petición (decorar '
+        'en su sitio)', (tester) async {
+      catalogo = [
+        _producto(3, 'OBJETO_RARO', 'Objeto raro', 'Suelo', precio: 200),
+      ];
+      var vueltas = 0;
+      await montar(tester, alIrANori: () => vueltas++);
+      await irA(tester, 'Casa');
+
+      await tester.tap(find.text('Probar'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final p = peticionHojaNoriNotifier.value!;
+      expect(p.hoja, HojaPedida.decorar);
+      expect(p.sitio, 'Suelo');
+      expect(p.codigo, 'OBJETO_RARO');
+      expect(vueltas, 1);
+    });
+
+    testWidgets(
+      'sin alIrANori, la prenda abre la hoja de hoy y no pone petición',
+      (tester) async {
+        await montar(tester);
+
+        await tester.tap(find.text('Probar'));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(peticionHojaNoriNotifier.value, isNull);
+        expect(find.text('Prenda rara'), findsWidgets);
+      },
+    );
+
+    testWidgets('sin alIrANori, lo de casa no tiene «Probar»', (tester) async {
+      catalogo = [
+        _producto(2, 'FONDO_RARO', 'Fondo raro', 'Fondo', precio: 100),
+      ];
+      await montar(tester);
+      await irA(tester, 'Casa');
+
+      expect(find.text('Probar'), findsNothing);
+    });
+
+    testWidgets('lo de casa que ya es tuyo no tiene «Probar»', (tester) async {
+      catalogo = [
+        _producto(2, 'FONDO_RARO', 'Fondo raro', 'Fondo', precio: 100),
+      ];
+      inventario = [_inv(2)];
+      await montar(tester, alIrANori: () {});
+      await irA(tester, 'Casa');
+
+      expect(find.text('Tuyo'), findsOneWidget);
+      expect(find.text('Probar'), findsNothing);
     });
   });
 

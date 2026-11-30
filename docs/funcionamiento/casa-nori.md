@@ -279,3 +279,12 @@ es el objeto que se regala al abrir la casa, una vez por cuenta:
 
 La cabecera `X-Norday-Core` la lleva también `elegirIdentidad`, por lo mismo:
 el backend solo regala la alfombra a quien elige identidad con este core.
+
+## La petición de la tienda (T-069a2)
+
+`MascotaScreen._atenderPeticion` atiende `peticionHojaNoriNotifier` solo en el
+modo zona, con la pantalla activa y cargada: abre la hoja pedida (Vestir o
+Decorar), pone su pestaña en el sitio y prueba el objeto (prenda, fondo u
+objeto) sin comprarlo. Se llama al cambiar el notifier, al cargar los datos
+(también al volver a la pestaña) y lo vacía al atenderla. Si la pantalla no
+está activa, la petición se queda hasta que lo esté.

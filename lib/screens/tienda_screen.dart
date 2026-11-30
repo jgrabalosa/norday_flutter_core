@@ -19,6 +19,7 @@ import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/avatares.dart';
 import '../theme/equipamiento.dart';
+import '../theme/peticion_hoja_nori.dart';
 import '../theme/prendas.dart';
 import '../widgets/ayuda_campo.dart';
 import '../widgets/burbuja_contexto.dart';
@@ -39,10 +40,17 @@ class TiendaScreen extends StatefulWidget {
   /// (van al escaparate y a Decorar).
   final bool escaparate;
 
+  /// Cómo volver a la pantalla de Nori (T-069a2): con el escaparate y esto, un
+  /// «Probar» de lo que no es tuyo pone la petición (`peticionHojaNoriNotifier`)
+  /// y llama a esto; quien abre la tienda lo cierra (p. ej. hace `pop`). Sin
+  /// esto, el «Probar» de siempre.
+  final VoidCallback? alIrANori;
+
   const TiendaScreen({
     super.key,
     required this.usuarioId,
     this.escaparate = false,
+    this.alIrANori,
   });
 
   /// Seams de test: todo lo que la tienda pide al backend pasa por aquí (y por
@@ -764,6 +772,37 @@ class _TiendaScreenState extends State<TiendaScreen>
                     context,
                   ).textTheme.labelMedium?.copyWith(color: t.textMuted),
                 )
+              else if (esDeCasa(producto) && _probarEnNori && codigo != null)
+                // Lo de casa que no es tuyo se prueba en Decorar (T-069a2).
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton(
+                      onPressed: () => _irAProbarEnNori(
+                        hoja: HojaPedida.decorar,
+                        producto: producto,
+                        precio: precioHoy,
+                        nombre: CatalogosCore.producto(
+                          context,
+                          codigo,
+                          producto['nombre'] as String? ?? '',
+                        ),
+                      ),
+                      child: Text(l.tiendaProbar),
+                    ),
+                    _botonAccion(
+                      l,
+                      productoId,
+                      tipo,
+                      poseido,
+                      equipado,
+                      codigo,
+                      categoria,
+                      procesandoEste,
+                      precioHoy,
+                    ),
+                  ],
+                )
               else
                 _botonAccion(
                   l,
@@ -885,6 +924,29 @@ class _TiendaScreenState extends State<TiendaScreen>
         ),
       ),
     );
+  }
+
+  /// ¿«Probar» lleva a la pantalla de Nori? Solo con el escaparate y
+  /// `alIrANori`.
+  bool get _probarEnNori => widget.escaparate && widget.alIrANori != null;
+
+  /// Pone la petición para la pantalla de Nori y vuelve a ella. No compra: lo
+  /// único que hace es probar.
+  void _irAProbarEnNori({
+    required HojaPedida hoja,
+    required Map producto,
+    required int precio,
+    required String nombre,
+  }) {
+    peticionHojaNoriNotifier.value = PeticionHojaNori(
+      hoja: hoja,
+      sitio: producto['categoria'] as String,
+      codigo: producto['codigo'] as String,
+      productoId: producto['productoId'] as int,
+      precio: precio,
+      nombre: nombre,
+    );
+    widget.alIrANori!();
   }
 
   Widget _botonAccion(
@@ -1072,7 +1134,20 @@ class _TiendaScreenState extends State<TiendaScreen>
                   children: [
                     if (codigo != null)
                       TextButton(
-                        onPressed: () => _abrirProbar(nombre, sitio, codigo),
+                        onPressed: () {
+                          // Lo que no es tuyo se prueba en la pantalla de Nori
+                          // (T-069a2); lo tuyo, en la hoja de hoy.
+                          if (!poseido && _probarEnNori) {
+                            _irAProbarEnNori(
+                              hoja: HojaPedida.vestir,
+                              producto: producto,
+                              precio: precio.precio,
+                              nombre: nombre,
+                            );
+                          } else {
+                            _abrirProbar(nombre, sitio, codigo);
+                          }
+                        },
                         child: Text(l.tiendaProbar),
                       ),
                     if (equipado)

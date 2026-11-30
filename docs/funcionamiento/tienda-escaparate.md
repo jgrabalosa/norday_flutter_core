@@ -39,3 +39,22 @@ reciente entre las que valen hoy). `escaparate_tienda.dart` la repite porque
 
 Tests: `test/escaparate_tienda_test.dart` (la regla) y
 `test/tienda_escaparate_test.dart` (la pantalla).
+
+## «Probar» lleva a la pantalla de Nori (T-069a2)
+
+En el escaparate, con `alIrANori` (lo pasa quien abre la tienda; la pantalla
+de Nori del modo zona lo pasa), «Probar» de lo que **no** es tuyo no abre una
+hoja aparte: pone una petición y vuelve a la pantalla de Nori.
+
+- Una prenda que no es tuya: `PeticionHojaNori(hoja: vestir, sitio: <categoría>)`.
+- Un fondo o un objeto que no es tuyo: gana un «Probar» junto a su botón de
+  comprar, con `hoja: decorar`. Lo que ya es tuyo, como antes: la prenda con
+  su «Probar» de hoy; lo de casa, «Tuyo» y sin «Probar».
+- La petición vive en `peticionHojaNoriNotifier` (`lib/theme/peticion_hoja_nori.dart`).
+  Solo hay una a la vez. Nunca compra: la franja de la pantalla de Nori sí.
+- Sin escaparate o sin `alIrANori`, todo como antes (`_HojaProbar` para las
+  prendas; lo de casa sin «Probar»).
+- El botón Tienda del panel de la pantalla de Nori (modo zona) abre el
+  escaparate con `alIrANori` = volver (`pop`).
+
+Cómo lo atiende la pantalla de Nori: en `docs/funcionamiento/casa-nori.md`.
