@@ -6,6 +6,15 @@ conceptos de dominio) sigue en el `CLAUDE.md`; aquí, lo que hoy se la salta.
 **Excepciones conocidas**, que se saltan la regla y están pendientes de
 limpiar (comprobadas contra el código el 20-nov-2026, v0.59.1):
 
+- **Los textos de los logros de Habits y de Focus viven en el core** (T-088,
+  30-nov-2026; decisión de Quim del 24-nov). Así cada app nombra también los
+  logros de la otra, en la pantalla de Logros y en las celebraciones. Son
+  `logroHabitos*` / `logroDescHabitos*` (38 códigos) y `logroEnfoque*` /
+  `logroDescEnfoque*` (21 códigos), en es, en y pt, copiados de los `app_*.arb`
+  de cada app. Las apps siguen con su `registrarLogrosDeDominio`, pero lo del
+  core manda. La excepción es `ENFOQUE_TOPE`: su descripción dice «puntos»
+  (`points`, `pontos`). Los códigos y sus mapas están en `catalogos_core.dart`.
+
 - La vista previa de la tienda (`preview_identidad_tienda.dart`) pinta
   una pantalla «Hoy» de mentira con dos tarjetas de hábito y la pestaña
   «Hábitos», con textos del core: `plantillaBeberAgua`,

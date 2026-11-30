@@ -2340,6 +2340,732 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Nori, {frase}. {hechos} de {total} hoy. Toca para abrir Norday.'**
   String widgetNoriAccesible(String frase, String hechos, String total);
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Tu primer hábito propio'**
+  String get logroHabitosPrimerHabito;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Organizado desde el día 1'**
+  String get logroHabitosPrimeraCategoria;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'A la tercera'**
+  String get logroHabitosRacha3;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Ya van siete'**
+  String get logroHabitosRacha7;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Resiliencia'**
+  String get logroHabitosRachaRecuperada;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Dos dígitos'**
+  String get logroHabitosRacha10;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Quince firmes'**
+  String get logroHabitosRacha15;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Veinte hechas'**
+  String get logroHabitosRacha20;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Cuarto de cien'**
+  String get logroHabitosRacha25;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Coge forma'**
+  String get logroHabitosRacha30;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Paso a paso'**
+  String get logroHabitosRacha35;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Cuarenta'**
+  String get logroHabitosRacha40;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Constancia probada'**
+  String get logroHabitosRacha45;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Medio centenar'**
+  String get logroHabitosRacha50;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Sin mirar atrás'**
+  String get logroHabitosRacha55;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Sesenta'**
+  String get logroHabitosRacha60;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Rutina asentada'**
+  String get logroHabitosRacha65;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Setenta'**
+  String get logroHabitosRacha70;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Tres cuartos de cien'**
+  String get logroHabitosRacha75;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Ochenta'**
+  String get logroHabitosRacha80;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Recta final'**
+  String get logroHabitosRacha85;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Casi cien'**
+  String get logroHabitosRacha90;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Maestro de la constancia'**
+  String get logroHabitosRacha100;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Leyenda'**
+  String get logroHabitosRacha365;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Coleccionista de hábitos'**
+  String get logroHabitosHabitosActivos3;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Vida equilibrada'**
+  String get logroHabitosHabitosActivos5;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Cien no es nada'**
+  String get logroHabitosRegistros100;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Quinientos y contando'**
+  String get logroHabitosRegistros500;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Mil pasos'**
+  String get logroHabitosRegistros1000;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Explorador de categorías'**
+  String get logroHabitosCategorias3;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Todoterreno'**
+  String get logroHabitosCategorias5;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Historias que contar'**
+  String get logroHabitosPrimeraNota;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Coge el paso'**
+  String get logroHabitosRitmoBueno;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'A buen paso'**
+  String get logroHabitosRitmoFuerte;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Paso firme'**
+  String get logroHabitosRitmoImparable;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Todo en marcha'**
+  String get logroHabitosRitmoGeneralFuerte;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Todos a una'**
+  String get logroHabitosRitmoTodos;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'De vuelta'**
+  String get logroHabitosRitmoVuelta;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu primer hábito personalizado'**
+  String get logroDescHabitosPrimerHabito;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu primera categoría personalizada'**
+  String get logroDescHabitosPrimeraCategoria;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 3 veces'**
+  String get logroDescHabitosRacha3;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 7 veces'**
+  String get logroDescHabitosRacha7;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a un hábito después de unos días sin hacerlo'**
+  String get logroDescHabitosRachaRecuperada;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 10 veces'**
+  String get logroDescHabitosRacha10;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 15 veces'**
+  String get logroDescHabitosRacha15;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 20 veces'**
+  String get logroDescHabitosRacha20;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 25 veces'**
+  String get logroDescHabitosRacha25;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 30 veces'**
+  String get logroDescHabitosRacha30;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 35 veces'**
+  String get logroDescHabitosRacha35;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 40 veces'**
+  String get logroDescHabitosRacha40;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 45 veces'**
+  String get logroDescHabitosRacha45;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 50 veces'**
+  String get logroDescHabitosRacha50;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 55 veces'**
+  String get logroDescHabitosRacha55;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 60 veces'**
+  String get logroDescHabitosRacha60;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 65 veces'**
+  String get logroDescHabitosRacha65;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 70 veces'**
+  String get logroDescHabitosRacha70;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 75 veces'**
+  String get logroDescHabitosRacha75;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 80 veces'**
+  String get logroDescHabitosRacha80;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 85 veces'**
+  String get logroDescHabitosRacha85;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 90 veces'**
+  String get logroDescHabitosRacha90;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 100 veces'**
+  String get logroDescHabitosRacha100;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 365 veces'**
+  String get logroDescHabitosRacha365;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Ten 3 hábitos activos a la vez'**
+  String get logroDescHabitosHabitosActivos3;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Ten 5 hábitos activos a la vez'**
+  String get logroDescHabitosHabitosActivos5;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Alcanza 100 registros completados en total'**
+  String get logroDescHabitosRegistros100;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Alcanza 500 registros completados en total'**
+  String get logroDescHabitosRegistros500;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Alcanza 1000 registros completados en total'**
+  String get logroDescHabitosRegistros1000;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Usa 3 categorías distintas en tus hábitos'**
+  String get logroDescHabitosCategorias3;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Usa 5 categorías distintas'**
+  String get logroDescHabitosCategorias5;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Añade una nota a un registro'**
+  String get logroDescHabitosPrimeraNota;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva un hábito a «Buen ritmo»'**
+  String get logroDescHabitosRitmoBueno;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva un hábito a «Gran ritmo»'**
+  String get logroDescHabitosRitmoFuerte;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva un hábito a «Imparable»'**
+  String get logroDescHabitosRitmoImparable;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva tu ritmo general a «Gran ritmo»'**
+  String get logroDescHabitosRitmoGeneralFuerte;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Ten tres hábitos o más, todos en «Buen ritmo» o por encima'**
+  String get logroDescHabitosRitmoTodos;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Sube un hábito de «Retomando» a «Buen ritmo» en una semana'**
+  String get logroDescHabitosRitmoVuelta;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Primer foco'**
+  String get logroEnfoquePrimeraSesion;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Día de enfoque'**
+  String get logroEnfoqueDia;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Minutos con destino'**
+  String get logroEnfoqueConDestino;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Tres días'**
+  String get logroEnfoqueDias3;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Una semana de foco'**
+  String get logroEnfoqueDias7;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Un mes de foco'**
+  String get logroEnfoqueDias30;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Cien días'**
+  String get logroEnfoqueDias100;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Tres seguidos'**
+  String get logroEnfoqueRacha3;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Siete seguidos'**
+  String get logroEnfoqueRacha7;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Treinta seguidos'**
+  String get logroEnfoqueRacha30;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Cinco horas'**
+  String get logroEnfoqueHoras5;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Veinticinco horas'**
+  String get logroEnfoqueHoras25;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Cien horas'**
+  String get logroEnfoqueHoras100;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Quinientas horas'**
+  String get logroEnfoqueHoras500;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Una hora seguida'**
+  String get logroEnfoqueSesion60;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Maratón'**
+  String get logroEnfoqueSesion120;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Cuatro seguidas'**
+  String get logroEnfoqueCuatro;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Sin rendirse'**
+  String get logroEnfoqueSinRendirse;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Al máximo'**
+  String get logroEnfoqueTope;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'A primera hora'**
+  String get logroEnfoqueManana;
+
+  /// Logro de Norday Focus: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Turno de noche'**
+  String get logroEnfoqueNoche;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Termina tu primera sesión de concentración'**
+  String get logroDescEnfoquePrimeraSesion;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Llega a 50 minutos de concentración en un día'**
+  String get logroDescEnfoqueDia;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Envía una sesión a un hábito de Norday Habits'**
+  String get logroDescEnfoqueConDestino;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Concéntrate 3 días distintos'**
+  String get logroDescEnfoqueDias3;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Concéntrate 7 días distintos'**
+  String get logroDescEnfoqueDias7;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Concéntrate 30 días distintos'**
+  String get logroDescEnfoqueDias30;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Concéntrate 100 días distintos'**
+  String get logroDescEnfoqueDias100;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Concéntrate 3 días seguidos'**
+  String get logroDescEnfoqueRacha3;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Concéntrate 7 días seguidos'**
+  String get logroDescEnfoqueRacha7;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Concéntrate 30 días seguidos'**
+  String get logroDescEnfoqueRacha30;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Suma 5 horas de concentración'**
+  String get logroDescEnfoqueHoras5;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Suma 25 horas de concentración'**
+  String get logroDescEnfoqueHoras25;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Suma 100 horas de concentración'**
+  String get logroDescEnfoqueHoras100;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Suma 500 horas de concentración'**
+  String get logroDescEnfoqueHoras500;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa una sesión de 60 minutos o más'**
+  String get logroDescEnfoqueSesion60;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa una sesión de 120 minutos'**
+  String get logroDescEnfoqueSesion120;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa 4 sesiones en un día'**
+  String get logroDescEnfoqueCuatro;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Haz 10 sesiones seguidas sin perder ninguna'**
+  String get logroDescEnfoqueSinRendirse;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Llega al tope de puntos de las sesiones en un día'**
+  String get logroDescEnfoqueTope;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Empieza una sesión antes de las 8:00'**
+  String get logroDescEnfoqueManana;
+
+  /// Logro de Norday Focus: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Empieza una sesión a las 22:00 o más tarde'**
+  String get logroDescEnfoqueNoche;
+
+  /// Etiqueta de un logro de Norday Habits
+  ///
+  /// In es, this message translates to:
+  /// **'Habits'**
+  String get logroOrigenHabits;
+
+  /// Etiqueta de un logro de Norday Focus
+  ///
+  /// In es, this message translates to:
+  /// **'Focus'**
+  String get logroOrigenFocus;
+
+  /// Etiqueta de un logro compartido por las dos apps
+  ///
+  /// In es, this message translates to:
+  /// **'Las dos'**
+  String get logroOrigenAmbas;
 }
 
 class _NordayCoreLocalizationsDelegate

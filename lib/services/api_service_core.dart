@@ -497,11 +497,14 @@ class ApiServiceCore {
     return parsear(() => jsonDecode(response.body)['saldo'] as int);
   }
 
+  /// El catálogo entero de logros, de todas las apps (`?todos=true`, T-087):
+  /// cada logro lleva su `origenApp`. Un backend anterior ignora el parámetro
+  /// y devuelve lo de siempre.
   static Future<List<dynamic>> getCatalogoLogros() async {
     final headers = {...await getHeaders(), ..._cabeceraApp};
     final response = await enviar(
       () => cliente.get(
-        Uri.parse('$baseUrl/gamificacion/logros/catalogo'),
+        Uri.parse('$baseUrl/gamificacion/logros/catalogo?todos=true'),
         headers: headers,
       ),
     );

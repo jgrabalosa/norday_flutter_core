@@ -7,11 +7,15 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    `Widget Function(BuildContext, bool mostrarOnboarding)`. El paquete no sabe
    cuál es la pantalla principal de cada app.
 2. **`CatalogosCore.registrarLogrosDeDominio`** — la app le pasa sus logros
-   (nombres y descripciones) al arrancar. Aquí sólo viven los que no saben
+   (nombres y descripciones) al arrancar. Aquí viven los logros que no saben
    de dominio: `BIENVENIDO`, `PRIMEROS_PASOS`, `LOGIN_GOOGLE`, los tres de
    identidad (`IDENTIDAD_PROFUNDIDAD`, `IDENTIDAD_NEOTOKYO_PLUS`,
    `IDENTIDAD_DULCE`), los dos de la mascota (`MASCOTA_CRIA`,
-   `MASCOTA_ADULTO`) e `INTERACCION_RESENA` (retirado el 24-ago-2026).
+   `MASCOTA_ADULTO`) e `INTERACCION_RESENA` (retirado el 24-ago-2026). Desde
+   T-088 también los de Habits y Focus (ver
+   `excepciones-motor-disparadores.md`): ya no hace falta registrarlos, aunque
+   sigue sirviendo para los que el core no tenga. Si el core ya traduce un
+   código, manda el core.
    **`CatalogosCore.registrarProductosDeDominio`** hace lo mismo con los
    productos propios de una app: `nombres`, `descripciones` y `usos`. `usos`
    es para un consumible que no se gasta desde Colección sino desde una

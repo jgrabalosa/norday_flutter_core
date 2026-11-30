@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Logros comunes: los textos de los logros de Habits y de Focus en el core, el catálogo entero con `?todos=true` y la etiqueta de origen (T-088)**: la pantalla de Logros enseña a cada logro una etiqueta pequeña («Habits», «Focus» o «Las dos»). `ENFOQUE_TOPE` dice «puntos». Ver `docs/funcionamiento/excepciones-motor-disparadores.md`.
+
 - **Nori con hipo y Nori mimoso (T-080)**: el agua con gas le da hipo (saltitos y burbujas) y la miel de flor lo pone mimoso (balanceo y corazones), durante 10 minutos, en la pantalla de Nori y en la mini Nori. Es un juego: no cambia el ánimo. Con «reducir movimiento», no se mueve.
 - **Nori reacciona a cada comida con sus partículas y su frase** (T-079b): en la pantalla de Nori nueva, al dar una comida suelta sus partículas y dice su frase unos segundos. Con «reducir movimiento», solo la frase. Las frases son provisionales.
 - **La hoja Comer con las 6 comidas** (T-079a): Comer enseña las comidas que tienes (con cuánto) y las que están a la venta, con el tope del día arriba. `COMIDA_BASICA` se llama ahora «Bayas del bosque». Ver `docs/funcionamiento/casa-nori.md`.
