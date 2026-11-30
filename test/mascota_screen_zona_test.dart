@@ -47,6 +47,10 @@ class _Backend {
   final List<Map<String, dynamic>> extraInventario = [];
   final List<Map<String, dynamic>> extraCatalogo = [];
 
+  /// Las comidas de hoy y el tope del día que manda `/mascota` (T-079a).
+  int comidasHoy = 0;
+  int? comidasMaxDia;
+
   /// Cada petición como `MÉTODO /ruta`, en orden.
   final List<String> peticiones = [];
 
@@ -65,6 +69,8 @@ class _Backend {
         'fase': 'CRIA',
         'faseReal': 'CRIA',
         'animo': 'feliz',
+        'comidasHoy': comidasHoy,
+        'comidasMaxDia': comidasMaxDia,
       });
     }
     if (ruta == '/gamificacion/productos/usuario/$_usuarioId') {
@@ -160,7 +166,7 @@ class _Backend {
       if (ruta.startsWith('/gamificacion/productos/desequipar/')) {
         return http.Response('', 200);
       }
-      if (ruta == '/gamificacion/productos/usar/$_usuarioId/1') {
+      if (ruta.startsWith('/gamificacion/productos/usar/$_usuarioId/')) {
         return _json({
           'codigoConsumido': 'COMIDA_BASICA',
           'subioNivel': false,
@@ -445,7 +451,7 @@ void main() {
     testWidgets('Comer: tocar la comida la da de comer', (tester) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
-      await tester.tap(enLaHoja('Comida'));
+      await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
       await tester.pump(const Duration(seconds: 1));
       expect(
         backend.peticiones,
@@ -453,13 +459,15 @@ void main() {
       );
     });
 
-    testWidgets('Comer: «Comprar más» prueba la comida y «Comprar y poner» '
+    testWidgets('Comer: una comida a la venta se prueba, y «Comprar y poner» '
         'compra sin equipar', (tester) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
-      await tester.tap(enLaHoja('Comprar más'));
+      await tester.tap(
+        find.byKey(const ValueKey('tarjeta_COMIDA_BASICA#comprar')),
+      );
       await tester.pump(const Duration(milliseconds: 400));
-      expect(enLaHoja('Comida · 5 puntos'), findsOneWidget);
+      expect(enLaHoja('Bayas del bosque · 5 puntos'), findsOneWidget);
       expect(
         backend.peticiones,
         isNot(contains('POST /gamificacion/productos/comprar/7/1')),
@@ -483,6 +491,159 @@ void main() {
         backend.peticiones,
         contains('POST /gamificacion/productos/equipar/7/20'),
       );
+    });
+
+    group('la hoja Comer con las seis comidas (T-079a)', () {
+      /// Una comida tuya, en el inventario.
+      Map<String, dynamic> comidaTuya(int id, String codigo, int cantidad) => {
+        'cantidad': cantidad,
+        'usuarioProductoId': id * 10,
+        'equipado': false,
+        'producto': {
+          'productoId': id,
+          'codigo': codigo,
+          'nombre': codigo,
+          'categoria': 'Consumible',
+        },
+      };
+
+      /// Una comida a la venta, en el catálogo.
+      Map<String, dynamic> comidaVenta(
+        int id,
+        String codigo,
+        int precio, {
+        List<Map<String, dynamic>>? ofertas,
+      }) => {
+        'productoId': id,
+        'codigo': codigo,
+        'nombre': codigo,
+        'descripcion': '',
+        'tipo': 'CONSUMIBLE',
+        'categoria': 'Consumible',
+        'precio': precio,
+        'ofertas': ?ofertas,
+      };
+
+      /// Las claves de las tarjetas de la hoja Comer, en el orden en que salen.
+      List<String> tarjetasEnOrden(WidgetTester tester) {
+        final hoja = find.byKey(const ValueKey('hoja_zona_comer'));
+        return [
+          for (final w in tester.widgetList(
+            find.descendant(
+              of: hoja,
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key as ValueKey<String>).value.startsWith('tarjeta_'),
+              ),
+            ),
+          ))
+            (w.key as ValueKey<String>).value,
+        ];
+      }
+
+      testWidgets('«Hoy: 1 de 3» en la cabecera', (tester) async {
+        backend.comidasHoy = 1;
+        backend.comidasMaxDia = 3;
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Comer');
+
+        expect(find.text('Hoy: 1 de 3'), findsOneWidget);
+      });
+
+      testWidgets('lo tuyo antes que lo de la venta, y cada grupo en el orden '
+          'de la hoja', (tester) async {
+        backend.extraInventario.addAll([comidaTuya(41, 'COMIDA_MIEL', 2)]);
+        backend.extraCatalogo.addAll([
+          comidaVenta(42, 'COMIDA_TURRON', 9),
+          comidaVenta(41, 'COMIDA_MIEL', 12),
+        ]);
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Comer');
+
+        expect(tarjetasEnOrden(tester), [
+          'tarjeta_COMIDA_BASICA',
+          'tarjeta_COMIDA_MIEL',
+          'tarjeta_COMIDA_BASICA#comprar',
+          'tarjeta_COMIDA_TURRON#comprar',
+          'tarjeta_COMIDA_MIEL#comprar',
+        ]);
+      });
+
+      testWidgets('«Tienes 2» en una comida que tienes dos', (tester) async {
+        backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Comer');
+
+        expect(enLaHoja('Tienes 2'), findsOneWidget);
+      });
+
+      testWidgets('«Hasta el…» en una comida a la venta con fecha de fin', (
+        tester,
+      ) async {
+        backend.extraCatalogo.add(
+          comidaVenta(
+            42,
+            'COMIDA_TURRON',
+            9,
+            ofertas: [
+              {'desde': '2020-01-01', 'hasta': '2099-12-31', 'precio': 9},
+            ],
+          ),
+        );
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Comer');
+
+        expect(find.textContaining('Hasta el'), findsWidgets);
+      });
+
+      testWidgets('tocar una tuya la da de comer con SU productoId', (
+        tester,
+      ) async {
+        backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Comer');
+        await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(
+          backend.peticiones,
+          contains('POST /gamificacion/productos/usar/7/41'),
+        );
+      });
+
+      testWidgets('con el tope lleno, no llama al backend y avisa', (
+        tester,
+      ) async {
+        backend.comidasHoy = 3;
+        backend.comidasMaxDia = 3;
+        backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Comer');
+        await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(backend.peticiones.where((p) => p.contains('/usar/')), isEmpty);
+        expect(
+          find.text(
+            lookupNordayCoreLocalizations(const Locale('es')).mascotaLleno(3),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('la pantalla de hoy sigue dando de comer COMIDA_BASICA', (
+        tester,
+      ) async {
+        await montar(tester, disenoZona: false);
+        await tester.tap(find.textContaining('Alimentar'));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(
+          backend.peticiones,
+          contains('POST /gamificacion/productos/usar/7/1'),
+        );
+      });
     });
 
     testWidgets('Vestir: tocar una de la tienda la prueba sin comprarla', (

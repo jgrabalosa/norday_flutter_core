@@ -1,0 +1,134 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import '../models/manifiesto_arte.dart';
+import '../services/arte_prendas_service.dart';
+import '../services/manifiesto_compartido.dart';
+import '../theme/app_theme.dart';
+import '../theme/comidas.dart';
+
+/// El dibujo de una comida (T-079a): su imagen del manifiesto si ya llegó, y si
+/// no, el icono de [iconoComida] en el color de texto de la identidad. Pide la
+/// imagen una sola vez, como `ObjetoCasa`. [manifiesto] e [imagen] son seams
+/// para los tests.
+class DibujoComida extends StatefulWidget {
+  /// Código de producto de la comida.
+  final String codigo;
+
+  /// Lado del dibujo, en puntos.
+  final double tamano;
+
+  final ValueListenable<ManifiestoArte>? manifiesto;
+  final Future<File?> Function(String ruta)? imagen;
+
+  const DibujoComida({
+    super.key,
+    required this.codigo,
+    this.tamano = 32,
+    this.manifiesto,
+    this.imagen,
+  });
+
+  @override
+  State<DibujoComida> createState() => _DibujoComidaState();
+}
+
+class _DibujoComidaState extends State<DibujoComida> {
+  late ValueListenable<ManifiestoArte> _manifiesto;
+
+  /// La ruta que se pinta ahora y su fichero, si ya llegó.
+  String? _ruta;
+  File? _fichero;
+
+  /// Las rutas ya pedidas (llegaran o no): no se vuelven a pedir.
+  final Set<String> _pedidas = {};
+
+  /// Los ficheros que ya llegaron, por ruta.
+  final Map<String, File> _llegados = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _manifiesto = widget.manifiesto ?? manifiestoArteNotifier;
+    _manifiesto.addListener(_alCambiar);
+    if (widget.manifiesto == null) unawaited(asegurarManifiesto());
+    _actualizar();
+  }
+
+  @override
+  void didUpdateWidget(covariant DibujoComida anterior) {
+    super.didUpdateWidget(anterior);
+    final manifiesto = widget.manifiesto ?? manifiestoArteNotifier;
+    if (!identical(manifiesto, _manifiesto)) {
+      _manifiesto.removeListener(_alCambiar);
+      _manifiesto = manifiesto..addListener(_alCambiar);
+    }
+    if (anterior.codigo != widget.codigo) {
+      _ruta = null;
+      _fichero = null;
+      _pedidas.clear();
+      _llegados.clear();
+    }
+    _actualizar();
+  }
+
+  @override
+  void dispose() {
+    _manifiesto.removeListener(_alCambiar);
+    super.dispose();
+  }
+
+  void _alCambiar() {
+    if (!mounted) return;
+    setState(_actualizar);
+  }
+
+  void _actualizar() {
+    final ruta = _manifiesto.value.comidas[widget.codigo]?.imagen;
+    if (ruta == null) {
+      _ruta = null;
+      _fichero = null;
+      return;
+    }
+    if (ruta == _ruta) return;
+    _ruta = ruta;
+    _fichero = _llegados[ruta];
+    if (_fichero == null && _pedidas.add(ruta)) _pedir(ruta);
+  }
+
+  void _pedir(String ruta) {
+    final imagen = widget.imagen ?? ArtePrendasService().imagen;
+    unawaited(() async {
+      File? fichero;
+      try {
+        fichero = await imagen(ruta);
+      } catch (_) {
+        fichero = null;
+      }
+      if (fichero == null) return;
+      _llegados[ruta] = fichero;
+      if (!mounted || _ruta != ruta) return;
+      setState(() => _fichero = fichero);
+    }());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fichero = _fichero;
+    final tamano = widget.tamano;
+    return SizedBox(
+      width: tamano,
+      height: tamano,
+      child: fichero != null
+          ? Image.file(fichero, fit: BoxFit.contain, gaplessPlayback: true)
+          : Icon(
+              iconoComida(widget.codigo),
+              size: tamano,
+              color: tokens(context).text,
+            ),
+    );
+  }
+}

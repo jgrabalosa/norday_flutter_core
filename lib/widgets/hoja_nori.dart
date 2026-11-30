@@ -39,6 +39,9 @@ class TarjetaHoja {
   /// El precio, con [EstadoTarjeta.enTienda].
   final int? precio;
 
+  /// Un texto pequeño bajo el precio, por ejemplo «Hasta el…» (T-079a).
+  final String? detalle;
+
   /// Cuántas tiene (comida): con más de una, «Tienes {n}».
   final int cantidad;
 
@@ -57,6 +60,7 @@ class TarjetaHoja {
     this.estado = EstadoTarjeta.tuya,
     this.precio,
     this.cantidad = 0,
+    this.detalle,
     this.nueva = false,
     this.ocupada = false,
     this.alTocar,
@@ -562,6 +566,7 @@ class _TarjetaVista extends StatelessWidget {
     final etiqueta = [
       tarjeta.nombre,
       estado,
+      if (tarjeta.detalle != null) tarjeta.detalle!,
       if (tarjeta.nueva) l.hojaNuevo,
     ].join(', ');
     return Semantics(
@@ -598,6 +603,13 @@ class _TarjetaVista extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (tarjeta.detalle != null)
+                      Text(
+                        tarjeta.detalle!,
+                        style: estilo.labelSmall?.copyWith(color: t.textMuted),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                   ],
                 ),
               ),

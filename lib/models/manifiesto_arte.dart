@@ -23,6 +23,10 @@ class ManifiestoArte {
   /// manifiesto no trae el apartado `objetos`.
   final Map<String, ObjetoArte> objetos;
 
+  /// Las comidas de Nori (T-079a), por código de producto. Vacío si el
+  /// manifiesto no trae el apartado `comidas`.
+  final Map<String, ComidaArte> comidas;
+
   const ManifiestoArte({
     required this.version,
     this.nieveDesde,
@@ -30,6 +34,7 @@ class ManifiestoArte {
     this.login = const [],
     this.prendas = const {},
     this.objetos = const {},
+    this.comidas = const {},
   });
 
   /// Sin prendas ni nieve: lo que hay cuando nunca se bajó nada.
@@ -74,6 +79,15 @@ class ManifiestoArte {
         );
       }
     }
+    final comidas = <String, ComidaArte>{};
+    final crudasComidas = json['comidas'];
+    if (crudasComidas is Map) {
+      crudasComidas.forEach((codigo, valor) {
+        if (codigo is! String || valor is! Map) return;
+        final comida = ComidaArte.fromJson(Map<String, dynamic>.from(valor));
+        if (comida != null) comidas[codigo] = comida;
+      });
+    }
     final objetos = <String, ObjetoArte>{};
     final crudosObjetos = json['objetos'];
     if (crudosObjetos is Map) {
@@ -90,6 +104,7 @@ class ManifiestoArte {
       login: List.unmodifiable(periodos),
       prendas: Map.unmodifiable(prendas),
       objetos: Map.unmodifiable(objetos),
+      comidas: Map.unmodifiable(comidas),
     );
   }
 
@@ -241,4 +256,20 @@ class PrendaArte {
 
   static List<String> _lista(Object? valor) =>
       valor is List ? List.unmodifiable(valor.whereType<String>()) : const [];
+}
+
+/// La imagen de una comida de Nori (T-079a): una sola, como un objeto. Sin
+/// imagen, no entra en el manifiesto: la hoja pinta su icono.
+class ComidaArte {
+  /// Ruta relativa a `<servidor>/arte/`.
+  final String imagen;
+
+  const ComidaArte({required this.imagen});
+
+  /// `null` si no trae una imagen con texto.
+  static ComidaArte? fromJson(Map<String, dynamic> json) {
+    final imagen = json['imagen'];
+    if (imagen is! String || imagen.isEmpty) return null;
+    return ComidaArte(imagen: imagen);
+  }
 }

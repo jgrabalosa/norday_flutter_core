@@ -245,3 +245,21 @@ de las prendas, un objeto tiene **una sola imagen**, sin fases ni estados:
   propósito, hasta que llegue el arte.
 - Tests: `test/manifiesto_objetos_test.dart` (el apartado) y
   `test/objeto_casa_test.dart` (el widget, el dibujo de reserva y los nombres).
+
+## Las comidas (`comidas`, T-079a)
+
+Opcional. Por código de producto, la imagen de una comida de Nori. Como un
+objeto, una sola imagen:
+
+```json
+"comidas": {
+  "COMIDA_MIEL": { "imagen": "comidas/miel.1a2b3c4d.webp" }
+}
+```
+
+- `imagen`: ruta relativa a `<servidor>/arte/`, con la huella en el nombre.
+- Sin `imagen`, la entrada se ignora; un apartado que no es un mapa tampoco
+  lanza. Un manifiesto sin `comidas` queda con el mapa vacío.
+- `DibujoComida` (`lib/widgets/dibujo_comida.dart`) pinta la imagen si llega, y
+  si no el icono de la comida (`iconoComida` en `lib/theme/comidas.dart`). Pide la
+  imagen una sola vez. Lo usan la hoja Comer, la tienda y Colección.
