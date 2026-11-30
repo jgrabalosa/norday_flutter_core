@@ -10,6 +10,7 @@ está en `git log`.
 - **Nori con hipo y Nori mimoso (T-080)**: el agua con gas le da hipo (saltitos y burbujas) y la miel de flor lo pone mimoso (balanceo y corazones), durante 10 minutos, en la pantalla de Nori y en la mini Nori. Es un juego: no cambia el ánimo. Con «reducir movimiento», no se mueve.
 - **Nori reacciona a cada comida con sus partículas y su frase** (T-079b): en la pantalla de Nori nueva, al dar una comida suelta sus partículas y dice su frase unos segundos. Con «reducir movimiento», solo la frase. Las frases son provisionales.
 - **La hoja Comer con las 6 comidas** (T-079a): Comer enseña las comidas que tienes (con cuánto) y las que están a la venta, con el tope del día arriba. `COMIDA_BASICA` se llama ahora «Bayas del bosque». Ver `docs/funcionamiento/casa-nori.md`.
+- Las cortinas del cuarto de Dulce ya no tapan la ventana: quedan recogidas a los lados, y se ven el cielo y el ramo.
 - **Apariencia: la pantalla para cambiar de identidad** (T-070a): enseña tus identidades con su vista previa, marca la equipada y, tocada otra, la equipa. Si te falta alguna, enlaza a la tienda en la pestaña Identidades. `TiendaScreen.pestanaInicial` abre el escaparate en una pestaña. Colección no cambia (se retirará tras la salida). Ver `docs/funcionamiento/identidades-y-equipamiento.md`.
 - **Probar desde la tienda lleva a Nori** (T-069a2, parte 2): en el escaparate,
   «Probar» de una prenda, un fondo o un objeto que no es tuyo vuelve a la
