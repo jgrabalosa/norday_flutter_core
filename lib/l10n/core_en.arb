@@ -1,6 +1,8 @@
 {
   "@@locale": "en",
   "hojaNada": "None",
+  "hojaComida": "Food",
+  "hojaComprarMas": "Buy more",
   "hojaEnUso": "In use",
   "hojaLoTienes": "You have it",
   "hojaNuevo": "New",

@@ -3,16 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../l10n/mensajes_error.dart';
+import '../l10n/catalogos_core.dart';
 import '../l10n/mensajes_mascota.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/manifiesto_arte.dart';
+import '../models/precio_tienda.dart';
 import '../services/api_error.dart';
 import '../services/api_service_core.dart';
+import '../services/celebracion_service.dart';
 import '../services/manifiesto_compartido.dart';
 import '../theme/app_theme.dart';
 import '../theme/casa_nori.dart';
+import '../theme/equipamiento.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
+import '../theme/prendas.dart';
 import '../theme/mascota_assets.dart';
 import '../theme/mascota_refresh.dart';
 import '../theme/progreso_dia.dart';
@@ -20,7 +25,9 @@ import '../widgets/anillo_identidad.dart';
 import '../widgets/animacion_puntos.dart';
 import '../widgets/burbuja_contexto.dart';
 import '../widgets/celebracion_nivel.dart';
+import '../widgets/decorar_casa.dart';
 import '../widgets/escena_nori.dart';
+import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/halo_identidad.dart';
 import '../widgets/mascota_animada_viva.dart';
@@ -108,6 +115,35 @@ class _Medidas {
       (tarjeta - otra.tarjeta).abs() <= 1;
 }
 
+/// Qué hoja del modo zona está abierta. Nunca hay dos.
+enum _Hoja { ninguna, comer, vestir, decorar }
+
+/// Lo que se prueba en una hoja: una prenda, un fondo o la comida. Probar no
+/// compra: la franja de abajo es la que compra.
+enum _TipoPrueba { prenda, fondo, comida }
+
+@immutable
+class _Prueba {
+  final _TipoPrueba tipo;
+  final String codigo;
+
+  /// El sitio de una prenda (Cabeza o Cuerpo). Vacío en la comida; en un
+  /// fondo, `Fondo`.
+  final String sitio;
+  final int productoId;
+  final int precio;
+  final String nombre;
+
+  const _Prueba({
+    required this.tipo,
+    required this.codigo,
+    required this.sitio,
+    required this.productoId,
+    required this.precio,
+    required this.nombre,
+  });
+}
+
 class _MascotaScreenState extends State<MascotaScreen> {
   bool _loading = true;
   String _nombre = '';
@@ -183,6 +219,26 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// leer: entonces no se pinta el número.
   int? _saldo;
 
+  /// Hojas del modo zona (T-065a2): cuál está abierta, la pestaña de Vestir y
+  /// la de Decorar (el sitio), y lo que se prueba ahora mismo.
+  _Hoja _hojaAbierta = _Hoja.ninguna;
+  String _pestanaVestir = 'Cabeza';
+  String _pestanaDecorar = sitioFondo;
+  _Prueba? _prueba;
+
+  /// La tienda entera (`/gamificacion/productos/catalogo`). Vacía si no llega:
+  /// entonces las hojas salen sin lo que se vende.
+  List<dynamic> _catalogo = const [];
+
+  /// Mientras la compra de la prueba está en curso, la franja va ocupada.
+  bool _comprando = false;
+
+  /// Lo puesto, más la prenda que se prueba (la escena la pinta a ella). Se
+  /// rehace cada vez que cambia lo puesto o lo que se prueba.
+  final ValueNotifier<Map<String, String>> _prendasConPrueba = ValueNotifier(
+    const {},
+  );
+
   /// El inventario entero, tal cual llega: de él salen la comida y el
   /// vestidor (las prendas son tuyas aunque ya no se vendan, así que nunca se
   /// buscan en el catálogo).
@@ -191,6 +247,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
   @override
   void initState() {
     super.initState();
+    prendasEquipadasNotifier.addListener(_alPrendasCambian);
+    casaEquipadaNotifier.addListener(_alPrendasCambian);
+    _prendasConPrueba.value = _mapaConPrueba();
     _cargarDatos();
   }
 
@@ -203,8 +262,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   @override
   void dispose() {
+    prendasEquipadasNotifier.removeListener(_alPrendasCambian);
+    casaEquipadaNotifier.removeListener(_alPrendasCambian);
     _reaccion.dispose();
     _medidas.dispose();
+    _prendasConPrueba.dispose();
     super.dispose();
   }
 
@@ -218,7 +280,21 @@ class _MascotaScreenState extends State<MascotaScreen> {
       _cargarMascota(),
       _cargarInventario(),
       if (widget.disenoZona) _cargarSaldo(),
+      if (widget.disenoZona) _cargarCatalogo(),
     ]);
+  }
+
+  /// La tienda, para las hojas del modo zona. Si falla, las hojas salen sin
+  /// lo que se vende; lo del inventario se sigue viendo igual.
+  Future<void> _cargarCatalogo() async {
+    try {
+      final catalogo = await ApiServiceCore.getCatalogoProductos();
+      if (!mounted) return;
+      setState(() => _catalogo = catalogo);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _catalogo = const []);
+    }
   }
 
   /// El saldo para la barra del modo zona. Si falla, no se pinta el número y
@@ -853,12 +929,26 @@ class _MascotaScreenState extends State<MascotaScreen> {
               _medirZona();
               final aparcada = _aparcado == progreso;
               final cabe = alto - m.barra - m.panel >= m.tarjeta + _holguraNori;
+              // Con una hoja abierta, la tarjeta y el panel no se pintan y la
+              // escena sube hasta donde empieza la hoja.
+              final hoja = _hojaAbierta != _Hoja.ninguna;
+              final decorando = _hojaAbierta == _Hoja.decorar;
+              final codigoFondoProbando = _prueba?.tipo == _TipoPrueba.fondo
+                  ? _prueba!.codigo
+                  : null;
               return Stack(
                 fit: StackFit.expand,
                 children: [
                   EscenaNori(
                     zona: zonaCasa,
-                    huecoInferior: m.panel,
+                    huecoInferior: hoja ? HojaNori.alturaMaxima(alto) : m.panel,
+                    marcarSitios: decorando,
+                    sitioElegido: decorando ? _pestanaDecorar : null,
+                    alTocarSitio: decorando ? _tocarSitioDecorar : null,
+                    sitioProbando: codigoFondoProbando == null
+                        ? null
+                        : sitioFondo,
+                    fondoProbando: codigoFondoProbando,
                     nori: LayoutBuilder(
                       builder: (context, caja) => MascotaAnimadaViva(
                         // La ilustración manda la clave, como en la pantalla de
@@ -872,6 +962,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                         permiteToque: true,
                         reaccion: _reaccion,
                         vestida: true,
+                        prendas: _prendasConPrueba,
                       ),
                     ),
                   ),
@@ -897,22 +988,30 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     child: Offstage(
                       // Offstage mide igual aunque no se vea: así la tarjeta
                       // sabe su alto cuando vuelve a caber.
-                      offstage: !cabe || aparcada,
+                      offstage: hoja || !cabe || aparcada,
                       child: _tarjetaZona(context, l, progreso),
                     ),
                   ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: SafeArea(
-                      top: false,
-                      child: KeyedSubtree(
-                        key: _clavePanel,
-                        child: _panelZona(context, l, pct),
+                  if (hoja)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: _hojaZona(context, l),
+                    )
+                  else
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: SafeArea(
+                        top: false,
+                        child: KeyedSubtree(
+                          key: _clavePanel,
+                          child: _panelZona(context, l, pct),
+                        ),
                       ),
                     ),
-                  ),
                 ],
               );
             },
@@ -1200,11 +1299,21 @@ class _MascotaScreenState extends State<MascotaScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              _botonZona(l.casaComer, clave: widget.anclaAlimentar),
+              _botonZona(
+                l.casaComer,
+                clave: widget.anclaAlimentar,
+                alPulsar: () => _abrirHoja(_Hoja.comer),
+              ),
               const SizedBox(width: 6),
-              _botonZona(l.casaVestir),
+              _botonZona(
+                l.casaVestir,
+                alPulsar: () => _abrirHoja(_Hoja.vestir),
+              ),
               const SizedBox(width: 6),
-              _botonZona(l.casaDecorar),
+              _botonZona(
+                l.casaDecorar,
+                alPulsar: () => _abrirHoja(_Hoja.decorar),
+              ),
               const SizedBox(width: 6),
               _botonZona(l.tiendaTitulo, alPulsar: _abrirTiendaZona),
             ],
@@ -1241,6 +1350,481 @@ class _MascotaScreenState extends State<MascotaScreen> {
         builder: (_) => TiendaScreen(usuarioId: widget.usuarioId),
       ),
     ).then((_) => _cargarDatos());
+  }
+
+  // ---- Hojas del modo zona (T-065a2) ---------------------------------------
+
+  void _abrirHoja(_Hoja h) {
+    setState(() {
+      _hojaAbierta = h;
+      _prueba = null;
+    });
+    _alPrendasCambian();
+  }
+
+  /// Solo cierra si la hoja que se cierra es la que está abierta. Al abrir
+  /// otra, la anterior avisa de que se cierra, y eso no debe tirar la nueva.
+  void _cerrarHoja(_Hoja h) {
+    if (!mounted || _hojaAbierta != h) return;
+    setState(() {
+      _hojaAbierta = _Hoja.ninguna;
+      _prueba = null;
+    });
+    _alPrendasCambian();
+  }
+
+  /// Lo que lleva Nori: lo puesto, con la prenda que se prueba encima.
+  Map<String, String> _mapaConPrueba() {
+    final mapa = {...prendasEquipadasNotifier.value};
+    final p = _prueba;
+    if (p != null && p.tipo == _TipoPrueba.prenda) mapa[p.sitio] = p.codigo;
+    return mapa;
+  }
+
+  /// Cambió lo puesto, o lo que se prueba: se rehace lo que pinta Nori y se
+  /// repinta la pantalla (las tarjetas dicen si está puesta o no).
+  void _alPrendasCambian() {
+    _prendasConPrueba.value = _mapaConPrueba();
+    if (mounted) setState(() {});
+  }
+
+  void _probar(_Prueba p) {
+    setState(() => _prueba = p);
+    _alPrendasCambian();
+  }
+
+  void _dejarPrueba() {
+    if (_prueba == null) return;
+    setState(() => _prueba = null);
+    _alPrendasCambian();
+  }
+
+  void _tocarSitioDecorar(String sitio) {
+    setState(() => _pestanaDecorar = sitio);
+  }
+
+  void _avisarZona(String texto) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+  }
+
+  void _mostrarErrorZona(Object e) {
+    if (!mounted) return;
+    MensajesError.enSnackBar(
+      context,
+      e,
+      generico: NordayCoreLocalizations.of(context)!.tiendaError,
+    );
+  }
+
+  /// Compra lo que se prueba y, si es una prenda o un fondo, lo pone. Como la
+  /// tienda: un 409 avisa de que ya no se puede y deja la prueba; un 400 (el
+  /// saldo cambió) y lo demás, el error de siempre. Luego recarga y celebra los
+  /// logros de la compra y del equipar.
+  Future<void> _comprarPrueba() async {
+    final p = _prueba;
+    if (p == null || _comprando) return;
+    final l = NordayCoreLocalizations.of(context)!;
+    setState(() => _comprando = true);
+    final logros = <String>[];
+    try {
+      logros.addAll(
+        await ApiServiceCore.comprarProducto(widget.usuarioId, p.productoId),
+      );
+      if (p.tipo == _TipoPrueba.prenda) {
+        logros.addAll(
+          await Equipamiento.equiparPrenda(
+            widget.usuarioId,
+            p.productoId,
+            p.codigo,
+            p.sitio,
+          ),
+        );
+      } else if (p.tipo == _TipoPrueba.fondo) {
+        logros.addAll(
+          await Equipamiento.equiparCasa(
+            widget.usuarioId,
+            p.productoId,
+            p.codigo,
+            sitioFondo,
+          ),
+        );
+      }
+      _dejarPrueba();
+    } on ApiException catch (e) {
+      if (e.codigoEstado == 409) {
+        _dejarPrueba();
+        _avisarZona(l.tiendaCompraRechazada);
+      } else {
+        _mostrarErrorZona(e);
+      }
+    } catch (e) {
+      _mostrarErrorZona(e);
+    } finally {
+      if (mounted) setState(() => _comprando = false);
+    }
+    await _cargarDatos();
+    if (mounted) await CelebracionService.mostrar(logros);
+  }
+
+  /// Pone una prenda tuya. Lo que se probaba se quita: no se puede ver dos a la
+  /// vez en el mismo sitio.
+  Future<void> _equiparPrendaZona(
+    int productoId,
+    String codigo,
+    String sitio,
+  ) async {
+    _dejarPrueba();
+    try {
+      final logros = await Equipamiento.equiparPrenda(
+        widget.usuarioId,
+        productoId,
+        codigo,
+        sitio,
+      );
+      if (mounted) await CelebracionService.mostrar(logros);
+    } catch (e) {
+      _mostrarErrorZona(e);
+    }
+  }
+
+  /// «Nada» en un sitio: quita lo que hay puesto en él.
+  Future<void> _quitarPrendaZona(String sitio) async {
+    final id = _productoIdDe(prendasEquipadasNotifier.value[sitio]);
+    if (id == null) return;
+    _dejarPrueba();
+    try {
+      await Equipamiento.desequiparPrenda(widget.usuarioId, id, sitio);
+    } catch (e) {
+      _mostrarErrorZona(e);
+    }
+  }
+
+  /// Pone un fondo tuyo.
+  Future<void> _equiparFondoZona(int productoId, String codigo) async {
+    _dejarPrueba();
+    try {
+      final logros = await Equipamiento.equiparCasa(
+        widget.usuarioId,
+        productoId,
+        codigo,
+        sitioFondo,
+      );
+      if (mounted) await CelebracionService.mostrar(logros);
+    } catch (e) {
+      _mostrarErrorZona(e);
+    }
+  }
+
+  /// «Noche»: quita el fondo puesto.
+  Future<void> _quitarFondoZona() async {
+    final id = _productoIdDe(casaEquipadaNotifier.value[sitioFondo]);
+    if (id == null) return;
+    _dejarPrueba();
+    try {
+      await Equipamiento.desequiparCasa(widget.usuarioId, id, sitioFondo);
+    } catch (e) {
+      _mostrarErrorZona(e);
+    }
+  }
+
+  /// El id de producto que el inventario tiene para ese código, o null.
+  int? _productoIdDe(String? codigo) {
+    if (codigo == null) return null;
+    for (final up in _inventario) {
+      final producto = up is Map ? up['producto'] : null;
+      if (producto is Map &&
+          producto['codigo'] == codigo &&
+          producto['productoId'] is int) {
+        return producto['productoId'] as int;
+      }
+    }
+    return null;
+  }
+
+  /// Los códigos que el usuario ya tiene, de cualquier categoría.
+  Set<String> get _codigosTenidos {
+    final codigos = <String>{};
+    for (final up in _inventario) {
+      final producto = up is Map ? up['producto'] : null;
+      final codigo = producto is Map ? producto['codigo'] : null;
+      if (codigo is String) codigos.add(codigo);
+    }
+    return codigos;
+  }
+
+  /// El producto de la tienda con ese código, o null.
+  Map? _enCatalogo(String codigo) {
+    for (final p in _catalogo) {
+      if (p is Map && p['codigo'] == codigo) return p;
+    }
+    return null;
+  }
+
+  String _nombreDe(Map producto) {
+    final nombre = producto['nombre'];
+    return nombre is String ? nombre : '';
+  }
+
+  /// Dibujos provisionales (iconos) hasta el arte de marketing.
+  Widget _iconoZona(BuildContext context, IconData icono) =>
+      Icon(icono, size: 32, color: tokens(context).text);
+
+  IconData _iconoFondo(String? codigo) => switch (codigo) {
+    null => LucideIcons.moon,
+    codigoFondoAtardecer => LucideIcons.sunset,
+    codigoFondoLluvia => LucideIcons.cloudRain,
+    _ => LucideIcons.image,
+  };
+
+  /// La hoja abierta, con la franja de prueba si se prueba algo.
+  Widget _hojaZona(BuildContext context, NordayCoreLocalizations l) {
+    final prueba = _prueba;
+    final franja = prueba == null
+        ? null
+        : FranjaPrueba(
+            nombre: prueba.nombre,
+            precio: prueba.precio,
+            saldo: _saldo ?? 0,
+            alDejar: _dejarPrueba,
+            alComprar: _comprarPrueba,
+            comprando: _comprando,
+          );
+    return switch (_hojaAbierta) {
+      _Hoja.comer => _hojaComer(context, l, franja),
+      _Hoja.vestir => _hojaVestir(context, l, franja),
+      _Hoja.decorar => _hojaDecorar(context, l, franja),
+      _Hoja.ninguna => const SizedBox.shrink(),
+    };
+  }
+
+  Widget _hojaComer(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    FranjaPrueba? franja,
+  ) {
+    final nombreComida = CatalogosCore.producto(context, _codigoComida, '');
+    final tarjetas = <TarjetaHoja>[
+      if (_comidaCantidad > 0)
+        TarjetaHoja(
+          codigo: _codigoComida,
+          nombre: nombreComida,
+          dibujo: _iconoZona(context, LucideIcons.apple),
+          estado: EstadoTarjeta.tuya,
+          cantidad: _comidaCantidad,
+          ocupada: _alimentando,
+          alTocar: _alimentar,
+        ),
+    ];
+    final comida = _enCatalogo(_codigoComida);
+    final id = comida?['productoId'];
+    final precio = comida == null
+        ? null
+        : precioEnTienda(comida, DateTime.now());
+    if (comida != null && id is int && precio != null) {
+      tarjetas.add(
+        TarjetaHoja(
+          codigo: '$_codigoComida#comprar',
+          nombre: l.hojaComprarMas,
+          dibujo: _iconoZona(context, LucideIcons.plus),
+          estado: EstadoTarjeta.enTienda,
+          precio: precio.precio,
+          alTocar: () => _probar(
+            _Prueba(
+              tipo: _TipoPrueba.comida,
+              codigo: _codigoComida,
+              sitio: '',
+              productoId: id,
+              precio: precio.precio,
+              nombre: nombreComida,
+            ),
+          ),
+        ),
+      );
+    }
+    return HojaNori(
+      key: const ValueKey('hoja_zona_comer'),
+      titulo: l.casaComer,
+      alCerrar: () => _cerrarHoja(_Hoja.comer),
+      pestanas: [
+        PestanaHoja(id: 'comida', nombre: l.hojaComida, tarjetas: tarjetas),
+      ],
+      prueba: franja,
+    );
+  }
+
+  Widget _hojaVestir(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    FranjaPrueba? franja,
+  ) {
+    return HojaNori(
+      key: const ValueKey('hoja_zona_vestir'),
+      titulo: l.casaVestir,
+      alCerrar: () => _cerrarHoja(_Hoja.vestir),
+      cabecera: _selectorFases(context),
+      pestanas: [
+        for (final sitio in sitiosPrenda)
+          PestanaHoja(
+            id: sitio,
+            nombre: sitio == 'Cabeza'
+                ? l.mascotaSitioCabeza
+                : l.mascotaSitioCuerpo,
+            tarjetas: _tarjetasPrendas(context, l, sitio),
+          ),
+      ],
+      pestanaInicial: _pestanaVestir,
+      alCambiarPestana: (id) {
+        _pestanaVestir = id;
+      },
+      prueba: franja,
+    );
+  }
+
+  /// Las tarjetas de un sitio de Vestir: «Nada», lo tuyo y lo de la tienda.
+  List<TarjetaHoja> _tarjetasPrendas(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    String sitio,
+  ) {
+    final puesta = prendasEquipadasNotifier.value[sitio];
+    final icono = sitio == 'Cabeza' ? LucideIcons.crown : LucideIcons.shirt;
+    final tarjetas = <TarjetaHoja>[
+      TarjetaHoja(
+        codigo: '',
+        nombre: l.hojaNada,
+        dibujo: _iconoZona(context, LucideIcons.circleOff),
+        estado: EstadoTarjeta.nada,
+        alTocar: puesta == null ? null : () => _quitarPrendaZona(sitio),
+      ),
+    ];
+    for (final up in _inventario) {
+      final producto = up is Map ? up['producto'] : null;
+      if (producto is! Map || producto['categoria'] != sitio) continue;
+      final id = producto['productoId'];
+      final codigo = producto['codigo'];
+      if (id is! int || codigo is! String) continue;
+      final esta = codigo == puesta;
+      tarjetas.add(
+        TarjetaHoja(
+          codigo: codigo,
+          nombre: CatalogosCore.producto(context, codigo, _nombreDe(producto)),
+          dibujo: _iconoZona(context, icono),
+          estado: esta ? EstadoTarjeta.puesta : EstadoTarjeta.tuya,
+          alTocar: esta ? null : () => _equiparPrendaZona(id, codigo, sitio),
+        ),
+      );
+    }
+    final tenidos = _codigosTenidos;
+    final ahora = DateTime.now();
+    for (final p in _catalogo) {
+      if (p is! Map || p['categoria'] != sitio) continue;
+      final id = p['productoId'];
+      final codigo = p['codigo'];
+      if (id is! int || codigo is! String || tenidos.contains(codigo)) continue;
+      final precio = precioEnTienda(p, ahora);
+      if (precio == null) continue;
+      final nombre = CatalogosCore.producto(context, codigo, _nombreDe(p));
+      final probando =
+          _prueba?.tipo == _TipoPrueba.prenda && _prueba?.codigo == codigo;
+      tarjetas.add(
+        TarjetaHoja(
+          codigo: codigo,
+          nombre: nombre,
+          dibujo: _iconoZona(context, icono),
+          estado: probando ? EstadoTarjeta.probando : EstadoTarjeta.enTienda,
+          precio: probando ? null : precio.precio,
+          alTocar: probando
+              ? null
+              : () => _probar(
+                  _Prueba(
+                    tipo: _TipoPrueba.prenda,
+                    codigo: codigo,
+                    sitio: sitio,
+                    productoId: id,
+                    precio: precio.precio,
+                    nombre: nombre,
+                  ),
+                ),
+        ),
+      );
+    }
+    return tarjetas;
+  }
+
+  /// Decorar: una pestaña por sitio de la casa. Fondo es la de verdad
+  /// (`pestanaFondo`); los otros cuatro, de momento, solo «Nada» y «Pronto».
+  Widget _hojaDecorar(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    FranjaPrueba? franja,
+  ) {
+    final prueba = _prueba;
+    final fondoProbando = prueba?.tipo == _TipoPrueba.fondo
+        ? prueba!.codigo
+        : null;
+    final fondo = pestanaFondo(
+      inventario: _inventario,
+      catalogo: _catalogo,
+      puesto: casaEquipadaNotifier.value[sitioFondo],
+      probando: fondoProbando,
+      ahora: DateTime.now(),
+      nombrePestana: l.casaSitioFondo,
+      nombreNoche: l.casaFondoNoche,
+      nombre: (codigo, nombreBackend) =>
+          CatalogosCore.producto(context, codigo, nombreBackend),
+      dibujo: (codigo) => _iconoZona(context, _iconoFondo(codigo)),
+      alQuitar: _quitarFondoZona,
+      alPoner: (productoId, codigo) => _equiparFondoZona(productoId, codigo),
+      alProbar: (productoId, codigo, precio) => _probar(
+        _Prueba(
+          tipo: _TipoPrueba.fondo,
+          codigo: codigo,
+          sitio: sitioFondo,
+          productoId: productoId,
+          precio: precio,
+          nombre: CatalogosCore.producto(context, codigo, ''),
+        ),
+      ),
+    );
+    final pestanas = [
+      for (final sitio in zonaCasa.sitios)
+        if (sitio.id == sitioFondo)
+          fondo
+        else
+          PestanaHoja(
+            id: sitio.id,
+            nombre: nombreSitioCasa(l, sitio.id),
+            tarjetas: [
+              TarjetaHoja(
+                codigo: '',
+                nombre: l.hojaNada,
+                dibujo: _iconoZona(context, LucideIcons.circleOff),
+                estado: EstadoTarjeta.nada,
+              ),
+            ],
+          ),
+    ];
+    return HojaNori(
+      key: const ValueKey('hoja_zona_decorar'),
+      titulo: l.casaDecorar,
+      alCerrar: () => _cerrarHoja(_Hoja.decorar),
+      pestanas: pestanas,
+      pestanaInicial: _pestanaDecorar,
+      alCambiarPestana: _tocarSitioDecorar,
+      pie: _pestanaDecorar == sitioFondo
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                l.casaPronto,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: tokens(context).textMuted,
+                ),
+              ),
+            ),
+      prueba: franja,
+    );
   }
 
   Widget _skeletonMascota(BuildContext context) {

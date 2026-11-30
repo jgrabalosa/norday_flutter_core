@@ -16,7 +16,9 @@ import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/widgets/escena_nori.dart';
+import 'package:norday_flutter_core/widgets/hoja_nori.dart';
 import 'package:norday_flutter_core/widgets/mascota_animada_viva.dart';
+import 'package:norday_flutter_core/widgets/mundo_casa.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,8 +36,15 @@ class _Backend {
   /// Si es true, el saldo responde con un error.
   bool saldoCaido = false;
 
+  /// Si no es null, comprar responde con este código.
+  int? estadoAlComprar;
+
+  /// Cada petición como `MÉTODO /ruta`, en orden.
+  final List<String> peticiones = [];
+
   Future<http.Response> responder(http.Request r) async {
     final ruta = r.url.toString().replaceFirst(ApiServiceCore.baseUrl, '');
+    peticiones.add('${r.method} $ruta');
     if (ruta == '/gamificacion/saldo/$_usuarioId' && saldoCaido) {
       return http.Response('', 500);
     }
@@ -61,10 +70,86 @@ class _Backend {
             'categoria': 'Consumible',
           },
         },
+        {
+          'cantidad': 1,
+          'usuarioProductoId': 200,
+          'equipado': false,
+          'producto': {
+            'productoId': 20,
+            'codigo': 'PRENDA_GORRO_NOEL',
+            'nombre': 'Gorro de Papá Noel',
+            'categoria': 'Cabeza',
+          },
+        },
+        {
+          'cantidad': 1,
+          'usuarioProductoId': 210,
+          'equipado': false,
+          'producto': {
+            'productoId': 21,
+            'codigo': 'FONDO_ATARDECER',
+            'nombre': 'Atardecer',
+            'categoria': 'Fondo',
+          },
+        },
       ]);
     }
     if (ruta == '/gamificacion/saldo/$_usuarioId') {
       return _json({'saldo': saldo});
+    }
+    if (ruta == '/gamificacion/productos/catalogo') {
+      return _json([
+        {
+          'productoId': 1,
+          'codigo': 'COMIDA_BASICA',
+          'nombre': 'Comida',
+          'categoria': 'Consumible',
+          'precio': 5,
+        },
+        {
+          'productoId': 10,
+          'codigo': 'PRENDA_GORRO_LANA',
+          'nombre': 'Gorro de lana',
+          'categoria': 'Cabeza',
+          'precio': 40,
+        },
+        {
+          'productoId': 11,
+          'codigo': 'PRENDA_BUFANDA',
+          'nombre': 'Bufanda de rayas',
+          'categoria': 'Cuerpo',
+          'precio': 30,
+        },
+        {
+          'productoId': 12,
+          'codigo': 'FONDO_LLUVIA',
+          'nombre': 'Lluvia',
+          'categoria': 'Fondo',
+          'precio': 1000,
+        },
+      ]);
+    }
+    if (r.method == 'POST') {
+      if (ruta.startsWith('/gamificacion/productos/comprar/')) {
+        if (estadoAlComprar != null) {
+          return http.Response('x', estadoAlComprar!);
+        }
+        return _json(<String>[]);
+      }
+      if (ruta.startsWith('/gamificacion/productos/equipar/')) {
+        return _json(<String>[]);
+      }
+      if (ruta.startsWith('/gamificacion/productos/desequipar/')) {
+        return http.Response('', 200);
+      }
+      if (ruta == '/gamificacion/productos/usar/$_usuarioId/1') {
+        return _json({
+          'codigoConsumido': 'COMIDA_BASICA',
+          'subioNivel': false,
+          'nivelNuevo': 0,
+          'xpGanada': 0,
+        });
+      }
     }
     return http.Response('', 404);
   }
@@ -206,7 +291,7 @@ void main() {
       expect(find.text('Pronto'), findsOneWidget);
     });
 
-    testWidgets('Comer, Vestir y Decorar aún no están encendidos', (
+    testWidgets('Comer, Vestir y Decorar están encendidos (abren su hoja)', (
       tester,
     ) async {
       await montar(tester);
@@ -217,7 +302,7 @@ void main() {
             matching: find.byType(OutlinedButton),
           ),
         );
-        expect(boton.onPressed, isNull, reason: texto);
+        expect(boton.onPressed, isNotNull, reason: texto);
       }
     });
 
@@ -246,6 +331,211 @@ void main() {
       expect(nori.permiteToque, isTrue);
       expect(nori.reaccion, isNotNull);
     });
+  });
+
+  group('las hojas (T-065a2)', () {
+    final hojaNori = find.byType(HojaNori);
+
+    /// Lo que está dentro de la hoja abierta.
+    Finder enLaHoja(String texto) =>
+        find.descendant(of: hojaNori, matching: find.text(texto));
+
+    Future<void> abrir(WidgetTester tester, String boton) async {
+      await tester.tap(find.text(boton));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    Future<void> cerrar(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    /// Lo que la escena pinta del vestido: el mapa de la Nori de la escena.
+    Map<String, String> vestidaEnEscena(WidgetTester tester) => tester
+        .widget<MascotaAnimadaViva>(find.byType(MascotaAnimadaViva))
+        .prendas!
+        .value;
+
+    Future<void> entrarEnLaPantalla(WidgetTester tester) async {
+      await montar(tester);
+      expect(find.text('Pepa'), findsOneWidget);
+    }
+
+    for (final boton in ['Comer', 'Vestir', 'Decorar']) {
+      testWidgets('$boton abre su hoja, esconde el panel y la X vuelve', (
+        tester,
+      ) async {
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, boton);
+        expect(hojaNori, findsOneWidget);
+        expect(enLaHoja(boton), findsOneWidget);
+        expect(find.text('Pepa'), findsNothing);
+
+        await cerrar(tester);
+        expect(hojaNori, findsNothing);
+        expect(find.text('Pepa'), findsOneWidget);
+      });
+    }
+
+    testWidgets('abrir una hoja deja una sola, la nueva', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      expect(hojaNori, findsOneWidget);
+      await cerrar(tester);
+      await abrir(tester, 'Vestir');
+      expect(hojaNori, findsOneWidget);
+      expect(enLaHoja('Vestir'), findsOneWidget);
+    });
+
+    testWidgets('Comer: tocar la comida la da de comer', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      await tester.tap(enLaHoja('Comida'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        backend.peticiones,
+        contains('POST /gamificacion/productos/usar/7/1'),
+      );
+    });
+
+    testWidgets('Comer: «Comprar más» prueba la comida y «Comprar y poner» '
+        'compra sin equipar', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      await tester.tap(enLaHoja('Comprar más'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(enLaHoja('Comida · 5 puntos'), findsOneWidget);
+      expect(
+        backend.peticiones,
+        isNot(contains('POST /gamificacion/productos/comprar/7/1')),
+      );
+
+      await tester.tap(find.text('Comprar y poner'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        backend.peticiones,
+        contains('POST /gamificacion/productos/comprar/7/1'),
+      );
+      expect(backend.peticiones.where((p) => p.contains('/equipar/')), isEmpty);
+    });
+
+    testWidgets('Vestir: tocar una prenda tuya la equipa', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Vestir');
+      await tester.tap(enLaHoja('Gorro de Papá Noel'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        backend.peticiones,
+        contains('POST /gamificacion/productos/equipar/7/20'),
+      );
+    });
+
+    testWidgets('Vestir: tocar una de la tienda la prueba sin comprarla', (
+      tester,
+    ) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Vestir');
+      await tester.tap(enLaHoja('Gorro de lana'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(vestidaEnEscena(tester)['Cabeza'], 'PRENDA_GORRO_LANA');
+      expect(enLaHoja('Gorro de lana · 40 puntos'), findsOneWidget);
+      expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
+    });
+
+    testWidgets('Vestir: «Dejar» quita la prueba', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Vestir');
+      await tester.tap(enLaHoja('Gorro de lana'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Dejar'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(vestidaEnEscena(tester).containsKey('Cabeza'), isFalse);
+      expect(find.text('Dejar'), findsNothing);
+    });
+
+    testWidgets('Vestir: «Comprar y poner» compra y equipa', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Vestir');
+      await tester.tap(enLaHoja('Gorro de lana'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Comprar y poner'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(
+        backend.peticiones,
+        contains('POST /gamificacion/productos/comprar/7/10'),
+      );
+      expect(
+        backend.peticiones,
+        contains('POST /gamificacion/productos/equipar/7/10'),
+      );
+    });
+
+    testWidgets('Vestir: «Nada» desequipa lo puesto en ese sitio', (
+      tester,
+    ) async {
+      aplicarPrendasEquipadas({'Cabeza': 'PRENDA_GORRO_NOEL'});
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Vestir');
+      // La tarjeta de «Nada» dice «Nada» dos veces (nombre y estado): cualquiera
+      // de los dos es la tarjeta.
+      await tester.tap(enLaHoja('Nada').first);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(
+        backend.peticiones,
+        contains('POST /gamificacion/productos/desequipar/7/20'),
+      );
+    });
+
+    testWidgets('Decorar: marca los sitios y tocar Suelo cambia la pestaña, '
+        'con «Pronto»', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+      expect(find.byKey(const ValueKey('marca_Suelo')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('marca_Suelo')));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(enLaHoja('Pronto'), findsOneWidget);
+    });
+
+    testWidgets('Decorar: en Fondo, tocar uno de la tienda lo prueba en el '
+        'cielo sin comprarlo', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+      await tester.tap(enLaHoja('Lluvia'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(
+        tester.widget<MundoCasa>(find.byType(MundoCasa)).momento,
+        MomentoCielo.lluvia,
+      );
+      expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
+    });
+
+    testWidgets('Decorar: en Fondo, tocar uno tuyo lo equipa', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+      await tester.tap(enLaHoja('Atardecer'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        backend.peticiones,
+        contains('POST /gamificacion/productos/equipar/7/21'),
+      );
+    });
+
+    for (final boton in ['Comer', 'Vestir', 'Decorar']) {
+      testWidgets('en 360 × 640, con $boton abierta, sin excepciones', (
+        tester,
+      ) async {
+        await montar(tester, pantalla: const Size(360, 640));
+        await abrir(tester, boton);
+        expect(tester.takeException(), isNull);
+        expect(hojaNori, findsOneWidget);
+      });
+    }
   });
 
   group('la tarjeta del momento', () {

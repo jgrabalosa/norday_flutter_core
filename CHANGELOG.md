@@ -7,6 +7,15 @@ está en `git log`.
 
 ### Cambios
 
+- **Las hojas de la pantalla de Nori** (T-065a2, parte 4b): en el modo zona,
+  Comer, Vestir y Decorar abren su hoja (`HojaNori`). Comer da de comer o
+  compra más comida; Vestir pone lo tuyo y prueba lo de la tienda; Decorar
+  marca los sitios de la casa (tocar uno cambia de pestaña) y prueba los
+  fondos. Lo que se prueba se ve en la escena sin comprarlo, y la franja
+  compra y pone (o «Dejar» lo quita). `HojaNori` gana `alCambiarPestana` y
+  sigue a `pestanaInicial` si cambia. Solo piezas en la pantalla de zona: con
+  `disenoZona: false` no cambia nada. Textos nuevos en es/en/pt. Ver
+  `docs/funcionamiento/casa-nori.md`.
 - **La pantalla de Nori nueva** (T-065a1, parte 4a): `MascotaScreen` con
   `disenoZona` y `alVerHabitos`. En modo zona, la escena de la casa a pantalla
   completa, una barra (las zonas Casa y Jardín, con candado; el saldo y, si lo

@@ -109,6 +109,18 @@ abstract class NordayCoreLocalizations {
   /// **'Nada'**
   String get hojaNada;
 
+  /// Pestaña única de la hoja Comer de la pantalla de Nori
+  ///
+  /// In es, this message translates to:
+  /// **'Comida'**
+  String get hojaComida;
+
+  /// Tarjeta de la hoja Comer que compra más comida (sale a la venta hoy)
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar más'**
+  String get hojaComprarMas;
+
   /// No description provided for @hojaEnUso.
   ///
   /// In es, this message translates to:

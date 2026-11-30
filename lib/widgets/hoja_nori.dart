@@ -225,6 +225,10 @@ class HojaNori extends StatefulWidget {
   /// enseñar (al abrir y al cambiar de pestaña), para darlas por vistas.
   final ValueChanged<List<String>>? alVerNuevas;
 
+  /// Se llama con el id de la pestaña cuando el usuario toca otra. Quien monta
+  /// la hoja lo usa para saber en qué pestaña está (T-065a2).
+  final ValueChanged<String>? alCambiarPestana;
+
   const HojaNori({
     super.key,
     required this.titulo,
@@ -236,6 +240,7 @@ class HojaNori extends StatefulWidget {
     this.pie,
     this.prueba,
     this.alVerNuevas,
+    this.alCambiarPestana,
   });
 
   /// La altura máxima de la hoja en una pantalla de [alto].
@@ -270,6 +275,20 @@ class _HojaNoriState extends State<HojaNori>
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _avisarNuevas());
+  }
+
+  @override
+  void didUpdateWidget(covariant HojaNori anterior) {
+    super.didUpdateWidget(anterior);
+    // Quien monta la hoja puede cambiar de pestaña desde fuera (p. ej. al
+    // tocar un sitio en la escena): se sigue a `pestanaInicial` si cambia.
+    final nueva = widget.pestanaInicial;
+    if (nueva != null &&
+        nueva != anterior.pestanaInicial &&
+        nueva != _pestana) {
+      setState(() => _pestana = nueva);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _avisarNuevas());
+    }
   }
 
   @override
@@ -430,6 +449,7 @@ class _HojaNoriState extends State<HojaNori>
                     onTap: () {
                       if (p.id == _pestana) return;
                       setState(() => _pestana = p.id);
+                      widget.alCambiarPestana?.call(p.id);
                       WidgetsBinding.instance.addPostFrameCallback(
                         (_) => _avisarNuevas(),
                       );

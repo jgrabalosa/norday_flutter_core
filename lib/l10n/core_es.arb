@@ -1,6 +1,10 @@
 {
   "@@locale": "es",
   "hojaNada": "Nada",
+  "hojaComida": "Comida",
+  "@hojaComida": {"description": "Pestaña única de la hoja Comer de la pantalla de Nori"},
+  "hojaComprarMas": "Comprar más",
+  "@hojaComprarMas": {"description": "Tarjeta de la hoja Comer que compra más comida (sale a la venta hoy)"},
   "hojaEnUso": "En uso",
   "hojaLoTienes": "Lo tienes",
   "hojaNuevo": "Nuevo",
