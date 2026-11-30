@@ -167,3 +167,32 @@ test/hoja_nori_test.dart --plain-name exporta` (un PNG por identidad).
   están a la venta hoy (la que se prueba sale `probando`; las demás, `enTienda`
   con su precio, y tocarlas las prueba). Lo mal formado se salta.
 - Solo piezas nuevas: nadie las monta todavía (T-065).
+
+## La pantalla (T-065a1)
+
+`MascotaScreen(disenoZona: true)` es la pantalla de Nori nueva. Con `false`
+(lo normal), sale la de hoy, sin cambios.
+
+- **Las capas**, de atrás adelante: la escena (`EscenaNori`, con `zonaCasa`) a
+  pantalla completa; la barra arriba; la tarjeta del momento; el panel abajo.
+- **La barra**: las zonas «Casa» (elegida) y «Jardín» (con candado; tocarla
+  enseña «Pronto»). A la derecha, el saldo (se pide al cargar y al volver de la
+  tienda; si falla, no se pinta) y el botón de compartir, si hay `alCompartir`.
+- **La tarjeta del momento**: depende de `progresoDiaNotifier` y de la identidad
+  (Profundidad, Neotokyo+ y Dulce tienen su frase). Estados: sin hábitos
+  (`total == 0`), sin empezar (`hechos == 0`), a medias (con cuántos faltan) y
+  completa. «Ver mis hábitos» sale solo sin empezar o a medias y con
+  `alVerHabitos`. «Luego» la aparta en memoria hasta que cambie el valor de
+  `progresoDiaNotifier`; no se guarda nada.
+- **Cuándo sale la tarjeta**: solo si cabe. Se mira que el alto de la pantalla
+  menos la barra y el panel sea al menos el de la tarjeta más 200 px, para que
+  Nori tenga sitio. Si no cabe, no se pinta.
+- **Cómo se mide el hueco de Nori**: la barra, el panel y la tarjeta se miden
+  DESPUÉS de pintar (`GlobalKey` y `addPostFrameCallback`). Las medidas viven en
+  un `ValueNotifier` y solo cambian si se mueven más de 1 px, así que no hay
+  bucle de repintados. El panel es el hueco de Nori (`huecoInferior` de la
+  escena). La tarjeta va `Offstage` cuando no debe verse: así sigue medida y
+  vuelve sin esperar un frame.
+- **Los botones del panel**: Comer (con el ancla del recorrido), Vestir y
+  Decorar (sin acción hasta T-065a2) y Tienda, que abre la tienda y al volver
+  recarga los datos y el saldo.

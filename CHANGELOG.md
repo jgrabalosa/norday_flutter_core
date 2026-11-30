@@ -7,6 +7,15 @@ está en `git log`.
 
 ### Cambios
 
+- **La pantalla de Nori nueva** (T-065a1, parte 4a): `MascotaScreen` con
+  `disenoZona` y `alVerHabitos`. En modo zona, la escena de la casa a pantalla
+  completa, una barra (las zonas Casa y Jardín, con candado; el saldo y, si lo
+  hay, compartir), la tarjeta del momento (sin empezar, a medias, completa o sin
+  hábitos; «Luego» la aparta hasta que cambie el progreso) y el panel (nombre,
+  frase, XP, casa y los cuatro botones). Comer, Vestir y Decorar aún no están
+  encendidos: las hojas son T-065a2. Con `disenoZona: false` (lo normal), la
+  pantalla de hoy no cambia. Textos nuevos en es/en/pt. Ver
+  `docs/funcionamiento/casa-nori.md`.
 - **Equipar la casa y la pestaña Fondo** (T-067b, parte 3): `Equipamiento.equiparCasa`
   y `desequiparCasa` (el mismo camino que las prendas, con su copia local
   `casa_equipada_<usuarioId>`, que no se mezcla con la ropa), el parámetro
