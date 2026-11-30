@@ -602,6 +602,29 @@ Rect _ventanaDulce(Size size, double sueloY) {
   );
 }
 
+/// El camino de una cortina del cuarto de Dulce, recogida a un lado de la
+/// ventana [vent] (la izquierda o la derecha). Cuelga fuera de la ventana y solo
+/// entra en ella, como mucho, un 6 % de su ancho: el borde de dentro es una
+/// línea vertical dentro de la ventana, y la curva de la cortina queda fuera.
+@visibleForTesting
+Path cortinaDulce(Rect vent, {required bool izquierda}) {
+  final borde = izquierda ? vent.left : vent.right;
+  final signo = izquierda ? -1.0 : 1.0;
+  final ancho = vent.width * 0.26;
+  final dentro = borde - signo * vent.width * 0.06;
+  return Path()
+    ..moveTo(dentro, vent.top - 8)
+    ..lineTo(borde + signo * ancho, vent.top - 8)
+    ..quadraticBezierTo(
+      borde + signo * ancho * 0.2,
+      vent.top + vent.height * 0.55,
+      borde + signo * ancho * 0.5,
+      vent.bottom + 4,
+    )
+    ..lineTo(dentro, vent.bottom + 4)
+    ..close();
+}
+
 class _PintorDulce extends CustomPainter {
   final TokensContextuales tokens;
   final MomentoCielo momento;
@@ -754,21 +777,7 @@ class _PintorDulce extends CustomPainter {
 
   void _cortinas(Canvas canvas, Rect vent, int semilla) {
     for (final izquierda in [true, false]) {
-      final borde = izquierda ? vent.left : vent.right;
-      final signo = izquierda ? -1.0 : 1.0;
-      final ancho = vent.width * 0.26;
-      final cortina = Path()
-        ..moveTo(borde - signo * 6, vent.top - 8)
-        ..lineTo(borde + signo * ancho, vent.top - 8)
-        ..quadraticBezierTo(
-          borde + signo * ancho * 0.2,
-          vent.top + vent.height * 0.55,
-          borde + signo * ancho * 0.5,
-          vent.bottom + 4,
-        )
-        ..lineTo(borde - signo * (ancho * 0.9), vent.bottom + 4)
-        ..lineTo(borde - signo * (ancho * 0.9), vent.top - 8)
-        ..close();
+      final cortina = cortinaDulce(vent, izquierda: izquierda);
       canvas.drawPath(
         cortina,
         Paint()..color = tokens.primary.withValues(alpha: 0.28),
