@@ -7,6 +7,12 @@ está en `git log`.
 
 ### Cambios
 
+- **Decorar la casa con los objetos y la alfombra de regalo** (T-068b2, parte
+  5b): Suelo, Izquierda, Derecha y Arriba de Decorar ponen, quitan y prueban
+  sus objetos (la escena muestra lo que se prueba sin comprarlo). Al abrir la
+  casa, las cuentas de antes reciben una vez la alfombra redonda (o la tienen ya
+  del backend). `elegirIdentidad` lleva `X-Norday-Core`. Ver
+  `docs/funcionamiento/casa-nori.md`.
 - **Los objetos de la casa en la escena** (T-068b1, parte 5a): lo puesto en
   Suelo, Izquierda, Derecha y Arriba se ve detrás de Nori. El manifiesto gana el
   apartado `objetos` (una imagen por objeto) y, sin imagen, cada objeto se

@@ -46,8 +46,12 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
   String? _ruta;
   File? _fichero;
 
-  /// Igual que las rutas de `ArtePrendasService`: solo subcarpetas, sin `..`.
-  static final RegExp _rutaValida = RegExp(r'^[a-z0-9_./-]+$');
+  /// Las rutas ya pedidas (llegaran o no): no se vuelven a pedir en cada
+  /// reconstrucción. Se olvidan si cambia el código.
+  final Set<String> _pedidas = {};
+
+  /// Los ficheros que ya llegaron, por ruta.
+  final Map<String, File> _llegados = {};
 
   @override
   void initState() {
@@ -69,6 +73,8 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
     if (anterior.codigo != widget.codigo) {
       _ruta = null;
       _fichero = null;
+      _pedidas.clear();
+      _llegados.clear();
     }
     _actualizar();
   }
@@ -88,17 +94,19 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
   void _actualizar() {
     final objeto = _manifiesto.value.objetos[widget.codigo];
     final ruta = objeto?.imagen;
-    if (ruta == null || !_rutaValida.hasMatch(ruta) || ruta.contains('..')) {
+    if (ruta == null) {
       _ruta = null;
       _fichero = null;
       return;
     }
-    if (ruta == _ruta && _fichero != null) return;
-    if (ruta != _ruta) _fichero = null;
+    if (ruta == _ruta) return;
     _ruta = ruta;
-    _pedir(ruta);
+    _fichero = _llegados[ruta];
+    if (_fichero == null && _pedidas.add(ruta)) _pedir(ruta);
   }
 
+  /// Pide el fichero de [ruta]. `ArtePrendasService.imagen` ya devuelve `null`
+  /// con una ruta mala, así que aquí no se valida.
   void _pedir(String ruta) {
     final imagen = widget.imagen ?? ArtePrendasService().imagen;
     unawaited(() async {
@@ -108,7 +116,9 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
       } catch (_) {
         fichero = null;
       }
-      if (!mounted || _ruta != ruta || fichero == null) return;
+      if (fichero == null) return;
+      _llegados[ruta] = fichero;
+      if (!mounted || _ruta != ruta) return;
       setState(() => _fichero = fichero);
     }());
   }

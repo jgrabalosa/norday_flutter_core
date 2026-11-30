@@ -48,10 +48,11 @@ class ApiServiceCore {
   static Map<String, String> get _cabeceraApp =>
       appId.isEmpty ? const {} : {'X-Norday-App': appId};
 
-  /// La versión de este core (`versionCore`). Solo la llevan el catálogo de
-  /// productos y la compra: el backend no da ni vende un producto que este
-  /// core no sabe pintar (`version_minima_core`, Nori vestida N-6). Un
-  /// backend anterior la ignora.
+  /// La versión de este core (`versionCore`). La llevan el catálogo de
+  /// productos, la compra y la elección de identidad: el backend no da ni
+  /// vende un producto que este core no sabe pintar (`version_minima_core`,
+  /// Nori vestida N-6), y la alfombra de regalo solo llega a quien elige
+  /// identidad con el core 0.65.0 o más. Un backend anterior la ignora.
   static const Map<String, String> _cabeceraCore = {
     'X-Norday-Core': versionCore,
   };
@@ -601,7 +602,7 @@ class ApiServiceCore {
     int usuarioId,
     int productoId,
   ) async {
-    final headers = await getHeaders();
+    final headers = {...await getHeaders(), ..._cabeceraCore};
     final response = await enviar(
       () => cliente.post(
         Uri.parse(

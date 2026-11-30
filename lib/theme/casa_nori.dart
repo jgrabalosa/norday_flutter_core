@@ -124,6 +124,12 @@ enum MomentoCielo { noche, atardecer, lluvia }
 const String codigoFondoAtardecer = 'FONDO_ATARDECER';
 const String codigoFondoLluvia = 'FONDO_LLUVIA';
 
+/// El objeto que se regala al abrir la casa por primera vez (T-068b2): la
+/// alfombra redonda. El backend lo da al registrarse con el core 0.65.0 o más;
+/// a las cuentas de antes, el core lo compra una vez al abrir la casa (ver
+/// `MascotaScreen._asegurarAlfombra`).
+const String codigoAlfombraRegalo = 'OBJETO_ALFOMBRA_REDONDA';
+
 /// El momento del cielo de un código de fondo. `null` es la noche de serie, y
 /// un código que no se conoce también.
 MomentoCielo momentoDeFondo(String? codigo) {
