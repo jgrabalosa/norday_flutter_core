@@ -8,10 +8,12 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/mascota_screen.dart';
+import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
 import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
+import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
@@ -110,6 +112,8 @@ class _Backend {
           'productoId': 1,
           'codigo': 'COMIDA_BASICA',
           'nombre': 'Comida',
+          'descripcion': '',
+          'tipo': 'CONSUMIBLE',
           'categoria': 'Consumible',
           'precio': 5,
         },
@@ -117,6 +121,8 @@ class _Backend {
           'productoId': 10,
           'codigo': 'PRENDA_GORRO_LANA',
           'nombre': 'Gorro de lana',
+          'descripcion': '',
+          'tipo': 'EQUIPABLE',
           'categoria': 'Cabeza',
           'precio': 40,
         },
@@ -124,6 +130,8 @@ class _Backend {
           'productoId': 11,
           'codigo': 'PRENDA_BUFANDA',
           'nombre': 'Bufanda de rayas',
+          'descripcion': '',
+          'tipo': 'EQUIPABLE',
           'categoria': 'Cuerpo',
           'precio': 30,
         },
@@ -131,6 +139,8 @@ class _Backend {
           'productoId': 12,
           'codigo': 'FONDO_LLUVIA',
           'nombre': 'Lluvia',
+          'descripcion': '',
+          'tipo': 'EQUIPABLE',
           'categoria': 'Fondo',
           'precio': 1000,
         },
@@ -196,6 +206,7 @@ void main() {
     limpiarProgresoDia();
     faseMascotaNotifier.value = null;
     reiniciarManifiestoParaTest();
+    peticionHojaNoriNotifier.value = null;
   });
 
   /// Deja acabar las cargas y las transiciones. No `pumpAndSettle`: Nori
@@ -803,6 +814,155 @@ void main() {
           isNot(contains('POST /gamificacion/productos/equipar/7/32')),
         );
         expect(casaEquipadaNotifier.value['Suelo'], 'OBJETO_COJIN_GRANDE');
+      });
+    });
+
+    group('la petición de la tienda (T-069a2)', () {
+      /// La pantalla de Nori sin dejar de ser la pestaña activa o no.
+      Future<void> montarCon(
+        WidgetTester tester, {
+        required bool activa,
+      }) async {
+        tester.view.physicalSize = const Size(520, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('es'),
+            localizationsDelegates:
+                NordayCoreLocalizations.localizationsDelegates,
+            supportedLocales: NordayCoreLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: MascotaScreen(
+                usuarioId: _usuarioId,
+                embebida: true,
+                disenoZona: true,
+                activa: activa,
+              ),
+            ),
+          ),
+        );
+        await asentar(tester);
+      }
+
+      testWidgets('una prenda: abre Vestir en su sitio con la prueba puesta, '
+          'sin comprar', (tester) async {
+        peticionHojaNoriNotifier.value = const PeticionHojaNori(
+          hoja: HojaPedida.vestir,
+          sitio: 'Cabeza',
+          codigo: 'PRENDA_GORRO_LANA',
+          productoId: 10,
+          precio: 40,
+          nombre: 'Gorro de lana',
+        );
+        await montar(tester);
+
+        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
+        expect(vestidaEnEscena(tester)['Cabeza'], 'PRENDA_GORRO_LANA');
+        expect(find.text('Comprar y poner'), findsOneWidget);
+        expect(peticionHojaNoriNotifier.value, isNull);
+        expect(
+          backend.peticiones.where((p) => p.contains('/comprar/')),
+          isEmpty,
+        );
+      });
+
+      testWidgets('un objeto de Suelo: abre Decorar en Suelo con el objeto en '
+          'la escena', (tester) async {
+        peticionHojaNoriNotifier.value = const PeticionHojaNori(
+          hoja: HojaPedida.decorar,
+          sitio: 'Suelo',
+          codigo: 'OBJETO_COJIN_GRANDE',
+          productoId: 30,
+          precio: 300,
+          nombre: 'Cojín grande',
+        );
+        await montar(tester);
+
+        expect(find.byKey(const ValueKey('hoja_zona_decorar')), findsOneWidget);
+        final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
+        expect(escena.sitioProbando, 'Suelo');
+        expect(
+          (escena.capas['Suelo'] as ObjetoCasa).codigo,
+          'OBJETO_COJIN_GRANDE',
+        );
+        expect(
+          backend.peticiones.where((p) => p.contains('/comprar/')),
+          isEmpty,
+        );
+      });
+
+      testWidgets('un fondo: abre Decorar y el cielo lo pinta', (tester) async {
+        peticionHojaNoriNotifier.value = const PeticionHojaNori(
+          hoja: HojaPedida.decorar,
+          sitio: 'Fondo',
+          codigo: 'FONDO_LLUVIA',
+          productoId: 12,
+          precio: 1000,
+          nombre: 'Lluvia',
+        );
+        await montar(tester);
+
+        expect(find.byKey(const ValueKey('hoja_zona_decorar')), findsOneWidget);
+        final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
+        expect(escena.fondoProbando, 'FONDO_LLUVIA');
+        expect(escena.sitioProbando, sitioFondo);
+      });
+
+      testWidgets('con la pantalla inactiva no la atiende; al activarse, sí', (
+        tester,
+      ) async {
+        peticionHojaNoriNotifier.value = const PeticionHojaNori(
+          hoja: HojaPedida.vestir,
+          sitio: 'Cabeza',
+          codigo: 'PRENDA_GORRO_LANA',
+          productoId: 10,
+          precio: 40,
+          nombre: 'Gorro de lana',
+        );
+        await montarCon(tester, activa: false);
+        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsNothing);
+        expect(peticionHojaNoriNotifier.value, isNotNull);
+
+        await montarCon(tester, activa: true);
+        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
+        expect(peticionHojaNoriNotifier.value, isNull);
+      });
+
+      testWidgets('con la pantalla ya abierta, una petición nueva la atiende', (
+        tester,
+      ) async {
+        await montar(tester);
+        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsNothing);
+
+        peticionHojaNoriNotifier.value = const PeticionHojaNori(
+          hoja: HojaPedida.vestir,
+          sitio: 'Cabeza',
+          codigo: 'PRENDA_GORRO_LANA',
+          productoId: 10,
+          precio: 40,
+          nombre: 'Gorro de lana',
+        );
+        await asentar(tester);
+
+        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
+        expect(vestidaEnEscena(tester)['Cabeza'], 'PRENDA_GORRO_LANA');
+      });
+
+      testWidgets('el botón Tienda abre el escaparate, con la vuelta a Nori', (
+        tester,
+      ) async {
+        await entrarEnLaPantalla(tester);
+        await tester.tap(find.text('Tienda'));
+        await asentar(tester);
+
+        final tienda = tester.widget<TiendaScreen>(find.byType(TiendaScreen));
+        expect(tienda.escaparate, isTrue);
+        expect(tienda.alIrANori, isNotNull);
       });
     });
 

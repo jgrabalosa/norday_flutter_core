@@ -7,6 +7,11 @@ está en `git log`.
 
 ### Cambios
 
+- **Probar desde la tienda lleva a Nori** (T-069a2, parte 2): en el escaparate,
+  «Probar» de una prenda, un fondo o un objeto que no es tuyo vuelve a la
+  pantalla de Nori con la hoja abierta y la prueba puesta (sin comprar). El botón
+  Tienda de esa pantalla abre el escaparate. Ver
+  `docs/funcionamiento/tienda-escaparate.md`.
 - **La tienda como escaparate** (T-069a1, parte 1): `TiendaScreen` con
   `escaparate: true` enseña el saldo pequeño en la cabecera, la franja
   «Temporada y novedades» y cuatro pestañas (Nori, Casa, Identidades y Comida y
