@@ -87,6 +87,78 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get prodDescFondoLluvia => 'Llueve fuera; dentro, Nori está a gusto.';
 
   @override
+  String get prodObjetoAlfombraRedonda => 'Alfombra redonda';
+
+  @override
+  String get prodDescObjetoAlfombraRedonda =>
+      'Redonda y mullida: el primer regalo de la casa.';
+
+  @override
+  String get prodObjetoCojinGrande => 'Cojín grande';
+
+  @override
+  String get prodDescObjetoCojinGrande => 'Para hundirse en él toda la tarde.';
+
+  @override
+  String get prodObjetoEsteraHojas => 'Estera de hojas';
+
+  @override
+  String get prodDescObjetoEsteraHojas => 'Tejida con hojas; huele a campo.';
+
+  @override
+  String get prodObjetoMonstera => 'Monstera en maceta';
+
+  @override
+  String get prodDescObjetoMonstera =>
+      'Hojas grandes con agujeros. Nori la riega.';
+
+  @override
+  String get prodObjetoBonsai => 'Bonsái';
+
+  @override
+  String get prodDescObjetoBonsai => 'Un árbol pequeño que pide paciencia.';
+
+  @override
+  String get prodObjetoGirasol => 'Girasol en maceta';
+
+  @override
+  String get prodDescObjetoGirasol => 'Siempre mira hacia la luz, como Nori.';
+
+  @override
+  String get prodObjetoLamparaPie => 'Lámpara de pie';
+
+  @override
+  String get prodDescObjetoLamparaPie => 'Luz cálida para leer junto a Nori.';
+
+  @override
+  String get prodObjetoPilaLibros => 'Pila de libros';
+
+  @override
+  String get prodDescObjetoPilaLibros =>
+      'Los que Nori ha leído y los que leerá.';
+
+  @override
+  String get prodObjetoFarolillo => 'Farolillo';
+
+  @override
+  String get prodDescObjetoFarolillo =>
+      'Una lucecita de papel para las noches.';
+
+  @override
+  String get prodObjetoBanderines => 'Banderines';
+
+  @override
+  String get prodDescObjetoBanderines =>
+      'De colores, para que cada día parezca fiesta.';
+
+  @override
+  String get prodObjetoLucesInvierno => 'Luces de invierno';
+
+  @override
+  String get prodDescObjetoLucesInvierno =>
+      'Una guirnalda de luces para los días cortos.';
+
+  @override
   String get casaZonaCasa => 'Casa';
 
   @override

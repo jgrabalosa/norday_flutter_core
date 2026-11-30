@@ -226,3 +226,22 @@ la escena sube hasta `HojaNori.alturaMaxima` y la hoja va pegada abajo. Cerrarla
 - **Iconos provisionales** hasta el arte de marketing: comida `apple`; prendas
   `crown` (Cabeza) y `shirt` (Cuerpo); fondos `moon`, `sunset`, `cloudRain` y
   `image` si no se conoce; «Comprar más» `plus`; «Nada» `circleOff`.
+
+## Los objetos en la escena (T-068b1)
+
+Lo que hay puesto en un sitio de la casa (`Suelo`, `Izquierda`, `Derecha`,
+`Arriba`) se pinta en la escena detrás de Nori. `MascotaScreen._capasCasa`
+convierte `casaEquipadaNotifier` en `EscenaNori.capas`: por cada sitio con un
+código, un `ObjetoCasa(codigo, sitio)`. El fondo no es un objeto y no entra
+(el cielo lo pinta `MundoCasa`). Al cambiar lo puesto, la pantalla se repinta
+(ya escucha `casaEquipadaNotifier`).
+
+- `ObjetoCasa` (`lib/widgets/objeto_casa.dart`) pide la imagen del manifiesto
+  (`objetos[codigo].imagen`) como `NoriVestida` pide las suyas. Sin imagen,
+  sin red o con una ruta mala, pinta el **dibujo de reserva** de su sitio:
+  formas grises neutras, nunca un hueco.
+- Los apoyos los pone `EscenaNori` según el sitio (abajo o arriba); el objeto
+  solo ocupa su caja.
+- Decorar, las hojas y la compra de objetos no cambian en esta parte
+  (T-068b2).
+- Ver `docs/funcionamiento/arte-prendas.md` (apartado `objetos`).

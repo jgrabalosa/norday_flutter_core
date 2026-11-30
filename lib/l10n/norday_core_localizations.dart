@@ -241,6 +241,138 @@ abstract class NordayCoreLocalizations {
   /// **'Llueve fuera; dentro, Nori está a gusto.'**
   String get prodDescFondoLluvia;
 
+  /// Nombre del objeto OBJETO_ALFOMBRA_REDONDA (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Alfombra redonda'**
+  String get prodObjetoAlfombraRedonda;
+
+  /// Descripción del objeto OBJETO_ALFOMBRA_REDONDA
+  ///
+  /// In es, this message translates to:
+  /// **'Redonda y mullida: el primer regalo de la casa.'**
+  String get prodDescObjetoAlfombraRedonda;
+
+  /// Nombre del objeto OBJETO_COJIN_GRANDE (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Cojín grande'**
+  String get prodObjetoCojinGrande;
+
+  /// Descripción del objeto OBJETO_COJIN_GRANDE
+  ///
+  /// In es, this message translates to:
+  /// **'Para hundirse en él toda la tarde.'**
+  String get prodDescObjetoCojinGrande;
+
+  /// Nombre del objeto OBJETO_ESTERA_HOJAS (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Estera de hojas'**
+  String get prodObjetoEsteraHojas;
+
+  /// Descripción del objeto OBJETO_ESTERA_HOJAS
+  ///
+  /// In es, this message translates to:
+  /// **'Tejida con hojas; huele a campo.'**
+  String get prodDescObjetoEsteraHojas;
+
+  /// Nombre del objeto OBJETO_MONSTERA (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Monstera en maceta'**
+  String get prodObjetoMonstera;
+
+  /// Descripción del objeto OBJETO_MONSTERA
+  ///
+  /// In es, this message translates to:
+  /// **'Hojas grandes con agujeros. Nori la riega.'**
+  String get prodDescObjetoMonstera;
+
+  /// Nombre del objeto OBJETO_BONSAI (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Bonsái'**
+  String get prodObjetoBonsai;
+
+  /// Descripción del objeto OBJETO_BONSAI
+  ///
+  /// In es, this message translates to:
+  /// **'Un árbol pequeño que pide paciencia.'**
+  String get prodDescObjetoBonsai;
+
+  /// Nombre del objeto OBJETO_GIRASOL (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Girasol en maceta'**
+  String get prodObjetoGirasol;
+
+  /// Descripción del objeto OBJETO_GIRASOL
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre mira hacia la luz, como Nori.'**
+  String get prodDescObjetoGirasol;
+
+  /// Nombre del objeto OBJETO_LAMPARA_PIE (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Lámpara de pie'**
+  String get prodObjetoLamparaPie;
+
+  /// Descripción del objeto OBJETO_LAMPARA_PIE
+  ///
+  /// In es, this message translates to:
+  /// **'Luz cálida para leer junto a Nori.'**
+  String get prodDescObjetoLamparaPie;
+
+  /// Nombre del objeto OBJETO_PILA_LIBROS (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Pila de libros'**
+  String get prodObjetoPilaLibros;
+
+  /// Descripción del objeto OBJETO_PILA_LIBROS
+  ///
+  /// In es, this message translates to:
+  /// **'Los que Nori ha leído y los que leerá.'**
+  String get prodDescObjetoPilaLibros;
+
+  /// Nombre del objeto OBJETO_FAROLILLO (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Farolillo'**
+  String get prodObjetoFarolillo;
+
+  /// Descripción del objeto OBJETO_FAROLILLO
+  ///
+  /// In es, this message translates to:
+  /// **'Una lucecita de papel para las noches.'**
+  String get prodDescObjetoFarolillo;
+
+  /// Nombre del objeto OBJETO_BANDERINES (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Banderines'**
+  String get prodObjetoBanderines;
+
+  /// Descripción del objeto OBJETO_BANDERINES
+  ///
+  /// In es, this message translates to:
+  /// **'De colores, para que cada día parezca fiesta.'**
+  String get prodDescObjetoBanderines;
+
+  /// Nombre del objeto OBJETO_LUCES_INVIERNO (la casa)
+  ///
+  /// In es, this message translates to:
+  /// **'Luces de invierno'**
+  String get prodObjetoLucesInvierno;
+
+  /// Descripción del objeto OBJETO_LUCES_INVIERNO
+  ///
+  /// In es, this message translates to:
+  /// **'Una guirnalda de luces para los días cortos.'**
+  String get prodDescObjetoLucesInvierno;
+
   /// Píldora de la zona Casa en la pantalla de Nori (la elegida)
   ///
   /// In es, this message translates to:

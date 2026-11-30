@@ -7,6 +7,11 @@ está en `git log`.
 
 ### Cambios
 
+- **Los objetos de la casa en la escena** (T-068b1, parte 5a): lo puesto en
+  Suelo, Izquierda, Derecha y Arriba se ve detrás de Nori. El manifiesto gana el
+  apartado `objetos` (una imagen por objeto) y, sin imagen, cada objeto se
+  pinta con un dibujo de reserva. Textos nuevos en es/en/pt. Ver
+  `docs/funcionamiento/arte-prendas.md` y `casa-nori.md`.
 - **Las hojas de la pantalla de Nori** (T-065a2, parte 4b): en el modo zona,
   Comer, Vestir y Decorar abren su hoja (`HojaNori`). Comer da de comer o
   compra más comida; Vestir pone lo tuyo y prueba lo de la tienda; Decorar

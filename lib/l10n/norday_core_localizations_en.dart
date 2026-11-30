@@ -87,6 +87,78 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'It\'s raining outside; inside, Nori is cosy.';
 
   @override
+  String get prodObjetoAlfombraRedonda => 'Round rug';
+
+  @override
+  String get prodDescObjetoAlfombraRedonda =>
+      'Round and fluffy: the first gift for the house.';
+
+  @override
+  String get prodObjetoCojinGrande => 'Big cushion';
+
+  @override
+  String get prodDescObjetoCojinGrande =>
+      'Perfect for sinking into all afternoon.';
+
+  @override
+  String get prodObjetoEsteraHojas => 'Leaf mat';
+
+  @override
+  String get prodDescObjetoEsteraHojas =>
+      'Woven from leaves; it smells of the countryside.';
+
+  @override
+  String get prodObjetoMonstera => 'Potted monstera';
+
+  @override
+  String get prodDescObjetoMonstera => 'Big leaves with holes. Nori waters it.';
+
+  @override
+  String get prodObjetoBonsai => 'Bonsai';
+
+  @override
+  String get prodDescObjetoBonsai => 'A little tree that asks for patience.';
+
+  @override
+  String get prodObjetoGirasol => 'Potted sunflower';
+
+  @override
+  String get prodDescObjetoGirasol => 'Always facing the light, like Nori.';
+
+  @override
+  String get prodObjetoLamparaPie => 'Floor lamp';
+
+  @override
+  String get prodDescObjetoLamparaPie => 'Warm light for reading next to Nori.';
+
+  @override
+  String get prodObjetoPilaLibros => 'Stack of books';
+
+  @override
+  String get prodDescObjetoPilaLibros =>
+      'The ones Nori has read and the ones he will.';
+
+  @override
+  String get prodObjetoFarolillo => 'Paper lantern';
+
+  @override
+  String get prodDescObjetoFarolillo => 'A little paper light for the nights.';
+
+  @override
+  String get prodObjetoBanderines => 'Bunting';
+
+  @override
+  String get prodDescObjetoBanderines =>
+      'Colourful, so every day feels like a party.';
+
+  @override
+  String get prodObjetoLucesInvierno => 'Winter lights';
+
+  @override
+  String get prodDescObjetoLucesInvierno =>
+      'A string of lights for the short days.';
+
+  @override
   String get casaZonaCasa => 'Home';
 
   @override
