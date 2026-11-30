@@ -30,3 +30,19 @@ IconData iconoComida(String codigo) => switch (codigo) {
   'COMIDA_MIEL' => LucideIcons.flower,
   _ => LucideIcons.apple,
 };
+
+/// La reacción de Nori a una comida (T-079b): las partículas que sueltan al
+/// comerla. Cada comida tiene la suya.
+enum ParticulaComida { gotas, semillas, vapor, migas, burbujas, corazones }
+
+/// La partícula de la comida [codigo] (el `codigoConsumido` de la respuesta), o
+/// `null` si no se conoce.
+ParticulaComida? particulaDe(String? codigo) => switch (codigo) {
+  'COMIDA_AGUA_FRESCA' => ParticulaComida.gotas,
+  'COMIDA_BASICA' => ParticulaComida.semillas,
+  'COMIDA_CHOCOLATE' => ParticulaComida.vapor,
+  'COMIDA_TURRON' => ParticulaComida.migas,
+  'COMIDA_AGUA_GAS' => ParticulaComida.burbujas,
+  'COMIDA_MIEL' => ParticulaComida.corazones,
+  _ => null,
+};

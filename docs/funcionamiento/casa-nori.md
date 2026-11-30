@@ -307,3 +307,24 @@ La pantalla de hoy (`disenoZona: false`) sigue dando de comer `COMIDA_BASICA`,
 como antes. El dibujo de cada comida es su imagen del manifiesto (`comidas`) o
 su icono (`DibujoComida`). La tarjeta «Comprar más» ya no existe: la sustituyen
 las tarjetas de la venta.
+
+## La reacción a cada comida (T-079b)
+
+Al dar una comida en la pantalla de Nori nueva (modo zona), Nori reacciona con
+las partículas de esa comida y con su frase (`MascotaScreen._reaccionarA`):
+
+- **De dónde sale el código**: del `codigoConsumido` de la RESPUESTA del backend,
+  nunca del código que la app cree haber dado. Un código desconocido no hace ni
+  partículas ni frase; el gesto y el +XP de siempre, como antes.
+- **Partículas** (`ParticulasComida`, `particulaDe` en `lib/theme/comidas.dart`):
+  agua fresca, gotas; bayas, semillas; chocolate, vapor; turrón, migas; agua con
+  gas, burbujas; miel, corazones. Una ráfaga de 1,5 s, con los colores de la
+  identidad, sin tocar a Nori.
+- **Frase** (`fraseDeComida`, `lib/l10n/frases_comida.dart`): en una burbuja
+  encima de Nori, unos 4 s. Otra comida antes de tiempo la sustituye.
+- **Reducir movimiento**: la frase sí sale; las partículas no pintan nada.
+- **Textos**: las frases son provisionales (hasta los textos de marketing). Las
+  de inglés y portugués las escribió el equipo con el mismo tono que las de
+  español.
+- La pantalla de hoy (`disenoZona: false`) no cambia: no tiene frase ni
+  partículas.

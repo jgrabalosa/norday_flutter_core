@@ -341,6 +341,25 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get prodComidaMiel => 'Blossom honey';
 
   @override
+  String get fraseComidaAguaFresca => 'So fresh! My leaves say thank you.';
+
+  @override
+  String get fraseComidaBasica =>
+      'Forest berries… they taste like a walk in the woods.';
+
+  @override
+  String get fraseComidaChocolate => 'Warm inside, like a blanket.';
+
+  @override
+  String get fraseComidaTurron => 'Turrón! It already smells like Christmas.';
+
+  @override
+  String get fraseComidaAguaGas => 'Bubbles! I think… hic!';
+
+  @override
+  String get fraseComidaMiel => 'Blossom honey… you are so sweet to me.';
+
+  @override
   String comerHoyDe(int n, int max) {
     return 'Today: $n of $max';
   }
