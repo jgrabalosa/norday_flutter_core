@@ -196,3 +196,33 @@ test/hoja_nori_test.dart --plain-name exporta` (un PNG por identidad).
 - **Los botones del panel**: Comer (con el ancla del recorrido), Vestir y
   Decorar (sin acción hasta T-065a2) y Tienda, que abre la tienda y al volver
   recarga los datos y el saldo.
+
+## Las hojas (T-065a2)
+
+En el modo zona, los botones Comer, Vestir y Decorar abren su hoja (`HojaNori`).
+Solo hay una abierta. Con ella, la tarjeta del momento y el panel no se pintan:
+la escena sube hasta `HojaNori.alturaMaxima` y la hoja va pegada abajo. Cerrarla
+(su X, Atrás o abrir otra) quita la prueba y vuelven la tarjeta y el panel.
+
+- **Comer**: una pestaña. Si tienes comida, su tarjeta (con cuántas tienes) da de
+  comer, con su lleno y su reacción. «Comprar más» sale si la comida está a la
+  venta hoy: tocarla prueba la comida (sin cambiar a Nori) y abre la franja.
+- **Vestir**: el selector de fases arriba y una pestaña por sitio (`Cabeza` y
+  `Cuerpo`). «Nada» quita lo puesto en ese sitio. Lo tuyo se pone. Lo de la
+  tienda se PRUEBA: Nori lo lleva puesto en la escena, sin comprarlo, y la
+  franja compra y pone.
+- **Decorar**: una pestaña por sitio de `zonaCasa`. Los sitios se marcan en la
+  escena; tocar uno cambia la pestaña de la hoja (la hoja la sigue por
+  `pestanaInicial`). Fondo es `pestanaFondo` (T-067b): probar un fondo lo
+  pone en el cielo (`fondoProbando`) sin comprarlo. Los otros cuatro sitios, de
+  momento, solo «Nada» y «Pronto» (los llena T-068).
+- **La prueba**: `_Prueba` (prenda, fondo o comida). Probar no compra. «Dejar»
+  la quita. «Comprar y poner» compra con `ApiServiceCore.comprarProducto` y, si
+  es una prenda o un fondo, lo pone con `Equipamiento`; luego recarga y celebra
+  los logros. Un 409 avisa y quita la prueba; un 400 (saldo) y otros errores,
+  el aviso de siempre.
+- **El catálogo** (`getCatalogoProductos`) se carga con el saldo en el modo zona.
+  Si falla, las hojas salen sin lo que se vende.
+- **Iconos provisionales** hasta el arte de marketing: comida `apple`; prendas
+  `crown` (Cabeza) y `shirt` (Cuerpo); fondos `moon`, `sunset`, `cloudRain` y
+  `image` si no se conoce; «Comprar más» `plus`; «Nada» `circleOff`.

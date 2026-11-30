@@ -419,6 +419,68 @@ void main() {
     });
   });
 
+  // T-065a2: la hoja se controla desde fuera (pestanaInicial) y avisa de las
+  // pestañas que toca el usuario (alCambiarPestana).
+  group('pestaña controlada desde fuera', () {
+    List<PestanaHoja> dosPestanas() => [
+      PestanaHoja(id: 'a', nombre: 'Cabeza', tarjetas: [tarjeta('x')]),
+      PestanaHoja(id: 'b', nombre: 'Cuerpo', tarjetas: [tarjeta('y')]),
+    ];
+
+    HojaNori conPestana(String? inicial, {ValueChanged<String>? alCambiar}) =>
+        HojaNori(
+          titulo: 'Decorar',
+          alCerrar: () {},
+          pestanaInicial: inicial,
+          pestanas: dosPestanas(),
+          alCambiarPestana: alCambiar,
+        );
+
+    testWidgets('alCambiarPestana avisa con el id de la pestaña tocada', (
+      tester,
+    ) async {
+      final tocadas = <String>[];
+      await montar(tester, [conPestana('a', alCambiar: tocadas.add)]);
+      await tester.tap(find.byKey(const ValueKey('hoja_pestana_b')));
+      await tester.pump();
+      expect(tocadas, ['b']);
+    });
+
+    testWidgets('tocar la pestaña ya elegida no avisa', (tester) async {
+      final tocadas = <String>[];
+      await montar(tester, [conPestana('a', alCambiar: tocadas.add)]);
+      await tester.tap(find.byKey(const ValueKey('hoja_pestana_a')));
+      await tester.pump();
+      expect(tocadas, isEmpty);
+    });
+
+    testWidgets('si pestanaInicial cambia desde fuera, la hoja la sigue', (
+      tester,
+    ) async {
+      await montar(tester, [conPestana('a')]);
+      expect(find.text('N x'), findsOneWidget);
+      expect(find.text('N y'), findsNothing);
+
+      await montar(tester, [conPestana('b')]);
+      expect(find.text('N y'), findsOneWidget);
+      expect(find.text('N x'), findsNothing);
+    });
+
+    testWidgets('si pestanaInicial no cambia, la pestaña tocada se queda', (
+      tester,
+    ) async {
+      await montar(tester, [conPestana('a')]);
+      await tester.tap(find.byKey(const ValueKey('hoja_pestana_b')));
+      await tester.pump();
+      expect(find.text('N y'), findsOneWidget);
+
+      // El mismo valor de entrada: no vuelve a la pestaña inicial.
+      await montar(tester, [conPestana('a')]);
+      expect(find.text('N y'), findsOneWidget);
+      expect(find.text('N x'), findsNothing);
+    });
+  });
+
   final carpeta = Platform.environment['NORDAY_HOJA_PNG'];
   testWidgets('exporta la hoja abierta en las tres identidades', (
     tester,
