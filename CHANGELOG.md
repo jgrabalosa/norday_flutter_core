@@ -7,6 +7,12 @@ está en `git log`.
 
 ### Cambios
 
+- **La tienda como escaparate** (T-069a1, parte 1): `TiendaScreen` con
+  `escaparate: true` enseña el saldo pequeño en la cabecera, la franja
+  «Temporada y novedades» y cuatro pestañas (Nori, Casa, Identidades y Comida y
+  pausas). La tienda de siempre ya no enseña fondos ni objetos (van al
+  escaparate y a Decorar). Textos nuevos en es/en/pt. Ver
+  `docs/funcionamiento/tienda-escaparate.md`.
 - **Decorar la casa con los objetos y la alfombra de regalo** (T-068b2, parte
   5b): Suelo, Izquierda, Derecha y Arriba de Decorar ponen, quitan y prueban
   sus objetos (la escena muestra lo que se prueba sin comprarlo). Al abrir la

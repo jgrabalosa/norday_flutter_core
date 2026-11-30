@@ -7,12 +7,14 @@ import '../l10n/norday_core_localizations.dart';
 import '../l10n/catalogos_core.dart';
 import '../l10n/mensajes_error.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../models/escaparate_tienda.dart';
 import '../models/precio_tienda.dart';
 import '../services/api_error.dart';
 import '../services/analytics_service.dart';
 import '../services/api_service_core.dart';
 import '../services/celebracion_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/casa_nori.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/avatares.dart';
@@ -24,10 +26,24 @@ import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/preview_identidad_tienda.dart';
 import '../widgets/superficie_identidad.dart';
+import '../widgets/escena_nori.dart';
 
 class TiendaScreen extends StatefulWidget {
   final int usuarioId;
-  const TiendaScreen({super.key, required this.usuarioId});
+
+  /// El escaparate (T-069a1): el saldo pequeño en la cabecera, la franja
+  /// «Temporada y novedades» y cuatro pestañas (Nori, Casa, Identidades y
+  /// Comida y pausas). Por defecto, `false`: la tienda de siempre, con el
+  /// saldo grande y el «Catálogo» de una lista. Focus usa la tienda de siempre
+  /// y no tiene casa, así que el catálogo de siempre no enseña fondos ni objetos
+  /// (van al escaparate y a Decorar).
+  final bool escaparate;
+
+  const TiendaScreen({
+    super.key,
+    required this.usuarioId,
+    this.escaparate = false,
+  });
 
   /// Seams de test: todo lo que la tienda pide al backend pasa por aquí (y por
   /// los de `Equipamiento` al equipar). En producción, `ApiServiceCore`.
@@ -67,8 +83,12 @@ class TiendaScreen extends StatefulWidget {
   State<TiendaScreen> createState() => _TiendaScreenState();
 }
 
-class _TiendaScreenState extends State<TiendaScreen> {
+class _TiendaScreenState extends State<TiendaScreen>
+    with SingleTickerProviderStateMixin {
   bool _loading = true;
+
+  /// Las pestañas del escaparate. Solo existen con `escaparate: true`.
+  TabController? _pestanas;
   int _saldo = 0;
   List<dynamic> _catalogo = [];
   // productoId -> {cantidad, equipado}
@@ -92,6 +112,7 @@ class _TiendaScreenState extends State<TiendaScreen> {
     for (final n in _soloPrenda.values) {
       n.dispose();
     }
+    _pestanas?.dispose();
     super.dispose();
   }
 
@@ -116,6 +137,12 @@ class _TiendaScreenState extends State<TiendaScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.escaparate) {
+      _pestanas = TabController(
+        length: PestanaTienda.values.length,
+        vsync: this,
+      );
+    }
     _cargarDatos();
   }
 
@@ -263,6 +290,7 @@ class _TiendaScreenState extends State<TiendaScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        actions: widget.escaparate ? [_saldoCabecera(t)] : null,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -294,6 +322,8 @@ class _TiendaScreenState extends State<TiendaScreen> {
           SafeArea(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
+                : widget.escaparate
+                ? _cuerpoEscaparate(l, t)
                 : RefreshIndicator(
                     onRefresh: _cargarDatos,
                     child: ListView(
@@ -340,8 +370,12 @@ class _TiendaScreenState extends State<TiendaScreen> {
                           ).textTheme.headlineSmall?.copyWith(color: t.text),
                         ),
                         const SizedBox(height: 8),
+                        // Los fondos y los objetos no salen aquí: se ven en el
+                        // escaparate y en Decorar (Focus usa esta tienda y no
+                        // tiene casa).
                         for (final producto in _catalogo)
                           if (!esPrenda(producto as Map) &&
+                              !esDeCasa(producto) &&
                               _precioHoy(producto) != null)
                             _productoCard(l, producto, t),
                       ],
@@ -349,6 +383,266 @@ class _TiendaScreenState extends State<TiendaScreen> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// El saldo pequeño de la cabecera del escaparate.
+  Widget _saldoCabecera(TokensContextuales t) => Padding(
+    padding: const EdgeInsets.only(right: 16),
+    child: Center(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(LucideIcons.coins, color: t.points, size: 20),
+          const SizedBox(width: 4),
+          Text(
+            '$_saldo',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: t.text),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// El escaparate (T-069a1): la pista, la franja «Temporada y novedades» y las
+  /// cuatro pestañas. La compra se hace en la pestaña, no en la franja.
+  Widget _cuerpoEscaparate(NordayCoreLocalizations l, TokensContextuales t) {
+    final pestanas = _pestanas!;
+    final franja = franjaEscaparate(_catalogo, TiendaScreen.ahora());
+    final hayFranja = franja.coleccion != null || franja.novedades.isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_pistaVisible)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: GestureDetector(
+              onTap: () => setState(() => _pistaVisible = false),
+              child: BurbujaContexto(texto: l.tiendaPista),
+            ),
+          ),
+        if (hayFranja)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: _franja(l, t, franja),
+          ),
+        TabBar(
+          controller: pestanas,
+          isScrollable: true,
+          labelColor: t.text,
+          unselectedLabelColor: t.textMuted,
+          tabs: [
+            Tab(text: l.tiendaPestanaNori),
+            Tab(text: l.tiendaPestanaCasa),
+            Tab(text: l.tiendaPestanaIdentidades),
+            Tab(text: l.tiendaPestanaComida),
+          ],
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: pestanas,
+            children: [
+              for (final pestana in PestanaTienda.values)
+                _pestanaEscaparate(l, t, pestana),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Una pestaña del escaparate: lo que está a la venta hoy de esa pestaña.
+  /// Sin nada, un texto corto.
+  Widget _pestanaEscaparate(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    PestanaTienda pestana,
+  ) {
+    final productos = [
+      for (final p in _catalogo)
+        if (p is Map && pestanaDe(p) == pestana && _precioHoy(p) != null) p,
+    ];
+    final List<Widget> contenido = switch (pestana) {
+      PestanaTienda.nori => _seccionNori(l, t, conTitulo: false),
+      PestanaTienda.casa => _contenidoCasa(l, t, productos),
+      _ => [for (final p in productos) _productoCard(l, p, t)],
+    };
+    return RefreshIndicator(
+      onRefresh: _cargarDatos,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: contenido.isEmpty
+            ? [
+                Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: Text(
+                    l.tiendaPestanaVacia,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
+                  ),
+                ),
+              ]
+            : contenido,
+      ),
+    );
+  }
+
+  /// La pestaña Casa: primero los fondos y luego los objetos, agrupados por
+  /// sitio en el orden de `sitiosCasa`, con el nombre del sitio de subtítulo.
+  List<Widget> _contenidoCasa(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    List<Map> productos,
+  ) {
+    final texto = Theme.of(context).textTheme;
+    return [
+      for (final sitio in sitiosCasa)
+        if (productos.any((p) => p['categoria'] == sitio)) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 8),
+            child: Text(
+              nombreSitioCasa(l, sitio),
+              style: texto.titleSmall?.copyWith(color: t.textMuted),
+            ),
+          ),
+          for (final p in productos)
+            if (p['categoria'] == sitio) _productoCard(l, p, t),
+        ],
+    ];
+  }
+
+  /// La franja «Temporada y novedades»: una fila con scroll de tarjetas
+  /// pequeñas, primero la temporada y luego las novedades.
+  Widget _franja(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    FranjaEscaparate franja,
+  ) {
+    final texto = Theme.of(context).textTheme;
+    final tarjetas = [...franja.deTemporada, ...franja.novedades];
+    final coleccion = franja.coleccion == null
+        ? ''
+        : CatalogosCore.coleccion(context, franja.coleccion, '');
+    final hasta = franja.hasta;
+    return SuperficieIdentidad(
+      key: const ValueKey('escaparate_franja'),
+      relleno: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.tiendaTemporadaNovedades,
+            style: texto.titleMedium?.copyWith(color: t.text),
+          ),
+          if (coleccion.isNotEmpty || hasta != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              [
+                if (coleccion.isNotEmpty) coleccion,
+                if (hasta != null) l.tiendaHastaEl(_fechaCorta(hasta)),
+              ].join(' · '),
+              style: texto.labelMedium?.copyWith(color: t.textMuted),
+            ),
+          ],
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 168,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: tarjetas.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => _tarjetaFranja(
+                l,
+                t,
+                tarjetas[i],
+                nueva: franja.novedades.contains(tarjetas[i]),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Una tarjeta pequeña de la franja: su dibujo, el nombre, «Nuevo» si es una
+  /// novedad, y su precio de hoy o «Tuyo». Tocarla cambia a su pestaña.
+  Widget _tarjetaFranja(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    Map producto, {
+    required bool nueva,
+  }) {
+    final productoId = producto['productoId'] as int;
+    final codigo = producto['codigo'] as String?;
+    final categoria = producto['categoria'] as String;
+    final texto = Theme.of(context).textTheme;
+    final nombre = CatalogosCore.producto(
+      context,
+      codigo,
+      producto['nombre'] as String? ?? '',
+    );
+    final precio = _precioHoy(producto)!;
+    final poseido = _inventario.containsKey(productoId);
+    final Widget dibujo = esPrenda(producto) && codigo != null
+        ? SizedBox(
+            width: 40,
+            height: 40,
+            child: NoriVestida(
+              fase: 'CRIA',
+              estado: 'feliz',
+              tamano: 40,
+              prendas: _notifierSolo(categoria, codigo),
+            ),
+          )
+        : _iconoProducto(
+            categoria,
+            codigo,
+            iconosCategoria[categoria] ?? iconoCategoriaDesconocida,
+          );
+    final detalle = poseido
+        ? l.tiendaTuyo
+        : precio.gratis
+        ? l.tiendaGratis
+        : l.tiendaPrecio(precio.precio);
+    return SizedBox(
+      width: 144,
+      child: SuperficieIdentidad(
+        key: ValueKey('franja_$productoId'),
+        relleno: const EdgeInsets.all(12),
+        onTap: () => _pestanas?.animateTo(pestanaDe(producto).index),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                dibujo,
+                const Spacer(),
+                if (nueva)
+                  Text(
+                    l.tiendaNuevo,
+                    style: texto.labelMedium?.copyWith(color: t.successText),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              nombre,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: texto.titleSmall?.copyWith(color: t.text),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              detalle,
+              style: texto.labelMedium?.copyWith(color: t.textMuted),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -462,17 +756,26 @@ class _TiendaScreenState extends State<TiendaScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              _botonAccion(
-                l,
-                productoId,
-                tipo,
-                poseido,
-                equipado,
-                codigo,
-                categoria,
-                procesandoEste,
-                precioHoy,
-              ),
+              // Lo de la casa que ya es tuyo se pone desde Decorar, no aquí.
+              if (esDeCasa(producto) && poseido)
+                Text(
+                  l.tiendaTuyo,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelMedium?.copyWith(color: t.textMuted),
+                )
+              else
+                _botonAccion(
+                  l,
+                  productoId,
+                  tipo,
+                  poseido,
+                  equipado,
+                  codigo,
+                  categoria,
+                  procesandoEste,
+                  precioHoy,
+                ),
             ],
           ),
         ],
@@ -647,7 +950,11 @@ class _TiendaScreenState extends State<TiendaScreen> {
   /// agrupadas por colección en el orden del catálogo, y al final las que no
   /// tienen. Una colección que este cliente no sabe nombrar va sin título,
   /// nunca con el código crudo. Sin prendas a la venta, no sale.
-  List<Widget> _seccionNori(NordayCoreLocalizations l, TokensContextuales t) {
+  List<Widget> _seccionNori(
+    NordayCoreLocalizations l,
+    TokensContextuales t, {
+    bool conTitulo = true,
+  }) {
     final grupos = <String?, List<Map>>{};
     for (final producto in _catalogo) {
       if (producto is! Map || !esPrenda(producto)) continue;
@@ -661,11 +968,13 @@ class _TiendaScreenState extends State<TiendaScreen> {
     final sinColeccion = grupos.remove(null);
     final texto = Theme.of(context).textTheme;
     return [
-      const SizedBox(height: 16),
-      Text(
-        l.tiendaSeccionNori,
-        style: texto.headlineSmall?.copyWith(color: t.text),
-      ),
+      if (conTitulo) ...[
+        const SizedBox(height: 16),
+        Text(
+          l.tiendaSeccionNori,
+          style: texto.headlineSmall?.copyWith(color: t.text),
+        ),
+      ],
       for (final MapEntry(key: codigo, value: prendas) in grupos.entries) ...[
         const SizedBox(height: 8),
         if (CatalogosCore.coleccion(context, codigo, '') case final nombre
