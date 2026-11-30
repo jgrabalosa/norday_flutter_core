@@ -105,6 +105,8 @@
   "fraseComidaTurron": "Torrão! Já cheira a Natal.",
   "fraseComidaAguaGas": "Bolhas! Acho que… hic!",
   "fraseComidaMiel": "Mel de flor… és tão doce comigo.",
+  "estadoComidaHipo": "Com soluços",
+  "estadoComidaMimoso": "Mimoso",
   "comerHoyDe": "Hoje: {n} de {max}",
   "@comerHoyDe": {"placeholders": {"n": {"type": "int"}, "max": {"type": "int"}}},
   "preferenciasSubtitulo": "Idioma e fuso horário",

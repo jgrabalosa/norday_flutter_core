@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -5,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/manifiesto_arte.dart';
+import '../theme/app_theme.dart';
+import '../theme/estado_comida.dart';
 import '../theme/mascota_assets.dart';
 import 'imagen_mascota.dart';
 import 'nori_vestida.dart';
@@ -58,6 +61,10 @@ class MascotaAnimadaViva extends StatefulWidget {
   final ValueListenable<ManifiestoArte>? manifiesto;
   final Future<File?> Function(String ruta)? imagen;
 
+  /// El estado de juego que deja una comida (T-080): hipo o mimoso. Null, nada
+  /// cambia. Es un juego encima: no toca el ánimo ni la cara de Nori.
+  final EstadoComida? estadoComida;
+
   const MascotaAnimadaViva({
     super.key,
     this.fase,
@@ -70,6 +77,7 @@ class MascotaAnimadaViva extends StatefulWidget {
     this.prendas,
     this.manifiesto,
     this.imagen,
+    this.estadoComida,
   });
 
   @override
@@ -166,6 +174,17 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
   late final AnimationController _squishController;
   late final Animation<double> _squish;
 
+  /// El estado de comida (T-080). `_mecer` es el balanceo de la mimosa (ida y
+  /// vuelta de 3 s); `_salto`, el saltito del hipo (300 ms); `_burbuja`, la del
+  /// hipo (800 ms); `_corazon`, el corazoncito de la mimosa (1,8 s).
+  late final AnimationController _mecer;
+  late final AnimationController _salto;
+  late final AnimationController _burbuja;
+  late final AnimationController _corazon;
+  Timer? _tHipo;
+  Timer? _tCorazon;
+  final math.Random _azar = math.Random();
+
   /// Última lectura de la preferencia del sistema de reducir animaciones.
   bool _animacionesDesactivadas = false;
 
@@ -193,6 +212,23 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
     _squish = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(parent: _squishController, curve: Curves.elasticOut),
     );
+
+    _mecer = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+    _salto = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _burbuja = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _corazon = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    );
   }
 
   @override
@@ -203,6 +239,7 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
     _animacionesDesactivadas =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _sincronizarBucles();
+    _sincronizarEstado();
   }
 
   @override
@@ -212,6 +249,7 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
     if (anterior.reaccion != widget.reaccion) {
       _suscribirReaccion(widget.reaccion);
     }
+    if (anterior.estadoComida != widget.estadoComida) _sincronizarEstado();
   }
 
   void _suscribirReaccion(Listenable? nuevo) {
@@ -239,13 +277,64 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
     if (_animacionesDesactivadas) _squishController.value = 1.0;
   }
 
+  /// Pone en marcha lo del estado de comida (T-080), o lo para. Con «reducir
+  /// movimiento» no hay nada: ni balanceo, ni saltitos, ni burbujas.
+  void _sincronizarEstado() {
+    _tHipo?.cancel();
+    _tHipo = null;
+    _tCorazon?.cancel();
+    _tCorazon = null;
+    _salto
+      ..stop()
+      ..value = 0;
+    _burbuja.stop();
+    _corazon.stop();
+    _mecer
+      ..stop()
+      ..value = 0.5;
+
+    final e = widget.estadoComida;
+    if (_animacionesDesactivadas || e == null) return;
+    if (e == EstadoComida.mimoso) {
+      _mecer.repeat(reverse: true);
+      _programarCorazon();
+    } else {
+      _programarHipo();
+    }
+  }
+
+  /// Un saltito y una burbuja cada 3 a 5 s, al azar.
+  void _programarHipo() {
+    _tHipo = Timer(Duration(milliseconds: 3000 + _azar.nextInt(2001)), () {
+      if (!mounted) return;
+      _salto.forward(from: 0);
+      _burbuja.forward(from: 0);
+      _programarHipo();
+    });
+  }
+
+  /// Un corazoncito cada 4 a 6 s, al azar.
+  void _programarCorazon() {
+    _tCorazon = Timer(Duration(milliseconds: 4000 + _azar.nextInt(2001)), () {
+      if (!mounted) return;
+      _corazon.forward(from: 0);
+      _programarCorazon();
+    });
+  }
+
   @override
   void dispose() {
     _suscrito?.removeListener(_alReaccionar);
+    _tHipo?.cancel();
+    _tCorazon?.cancel();
     _respiracion.dispose();
     _vaiven.dispose();
     _balanceo.dispose();
     _squishController.dispose();
+    _mecer.dispose();
+    _salto.dispose();
+    _burbuja.dispose();
+    _corazon.dispose();
     super.dispose();
   }
 
@@ -271,13 +360,30 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
   Widget build(BuildContext context) {
     final p = _perfil;
     final imagen = assetMascota(fase: widget.fase, estado: widget.estado);
+    final e = widget.estadoComida;
 
     final cuerpo = AnimatedBuilder(
-      animation: Listenable.merge([_respiracion, _vaiven, _balanceo, _squish]),
+      animation: Listenable.merge([
+        _respiracion,
+        _vaiven,
+        _balanceo,
+        _squish,
+        _salto,
+        _mecer,
+      ]),
       builder: (context, child) {
         final escala = 1 + _oscilacion(_respiracion) * p.amplitudEscala;
         final desplazamientoY = _oscilacion(_vaiven) * p.amplitudY;
         final giro = _oscilacion(_balanceo) * p.amplitudGiro * math.pi / 180;
+
+        // Estado de comida (T-080): el saltito del hipo y el balanceo de la
+        // mimosa. Sin estado, son cero y el dibujo es el de siempre.
+        final salto = e == EstadoComida.hipo
+            ? math.sin(math.pi * _salto.value) * 0.06 * widget.tamano
+            : 0.0;
+        final mecido = e == EstadoComida.mimoso
+            ? _oscilacion(_mecer) * 4 * math.pi / 180
+            : 0.0;
 
         // El squish aplasta en Y y ensancha en X (y al rebotar, al revés).
         final squish = _squish.value;
@@ -285,9 +391,9 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
         final escalaY = escala * (1 - squish * 0.18);
 
         return Transform.translate(
-          offset: Offset(0, desplazamientoY),
+          offset: Offset(0, desplazamientoY - salto),
           child: Transform.rotate(
-            angle: giro,
+            angle: giro + mecido,
             child: Transform(
               // Desde la base: aplastarse contra el suelo se lee como peso,
               // hacerlo desde el centro parece que flota.
@@ -319,12 +425,114 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
             ),
     );
 
-    if (!widget.permiteToque) return cuerpo;
+    final conEstado = e == null
+        ? cuerpo
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              cuerpo,
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    key: const ValueKey('estado_comida'),
+                    painter: _PintorEstadoComida(
+                      burbuja: _burbuja,
+                      corazon: _corazon,
+                      colorBurbuja: tokens(context).primary,
+                      colorCorazon: tokens(context).primary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+
+    if (!widget.permiteToque) return conEstado;
 
     return GestureDetector(
       onTap: _alTocar,
       behavior: HitTestBehavior.opaque,
-      child: cuerpo,
+      child: conEstado,
     );
   }
+}
+
+/// La burbuja del hipo (sube desde encima de Nori y se rompe) y el corazón de
+/// la mimosa (sube y se desvanece). Solo pinta mientras su controlador corre.
+class _PintorEstadoComida extends CustomPainter {
+  final AnimationController burbuja;
+  final AnimationController corazon;
+  final Color colorBurbuja;
+  final Color colorCorazon;
+
+  _PintorEstadoComida({
+    required this.burbuja,
+    required this.corazon,
+    required this.colorBurbuja,
+    required this.colorCorazon,
+  }) : super(repaint: Listenable.merge([burbuja, corazon]));
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final w = size.width;
+    final h = size.height;
+
+    if (burbuja.isAnimating) {
+      final t = burbuja.value;
+      final x = w * 0.74 + math.sin(t * 6) * w * 0.02;
+      final y = h * 0.3 - t * h * 0.22;
+      // Sube, y al final se rompe: el anillo se abre y se desvanece.
+      final rompe = t >= 0.85;
+      final radio = w * 0.035 * (rompe ? 1 + (t - 0.85) * 6 : 1);
+      final alfa = rompe ? ((1 - t) / 0.15).clamp(0.0, 1.0) : 0.9;
+      canvas.drawCircle(
+        Offset(x, y),
+        radio,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w * 0.008
+          ..color = colorBurbuja.withValues(alpha: alfa),
+      );
+    }
+
+    if (corazon.isAnimating) {
+      final t = corazon.value;
+      final x = w * 0.5 + math.sin(t * 5) * w * 0.05;
+      final y = h * 0.2 - t * h * 0.3;
+      final s = w * 0.05;
+      canvas.drawPath(
+        _corazon(Offset(x, y), s),
+        Paint()..color = colorCorazon.withValues(alpha: 1 - t),
+      );
+    }
+  }
+
+  /// Un corazón de [s] de lado, centrado en [c].
+  Path _corazon(Offset c, double s) {
+    final r = s * 0.5;
+    return Path()
+      ..moveTo(c.dx, c.dy + r)
+      ..cubicTo(
+        c.dx - r * 2,
+        c.dy - r * 0.5,
+        c.dx - r * 0.5,
+        c.dy - r * 2,
+        c.dx,
+        c.dy - r * 0.5,
+      )
+      ..cubicTo(
+        c.dx + r * 0.5,
+        c.dy - r * 2,
+        c.dx + r * 2,
+        c.dy - r * 0.5,
+        c.dx,
+        c.dy + r,
+      )
+      ..close();
+  }
+
+  @override
+  bool shouldRepaint(_PintorEstadoComida old) =>
+      old.colorBurbuja != colorBurbuja || old.colorCorazon != colorCorazon;
 }

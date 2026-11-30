@@ -18,6 +18,7 @@ import '../services/manifiesto_compartido.dart';
 import '../theme/app_theme.dart';
 import '../theme/casa_nori.dart';
 import '../theme/comidas.dart';
+import '../theme/estado_comida.dart';
 import '../theme/equipamiento.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
@@ -303,6 +304,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
       if (widget.disenoZona) _cargarCatalogo(),
     ]).then((_) {
       if (widget.disenoZona) unawaited(_asegurarAlfombra());
+      if (widget.disenoZona) unawaited(cargarEstadoComida(widget.usuarioId));
       _atenderPeticion();
     });
   }
@@ -442,6 +444,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// backend. Un código desconocido no hace nada. Solo en el modo zona.
   void _reaccionarA(String? codigoConsumido) {
     if (!widget.disenoZona || !mounted) return;
+    // El estado de la comida (T-080): un juego encima, con su propio reloj.
+    unawaited(registrarComidaEnEstado(widget.usuarioId, codigoConsumido));
     final particula = particulaDe(codigoConsumido);
     if (particula != null) {
       _vezParticulas++;
@@ -1064,19 +1068,27 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       builder: (context, caja) => Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          MascotaAnimadaViva(
-                            // La ilustración manda la clave, como en la pantalla
-                            // de hoy: cruza cuando cambia lo que se ve.
-                            key: ValueKey(_imagenMascota),
-                            fase: _fase,
-                            estado: _estado,
-                            tamano: caja.maxWidth < caja.maxHeight
-                                ? caja.maxWidth
-                                : caja.maxHeight,
-                            permiteToque: true,
-                            reaccion: _reaccion,
-                            vestida: true,
-                            prendas: _prendasConPrueba,
+                          // El estado de la comida (T-080) se escucha aquí: al
+                          // acabar a los 10 min, Nori vuelve a quieto.
+                          ValueListenableBuilder<EstadoComida?>(
+                            valueListenable: estadoComidaNotifier,
+                            builder: (context, estadoComida, _) =>
+                                MascotaAnimadaViva(
+                                  // La ilustración manda la clave, como en la
+                                  // pantalla de hoy: cruza cuando cambia lo que
+                                  // se ve.
+                                  key: ValueKey(_imagenMascota),
+                                  fase: _fase,
+                                  estado: _estado,
+                                  tamano: caja.maxWidth < caja.maxHeight
+                                      ? caja.maxWidth
+                                      : caja.maxHeight,
+                                  permiteToque: true,
+                                  reaccion: _reaccion,
+                                  vestida: true,
+                                  prendas: _prendasConPrueba,
+                                  estadoComida: estadoComida,
+                                ),
                           ),
                           // Las partículas de la comida, sobre Nori (T-079b).
                           Positioned.fill(
@@ -1383,6 +1395,23 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 ],
               ),
             ),
+          ),
+          // Mientras dura el estado de una comida (T-080), una línea bajo el
+          // nombre. Sin estado, no sale nada.
+          ValueListenableBuilder<EstadoComida?>(
+            valueListenable: estadoComidaNotifier,
+            builder: (context, estadoComida, _) => estadoComida == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      estadoComida == EstadoComida.hipo
+                          ? l.estadoComidaHipo
+                          : l.estadoComidaMimoso,
+                      textAlign: TextAlign.center,
+                      style: estilo.bodyMedium?.copyWith(color: t.textMuted),
+                    ),
+                  ),
           ),
           const SizedBox(height: 6),
           Center(

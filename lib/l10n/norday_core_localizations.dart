@@ -709,6 +709,18 @@ abstract class NordayCoreLocalizations {
   /// **'Miel de flor… qué dulce eres conmigo.'**
   String get fraseComidaMiel;
 
+  /// Línea bajo el nombre de Nori mientras tiene hipo (agua con gas, 10 min). Juego, no ánimo.
+  ///
+  /// In es, this message translates to:
+  /// **'Con hipo'**
+  String get estadoComidaHipo;
+
+  /// Línea bajo el nombre de Nori mientras está mimoso (miel de flor, 10 min). Juego, no ánimo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mimoso'**
+  String get estadoComidaMimoso;
+
   /// Cabecera de la hoja Comer: las comidas de hoy frente al tope del día
   ///
   /// In es, this message translates to:
