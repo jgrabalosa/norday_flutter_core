@@ -229,6 +229,120 @@ abstract class NordayCoreLocalizations {
   /// **'Llueve fuera; dentro, Nori está a gusto.'**
   String get prodDescFondoLluvia;
 
+  /// Píldora de la zona Casa en la pantalla de Nori (la elegida)
+  ///
+  /// In es, this message translates to:
+  /// **'Casa'**
+  String get casaZonaCasa;
+
+  /// Píldora de la zona Jardín (con candado: aún no está)
+  ///
+  /// In es, this message translates to:
+  /// **'Jardín'**
+  String get casaZonaJardin;
+
+  /// Aviso al tocar una zona que aún no está (el Jardín)
+  ///
+  /// In es, this message translates to:
+  /// **'Pronto'**
+  String get casaPronto;
+
+  /// Cuántos sitios de la casa tienen algo puesto
+  ///
+  /// In es, this message translates to:
+  /// **'Casa: {n} de {total} sitios'**
+  String casaSitiosPuestos(int n, int total);
+
+  /// Botón de la pantalla de Nori: dar de comer
+  ///
+  /// In es, this message translates to:
+  /// **'Comer'**
+  String get casaComer;
+
+  /// Botón de la pantalla de Nori: vestir a Nori
+  ///
+  /// In es, this message translates to:
+  /// **'Vestir'**
+  String get casaVestir;
+
+  /// Botón de la pantalla de Nori: decorar la casa
+  ///
+  /// In es, this message translates to:
+  /// **'Decorar'**
+  String get casaDecorar;
+
+  /// Botón de la tarjeta del momento: ir a los hábitos
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mis hábitos'**
+  String get momentoVerHabitos;
+
+  /// Botón de la tarjeta del momento: recogerla hasta que cambie el progreso
+  ///
+  /// In es, this message translates to:
+  /// **'Luego'**
+  String get momentoLuego;
+
+  /// Tarjeta del momento: el día no tiene hábitos
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy no tienes hábitos. Nori descansa contigo.'**
+  String get momentoSinHabitos;
+
+  /// Profundidad: ningún hábito hecho hoy
+  ///
+  /// In es, this message translates to:
+  /// **'Nori mira el cielo: tu constelación de hoy aún está a oscuras.'**
+  String get momentoCieloSinEmpezar;
+
+  /// Profundidad: a medias, n hábitos por hacer
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Nori ha contado las estrellas de tu constelación: ¡falta una!} other{Nori ha contado las estrellas de tu constelación: ¡faltan {n}!}}'**
+  String momentoCieloMedias(int n);
+
+  /// Profundidad: día completo
+  ///
+  /// In es, this message translates to:
+  /// **'¡Constelación completa! Nori no para de mirarla.'**
+  String get momentoCieloCompleta;
+
+  /// Neotokyo+: ningún hábito hecho hoy
+  ///
+  /// In es, this message translates to:
+  /// **'Nori espera en la ventana: la ciudad aún está apagada.'**
+  String get momentoCiudadSinEmpezar;
+
+  /// Neotokyo+: a medias, n hábitos por hacer
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Nori ha visto encenderse otra ventana. ¡Falta una!} other{Nori ha visto encenderse otra ventana. ¡Faltan {n}!}}'**
+  String momentoCiudadMedias(int n);
+
+  /// Neotokyo+: día completo
+  ///
+  /// In es, this message translates to:
+  /// **'¡Toda la ciudad encendida! Nori está que no cabe en sí.'**
+  String get momentoCiudadCompleta;
+
+  /// Dulce: ningún hábito hecho hoy
+  ///
+  /// In es, this message translates to:
+  /// **'Nori ha dejado el jarrón listo para el ramo de hoy.'**
+  String get momentoRamoSinEmpezar;
+
+  /// Dulce: a medias, n hábitos por hacer
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Nori ha puesto otra flor en el ramo. ¡Falta una!} other{Nori ha puesto otra flor en el ramo. ¡Faltan {n}!}}'**
+  String momentoRamoMedias(int n);
+
+  /// Dulce: día completo
+  ///
+  /// In es, this message translates to:
+  /// **'¡Ramo completo! Nori lo ha puesto en la ventana.'**
+  String get momentoRamoCompleta;
+
   /// Caída neutra del nombre de la app. Cada app pone el suyo con TextosApp.nombre
   ///
   /// In es, this message translates to:

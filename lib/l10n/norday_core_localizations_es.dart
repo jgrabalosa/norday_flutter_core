@@ -81,6 +81,96 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get prodDescFondoLluvia => 'Llueve fuera; dentro, Nori está a gusto.';
 
   @override
+  String get casaZonaCasa => 'Casa';
+
+  @override
+  String get casaZonaJardin => 'Jardín';
+
+  @override
+  String get casaPronto => 'Pronto';
+
+  @override
+  String casaSitiosPuestos(int n, int total) {
+    return 'Casa: $n de $total sitios';
+  }
+
+  @override
+  String get casaComer => 'Comer';
+
+  @override
+  String get casaVestir => 'Vestir';
+
+  @override
+  String get casaDecorar => 'Decorar';
+
+  @override
+  String get momentoVerHabitos => 'Ver mis hábitos';
+
+  @override
+  String get momentoLuego => 'Luego';
+
+  @override
+  String get momentoSinHabitos =>
+      'Hoy no tienes hábitos. Nori descansa contigo.';
+
+  @override
+  String get momentoCieloSinEmpezar =>
+      'Nori mira el cielo: tu constelación de hoy aún está a oscuras.';
+
+  @override
+  String momentoCieloMedias(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Nori ha contado las estrellas de tu constelación: ¡faltan $n!',
+      one: 'Nori ha contado las estrellas de tu constelación: ¡falta una!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get momentoCieloCompleta =>
+      '¡Constelación completa! Nori no para de mirarla.';
+
+  @override
+  String get momentoCiudadSinEmpezar =>
+      'Nori espera en la ventana: la ciudad aún está apagada.';
+
+  @override
+  String momentoCiudadMedias(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Nori ha visto encenderse otra ventana. ¡Faltan $n!',
+      one: 'Nori ha visto encenderse otra ventana. ¡Falta una!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get momentoCiudadCompleta =>
+      '¡Toda la ciudad encendida! Nori está que no cabe en sí.';
+
+  @override
+  String get momentoRamoSinEmpezar =>
+      'Nori ha dejado el jarrón listo para el ramo de hoy.';
+
+  @override
+  String momentoRamoMedias(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Nori ha puesto otra flor en el ramo. ¡Faltan $n!',
+      one: 'Nori ha puesto otra flor en el ramo. ¡Falta una!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get momentoRamoCompleta =>
+      '¡Ramo completo! Nori lo ha puesto en la ventana.';
+
+  @override
   String get appTitulo => 'Norday';
 
   @override
