@@ -323,7 +323,27 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get prodAvatarTortuga => 'Turtle';
 
   @override
-  String get prodComidaBasica => 'Food';
+  String get prodComidaBasica => 'Forest berries';
+
+  @override
+  String get prodComidaAguaFresca => 'Fresh water';
+
+  @override
+  String get prodComidaChocolate => 'Hot chocolate';
+
+  @override
+  String get prodComidaTurron => 'Turrón';
+
+  @override
+  String get prodComidaAguaGas => 'Sparkling water';
+
+  @override
+  String get prodComidaMiel => 'Blossom honey';
+
+  @override
+  String comerHoyDe(int n, int max) {
+    return 'Today: $n of $max';
+  }
 
   @override
   String get preferenciasSubtitulo => 'Language and time zone';
@@ -804,7 +824,28 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get prodDescAvatarTortuga => 'Illustrated turtle avatar';
 
   @override
-  String get prodDescComidaBasica => 'Feed your pet and earn experience';
+  String get prodDescComidaBasica =>
+      'Forest berries for Nori: they feed him and give experience.';
+
+  @override
+  String get prodDescComidaAguaFresca =>
+      'Fresh water for Nori: it feeds him and gives experience.';
+
+  @override
+  String get prodDescComidaChocolate =>
+      'Hot chocolate for Nori: it feeds him and gives experience.';
+
+  @override
+  String get prodDescComidaTurron =>
+      'Turrón for Nori: it feeds him and gives experience.';
+
+  @override
+  String get prodDescComidaAguaGas =>
+      'Sparkling water for Nori: it feeds him and gives experience.';
+
+  @override
+  String get prodDescComidaMiel =>
+      'Blossom honey for Nori: it feeds him and gives experience.';
 
   @override
   String get prodPrendaGorroLana => 'Wool hat';

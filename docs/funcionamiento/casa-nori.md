@@ -288,3 +288,22 @@ Decorar), pone su pestaña en el sitio y prueba el objeto (prenda, fondo u
 objeto) sin comprarlo. Se llama al cambiar el notifier, al cargar los datos
 (también al volver a la pestaña) y lo vacía al atenderla. Si la pantalla no
 está activa, la petición se queda hasta que lo esté.
+
+## La hoja Comer con las seis comidas (T-079a)
+
+`MascotaScreen._hojaComer` (modo zona) enseña las seis comidas de
+`codigosComida` (`lib/theme/comidas.dart`), en su orden:
+
+- **Lo tuyo** (inventario con `cantidad > 0`): cada una con su cantidad («Tienes
+  {n}») y su dibujo. Tocarla da de comer ese producto (`_darComida`, el mismo
+  camino que la pantalla de hoy: el tope del día, la XP, la reacción y el
+  nivel).
+- **Lo de la venta** (a la venta hoy, lo tengas o no): con su precio y, si su
+  oferta vale hasta una fecha, «Hasta el…». Tocarla la prueba y la franja
+  compra (`<CODIGO>#comprar`).
+- **Arriba**, «Hoy: {n} de {max}» (si el tope del día viene en `/mascota`).
+
+La pantalla de hoy (`disenoZona: false`) sigue dando de comer `COMIDA_BASICA`,
+como antes. El dibujo de cada comida es su imagen del manifiesto (`comidas`) o
+su icono (`DibujoComida`). La tarjeta «Comprar más» ya no existe: la sustituyen
+las tarjetas de la venta.

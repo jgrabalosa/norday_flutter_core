@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../l10n/mensajes_error.dart';
@@ -15,6 +16,7 @@ import '../services/celebracion_service.dart';
 import '../services/manifiesto_compartido.dart';
 import '../theme/app_theme.dart';
 import '../theme/casa_nori.dart';
+import '../theme/comidas.dart';
 import '../theme/equipamiento.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
@@ -28,6 +30,7 @@ import '../widgets/animacion_puntos.dart';
 import '../widgets/burbuja_contexto.dart';
 import '../widgets/celebracion_nivel.dart';
 import '../widgets/decorar_casa.dart';
+import '../widgets/dibujo_comida.dart';
 import '../widgets/escena_nori.dart';
 import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
@@ -422,9 +425,18 @@ class _MascotaScreenState extends State<MascotaScreen> {
     }
   }
 
+  /// La comida de la pantalla de hoy (`disenoZona: false`): la de siempre.
   Future<void> _alimentar() async {
     final productoId = _comidaProductoId;
-    if (productoId == null || _comidaCantidad <= 0 || _alimentando) return;
+    if (productoId == null || _comidaCantidad <= 0) return;
+    await _darComida(productoId);
+  }
+
+  /// Da de comer el producto [productoId]: el tope del día (sin llamar al
+  /// backend si está lleno), el consumo, la XP, la reacción y el nivel. Lo usa
+  /// la hoja Comer para cada comida (T-079a).
+  Future<void> _darComida(int productoId) async {
+    if (_alimentando) return;
     if (_lleno) {
       _avisarLleno(_comidasMaxDia!);
       return;
@@ -1725,6 +1737,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return null;
   }
 
+  /// La fecha corta en el idioma activo, como en la tienda: «6 ene», «Jan 6».
+  String _fechaCorta(DateTime dia) => DateFormat.MMMd(
+    Localizations.localeOf(context).toLanguageTag(),
+  ).format(dia);
+
   String _nombreDe(Map producto) {
     final nombre = producto['nombre'];
     return nombre is String ? nombre : '';
@@ -1762,59 +1779,119 @@ class _MascotaScreenState extends State<MascotaScreen> {
     };
   }
 
+  /// La hoja Comer (T-079a): las comidas que tienes (con su cantidad) y las
+  /// que están a la venta hoy, las seis en el orden de `codigosComida`. Arriba,
+  /// el tope del día. Lo tuyo se da de comer; lo de la venta se prueba, y la
+  /// franja compra.
   Widget _hojaComer(
     BuildContext context,
     NordayCoreLocalizations l,
     FranjaPrueba? franja,
   ) {
-    final nombreComida = CatalogosCore.producto(context, _codigoComida, '');
-    final tarjetas = <TarjetaHoja>[
-      if (_comidaCantidad > 0)
-        TarjetaHoja(
-          codigo: _codigoComida,
-          nombre: nombreComida,
-          dibujo: _iconoZona(context, LucideIcons.apple),
-          estado: EstadoTarjeta.tuya,
-          cantidad: _comidaCantidad,
-          ocupada: _alimentando,
-          alTocar: _alimentar,
-        ),
-    ];
-    final comida = _enCatalogo(_codigoComida);
-    final id = comida?['productoId'];
-    final precio = comida == null
-        ? null
-        : precioEnTienda(comida, DateTime.now());
-    if (comida != null && id is int && precio != null) {
+    final tarjetas = <TarjetaHoja>[];
+
+    for (final up in _enOrdenDeComida([
+      for (final up in _inventario)
+        if (up is Map &&
+            up['producto'] is Map &&
+            esComida(up['producto'] as Map) &&
+            (up['cantidad'] ?? 0) > 0)
+          up,
+    ], (up) => (up['producto'] as Map)['codigo'] as String)) {
+      final producto = up['producto'] as Map;
+      final productoId = producto['productoId'] as int;
+      final codigo = producto['codigo'] as String;
       tarjetas.add(
         TarjetaHoja(
-          codigo: '$_codigoComida#comprar',
-          nombre: l.hojaComprarMas,
-          dibujo: _iconoZona(context, LucideIcons.plus),
+          codigo: codigo,
+          nombre: CatalogosCore.producto(
+            context,
+            codigo,
+            producto['nombre'] as String? ?? '',
+          ),
+          dibujo: DibujoComida(codigo: codigo),
+          estado: EstadoTarjeta.tuya,
+          cantidad: (up['cantidad'] ?? 0) as int,
+          ocupada: _alimentando,
+          alTocar: () => _darComida(productoId),
+        ),
+      );
+    }
+
+    final ahora = DateTime.now();
+    for (final p in _enOrdenDeComida([
+      for (final p in _catalogo)
+        if (p is Map && esComida(p)) p,
+    ], (p) => p['codigo'] as String)) {
+      final codigo = p['codigo'] as String;
+      final id = p['productoId'];
+      final precio = precioEnTienda(p, ahora);
+      if (id is! int || precio == null) continue;
+      final hasta = precio.hasta;
+      final nombre = CatalogosCore.producto(
+        context,
+        codigo,
+        p['nombre'] as String? ?? '',
+      );
+      tarjetas.add(
+        TarjetaHoja(
+          codigo: '$codigo#comprar',
+          nombre: nombre,
+          dibujo: DibujoComida(codigo: codigo),
           estado: EstadoTarjeta.enTienda,
           precio: precio.precio,
+          detalle: hasta == null ? null : l.tiendaHastaEl(_fechaCorta(hasta)),
           alTocar: () => _probar(
             _Prueba(
               tipo: _TipoPrueba.comida,
-              codigo: _codigoComida,
+              codigo: codigo,
               sitio: '',
               productoId: id,
               precio: precio.precio,
-              nombre: nombreComida,
+              nombre: nombre,
             ),
           ),
         ),
       );
     }
+
+    final max = _comidasMaxDia;
     return HojaNori(
       key: const ValueKey('hoja_zona_comer'),
       titulo: l.casaComer,
       alCerrar: () => _cerrarHoja(_Hoja.comer),
+      cabecera: max == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(
+                l.comerHoyDe(_comidasHoy, max),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: tokens(context).textMuted,
+                ),
+              ),
+            ),
       pestanas: [
         PestanaHoja(id: 'comida', nombre: l.hojaComida, tarjetas: tarjetas),
       ],
       prueba: franja,
     );
+  }
+
+  /// [items], en el orden de `codigosComida` (las comidas que no se conocen, al
+  /// final, en su orden de siempre).
+  List<T> _enOrdenDeComida<T>(List<T> items, String Function(T) codigo) {
+    int orden(T item) {
+      final i = codigosComida.indexOf(codigo(item));
+      return i < 0 ? codigosComida.length : i;
+    }
+
+    final con = [for (var i = 0; i < items.length; i++) (i, items[i])]
+      ..sort((a, b) {
+        final c = orden(a.$2).compareTo(orden(b.$2));
+        return c != 0 ? c : a.$1.compareTo(b.$1);
+      });
+    return [for (final e in con) e.$2];
   }
 
   Widget _hojaVestir(

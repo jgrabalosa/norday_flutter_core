@@ -14,6 +14,7 @@ import '../services/analytics_service.dart';
 import '../services/api_service_core.dart';
 import '../services/celebracion_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/comidas.dart';
 import '../theme/casa_nori.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
@@ -27,6 +28,7 @@ import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/preview_identidad_tienda.dart';
 import '../widgets/superficie_identidad.dart';
+import '../widgets/dibujo_comida.dart';
 import '../widgets/escena_nori.dart';
 
 class TiendaScreen extends StatefulWidget {
@@ -698,7 +700,10 @@ class _TiendaScreenState extends State<TiendaScreen>
         children: [
           Row(
             children: [
-              _iconoProducto(categoria, codigo, icono),
+              // Las comidas se dibujan como en la hoja Comer (T-079a).
+              codigo != null && esComida(producto)
+                  ? DibujoComida(codigo: codigo, tamano: 24)
+                  : _iconoProducto(categoria, codigo, icono),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

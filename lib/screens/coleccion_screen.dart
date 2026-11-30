@@ -11,9 +11,11 @@ import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/avatares.dart';
+import '../theme/comidas.dart';
 import '../theme/equipamiento.dart';
 import 'tienda_screen.dart';
 import '../widgets/ayuda_campo.dart';
+import '../widgets/dibujo_comida.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/selector_avatar_gratis.dart';
@@ -817,11 +819,14 @@ class _ColeccionScreenState extends State<ColeccionScreen> {
                   // hueco del icono tambien corta.
                   shape: formaIdentidad(id, radio: id.radioSecundario),
                 ),
-                child: Icon(
-                  _iconoConsumible(codigo, categoria),
-                  size: 22,
-                  color: t.successText,
-                ),
+                // Las seis comidas se dibujan como en la hoja Comer (T-079a).
+                child: codigo != null && codigosComida.contains(codigo)
+                    ? DibujoComida(codigo: codigo, tamano: 22)
+                    : Icon(
+                        _iconoConsumible(codigo, categoria),
+                        size: 22,
+                        color: t.successText,
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -899,7 +904,9 @@ class _ColeccionScreenState extends State<ColeccionScreen> {
   IconData _iconoConsumible(String? codigo, String categoria) =>
       switch (codigo) {
         'ESCUDO_RACHA' => LucideIcons.shield,
-        'COMIDA_BASICA' => LucideIcons.apple,
+        _ when codigo != null && codigo.startsWith('COMIDA_') => iconoComida(
+          codigo,
+        ),
         _ =>
           categoria == 'Protección' ? LucideIcons.shield : LucideIcons.package,
       };

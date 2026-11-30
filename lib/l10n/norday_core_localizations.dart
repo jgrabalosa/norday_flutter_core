@@ -640,8 +640,44 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @prodComidaBasica.
   ///
   /// In es, this message translates to:
-  /// **'Comida'**
+  /// **'Bayas del bosque'**
   String get prodComidaBasica;
+
+  /// Nombre del producto COMIDA_AGUA_FRESCA (la hoja Comer)
+  ///
+  /// In es, this message translates to:
+  /// **'Agua fresca'**
+  String get prodComidaAguaFresca;
+
+  /// Nombre del producto COMIDA_CHOCOLATE (la hoja Comer)
+  ///
+  /// In es, this message translates to:
+  /// **'Chocolate caliente'**
+  String get prodComidaChocolate;
+
+  /// Nombre del producto COMIDA_TURRON (la hoja Comer)
+  ///
+  /// In es, this message translates to:
+  /// **'Turrón'**
+  String get prodComidaTurron;
+
+  /// Nombre del producto COMIDA_AGUA_GAS (la hoja Comer)
+  ///
+  /// In es, this message translates to:
+  /// **'Agua con gas'**
+  String get prodComidaAguaGas;
+
+  /// Nombre del producto COMIDA_MIEL (la hoja Comer)
+  ///
+  /// In es, this message translates to:
+  /// **'Miel de flor'**
+  String get prodComidaMiel;
+
+  /// Cabecera de la hoja Comer: las comidas de hoy frente al tope del día
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy: {n} de {max}'**
+  String comerHoyDe(int n, int max);
 
   /// No description provided for @preferenciasSubtitulo.
   ///
@@ -1510,8 +1546,38 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @prodDescComidaBasica.
   ///
   /// In es, this message translates to:
-  /// **'Alimenta a tu mascota y gana experiencia'**
+  /// **'Bayas del bosque para Nori: alimentan y dan experiencia.'**
   String get prodDescComidaBasica;
+
+  /// No description provided for @prodDescComidaAguaFresca.
+  ///
+  /// In es, this message translates to:
+  /// **'Agua fresca para Nori: alimenta y da experiencia.'**
+  String get prodDescComidaAguaFresca;
+
+  /// No description provided for @prodDescComidaChocolate.
+  ///
+  /// In es, this message translates to:
+  /// **'Chocolate caliente para Nori: alimenta y da experiencia.'**
+  String get prodDescComidaChocolate;
+
+  /// No description provided for @prodDescComidaTurron.
+  ///
+  /// In es, this message translates to:
+  /// **'Turrón para Nori: alimenta y da experiencia.'**
+  String get prodDescComidaTurron;
+
+  /// No description provided for @prodDescComidaAguaGas.
+  ///
+  /// In es, this message translates to:
+  /// **'Agua con gas para Nori: alimenta y da experiencia.'**
+  String get prodDescComidaAguaGas;
+
+  /// No description provided for @prodDescComidaMiel.
+  ///
+  /// In es, this message translates to:
+  /// **'Miel de flor para Nori: alimenta y da experiencia.'**
+  String get prodDescComidaMiel;
 
   /// Nombre de la prenda PRENDA_GORRO_LANA (Nori vestida)
   ///

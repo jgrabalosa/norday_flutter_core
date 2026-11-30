@@ -71,7 +71,10 @@ void main() {
     tester,
   ) async {
     await montar(tester);
-    expect(CatalogosCore.producto(contexto, 'COMIDA_BASICA', 'Comida'), 'Food');
+    expect(
+      CatalogosCore.producto(contexto, 'COMIDA_BASICA', 'Comida'),
+      'Forest berries',
+    );
     expect(CatalogosCore.productoUso(contexto, 'COMIDA_BASICA'), isNull);
   });
 
