@@ -65,6 +65,23 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get casaProbando => 'A experimentar';
 
   @override
+  String get casaFondoNoche => 'Noite';
+
+  @override
+  String get prodFondoAtardecer => 'Pôr do sol';
+
+  @override
+  String get prodFondoLluvia => 'Chuva';
+
+  @override
+  String get prodDescFondoAtardecer =>
+      'O céu fica cor de laranja atrás da casa.';
+
+  @override
+  String get prodDescFondoLluvia =>
+      'Chove lá fora; cá dentro, Nori está confortável.';
+
+  @override
   String get appTitulo => 'Norday';
 
   @override

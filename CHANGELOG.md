@@ -7,6 +7,13 @@ está en `git log`.
 
 ### Cambios
 
+- **Equipar la casa y la pestaña Fondo** (T-067b, parte 3): `Equipamiento.equiparCasa`
+  y `desequiparCasa` (el mismo camino que las prendas, con su copia local
+  `casa_equipada_<usuarioId>`, que no se mezcla con la ropa), el parámetro
+  `fondoProbando` de `EscenaNori` (el cielo prueba un fondo sin equiparlo) y
+  `pestanaFondo`, la pestaña Fondo de Decorar como función pura. Textos nuevos
+  en es/en/pt. Solo piezas nuevas: nadie las monta todavía. Ver
+  `docs/funcionamiento/casa-nori.md`.
 - **La hoja común de Nori** (T-066, parte 2): `HojaNori`, `PestanaHoja`,
   `TarjetaHoja` y `FranjaPrueba`, la hoja de Comer, Vestir y Decorar (un panel
   dentro de la pantalla, con pestañas, tarjetas y franja de prueba con compra

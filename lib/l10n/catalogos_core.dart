@@ -206,6 +206,8 @@ class CatalogosCore {
       'PRENDA_BUFANDA': l.prodPrendaBufanda,
       'PRENDA_GORRO_NOEL': l.prodPrendaGorroNoel,
       'PRENDA_TRAJE_NOEL': l.prodPrendaTrajeNoel,
+      'FONDO_ATARDECER': l.prodFondoAtardecer,
+      'FONDO_LLUVIA': l.prodFondoLluvia,
     };
   }
 
@@ -231,6 +233,8 @@ class CatalogosCore {
       'PRENDA_BUFANDA': l.prodDescPrendaBufanda,
       'PRENDA_GORRO_NOEL': l.prodDescPrendaGorroNoel,
       'PRENDA_TRAJE_NOEL': l.prodDescPrendaTrajeNoel,
+      'FONDO_ATARDECER': l.prodDescFondoAtardecer,
+      'FONDO_LLUVIA': l.prodDescFondoLluvia,
     };
   }
 
