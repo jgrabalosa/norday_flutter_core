@@ -1,3 +1,4 @@
+import '../theme/casa_nori.dart';
 import '../theme/prendas.dart';
 
 /// El manifiesto del arte de las prendas de Nori: por prenda, cómo se pinta.
@@ -18,12 +19,17 @@ class ManifiestoArte {
   /// Por código de producto del backend.
   final Map<String, PrendaArte> prendas;
 
+  /// Los objetos de la casa (T-068b1), por código de producto. Vacío si el
+  /// manifiesto no trae el apartado `objetos`.
+  final Map<String, ObjetoArte> objetos;
+
   const ManifiestoArte({
     required this.version,
     this.nieveDesde,
     this.nieveHasta,
     this.login = const [],
     this.prendas = const {},
+    this.objetos = const {},
   });
 
   /// Sin prendas ni nieve: lo que hay cuando nunca se bajó nada.
@@ -68,12 +74,22 @@ class ManifiestoArte {
         );
       }
     }
+    final objetos = <String, ObjetoArte>{};
+    final crudosObjetos = json['objetos'];
+    if (crudosObjetos is Map) {
+      crudosObjetos.forEach((codigo, valor) {
+        if (codigo is! String || valor is! Map) return;
+        final objeto = ObjetoArte.fromJson(Map<String, dynamic>.from(valor));
+        if (objeto != null) objetos[codigo] = objeto;
+      });
+    }
     return ManifiestoArte(
       version: json['version'] is int ? json['version'] as int : 0,
       nieveDesde: desde,
       nieveHasta: hasta,
       login: List.unmodifiable(periodos),
       prendas: Map.unmodifiable(prendas),
+      objetos: Map.unmodifiable(objetos),
     );
   }
 
@@ -136,6 +152,36 @@ class PeriodoLogin {
     required this.hasta,
     this.prendas = const [],
   });
+}
+
+/// Un objeto de la casa (T-068b1): dónde va y su imagen. Una sola imagen, sin
+/// fases ni estados.
+class ObjetoArte {
+  /// Uno de los sitios de la casa que no son el fondo, con la forma de
+  /// [sitiosCasa] (`Suelo`, `Izquierda`, `Derecha`, `Arriba`).
+  final String sitio;
+
+  /// Ruta relativa a `<servidor>/arte/`.
+  final String imagen;
+
+  const ObjetoArte({required this.sitio, required this.imagen});
+
+  /// `null` si falta la imagen o el sitio no es uno de los de la casa (sin
+  /// contar el fondo). El sitio se compara sin mayúsculas y se guarda con la
+  /// forma de [sitiosCasa].
+  static ObjetoArte? fromJson(Map<String, dynamic> json) {
+    final imagen = json['imagen'];
+    final sitioCrudo = json['sitio'];
+    if (imagen is! String || imagen.isEmpty) return null;
+    if (sitioCrudo is! String) return null;
+    for (final sitio in sitiosCasa) {
+      if (sitio == sitioFondo) continue;
+      if (sitio.toLowerCase() == sitioCrudo.toLowerCase()) {
+        return ObjetoArte(sitio: sitio, imagen: imagen);
+      }
+    }
+    return null;
+  }
 }
 
 /// Cómo se pinta una prenda.

@@ -208,6 +208,17 @@ class CatalogosCore {
       'PRENDA_TRAJE_NOEL': l.prodPrendaTrajeNoel,
       'FONDO_ATARDECER': l.prodFondoAtardecer,
       'FONDO_LLUVIA': l.prodFondoLluvia,
+      'OBJETO_ALFOMBRA_REDONDA': l.prodObjetoAlfombraRedonda,
+      'OBJETO_COJIN_GRANDE': l.prodObjetoCojinGrande,
+      'OBJETO_ESTERA_HOJAS': l.prodObjetoEsteraHojas,
+      'OBJETO_MONSTERA': l.prodObjetoMonstera,
+      'OBJETO_BONSAI': l.prodObjetoBonsai,
+      'OBJETO_GIRASOL': l.prodObjetoGirasol,
+      'OBJETO_LAMPARA_PIE': l.prodObjetoLamparaPie,
+      'OBJETO_PILA_LIBROS': l.prodObjetoPilaLibros,
+      'OBJETO_FAROLILLO': l.prodObjetoFarolillo,
+      'OBJETO_BANDERINES': l.prodObjetoBanderines,
+      'OBJETO_LUCES_INVIERNO': l.prodObjetoLucesInvierno,
     };
   }
 
@@ -235,6 +246,17 @@ class CatalogosCore {
       'PRENDA_TRAJE_NOEL': l.prodDescPrendaTrajeNoel,
       'FONDO_ATARDECER': l.prodDescFondoAtardecer,
       'FONDO_LLUVIA': l.prodDescFondoLluvia,
+      'OBJETO_ALFOMBRA_REDONDA': l.prodDescObjetoAlfombraRedonda,
+      'OBJETO_COJIN_GRANDE': l.prodDescObjetoCojinGrande,
+      'OBJETO_ESTERA_HOJAS': l.prodDescObjetoEsteraHojas,
+      'OBJETO_MONSTERA': l.prodDescObjetoMonstera,
+      'OBJETO_BONSAI': l.prodDescObjetoBonsai,
+      'OBJETO_GIRASOL': l.prodDescObjetoGirasol,
+      'OBJETO_LAMPARA_PIE': l.prodDescObjetoLamparaPie,
+      'OBJETO_PILA_LIBROS': l.prodDescObjetoPilaLibros,
+      'OBJETO_FAROLILLO': l.prodDescObjetoFarolillo,
+      'OBJETO_BANDERINES': l.prodDescObjetoBanderines,
+      'OBJETO_LUCES_INVIERNO': l.prodDescObjetoLucesInvierno,
     };
   }
 

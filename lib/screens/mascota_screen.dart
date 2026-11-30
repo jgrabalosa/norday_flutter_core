@@ -32,6 +32,7 @@ import '../widgets/fondo_identidad.dart';
 import '../widgets/halo_identidad.dart';
 import '../widgets/mascota_animada_viva.dart';
 import '../widgets/nori_vestida.dart';
+import '../widgets/objeto_casa.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/tarjeta_nori.dart';
 import '../widgets/superficie_identidad.dart';
@@ -912,6 +913,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
     });
   }
 
+  /// Los objetos puestos en la casa (T-068b1), por sitio, para la escena. El
+  /// fondo no es un objeto: se pinta solo, en el cielo.
+  Map<String, Widget> _capasCasa(Map<String, String> casa) {
+    return {
+      for (final sitio in zonaCasa.sitios)
+        if (sitio.id != sitioFondo && casa[sitio.id] != null)
+          sitio.id: ObjetoCasa(codigo: casa[sitio.id]!, sitio: sitio.id),
+    };
+  }
+
   /// La pantalla de Nori en modo zona: la escena a pantalla completa, y encima
   /// la barra (arriba), la tarjeta del momento y el panel (abajo). El hueco de
   /// Nori es lo que mide el panel. La tarjeta solo sale si cabe, con sus
@@ -942,6 +953,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   EscenaNori(
                     zona: zonaCasa,
                     huecoInferior: hoja ? HojaNori.alturaMaxima(alto) : m.panel,
+                    capas: _capasCasa(casaEquipadaNotifier.value),
                     marcarSitios: decorando,
                     sitioElegido: decorando ? _pestanaDecorar : null,
                     alTocarSitio: decorando ? _tocarSitioDecorar : null,

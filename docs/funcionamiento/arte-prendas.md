@@ -216,3 +216,32 @@ py tool/nori_canonica/publicar_arte.py CARPETA [CARPETA...] --salida SALIDA \
 La carpeta `SALIDA/arte/` se copia al servidor: primero a staging, se mira en
 la app de prueba, y luego a producción (`encargos/arte-servidor.md`, §3, en
 el proyecto).
+
+## Los objetos de la casa (`objetos`, T-068b1)
+
+Opcional. Por código de producto, el arte de un objeto de la casa. A diferencia
+de las prendas, un objeto tiene **una sola imagen**, sin fases ni estados:
+
+```json
+"objetos": {
+  "OBJETO_COJIN_GRANDE": { "sitio": "Suelo", "imagen": "objetos/cojin_grande.1a2b3c4d.webp" }
+}
+```
+
+- `sitio`: `Suelo`, `Izquierda`, `Derecha` o `Arriba` (el fondo no es un
+  objeto). Se compara sin mayúsculas y se guarda con esa forma
+  (`sitiosCasa`).
+- `imagen`: ruta relativa a `<servidor>/arte/`, con la huella en el nombre,
+  como en las prendas.
+- **Tolerancia**: `ManifiestoArte.fromJson` ignora (no entra en el mapa) un
+  objeto sin `imagen` o con un `sitio` que no es de la casa, y lo que no es un
+  mapa. Nunca lanza. Un manifiesto sin `objetos` queda con el mapa vacío.
+- `ArtePrendasService` no cambia: `imagen(ruta)` baja y guarda cualquier ruta
+  válida, también la de un objeto.
+- **El dibujo de reserva**: si no hay entrada, imagen, red o fichero, el objeto
+  se pinta con un dibujo sencillo de su sitio (`ObjetoCasa`): una elipse baja
+  en el suelo, una maceta con hojas a la izquierda, un poste con pantalla a la
+  derecha y una guirnalda arriba. Son los únicos colores fijos del objeto, a
+  propósito, hasta que llegue el arte.
+- Tests: `test/manifiesto_objetos_test.dart` (el apartado) y
+  `test/objeto_casa_test.dart` (el widget, el dibujo de reserva y los nombres).

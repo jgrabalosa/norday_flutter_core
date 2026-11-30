@@ -19,6 +19,7 @@ import 'package:norday_flutter_core/widgets/escena_nori.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
 import 'package:norday_flutter_core/widgets/mascota_animada_viva.dart';
 import 'package:norday_flutter_core/widgets/mundo_casa.dart';
+import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -258,6 +259,42 @@ void main() {
       expect(find.text('Vestir'), findsOneWidget);
       expect(find.text('Decorar'), findsOneWidget);
       expect(find.text('Tienda'), findsOneWidget);
+    });
+
+    testWidgets('los objetos puestos salen en su sitio, sin el fondo', (
+      tester,
+    ) async {
+      aplicarCasaEquipada(const {
+        'Suelo': 'OBJETO_COJIN_GRANDE',
+        'Arriba': 'OBJETO_BANDERINES',
+        'Fondo': 'FONDO_ATARDECER',
+      });
+      await montar(tester);
+      final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
+      expect(escena.capas.keys, unorderedEquals(['Suelo', 'Arriba']));
+      expect(
+        (escena.capas['Suelo'] as ObjetoCasa).codigo,
+        'OBJETO_COJIN_GRANDE',
+      );
+      expect((escena.capas['Suelo'] as ObjetoCasa).sitio, 'Suelo');
+      expect(
+        (escena.capas['Arriba'] as ObjetoCasa).codigo,
+        'OBJETO_BANDERINES',
+      );
+      expect(find.byType(ObjetoCasa), findsNWidgets(2));
+    });
+
+    testWidgets('al cambiar lo puesto, la escena cambia', (tester) async {
+      aplicarCasaEquipada(const {'Suelo': 'OBJETO_COJIN_GRANDE'});
+      await montar(tester);
+      aplicarCasaEquipada(const {'Izquierda': 'OBJETO_MONSTERA'});
+      await asentar(tester);
+      final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
+      expect(escena.capas.keys, ['Izquierda']);
+      expect(
+        (escena.capas['Izquierda'] as ObjetoCasa).codigo,
+        'OBJETO_MONSTERA',
+      );
     });
 
     testWidgets('el saldo de puntos sale de la barra', (tester) async {
