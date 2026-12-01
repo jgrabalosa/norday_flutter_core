@@ -11,6 +11,7 @@ import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';
 import '../widgets/campo_identidad.dart';
 import '../widgets/fondo_identidad.dart';
+import '../widgets/guarda_a_nori.dart';
 import '../widgets/selector_preferencias.dart';
 import '../widgets/superficie_identidad.dart';
 import 'login_screen.dart';
@@ -49,6 +50,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
 
   bool _cargando = true;
   bool _esGoogle = false;
+  bool _esInvitado = false;
   bool _guardando = false;
   bool _cambiandoContrasena = false;
   bool _verContrasenas = false;
@@ -67,8 +69,22 @@ class _PerfilScreenState extends State<PerfilScreen> {
       _usernameController.text = datos['username'] ?? '';
       _emailController.text = datos['email'] ?? '';
       _esGoogle = datos['proveedorAuth'] == 'GOOGLE';
+      _esInvitado = datos['proveedorAuth'] == ApiServiceCore.proveedorInvitado;
     }
     if (mounted) setState(() => _cargando = false);
+  }
+
+  /// Abre «Guarda a Nori»; con la cuenta guardada se recargan los datos y el
+  /// Perfil sale como el de cualquier cuenta.
+  Future<void> _guardarCuenta() async {
+    final resultado = await GuardaANori.mostrar(
+      context,
+      origen: 'perfil',
+      destinoTrasLogin: widget.destinoTrasLogin,
+    );
+    if (resultado == ResultadoGuardaANori.guardada && mounted) {
+      await _cargarDatos();
+    }
   }
 
   Future<void> _guardar() async {
@@ -147,9 +163,16 @@ class _PerfilScreenState extends State<PerfilScreen> {
         // esquinas de Material y es la única superficie que no habla el idioma
         // de la identidad.
         shape: formaIdentidad(identidad(ctx), radio: identidad(ctx).radioHero),
-        title: Text(l.perfilEliminarTitulo),
-        // Qué se pierde lo dice cada app ([TextosApp.eliminarCuenta]).
-        content: Text(TextosApp.eliminarCuentaDe(ctx)),
+        title: Text(
+          _esInvitado ? l.perfilInvitadoBorrarTitulo : l.perfilEliminarTitulo,
+        ),
+        // Qué se pierde lo dice cada app ([TextosApp.eliminarCuenta]); el
+        // invitado tiene un texto propio del core.
+        content: Text(
+          _esInvitado
+              ? l.perfilInvitadoBorrarCuerpo
+              : TextosApp.eliminarCuentaDe(ctx),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -189,7 +212,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
               foregroundColor: tonoError(context).tinta,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.perfilSiEliminar),
+            child: Text(
+              _esInvitado ? l.perfilInvitadoSiBorrar : l.perfilSiEliminar,
+            ),
           ),
         ],
       ),
@@ -278,10 +303,14 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           mostrarAvisosApp: widget.mostrarAvisosApp,
                         ),
                         const SizedBox(height: 12),
-                        _tarjetaDatos(l, t, id),
-                        if (!_esGoogle) ...[
-                          const SizedBox(height: 12),
-                          _tarjetaContrasena(l, t, id),
+                        if (_esInvitado)
+                          _tarjetaGuardarCuenta(l, t, id)
+                        else ...[
+                          _tarjetaDatos(l, t, id),
+                          if (!_esGoogle) ...[
+                            const SizedBox(height: 12),
+                            _tarjetaContrasena(l, t, id),
+                          ],
                         ],
                         const SizedBox(height: 12),
                         _tarjetaZonaPeligro(l, id),
@@ -289,6 +318,45 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     ),
                   ),
                 ),
+        ],
+      ),
+    );
+  }
+
+  /// Lo que ve un invitado en lugar de los datos y la contraseña.
+  Widget _tarjetaGuardarCuenta(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    IdentidadPaleta id,
+  ) {
+    return SuperficieIdentidad(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.guardaTitulo,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(color: t.text),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l.perfilInvitadoTexto,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _guardarCuenta,
+            style: FilledButton.styleFrom(
+              backgroundColor: t.primary,
+              foregroundColor: t.tinta,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: _formaBoton(id),
+            ),
+            child: Text(l.perfilInvitadoGuardar),
+          ),
         ],
       ),
     );
@@ -468,7 +536,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     ),
                   )
                 : const Icon(LucideIcons.trash2, size: 18),
-            label: Text(l.perfilEliminarCuenta),
+            label: Text(
+              _esInvitado ? l.perfilInvitadoBorrar : l.perfilEliminarCuenta,
+            ),
           ),
         ],
       ),

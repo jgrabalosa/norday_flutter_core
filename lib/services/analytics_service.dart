@@ -104,6 +104,44 @@ class AnalyticsCore {
     }
   }
 
+  /// Se creó una cuenta de invitado en este móvil.
+  static Future<void> invitadoCreado(int usuarioId) async {
+    try {
+      await analytics.setUserId(id: usuarioId.toString());
+      await analytics.logEvent(name: 'invitado_creado');
+    } catch (e) {
+      debugPrint('Analytics: no se registró invitado_creado: $e');
+    }
+  }
+
+  /// Se abrió la hoja «Guarda a Nori». [origen] lo pone quien la abre
+  /// (`primer_dia`, `huevo`, `menu`, `perfil`...).
+  static Future<void> muroVisto(String origen) async {
+    try {
+      await enviarEvento('muro_visto', {'origen': origen});
+    } catch (e) {
+      debugPrint('Analytics: no se registró muro_visto: $e');
+    }
+  }
+
+  /// El invitado guardó su cuenta desde la hoja. [metodo]: `google` o `correo`.
+  static Future<void> muroAceptado(String origen, String metodo) async {
+    try {
+      await enviarEvento('muro_aceptado', {'origen': origen, 'metodo': metodo});
+    } catch (e) {
+      debugPrint('Analytics: no se registró muro_aceptado: $e');
+    }
+  }
+
+  /// El invitado cerró la hoja con «Más tarde» (o deslizando, o atrás).
+  static Future<void> muroMasTarde(String origen) async {
+    try {
+      await enviarEvento('muro_mas_tarde', {'origen': origen});
+    } catch (e) {
+      debugPrint('Analytics: no se registró muro_mas_tarde: $e');
+    }
+  }
+
   static Future<void> login(int usuarioId) async {
     try {
       await analytics.setUserId(id: usuarioId.toString());

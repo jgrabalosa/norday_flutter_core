@@ -615,6 +615,41 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
       'O início de sessão não foi concluído. Tenta de novo.';
 
   @override
+  String get guardaTitulo => 'Guarda o Nori';
+
+  @override
+  String get guardaTexto =>
+      'Neste momento o Nori e os teus hábitos estão só neste telemóvel. Entra com o Google e ficam guardados na tua conta: se mudares de telemóvel ou apagares a app, continuam lá.';
+
+  @override
+  String get guardaConGoogle => 'Guardar com o Google';
+
+  @override
+  String get guardaConCorreo => 'Prefiro usar o meu email';
+
+  @override
+  String get guardaGuardar => 'Guardar';
+
+  @override
+  String get guardaMasTarde => 'Mais tarde';
+
+  @override
+  String get guardaAvisoGuardada => 'O Nori está a salvo na tua conta';
+
+  @override
+  String get guardaCorreoOcupadoTitulo => 'Esse email já tem conta';
+
+  @override
+  String get guardaCorreoOcupadoTexto =>
+      'Podes entrar nela, mas o que fizeste neste telemóvel sem conta perder-se-á.';
+
+  @override
+  String get guardaUsarOtro => 'Usar outro';
+
+  @override
+  String get guardaEntrarEnEsa => 'Entrar nessa conta';
+
+  @override
   String get recTitulo => 'Recuperar palavra-passe';
 
   @override
@@ -1079,6 +1114,29 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get identidadElegir => 'Escolher esta';
+
+  @override
+  String get identidadYaTengoCuenta => 'Já tenho conta';
+
+  @override
+  String get perfilInvitadoTexto =>
+      'Neste momento, o Nori e os teus hábitos só estão neste telemóvel. Guarda-os na tua conta para não os perderes.';
+
+  @override
+  String get perfilInvitadoGuardar => 'Guardar a minha conta';
+
+  @override
+  String get perfilInvitadoBorrar => 'Apagar os meus dados';
+
+  @override
+  String get perfilInvitadoBorrarTitulo => 'Apagar os teus dados?';
+
+  @override
+  String get perfilInvitadoBorrarCuerpo =>
+      'Vão ser apagados o Nori, os teus hábitos e tudo o que fizeste. Como ainda não tens conta, não poderão ser recuperados.';
+
+  @override
+  String get perfilInvitadoSiBorrar => 'Sim, apagar os meus dados';
 
   @override
   String get identidadErrorGenerico =>

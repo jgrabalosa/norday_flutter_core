@@ -1171,6 +1171,72 @@ abstract class NordayCoreLocalizations {
   /// **'No se completó el inicio de sesión. Inténtalo de nuevo.'**
   String get loginCancelado;
 
+  /// No description provided for @guardaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda a Nori'**
+  String get guardaTitulo;
+
+  /// No description provided for @guardaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora Nori y tus hábitos solo están en este móvil. Entra con Google y quedan guardados en tu cuenta: si cambias de móvil o borras la app, siguen ahí.'**
+  String get guardaTexto;
+
+  /// No description provided for @guardaConGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar con Google'**
+  String get guardaConGoogle;
+
+  /// No description provided for @guardaConCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Prefiero usar mi correo'**
+  String get guardaConCorreo;
+
+  /// No description provided for @guardaGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get guardaGuardar;
+
+  /// No description provided for @guardaMasTarde.
+  ///
+  /// In es, this message translates to:
+  /// **'Más tarde'**
+  String get guardaMasTarde;
+
+  /// No description provided for @guardaAvisoGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Nori está a salvo en tu cuenta'**
+  String get guardaAvisoGuardada;
+
+  /// No description provided for @guardaCorreoOcupadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese correo ya tiene cuenta'**
+  String get guardaCorreoOcupadoTitulo;
+
+  /// No description provided for @guardaCorreoOcupadoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes entrar en ella, pero lo que has hecho en este móvil sin cuenta se perderá.'**
+  String get guardaCorreoOcupadoTexto;
+
+  /// No description provided for @guardaUsarOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar otro'**
+  String get guardaUsarOtro;
+
+  /// No description provided for @guardaEntrarEnEsa.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar en esa cuenta'**
+  String get guardaEntrarEnEsa;
+
   /// No description provided for @recTitulo.
   ///
   /// In es, this message translates to:
@@ -2004,6 +2070,48 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Elegir esta'**
   String get identidadElegir;
+
+  /// No description provided for @identidadYaTengoCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tengo cuenta'**
+  String get identidadYaTengoCuenta;
+
+  /// No description provided for @perfilInvitadoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora Nori y tus hábitos solo están en este móvil. Guárdalos en tu cuenta para no perderlos.'**
+  String get perfilInvitadoTexto;
+
+  /// No description provided for @perfilInvitadoGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar mi cuenta'**
+  String get perfilInvitadoGuardar;
+
+  /// No description provided for @perfilInvitadoBorrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar mis datos'**
+  String get perfilInvitadoBorrar;
+
+  /// No description provided for @perfilInvitadoBorrarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar tus datos?'**
+  String get perfilInvitadoBorrarTitulo;
+
+  /// No description provided for @perfilInvitadoBorrarCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrarán Nori, tus hábitos y todo lo que has hecho. Como aún no tienes cuenta, no se podrán recuperar.'**
+  String get perfilInvitadoBorrarCuerpo;
+
+  /// No description provided for @perfilInvitadoSiBorrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, borrar mis datos'**
+  String get perfilInvitadoSiBorrar;
 
   /// No description provided for @identidadErrorGenerico.
   ///

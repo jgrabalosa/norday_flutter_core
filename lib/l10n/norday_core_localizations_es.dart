@@ -616,6 +616,41 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
       'No se completó el inicio de sesión. Inténtalo de nuevo.';
 
   @override
+  String get guardaTitulo => 'Guarda a Nori';
+
+  @override
+  String get guardaTexto =>
+      'Ahora Nori y tus hábitos solo están en este móvil. Entra con Google y quedan guardados en tu cuenta: si cambias de móvil o borras la app, siguen ahí.';
+
+  @override
+  String get guardaConGoogle => 'Guardar con Google';
+
+  @override
+  String get guardaConCorreo => 'Prefiero usar mi correo';
+
+  @override
+  String get guardaGuardar => 'Guardar';
+
+  @override
+  String get guardaMasTarde => 'Más tarde';
+
+  @override
+  String get guardaAvisoGuardada => 'Nori está a salvo en tu cuenta';
+
+  @override
+  String get guardaCorreoOcupadoTitulo => 'Ese correo ya tiene cuenta';
+
+  @override
+  String get guardaCorreoOcupadoTexto =>
+      'Puedes entrar en ella, pero lo que has hecho en este móvil sin cuenta se perderá.';
+
+  @override
+  String get guardaUsarOtro => 'Usar otro';
+
+  @override
+  String get guardaEntrarEnEsa => 'Entrar en esa cuenta';
+
+  @override
   String get recTitulo => 'Recuperar contraseña';
 
   @override
@@ -1086,6 +1121,29 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get identidadElegir => 'Elegir esta';
+
+  @override
+  String get identidadYaTengoCuenta => 'Ya tengo cuenta';
+
+  @override
+  String get perfilInvitadoTexto =>
+      'Ahora Nori y tus hábitos solo están en este móvil. Guárdalos en tu cuenta para no perderlos.';
+
+  @override
+  String get perfilInvitadoGuardar => 'Guardar mi cuenta';
+
+  @override
+  String get perfilInvitadoBorrar => 'Borrar mis datos';
+
+  @override
+  String get perfilInvitadoBorrarTitulo => '¿Borrar tus datos?';
+
+  @override
+  String get perfilInvitadoBorrarCuerpo =>
+      'Se borrarán Nori, tus hábitos y todo lo que has hecho. Como aún no tienes cuenta, no se podrán recuperar.';
+
+  @override
+  String get perfilInvitadoSiBorrar => 'Sí, borrar mis datos';
 
   @override
   String get identidadErrorGenerico => 'No se pudo guardar tu elección.';

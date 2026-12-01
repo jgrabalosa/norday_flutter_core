@@ -1,0 +1,261 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/models/usuario.dart';
+import 'package:norday_flutter_core/screens/login_screen.dart';
+import 'package:norday_flutter_core/services/analytics_service.dart';
+import 'package:norday_flutter_core/services/api_service_core.dart';
+import 'package:norday_flutter_core/services/arte_prendas_service.dart';
+import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
+import 'package:norday_flutter_core/widgets/campo_identidad.dart';
+import 'package:norday_flutter_core/widgets/guarda_a_nori.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// La hoja «Guarda a Nori» (T-107e).
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
+
+  final peticiones = <http.Request>[];
+  late http.Response Function() respuesta;
+  final falso = MockClient((p) async {
+    peticiones.add(p);
+    return respuesta();
+  });
+  http.runWithClient(() => ApiServiceCore.cliente, () => falso);
+
+  const almacen = FlutterSecureStorage();
+  final eventos = <(String, Map<String, Object>)>[];
+  ResultadoGuardaANori? resultado;
+  var terminado = false;
+
+  final l = lookupNordayCoreLocalizations(const Locale('es'));
+
+  http.Response cuentaLocal() => http.Response(
+    jsonEncode({
+      'token': 'tok-local',
+      'usuarioId': 123,
+      'nombre': 'Ana',
+      'username': 'ana',
+      'email': 'ana@example.com',
+      'proveedorAuth': 'LOCAL',
+    }),
+    200,
+  );
+
+  setUp(() {
+    peticiones.clear();
+    eventos.clear();
+    resultado = null;
+    terminado = false;
+    reiniciarManifiestoParaTest();
+    servicioManifiesto = () => ArtePrendasService(
+      cliente: MockClient((_) async => throw const SocketException('x')),
+    );
+    AnalyticsCore.enviarEvento = (n, p) async => eventos.add((n, p));
+    GuardaANori.convertirConGoogle = () async => null;
+    SharedPreferences.setMockInitialValues({
+      'usuarioId': 123,
+      'proveedorAuth': 'INVITADO',
+    });
+    FlutterSecureStorage.setMockInitialValues({
+      'token': 'tok-invitado',
+      'invitado_secreto': 'secreto-guardado',
+      'invitado_usuario_id': '123',
+    });
+  });
+
+  tearDown(() {
+    reiniciarManifiestoParaTest();
+    GuardaANori.convertirConGoogle = ApiServiceCore.convertirInvitadoConGoogle;
+  });
+
+  Future<void> bombear(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> abrir(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+        supportedLocales: NordayCoreLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                resultado = await GuardaANori.mostrar(
+                  context,
+                  origen: 'menu',
+                  destinoTrasLogin: (_, _) => const Text('destino'),
+                );
+                terminado = true;
+              },
+              child: const Text('abrir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('abrir'));
+    await bombear(tester);
+  }
+
+  Future<void> rellenarCorreo(WidgetTester tester) async {
+    await tester.tap(find.text(l.guardaConCorreo));
+    await bombear(tester);
+    final campos = find.byType(CampoIdentidad);
+    await tester.enterText(
+      find.descendant(of: campos.at(1), matching: find.byType(TextFormField)),
+      'ana@example.com',
+    );
+    await tester.enterText(
+      find.descendant(of: campos.at(2), matching: find.byType(TextFormField)),
+      'clave-larga-1',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, l.guardaGuardar));
+    await bombear(tester);
+  }
+
+  testWidgets('con una sesión LOCAL no abre nada y devuelve null', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'usuarioId': 123,
+      'proveedorAuth': 'LOCAL',
+    });
+    await abrir(tester);
+
+    expect(terminado, isTrue);
+    expect(resultado, isNull);
+    expect(find.text(l.guardaTitulo), findsNothing);
+    expect(eventos, isEmpty);
+  });
+
+  testWidgets('con un invitado: título, botón relleno y muro_visto', (
+    tester,
+  ) async {
+    await abrir(tester);
+
+    expect(find.text(l.guardaTitulo), findsOneWidget);
+    expect(find.text(l.guardaTexto), findsOneWidget);
+    expect(
+      find.widgetWithText(FilledButton, l.guardaConGoogle),
+      findsOneWidget,
+    );
+    expect(eventos, hasLength(1));
+    expect(eventos.single.$1, 'muro_visto');
+    expect(eventos.single.$2, {'origen': 'menu'});
+  });
+
+  testWidgets('correo con 200: guardada, SnackBar y muro_aceptado correo', (
+    tester,
+  ) async {
+    respuesta = cuentaLocal;
+    await abrir(tester);
+    await rellenarCorreo(tester);
+
+    expect(terminado, isTrue);
+    expect(resultado, ResultadoGuardaANori.guardada);
+    expect(peticiones.single.url.path, endsWith('/usuarios/123/convertir'));
+    expect(find.text(l.guardaAvisoGuardada), findsOneWidget);
+    expect(eventos.last.$1, 'muro_aceptado');
+    expect(eventos.last.$2, {'origen': 'menu', 'metodo': 'correo'});
+  });
+
+  testWidgets('Google con un usuario: guardada y metodo google', (
+    tester,
+  ) async {
+    GuardaANori.convertirConGoogle = () async => Usuario(
+      usuarioId: 123,
+      nombre: 'Ana',
+      username: 'ana',
+      email: 'ana@example.com',
+      token: 'tok-local',
+    );
+    await abrir(tester);
+    await tester.tap(find.widgetWithText(FilledButton, l.guardaConGoogle));
+    await bombear(tester);
+
+    expect(resultado, ResultadoGuardaANori.guardada);
+    expect(find.text(l.guardaAvisoGuardada), findsOneWidget);
+    expect(eventos.last.$1, 'muro_aceptado');
+    expect(eventos.last.$2, {'origen': 'menu', 'metodo': 'google'});
+  });
+
+  testWidgets('Google cancelado: la hoja sigue abierta con el aviso', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await tester.tap(find.widgetWithText(FilledButton, l.guardaConGoogle));
+    await bombear(tester);
+
+    expect(terminado, isFalse);
+    expect(find.text(l.guardaTitulo), findsOneWidget);
+    expect(find.text(l.loginCancelado), findsOneWidget);
+  });
+
+  testWidgets('correo con 409: diálogo, «Usar otro» vuelve a la hoja', (
+    tester,
+  ) async {
+    respuesta = () => http.Response('', 409);
+    await abrir(tester);
+    await rellenarCorreo(tester);
+
+    expect(find.text(l.guardaCorreoOcupadoTitulo), findsOneWidget);
+    expect(find.text(l.guardaCorreoOcupadoTexto), findsOneWidget);
+
+    await tester.tap(find.text(l.guardaUsarOtro));
+    await bombear(tester);
+
+    expect(find.text(l.guardaCorreoOcupadoTitulo), findsNothing);
+    expect(find.text(l.guardaTitulo), findsOneWidget);
+    expect(terminado, isFalse);
+    expect(await almacen.read(key: 'invitado_secreto'), 'secreto-guardado');
+  });
+
+  testWidgets('correo con 409: «Entrar en esa cuenta» abre el login', (
+    tester,
+  ) async {
+    respuesta = () => http.Response('', 409);
+    await abrir(tester);
+    await rellenarCorreo(tester);
+    await tester.tap(find.text(l.guardaEntrarEnEsa));
+    await bombear(tester);
+
+    expect(resultado, ResultadoGuardaANori.otraCuenta);
+    expect(await almacen.read(key: 'invitado_secreto'), isNull);
+    expect(await ApiServiceCore.esInvitado(), isFalse);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    final campo = tester.widget<TextField>(
+      find
+          .descendant(
+            of: find.byType(CampoIdentidad).first,
+            matching: find.byType(TextField),
+          )
+          .first,
+    );
+    expect(campo.controller?.text, 'ana@example.com');
+  });
+
+  testWidgets('«Más tarde»: masTarde y muro_mas_tarde', (tester) async {
+    await abrir(tester);
+    await tester.tap(find.text(l.guardaMasTarde));
+    await bombear(tester);
+
+    expect(resultado, ResultadoGuardaANori.masTarde);
+    expect(find.text(l.guardaTitulo), findsNothing);
+    expect(eventos.last.$1, 'muro_mas_tarde');
+    expect(eventos.last.$2, {'origen': 'menu'});
+  });
+}
