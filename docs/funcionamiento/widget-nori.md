@@ -56,6 +56,8 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 | `nori_animo` | String | Ánimo de `nori_fecha` (`animo`, con `animoDeMascota`: si no viene, `estado`; sin ninguno, `triste`, como `assetMascota`) |
 | `nori_animos_siguientes` | String | JSON tal cual llega de `animosSiguientes`; `[]` si el backend no lo manda |
 | `nori_asset_dormida`, `_feliz`, `_exultante`, `_triste` | String | La ruta de `assetMascota(fase: …, estado: …)` para la fase guardada |
+| `nori_imagen_dormida`, `_feliz`, `_exultante`, `_triste` | String | Ruta **absoluta** del PNG de Nori vestida y recortada de cada cara (ver «El retrato de Nori»). Si falta, usar `nori_asset_*` |
+| `nori_imagen_fase` | String | La fase (`HUEVO`, `CRIA`, `ADULTO`) con la que se dibujaron los cuatro PNG |
 | `nori_hechos`, `nori_total` | int | Progreso de hoy |
 | `nori_avance` | double | De 0 a 1, el mismo `avance` de `ProgresoDia` |
 | `nori_progreso_fecha` | String `yyyy-MM-dd` | El día del progreso guardado |
@@ -75,8 +77,9 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
   `assets/mascota/Nori_{fase}_{estado}.png`, relativas a
   `packages/norday_flutter_core/`. El widget nativo debe resolverlas desde los
   assets de Flutter de la app, no como recursos de Android.
-- **Nori sale sin prendas** (decisión de Claude, 19-nov): las prendas se
-  descargan dentro de la app y el widget nativo no las ve.
+- **Nori vestida**: el widget usa `nori_imagen_<ánimo>` (el PNG que dibuja el
+  core, con la ropa puesta y recortado) si existe y, si no, `nori_asset_<ánimo>`
+  (Nori sin prendas). Ver «El retrato de Nori».
 - **Siete días**: `nori_animos_siguientes` trae los de los días siguientes; más
   allá, el widget se queda con el último.
 - **El progreso puede ser de ayer.** `nori_progreso_fecha` dice a qué día
@@ -85,6 +88,33 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
   `nori_texto_sin_sesion`): el widget necesita un texto de respaldo propio para
   `nori_sesion` = `false`. Los textos y la identidad vuelven en el siguiente
   `iniciar` o cambio de idioma/identidad.
+
+## El retrato de Nori
+
+(`lib/services/retrato_widget_nori.dart`, T-009i.) El Kotlin no ve las prendas
+—se bajan dentro de la app—, así que el core dibuja la Nori del widget.
+
+- **Qué:** las cuatro caras (dormida, feliz, exultante, triste) para la fase
+  de la última lectura, con las prendas puestas. Se compone con `dart:ui`
+  (`PictureRecorder` y `Canvas`), no con `renderFlutterWidget`, que pinta en un
+  fotograma y saldría sin ropa. La decisión de capas es la de `NoriVestida`
+  (`capasNori`, `lib/theme/capas_nori.dart`): cuerpo canónico, prendas en el
+  orden de `ordenCapasPrenda`, brote encima (salvo que una prenda lo oculte) y
+  subido `subidaBrote`. Una prenda que no se puede traer no se pinta.
+- **Cuándo:** tras `alLeerMascota` (en la misma escritura y el mismo repintado
+  que los datos) y cuando cambian `prendasEquipadasNotifier` o
+  `manifiestoArteNotifier`, siempre por la cola. No se repite si la firma (fase,
+  prendas puestas y rutas de prenda pintadas) es la misma; una prenda que faltó
+  cambia la firma y se reintenta.
+- **Dónde:** `<getApplicationSupportDirectory()>/widget_nori/nori_<ánimo>.png`,
+  512×512, escrito primero como `.part` y renombrado. Las cinco claves
+  (`nori_imagen_*`) se escriben juntas y solo con los cuatro ficheros
+  guardados; si algo falla se borran y el widget vuelve a `nori_asset_*`.
+  `alCerrarSesion` borra también la carpeta.
+- **Recorte común:** se calcula una sola caja con todo lo no transparente
+  (alfa > 8) de las cuatro caras, cuadrada, centrada, sin salirse del lienzo y
+  con un 4 % de margen; las cuatro se recortan con ella, para que Nori no
+  cambie de sitio al cambiar de ánimo.
 
 ## Qué falta
 

@@ -9,6 +9,7 @@ import '../l10n/norday_core_localizations.dart';
 import '../models/manifiesto_arte.dart';
 import '../services/arte_prendas_service.dart';
 import '../services/manifiesto_compartido.dart';
+import '../theme/capas_nori.dart';
 import '../theme/mascota_assets.dart';
 import '../theme/prendas.dart';
 import 'imagen_mascota.dart';
@@ -85,6 +86,9 @@ class _NoriVestidaState extends State<NoriVestida> {
   /// Las capas que se pintan ahora, ya en su orden.
   List<_Capa> _capas = const [];
 
+  /// La decisión de [capasNori] de la que salen [_capas].
+  CapasNori? _decision;
+
   @override
   void initState() {
     super.initState();
@@ -139,24 +143,28 @@ class _NoriVestidaState extends State<NoriVestida> {
       _manifiestoAsegurado = true;
       unawaited(asegurarManifiesto());
     }
-    final f = faseYSufijoMascota(fase: widget.fase, estado: widget.estado);
     final manifiesto = _manifiesto.value;
-    final capas = <_Capa>[];
-    for (final sitio in ordenCapasPrenda) {
-      final codigo = puestas[sitio];
-      if (codigo == null) continue;
-      final prenda = manifiesto.prendas[codigo];
-      if (prenda == null || !prenda.fases.contains(f.fase)) continue;
-      final ruta = prenda.imagenPara(f.fase, f.sufijo);
-      if (ruta == null) continue;
-      final fichero = _ficheros[ruta];
-      if (fichero != null) {
-        capas.add(_Capa(sitio, codigo, prenda, fichero));
-      } else {
-        _pedir(ruta);
-      }
+    final todas = capasNori(
+      fase: widget.fase,
+      estado: widget.estado,
+      puestas: puestas,
+      manifiesto: manifiesto,
+    );
+    for (final c in todas.prendas) {
+      if (_ficheros[c.ruta] == null) _pedir(c.ruta);
     }
-    _capas = capas;
+    final llegadas = capasNori(
+      fase: widget.fase,
+      estado: widget.estado,
+      puestas: puestas,
+      manifiesto: manifiesto,
+      disponible: (ruta) => _ficheros[ruta] != null,
+    );
+    _decision = llegadas;
+    _capas = [
+      for (final c in llegadas.prendas)
+        _Capa(c.sitio, c.codigo, c.prenda, _ficheros[c.ruta]!),
+    ];
   }
 
   void _pedir(String ruta) {
@@ -204,11 +212,8 @@ class _NoriVestidaState extends State<NoriVestida> {
       );
     }
 
-    final f = faseYSufijoMascota(fase: widget.fase, estado: widget.estado);
-    final ocultaBrote = _capas.any((c) => c.prenda.oculta.contains('brote'));
-    final subida = _capas
-        .map((c) => c.prenda.subidaBroteEn(f.fase))
-        .fold<int>(0, (a, b) => b > a ? b : a);
+    final decision = _decision!;
+    final subida = decision.subida;
     final densidad = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     final ancho = ImagenMascota.anchoDescodificado(
       tamano: tamano,
@@ -223,7 +228,7 @@ class _NoriVestidaState extends State<NoriVestida> {
         clipBehavior: Clip.none,
         children: [
           ImagenMascota(
-            asset: assetCuerpoMascota(fase: widget.fase, estado: widget.estado),
+            asset: decision.cuerpo,
             tamano: tamano,
             margen: widget.margen,
           ),
@@ -236,15 +241,12 @@ class _NoriVestidaState extends State<NoriVestida> {
               cacheWidth: ancho,
               gaplessPlayback: true,
             ),
-          if (!ocultaBrote)
+          if (decision.brote != null)
             Transform.translate(
               key: const ValueKey('brote'),
               offset: Offset(0, -subida * tamano / ladoOriginalMascota),
               child: ImagenMascota(
-                asset: assetBroteMascota(
-                  fase: widget.fase,
-                  estado: widget.estado,
-                ),
+                asset: decision.brote!,
                 tamano: tamano,
                 margen: widget.margen,
               ),
