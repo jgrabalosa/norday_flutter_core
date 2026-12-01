@@ -135,9 +135,10 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - tienda y vestidor (2): la vista previa de una identidad y
     `VestidorNori` (ver «Las prendas de Nori»);
   - retirado (1): `SelectorAvatarGratis`.
-- `screens/` — 9 pantallas: login, recuperación, elección de identidad
-  (onboarding), tienda, mascota, logros, colección, perfil y actualización
-  obligatoria (`ActualizacionObligatoriaScreen`).
+- `screens/` — 11 pantallas: login, recuperación, elección de identidad
+  (onboarding), tienda, mascota, logros, colección, apariencia, perfil,
+  actualización obligatoria (`ActualizacionObligatoriaScreen`) y el recetario
+  de Nori (`RecetarioScreen`, ver `recetario.md`).
 - `l10n/` — `NordayCoreLocalizations`, `CatalogosCore`, `MensajesError`
   (errores de red al idioma activo), `MensajesMascota` (fase, estado y
   frase de la mascota) y `TextosApp` (los textos que dependen de qué app es;

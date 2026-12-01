@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -185,6 +184,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
   int? _recetarioProbadas;
   int? _recetarioTotal;
 
+  /// La comida que acaba de entrar en el recetario (T-108b): la tarjetita de
+  /// arriba la enseña unos 4 s. `null` cuando no hay ninguna.
+  String? _recetarioNuevo;
+  Timer? _timerRecetario;
+
   bool get _lleno {
     final max = _comidasMaxDia;
     return max != null && _comidasHoy >= max;
@@ -294,6 +298,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     _reaccion.dispose();
     _disparoParticulas.dispose();
     _timerFrase?.cancel();
+    _timerRecetario?.cancel();
     _medidas.dispose();
     _prendasConPrueba.dispose();
     super.dispose();
@@ -1170,6 +1175,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
                         ),
                       ),
                     ),
+                  // La comida nueva en el recetario (T-108b), bajo la barra
+                  // y encima de todo: la hoja Comer, abierta al comer, no la
+                  // tapa.
+                  if (_recetarioNuevo case final codigo?)
+                    Positioned(
+                      top: m.barra + 8,
+                      left: 16,
+                      right: 16,
+                      child: _tarjetaRecetarioNuevo(context, l, codigo),
+                    ),
                 ],
               );
             },
@@ -1606,56 +1621,56 @@ class _MascotaScreenState extends State<MascotaScreen> {
   }
 
   /// La tarjetita de la primera vez (T-108b): una comida nueva en el recetario.
-  /// Flotante, dura unos 4 segundos y al tocarla abre el recetario.
+  /// Sale arriba, bajo la barra, dura unos 4 s y al tocarla abre el recetario.
+  /// No es un `SnackBar`: abajo la taparía la hoja Comer, y subirlo con el
+  /// margen lo dejaba fuera de su caja, sin recibir toques.
   void _avisarRecetarioNuevo(String? codigo) {
     if (codigo == null || !mounted) return;
-    final l = NordayCoreLocalizations.of(context)!;
-    final estilos = Theme.of(context).textTheme;
-    final medida = MediaQuery.of(context);
     unawaited(AnalyticsCore.recetarioNueva(codigo));
-    final mensajero = ScaffoldMessenger.of(context);
-    mensajero.hideCurrentSnackBar();
-    mensajero.showSnackBar(
-      SnackBar(
+    _timerRecetario?.cancel();
+    setState(() => _recetarioNuevo = codigo);
+    _timerRecetario = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _recetarioNuevo = null);
+    });
+  }
+
+  void _tocarRecetarioNuevo() {
+    _timerRecetario?.cancel();
+    setState(() => _recetarioNuevo = null);
+    _abrirRecetario();
+  }
+
+  Widget _tarjetaRecetarioNuevo(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    String codigo,
+  ) {
+    final estilos = Theme.of(context).textTheme;
+    final recuerdo = recuerdoDeComida(l, codigo);
+    return Semantics(
+      button: true,
+      child: GestureDetector(
         key: const ValueKey('recetario_nuevo'),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 4),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        padding: EdgeInsets.zero,
-        // Arriba, no abajo: la hoja Comer, que está abierta al comer, taparía
-        // una tarjeta pegada al borde inferior.
-        margin: EdgeInsets.fromLTRB(
-          16,
-          0,
-          16,
-          max(0.0, medida.size.height - medida.padding.top - 16 - 88),
-        ),
-        content: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            mensajero.hideCurrentSnackBar();
-            _abrirRecetario();
-          },
-          child: SuperficieIdentidad(
-            relleno: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                DibujoComida(codigo: codigo, tamano: 40),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l.recetarioNuevo, style: estilos.titleSmall),
-                      if (recuerdoDeComida(l, codigo) case final recuerdo?)
-                        Text(recuerdo, style: estilos.bodySmall),
-                    ],
-                  ),
+        behavior: HitTestBehavior.opaque,
+        onTap: _tocarRecetarioNuevo,
+        child: SuperficieIdentidad(
+          relleno: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              DibujoComida(codigo: codigo, tamano: 40),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l.recetarioNuevo, style: estilos.titleSmall),
+                    if (recuerdo != null)
+                      Text(recuerdo, style: estilos.bodySmall),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
