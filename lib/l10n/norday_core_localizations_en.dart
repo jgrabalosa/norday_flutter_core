@@ -1276,7 +1276,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get hojaWidgetTexto =>
-      'Bring Nori to your home screen. You\'ll see how they\'re doing and how your day is going without opening the app.';
+      'Bring Nori to your home screen. You\'ll see how he\'s doing and how your day is going without opening the app.';
 
   @override
   String get hojaWidgetAnadir => 'Add Nori';
