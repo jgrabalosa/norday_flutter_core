@@ -1,14 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../l10n/norday_core_localizations.dart';
+import '../models/manifiesto_arte.dart';
+import '../theme/capas_nori.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/mascota_assets.dart';
+import '../theme/prendas.dart';
 import '../theme/progreso_dia.dart';
 import 'idioma_service.dart';
+import 'manifiesto_compartido.dart';
+import 'retrato_widget_nori.dart';
 
 /// Los datos que el widget nativo de Nori lee sin abrir la app (T-008).
 ///
@@ -40,6 +47,9 @@ class WidgetNori {
   static const String claveAvance = 'nori_avance';
   static const String claveProgresoFecha = 'nori_progreso_fecha';
   static const String claveIdentidad = 'nori_identidad';
+
+  /// La fase con la que se dibujaron los `nori_imagen_<ánimo>`.
+  static const String claveImagenFase = 'nori_imagen_fase';
 
   /// Los cuatro ánimos del backend: de cada uno hay un dibujo y una frase.
   static const List<String> _animos = [
@@ -80,6 +90,8 @@ class WidgetNori {
     claveAnimo,
     claveAnimosSiguientes,
     for (final a in _animos) 'nori_asset_$a',
+    for (final a in _animos) 'nori_imagen_$a',
+    claveImagenFase,
     claveHechos,
     claveTotal,
     claveAvance,
@@ -104,12 +116,51 @@ class WidgetNori {
   @visibleForTesting
   static DateTime Function() ahora = DateTime.now;
 
+  /// Si el sistema deja anclar un widget desde la app (solo Android).
+  @visibleForTesting
+  static Future<bool> Function() sistemaPermiteAnclar = _permiteAnclarReal;
+
+  /// Pide al sistema anclar el widget del receptor [nombreAndroid].
+  @visibleForTesting
+  static Future<void> Function(String nombreAndroid) pedirAnclar =
+      _pedirAnclarReal;
+
+  /// Los nombres de clase de los receptores puestos en la pantalla de inicio.
+  @visibleForTesting
+  static Future<List<String>> Function() clasesInstaladas = _clasesReales;
+
+  /// Si la plataforma es Android; sustituible en tests.
+  @visibleForTesting
+  static bool Function() esAndroid = _esAndroidReal;
+
+  /// Compone los cuatro PNG del retrato (ver [RetratoWidgetNori.componer]).
+  /// Lanza si falla.
+  @visibleForTesting
+  static Future<RetratosComponidos> Function({
+    required String fase,
+    required Map<String, String> puestas,
+    required ManifiestoArte manifiesto,
+  })
+  componerRetratos = _componerReal;
+
+  /// La carpeta donde se guardan los PNG (`widget_nori`).
+  @visibleForTesting
+  static Future<Directory> Function() carpetaRetratos = _carpetaReal;
+
   @visibleForTesting
   static void reiniciarParaTest() {
     _detener();
     guardarClave = _guardarReal;
     repintar = _repintarReal;
+    sistemaPermiteAnclar = _permiteAnclarReal;
+    pedirAnclar = _pedirAnclarReal;
+    clasesInstaladas = _clasesReales;
+    esAndroid = _esAndroidReal;
     ahora = DateTime.now;
+    componerRetratos = _componerReal;
+    carpetaRetratos = _carpetaReal;
+    _fase = null;
+    _firma = null;
     _cola = Future<void>.value();
   }
 
@@ -120,6 +171,12 @@ class WidgetNori {
   // ── Estado ──────────────────────────────────────────────
 
   static String? _nombreAndroid;
+
+  /// La fase de la última lectura de la mascota, para dibujar el retrato.
+  static String? _fase;
+
+  /// La firma de lo último dibujado (fase, prendas puestas y rutas pintadas).
+  static String? _firma;
   static Future<void> _cola = Future<void>.value();
 
   /// Si la app ya ha llamado a [iniciar].
@@ -127,7 +184,11 @@ class WidgetNori {
 
   /// Arranca el servicio: desde aquí escucha el progreso, la identidad y el
   /// idioma, y recibe las lecturas de la mascota. [nombreAndroid] es el nombre
-  /// del proveedor del widget, el que se pasa a `updateWidget`.
+  /// del receptor del widget, el que se pasa a `updateWidget`: puede ser el
+  /// nombre de la clase (`home_widget` le antepone el `applicationId`) o su
+  /// nombre completo con el paquete (si lleva algún punto, se usa tal cual).
+  /// **Las apps con flavors que cambian el `applicationId` tienen que pasar el
+  /// nombre completo**: si no, buscaría la clase en el paquete del flavor.
   ///
   /// Escribe ya la identidad y los textos del idioma actual, que no dependen
   /// de la sesión: así el widget puede pintarse, con su «Inicia sesión», antes
@@ -139,6 +200,8 @@ class WidgetNori {
       progresoDiaNotifier.addListener(_alCambiarProgreso);
       identidadEquipadaNotifier.addListener(_alCambiarIdentidad);
       IdiomaService.localeNotifier.addListener(_alCambiarIdioma);
+      prendasEquipadasNotifier.addListener(_alCambiarRetrato);
+      manifiestoArteNotifier.addListener(_alCambiarRetrato);
       _encolar(() => _guardar({..._datosIdentidad(), ..._datosTextos()}));
     } catch (e) {
       debugPrint('WidgetNori.iniciar: $e');
@@ -149,6 +212,8 @@ class WidgetNori {
     progresoDiaNotifier.removeListener(_alCambiarProgreso);
     identidadEquipadaNotifier.removeListener(_alCambiarIdentidad);
     IdiomaService.localeNotifier.removeListener(_alCambiarIdioma);
+    prendasEquipadasNotifier.removeListener(_alCambiarRetrato);
+    manifiestoArteNotifier.removeListener(_alCambiarRetrato);
     _nombreAndroid = null;
   }
 
@@ -156,7 +221,14 @@ class WidgetNori {
   static void alLeerMascota(Map<String, dynamic> data) {
     if (!iniciado) return;
     try {
-      _encolar(() => _guardar(_datosMascota(data)));
+      final datos = _datosMascota(data);
+      _fase = datos[claveFase] as String;
+      _encolar(() async {
+        // Una sola escritura y un solo repintado: los datos y, si toca, el
+        // retrato.
+        final retrato = await _datosRetrato();
+        await _guardar({...datos, ...?retrato});
+      });
     } catch (e) {
       debugPrint('WidgetNori.alLeerMascota: $e');
     }
@@ -166,6 +238,8 @@ class WidgetNori {
   /// deja [claveSesion] en `false`.
   static Future<void> alCerrarSesion() async {
     if (!iniciado) return;
+    _fase = null;
+    _firma = null;
     try {
       await _encolar(
         () => _guardar({
@@ -176,6 +250,104 @@ class WidgetNori {
     } catch (e) {
       debugPrint('WidgetNori.alCerrarSesion: $e');
     }
+    try {
+      final carpeta = await carpetaRetratos();
+      if (await carpeta.exists()) await carpeta.delete(recursive: true);
+    } catch (e) {
+      debugPrint('WidgetNori.alCerrarSesion (retratos): $e');
+    }
+  }
+
+  // ── El retrato de Nori ──────────────────────────────────
+
+  /// Cambian las prendas puestas o el manifiesto: vuelve a dibujar si hace
+  /// falta (ya hay fase, es decir, sesión).
+  static void _alCambiarRetrato() {
+    try {
+      if (_fase == null) return;
+      _encolar(() async {
+        final retrato = await _datosRetrato();
+        if (retrato != null) await _guardar(retrato);
+      });
+    } catch (e) {
+      debugPrint('WidgetNori retrato: $e');
+    }
+  }
+
+  /// Las claves del retrato, o `null` si no hay nada que hacer (sin fase o
+  /// misma firma que lo último dibujado). Si componer falla, las cinco claves
+  /// con `null`: el widget vuelve a `nori_asset_*`. Nunca lanza.
+  static Future<Map<String, Object?>?> _datosRetrato() async {
+    final fase = _fase;
+    if (fase == null) return null;
+    try {
+      final puestas = Map<String, String>.of(prendasEquipadasNotifier.value);
+      final manifiesto = manifiestoArteNotifier.value;
+      // Lo que tocaría pintar: si la última vez todo se pintó y no cambió
+      // nada, no hay nada que hacer. Una prenda que faltó cambia la firma.
+      final tocan = <String>{
+        for (final a in _animos)
+          for (final c in capasNori(
+            fase: fase,
+            estado: a,
+            puestas: puestas,
+            manifiesto: manifiesto,
+          ).prendas)
+            c.ruta,
+      };
+      if (_firmaDe(fase, puestas, tocan) == _firma) return null;
+      final r = await componerRetratos(
+        fase: fase,
+        puestas: puestas,
+        manifiesto: manifiesto,
+      );
+      if (_animos.any((a) => r.rutas[a] == null)) {
+        throw StateError('faltan caras');
+      }
+      _firma = _firmaDe(fase, puestas, r.pintadas);
+      return {
+        for (final a in _animos) 'nori_imagen_$a': r.rutas[a],
+        claveImagenFase: fase,
+      };
+    } catch (e) {
+      debugPrint('WidgetNori retrato: $e');
+      _firma = null;
+      return _clavesRetrato();
+    }
+  }
+
+  static Map<String, Object?> _clavesRetrato() => {
+    for (final a in _animos) 'nori_imagen_$a': null,
+    claveImagenFase: null,
+  };
+
+  static String _firmaDe(
+    String fase,
+    Map<String, String> puestas,
+    Iterable<String> rutas,
+  ) {
+    final p = puestas.entries.map((e) => '${e.key}=${e.value}').toList()
+      ..sort();
+    final r = rutas.toList()..sort();
+    return '$fase|${p.join(',')}|${r.join(',')}';
+  }
+
+  static Future<RetratosComponidos> _componerReal({
+    required String fase,
+    required Map<String, String> puestas,
+    required ManifiestoArte manifiesto,
+  }) async {
+    return RetratoWidgetNori.componer(
+      fase: fase,
+      puestas: puestas,
+      manifiesto: manifiesto,
+      carpeta: await carpetaRetratos(),
+    );
+  }
+
+  static Future<Directory> _carpetaReal() async {
+    final base = await getApplicationSupportDirectory();
+    return Directory('${base.path}/widget_nori');
   }
 
   // ── Escuchas ────────────────────────────────────────────
@@ -327,7 +499,91 @@ class WidgetNori {
     await HomeWidget.saveWidgetData<Object>(clave, valor);
   }
 
+  /// Qué parámetro de `HomeWidget.updateWidget` lleva [nombreAndroid]: con
+  /// algún punto es el nombre completo (`qualifiedAndroidName`, se usa tal
+  /// cual); sin punto, el de la clase (`androidName`, `home_widget` le antepone
+  /// el `applicationId`). Solo uno de los dos viene relleno.
+  @visibleForTesting
+  static ({String? androidName, String? qualifiedAndroidName})
+  parametroDeRepintado(String nombreAndroid) {
+    if (nombreAndroid.contains('.')) {
+      return (androidName: null, qualifiedAndroidName: nombreAndroid);
+    }
+    return (androidName: nombreAndroid, qualifiedAndroidName: null);
+  }
+
+  // ── Ofrecer el widget ───────────────────────────────────
+
+  /// Si se puede pedir al sistema que ancle el widget. `false` sin [iniciar],
+  /// fuera de Android o si el móvil no lo permite. Nunca lanza.
+  static Future<bool> puedeAnclar() async {
+    try {
+      if (!iniciado || !esAndroid()) return false;
+      return await sistemaPermiteAnclar();
+    } catch (e) {
+      debugPrint('WidgetNori.puedeAnclar: $e');
+      return false;
+    }
+  }
+
+  /// Pide al sistema que ancle el widget. `true` si se ha podido pedir (el
+  /// sistema enseña su diálogo; aquí no se sabe qué responde la persona).
+  /// Nunca lanza.
+  static Future<bool> anclar() async {
+    try {
+      final nombre = _nombreAndroid;
+      if (nombre == null || !esAndroid()) return false;
+      await pedirAnclar(nombre);
+      return true;
+    } catch (e) {
+      debugPrint('WidgetNori.anclar: $e');
+      return false;
+    }
+  }
+
+  /// Si hay al menos un widget de ese receptor en la pantalla de inicio.
+  /// `false` si no se puede saber. Nunca lanza.
+  static Future<bool> tieneWidget() async {
+    try {
+      final nombre = _nombreAndroid;
+      if (nombre == null || !esAndroid()) return false;
+      final clases = await clasesInstaladas();
+      return clases.any(
+        (c) => nombre.contains('.') ? c == nombre : c.endsWith('.$nombre'),
+      );
+    } catch (e) {
+      debugPrint('WidgetNori.tieneWidget: $e');
+      return false;
+    }
+  }
+
+  static bool _esAndroidReal() =>
+      defaultTargetPlatform == TargetPlatform.android;
+
+  static Future<bool> _permiteAnclarReal() async =>
+      (await HomeWidget.isRequestPinWidgetSupported()) ?? false;
+
+  static Future<void> _pedirAnclarReal(String nombreAndroid) async {
+    final p = parametroDeRepintado(nombreAndroid);
+    await HomeWidget.requestPinWidget(
+      androidName: p.androidName,
+      qualifiedAndroidName: p.qualifiedAndroidName,
+    );
+  }
+
+  static Future<List<String>> _clasesReales() async {
+    final lista = await HomeWidget.getInstalledWidgets();
+    return [
+      for (final w in lista)
+        if (w.androidClassName != null) w.androidClassName!,
+    ];
+  }
+
   static Future<void> _repintarReal(String nombreAndroid) async {
-    await HomeWidget.updateWidget(androidName: nombreAndroid);
+    final p = parametroDeRepintado(nombreAndroid);
+    await HomeWidget.updateWidget(
+      androidName: p.androidName,
+      qualifiedAndroidName: p.qualifiedAndroidName,
+    );
   }
 }

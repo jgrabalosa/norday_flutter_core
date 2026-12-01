@@ -235,7 +235,24 @@ void main() {
   });
 
   test('todas las claves del contrato están en la lista de borrado', () {
-    expect(WidgetNori.todasLasClaves.toSet().length, 31);
+    expect(WidgetNori.todasLasClaves.toSet().length, 36);
+  });
+
+  test('un nombre con puntos se repinta como qualifiedAndroidName', () {
+    final p = WidgetNori.parametroDeRepintado(
+      'com.norday.habitos.widget.NoriWidgetReceiver',
+    );
+    expect(
+      p.qualifiedAndroidName,
+      'com.norday.habitos.widget.NoriWidgetReceiver',
+    );
+    expect(p.androidName, isNull);
+  });
+
+  test('un nombre sin puntos se repinta como androidName', () {
+    final p = WidgetNori.parametroDeRepintado('NoriWidgetProvider');
+    expect(p.androidName, 'NoriWidgetProvider');
+    expect(p.qualifiedAndroidName, isNull);
   });
 
   test('si guardar o repintar lanzan, nada sale hacia fuera', () async {

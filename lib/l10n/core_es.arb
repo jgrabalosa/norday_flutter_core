@@ -796,6 +796,38 @@
       }
     }
   },
+  "hojaWidgetTitulo": "Nori en tu pantalla de inicio",
+  "@hojaWidgetTitulo": {
+    "description": "Hoja que ofrece el widget de Nori: título"
+  },
+  "hojaWidgetTexto": "Lleva a Nori a tu pantalla de inicio. Verás cómo está y cómo va tu día sin abrir la app.",
+  "@hojaWidgetTexto": {
+    "description": "Hoja que ofrece el widget de Nori: explicación"
+  },
+  "hojaWidgetAnadir": "Añadir a Nori",
+  "@hojaWidgetAnadir": {
+    "description": "Hoja del widget de Nori: botón que pide al sistema anclarlo"
+  },
+  "hojaWidgetPaso1": "Mantén pulsado un hueco de tu pantalla de inicio",
+  "@hojaWidgetPaso1": {
+    "description": "Hoja del widget de Nori: paso 1 de la instalación a mano"
+  },
+  "hojaWidgetPaso2": "Toca «Widgets» y busca Norday",
+  "@hojaWidgetPaso2": {
+    "description": "Hoja del widget de Nori: paso 2 de la instalación a mano"
+  },
+  "hojaWidgetPaso3": "Arrastra a Nori donde quieras",
+  "@hojaWidgetPaso3": {
+    "description": "Hoja del widget de Nori: paso 3 de la instalación a mano"
+  },
+  "hojaWidgetEntendido": "Entendido",
+  "@hojaWidgetEntendido": {
+    "description": "Hoja del widget de Nori: botón que cierra tras los pasos"
+  },
+  "hojaWidgetAhoraNo": "Ahora no",
+  "@hojaWidgetAhoraNo": {
+    "description": "Hoja del widget de Nori: descartar la oferta"
+  },
   "logroHabitosPrimerHabito": "Tu primer hábito propio",
   "@logroHabitosPrimerHabito": {
     "description": "Logro de Norday Habits: nombre"
