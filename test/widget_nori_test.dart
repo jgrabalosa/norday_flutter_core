@@ -235,7 +235,7 @@ void main() {
   });
 
   test('todas las claves del contrato están en la lista de borrado', () {
-    expect(WidgetNori.todasLasClaves.toSet().length, 31);
+    expect(WidgetNori.todasLasClaves.toSet().length, 36);
   });
 
   test('un nombre con puntos se repinta como qualifiedAndroidName', () {
