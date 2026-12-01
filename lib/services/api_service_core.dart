@@ -909,6 +909,10 @@ class ApiServiceCore {
     }
   }
 
+  /// Si este móvil tiene guardado un invitado (secreto e id).
+  static Future<bool> hayInvitadoGuardado() async =>
+      await _invitadoGuardado() != null;
+
   static Future<void> _olvidarInvitado() async {
     try {
       await _almacenSeguro.delete(key: _claveInvitadoSecreto);

@@ -2071,6 +2071,48 @@ abstract class NordayCoreLocalizations {
   /// **'Elegir esta'**
   String get identidadElegir;
 
+  /// No description provided for @identidadYaTengoCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tengo cuenta'**
+  String get identidadYaTengoCuenta;
+
+  /// No description provided for @perfilInvitadoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora Nori y tus hábitos solo están en este móvil. Guárdalos en tu cuenta para no perderlos.'**
+  String get perfilInvitadoTexto;
+
+  /// No description provided for @perfilInvitadoGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar mi cuenta'**
+  String get perfilInvitadoGuardar;
+
+  /// No description provided for @perfilInvitadoBorrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar mis datos'**
+  String get perfilInvitadoBorrar;
+
+  /// No description provided for @perfilInvitadoBorrarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar tus datos?'**
+  String get perfilInvitadoBorrarTitulo;
+
+  /// No description provided for @perfilInvitadoBorrarCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrarán Nori, tus hábitos y todo lo que has hecho. Como aún no tienes cuenta, no se podrán recuperar.'**
+  String get perfilInvitadoBorrarCuerpo;
+
+  /// No description provided for @perfilInvitadoSiBorrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, borrar mis datos'**
+  String get perfilInvitadoSiBorrar;
+
   /// No description provided for @identidadErrorGenerico.
   ///
   /// In es, this message translates to:

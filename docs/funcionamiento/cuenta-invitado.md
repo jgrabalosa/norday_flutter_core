@@ -96,6 +96,32 @@ correo escrito si vino del formulario (con Google no hay correo conocido).
 
 Test: `guarda_a_nori_test.dart`.
 
+## Arrancar la app sin login (T-107f)
+
+- `ApiServiceCore.hayInvitadoGuardado()`: si este móvil tiene guardados
+  secreto e id de un invitado.
+- `SesionInvitado.entrarComoInvitadoEnLaApp()` (`services/sesion_invitado.dart`):
+  `esNuevo` (no había invitado guardado antes de llamar),
+  `entrarComoInvitado()` y después, en el orden de `LoginScreen._login`:
+  `NotificacionesService.registrarSiHayPermiso(forzar: true)`,
+  `OrigenInstalacionService.enviarSiHaceFalta`, `sincronizarPreferenciasTrasEntrar`
+  y `Equipamiento.cargarDeUsuarioSiSePuede`. Devuelve `(usuario, esNuevo, posee)`;
+  sin red o con un 5xx lanza la `ApiException` y decide quien llama.
+- `sincronizarPreferenciasTrasEntrar(usuarioId)` (mismo fichero) es el antiguo
+  `LoginScreen._sincronizarPreferencias`, movido sin cambios.
+- **«Ya tengo cuenta»**: `EleccionIdentidadScreen.alTenerCuenta` (opcional). Con
+  él sale un `TextButton` apagado bajo «Elegir esta» que lo llama; sin él, la
+  pantalla es la de siempre. Qué pasa al pulsarlo lo decide la app.
+- **Perfil de un invitado** (`proveedorAuth` `INVITADO`): sin tarjeta de datos ni
+  de contraseña; en su lugar la tarjeta «Guarda a Nori» con «Guardar mi cuenta»,
+  que abre `GuardaANori.mostrar(origen: 'perfil')`; con `guardada` el Perfil
+  recarga y sale como el de cualquier cuenta. La zona de peligro dice «Borrar
+  mis datos» y sus diálogos hablan de datos, no de cuenta; hace lo mismo que
+  siempre (`eliminarUsuario` y `LoginScreen`).
+
+Tests: `entrar_invitado_app_test.dart`, `eleccion_identidad_tengo_cuenta_test.dart`,
+`perfil_invitado_test.dart`.
+
 ## Contrato del backend
 
 - `POST /usuarios/invitado` `{"secreto"}` → 201 con el JSON de `login-google`
