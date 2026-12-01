@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../models/usuario.dart';
 import '../theme/equipamiento.dart';
+import 'analytics_service.dart';
 import 'api_service_core.dart';
 import 'idioma_service.dart';
 import 'notificaciones_service.dart';
@@ -40,6 +41,11 @@ class SesionInvitado {
   entrarComoInvitadoEnLaApp() async {
     final esNuevo = !await ApiServiceCore.hayInvitadoGuardado();
     final usuario = await ApiServiceCore.entrarComoInvitado();
+    if (esNuevo) {
+      await AnalyticsCore.invitadoCreado(usuario.usuarioId);
+    } else {
+      await AnalyticsCore.login(usuario.usuarioId, metodo: 'invitado');
+    }
     await NotificacionesService.registrarSiHayPermiso(
       usuario.usuarioId,
       forzar: true,
