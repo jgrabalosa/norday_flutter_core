@@ -1278,6 +1278,32 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   }
 
   @override
+  String get hojaWidgetTitulo => 'O Nori no teu ecrã inicial';
+
+  @override
+  String get hojaWidgetTexto =>
+      'Leva o Nori para o teu ecrã inicial. Vais ver como ele está e como vai o teu dia sem abrir a app.';
+
+  @override
+  String get hojaWidgetAnadir => 'Adicionar o Nori';
+
+  @override
+  String get hojaWidgetPaso1 =>
+      'Mantém premido um espaço vazio do teu ecrã inicial';
+
+  @override
+  String get hojaWidgetPaso2 => 'Toca em «Widgets» e procura o Norday';
+
+  @override
+  String get hojaWidgetPaso3 => 'Arrasta o Nori para onde quiseres';
+
+  @override
+  String get hojaWidgetEntendido => 'Entendi';
+
+  @override
+  String get hojaWidgetAhoraNo => 'Agora não';
+
+  @override
   String get logroHabitosPrimerHabito => 'O teu primeiro hábito';
 
   @override

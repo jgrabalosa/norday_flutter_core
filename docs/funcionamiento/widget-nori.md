@@ -91,3 +91,45 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 - El widget nativo y su llamada a `iniciar` (T-009, en la app).
 - Que el backend mande `animosSiguientes` (T-008a/T-008c); mientras tanto se
   guarda `[]`.
+
+## Ofrecer el widget desde la app
+
+Casi nadie añade un widget si la app no se lo ofrece. El core pone lo
+compartido; **dónde y cuándo se ofrece lo decide la app** (Menú, tras el primer
+cierre del día, tarjeta del lunes; nunca a quien ya lo tiene).
+
+Tres funciones de `WidgetNori`, que **nunca lanzan**:
+
+- `puedeAnclar()` → `Future<bool>`: `false` sin `iniciar`, fuera de Android o si
+  el móvil no deja anclar; si no, lo que diga `home_widget`.
+- `anclar()` → `Future<bool>`: pide al sistema anclar el widget del receptor de
+  `iniciar`, con el mismo criterio de nombre que el repintado
+  (`parametroDeRepintado`). `true` si se pudo pedir; el sistema enseña su
+  diálogo y aquí no se sabe si la persona acepta.
+- `tieneWidget()` → `Future<bool>`: si hay al menos un widget de ese receptor
+  (`getInstalledWidgets`; compara con el nombre completo o, si se pasó el corto,
+  con que la clase acabe en `.<nombre>`). `false` si no se puede saber.
+
+Seams de test: `sistemaPermiteAnclar`, `pedirAnclar`, `clasesInstaladas` y
+`esAndroid`; `reiniciarParaTest` los restaura.
+
+### La hoja
+
+`HojaWidgetNori.mostrar(context, origen: …, conAhoraNo: false)`
+(`lib/widgets/hoja_widget_nori.dart`) abre una hoja inferior con una vista
+previa orientativa (Nori y «3 de 5»), título, explicación y:
+
+- si se puede anclar, «Añadir a Nori» (llama a `anclar()`; si devuelve `false`
+  enseña los tres pasos a mano en vez de cerrar);
+- si no, los tres pasos numerados y «Entendido»;
+- con `conAhoraNo`, un «Ahora no» discreto.
+
+Devuelve `ResultadoHojaWidget`: `anadir` (se pidió el anclaje), `ahoraNo`, o
+`cerrada` (deslizar, tocar fuera, atrás o «Entendido»).
+
+### Eventos
+
+`AnalyticsCore`, con `origen` puesto por la app (`menu`, `cierre_dia`,
+`semana`…): `widgetOfrecido` → `widget_ofrecido` al abrirse;
+`widgetAnadirPulsado` → `widget_anadir_pulsado`; `widgetAhoraNo` →
+`widget_ahora_no`.

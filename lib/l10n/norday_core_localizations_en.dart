@@ -1272,6 +1272,32 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   }
 
   @override
+  String get hojaWidgetTitulo => 'Nori on your home screen';
+
+  @override
+  String get hojaWidgetTexto =>
+      'Bring Nori to your home screen. You\'ll see how he\'s doing and how your day is going without opening the app.';
+
+  @override
+  String get hojaWidgetAnadir => 'Add Nori';
+
+  @override
+  String get hojaWidgetPaso1 =>
+      'Press and hold an empty spot on your home screen';
+
+  @override
+  String get hojaWidgetPaso2 => 'Tap “Widgets” and look for Norday';
+
+  @override
+  String get hojaWidgetPaso3 => 'Drag Nori wherever you like';
+
+  @override
+  String get hojaWidgetEntendido => 'Got it';
+
+  @override
+  String get hojaWidgetAhoraNo => 'Not now';
+
+  @override
   String get logroHabitosPrimerHabito => 'Your first own habit';
 
   @override

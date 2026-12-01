@@ -2341,6 +2341,54 @@ abstract class NordayCoreLocalizations {
   /// **'Nori, {frase}. {hechos} de {total} hoy. Toca para abrir Norday.'**
   String widgetNoriAccesible(String frase, String hechos, String total);
 
+  /// Hoja que ofrece el widget de Nori: título
+  ///
+  /// In es, this message translates to:
+  /// **'Nori en tu pantalla de inicio'**
+  String get hojaWidgetTitulo;
+
+  /// Hoja que ofrece el widget de Nori: explicación
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva a Nori a tu pantalla de inicio. Verás cómo está y cómo va tu día sin abrir la app.'**
+  String get hojaWidgetTexto;
+
+  /// Hoja del widget de Nori: botón que pide al sistema anclarlo
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a Nori'**
+  String get hojaWidgetAnadir;
+
+  /// Hoja del widget de Nori: paso 1 de la instalación a mano
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén pulsado un hueco de tu pantalla de inicio'**
+  String get hojaWidgetPaso1;
+
+  /// Hoja del widget de Nori: paso 2 de la instalación a mano
+  ///
+  /// In es, this message translates to:
+  /// **'Toca «Widgets» y busca Norday'**
+  String get hojaWidgetPaso2;
+
+  /// Hoja del widget de Nori: paso 3 de la instalación a mano
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra a Nori donde quieras'**
+  String get hojaWidgetPaso3;
+
+  /// Hoja del widget de Nori: botón que cierra tras los pasos
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get hojaWidgetEntendido;
+
+  /// Hoja del widget de Nori: descartar la oferta
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get hojaWidgetAhoraNo;
+
   /// Logro de Norday Habits: nombre
   ///
   /// In es, this message translates to:
