@@ -87,6 +87,20 @@ estén vacíos; lo demás lo valida el backend (como en el registro del login).
 `muro_aceptado {origen, metodo}` (`google` o `correo`) al salir bien;
 `muro_mas_tarde {origen}` con `masTarde`.
 
+**Embudo de altas y entradas** (T-107j). Todo evento de entrada o alta fija
+también el id de usuario en Firebase (seam `AnalyticsCore.fijarUsuario`; los
+eventos, `enviarEvento`). Ningún dato personal va en un evento.
+
+| Evento | Parámetros | Cuándo sale |
+|---|---|---|
+| `registro_completado` | `metodo` (`correo`/`google`), `desde_invitado` (`si`/`no`) | Alta con correo en el login (`no`); alta con Google en el login (`no`); el invitado guarda su cuenta en «Guarda a Nori» (`si`, con su `metodo`) |
+| `login` | `metodo` (`correo`/`google`/`invitado`) | Login con correo; Google con cuenta ya existente; `entrarComoInvitadoEnLaApp` con un invitado ya guardado |
+| `invitado_creado` | — | `entrarComoInvitadoEnLaApp` sin invitado guardado |
+| `muro_visto` / `muro_aceptado` / `muro_mas_tarde` | ver arriba | La hoja «Guarda a Nori» |
+
+`desde_invitado` es texto porque Firebase no admite booleanos. Al guardar, el
+alta (`registro_completado`) sale antes que `muro_aceptado`.
+
 **El correo ya tiene cuenta (409)**, por cualquiera de las dos vías: diálogo
 «Ese correo ya tiene cuenta». «Usar otro» vuelve a la hoja. «Entrar en esa
 cuenta» hace `ApiServiceCore.logout()` (olvida al invitado: lo hecho sin

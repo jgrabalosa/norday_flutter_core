@@ -171,6 +171,8 @@ void main() {
     expect(find.text(l.guardaAvisoGuardada), findsOneWidget);
     expect(eventos.last.$1, 'muro_aceptado');
     expect(eventos.last.$2, {'origen': 'menu', 'metodo': 'correo'});
+    final alta = eventos.firstWhere((e) => e.$1 == 'registro_completado');
+    expect(alta.$2, {'metodo': 'correo', 'desde_invitado': 'si'});
   });
 
   testWidgets('Google con un usuario: guardada y metodo google', (
@@ -191,6 +193,8 @@ void main() {
     expect(find.text(l.guardaAvisoGuardada), findsOneWidget);
     expect(eventos.last.$1, 'muro_aceptado');
     expect(eventos.last.$2, {'origen': 'menu', 'metodo': 'google'});
+    final alta = eventos.firstWhere((e) => e.$1 == 'registro_completado');
+    expect(alta.$2, {'metodo': 'google', 'desde_invitado': 'si'});
   });
 
   testWidgets('Google cancelado: la hoja sigue abierta con el aviso', (

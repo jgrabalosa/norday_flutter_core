@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/usuario.dart';
 import '../theme/mascota_refresh.dart';
 import '../version_core.dart';
-import 'analytics_service.dart';
 import 'api_error.dart';
 import 'notificaciones_service.dart';
 import 'widget_nori.dart';
@@ -983,7 +982,6 @@ class ApiServiceCore {
       key: _claveInvitadoId,
       value: usuario.usuarioId.toString(),
     );
-    await AnalyticsCore.invitadoCreado(usuario.usuarioId);
     return usuario;
   }
 
@@ -1067,7 +1065,6 @@ class ApiServiceCore {
     verificar(response);
     final usuario = await _guardarSesionDeRespuesta(response);
     await _olvidarInvitado();
-    await AnalyticsCore.registro(usuario.usuarioId);
     return usuario;
   }
 }

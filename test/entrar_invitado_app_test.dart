@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:norday_flutter_core/services/analytics_service.dart';
 import 'package:norday_flutter_core/services/api_error.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/sesion_invitado.dart';
@@ -80,6 +81,36 @@ void main() {
       final r = await SesionInvitado.entrarComoInvitadoEnLaApp();
       expect(r.esNuevo, isFalse);
     });
+
+    test(
+      'mide: invitado_creado si es nuevo, login invitado si vuelve',
+      () async {
+        final eventos = <(String, Map<String, Object>)>[];
+        final ids = <String>[];
+        final originalEnviar = AnalyticsCore.enviarEvento;
+        final originalFijar = AnalyticsCore.fijarUsuario;
+        addTearDown(() {
+          AnalyticsCore.enviarEvento = originalEnviar;
+          AnalyticsCore.fijarUsuario = originalFijar;
+        });
+        AnalyticsCore.enviarEvento = (n, p) async => eventos.add((n, p));
+        AnalyticsCore.fijarUsuario = (id) async => ids.add(id);
+
+        await SesionInvitado.entrarComoInvitadoEnLaApp();
+        expect(eventos.map((e) => e.$1), ['invitado_creado']);
+        expect(ids, ['123']);
+
+        eventos.clear();
+        FlutterSecureStorage.setMockInitialValues({
+          'invitado_secreto': 'abc',
+          'invitado_usuario_id': '123',
+        });
+        await SesionInvitado.entrarComoInvitadoEnLaApp();
+        expect(eventos, hasLength(1));
+        expect(eventos.single.$1, 'login');
+        expect(eventos.single.$2, {'metodo': 'invitado'});
+      },
+    );
 
     test('sin red lanza ApiException', () async {
       manejador = (p) async => throw http.ClientException('sin red');
