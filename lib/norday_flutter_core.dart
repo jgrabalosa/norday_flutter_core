@@ -22,6 +22,7 @@ export 'services/origen_instalacion_service.dart';
 export 'services/recorrido_service.dart';
 export 'services/version_minima_service.dart';
 export 'services/sesion_concentracion.dart';
+export 'services/sesion_invitado.dart';
 export 'services/motor_sesion.dart';
 export 'services/widget_nori.dart';
 export 'services/novedades_nori.dart';

@@ -1120,7 +1120,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get perfilInvitadoTexto =>
-      'Neste momento, a Nori e os teus hábitos só estão neste telemóvel. Guarda-os na tua conta para não os perderes.';
+      'Neste momento, o Nori e os teus hábitos só estão neste telemóvel. Guarda-os na tua conta para não os perderes.';
 
   @override
   String get perfilInvitadoGuardar => 'Guardar a minha conta';
@@ -1133,7 +1133,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get perfilInvitadoBorrarCuerpo =>
-      'Vão ser apagados a Nori, os teus hábitos e tudo o que fizeste. Como ainda não tens conta, não poderão ser recuperados.';
+      'Vão ser apagados o Nori, os teus hábitos e tudo o que fizeste. Como ainda não tens conta, não poderão ser recuperados.';
 
   @override
   String get perfilInvitadoSiBorrar => 'Sim, apagar os meus dados';
