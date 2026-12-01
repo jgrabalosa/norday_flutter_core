@@ -59,6 +59,43 @@ invitado, al convertirlo, y cuando `invitado/entrar` da 401.
 Con 200: token nuevo, usuario, olvida al invitado y `AnalyticsCore.registro`.
 Un 409 o un 400 salen como `ApiException` (`codigoEstado`), sin tocar nada.
 
+## La hoja Guarda a Nori
+
+`GuardaANori.mostrar(context, origen:, destinoTrasLogin:)`
+(`widgets/guarda_a_nori.dart`) abre la hoja inferior con la que el invitado
+guarda su cuenta. Empuja a Google (botón relleno, a todo lo ancho); «Prefiero
+usar mi correo» despliega nombre (opcional), correo y contraseña en la misma
+hoja; «Más tarde» va abajo, apagado. Dónde y cuándo se abre lo decide la app;
+`origen` (`primer_dia`, `huevo`, `menu`, `perfil`…) lo pone quien la abre y la
+hoja no lo interpreta.
+
+Si la sesión no es de invitado no abre nada, no manda eventos y devuelve
+`null`. Si no, devuelve un `ResultadoGuardaANori`:
+
+- `guardada`: Google o correo salieron bien. Sale un `SnackBar` «Nori está a
+  salvo en tu cuenta» (del `ScaffoldMessenger` de quien la abrió).
+- `masTarde`: «Más tarde», deslizar, tocar fuera o atrás.
+- `otraCuenta`: ver el 409.
+
+Google pasa por el seam `GuardaANori.convertirConGoogle` (por defecto
+`ApiServiceCore.convertirInvitadoConGoogle`); si devuelve `null` (canceló), la
+hoja sigue abierta con `loginCancelado`. Los errores se enseñan dentro de la
+hoja con `MensajesError.de`. El correo solo exige que correo y contraseña no
+estén vacíos; lo demás lo valida el backend (como en el registro del login).
+
+**Eventos** (`AnalyticsCore`, nunca lanzan): `muro_visto {origen}` al abrirse;
+`muro_aceptado {origen, metodo}` (`google` o `correo`) al salir bien;
+`muro_mas_tarde {origen}` con `masTarde`.
+
+**El correo ya tiene cuenta (409)**, por cualquiera de las dos vías: diálogo
+«Ese correo ya tiene cuenta». «Usar otro» vuelve a la hoja. «Entrar en esa
+cuenta» hace `ApiServiceCore.logout()` (olvida al invitado: lo hecho sin
+cuenta se pierde), cierra la hoja con `otraCuenta` y hace
+`pushAndRemoveUntil` a `LoginScreen(destinoTrasLogin:, emailInicial:)`, con el
+correo escrito si vino del formulario (con Google no hay correo conocido).
+
+Test: `guarda_a_nori_test.dart`.
+
 ## Contrato del backend
 
 - `POST /usuarios/invitado` `{"secreto"}` → 201 con el JSON de `login-google`
