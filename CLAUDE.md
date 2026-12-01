@@ -32,6 +32,8 @@ Este fichero solo lleva lo que vale en cada sesión. El resto está en `docs/`:
 - Antes de tocar `services/sesion_concentracion.dart`,
   `services/motor_sesion.dart` o `widgets/aro_cuenta_atras.dart`, lee
   `docs/funcionamiento/sesion-concentracion.md`.
+- Antes de tocar **la sesión, el login o `ApiServiceCore`** (token, caducidad,
+  `logout`, cuenta de invitado), lee `docs/funcionamiento/cuenta-invitado.md`.
 - Antes de tocar **temas, identidades, `Equipamiento`, `TextTheme`, `aroCheck`
   o los notifiers de tema**, lee `docs/funcionamiento/identidades-y-equipamiento.md`.
 - Antes de tocar **`theme/prendas.dart`, `NoriVestida`, `VestidorNori`, la

@@ -15,6 +15,8 @@ class Usuario {
     this.proveedorAuth = 'LOCAL',
   });
 
+  bool get esInvitado => proveedorAuth == 'INVITADO';
+
   factory Usuario.fromJson(Map<String, dynamic> json) {
     return Usuario(
       usuarioId: json['usuarioId'],

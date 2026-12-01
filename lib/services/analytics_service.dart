@@ -76,6 +76,16 @@ class AnalyticsCore {
     }
   }
 
+  /// Se creó una cuenta de invitado en este móvil.
+  static Future<void> invitadoCreado(int usuarioId) async {
+    try {
+      await analytics.setUserId(id: usuarioId.toString());
+      await analytics.logEvent(name: 'invitado_creado');
+    } catch (e) {
+      debugPrint('Analytics: no se registró invitado_creado: $e');
+    }
+  }
+
   static Future<void> login(int usuarioId) async {
     try {
       await analytics.setUserId(id: usuarioId.toString());
