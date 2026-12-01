@@ -12,11 +12,10 @@ import '../theme/tono_error.dart';
 import '../services/api_service_core.dart';
 import '../services/api_error.dart';
 import '../services/analytics_service.dart';
-import '../services/idioma_service.dart';
 import '../services/manifiesto_compartido.dart';
-import '../services/zona_service.dart';
 import '../services/notificaciones_service.dart';
 import '../services/origen_instalacion_service.dart';
+import '../services/sesion_invitado.dart';
 import '../theme/equipamiento.dart';
 import '../widgets/campo_identidad.dart';
 import '../widgets/fondo_identidad.dart';
@@ -93,22 +92,8 @@ class _LoginScreenState extends State<LoginScreen> {
     return MensajesError.de(context, e, generico: l.loginError);
   }
 
-  /// Tras iniciar sesion, el backend manda la ultima palabra sobre las
-  /// preferencias (puede haberlas cambiado desde otro dispositivo). En un
-  /// alta nueva aun no hay nada guardado, asi que se propone la zona del
-  /// dispositivo.
-  Future<void> _sincronizarPreferencias(int usuarioId) async {
-    await IdiomaService.reintentarPendiente(usuarioId);
-    await ZonaService.reintentarPendiente(usuarioId);
-    try {
-      final prefs = await ApiServiceCore.getPreferencias(usuarioId);
-      await IdiomaService.sincronizarDesdeBackend(prefs['idioma']);
-      await ZonaService.sincronizarDesdeBackend(prefs['zonaHoraria']);
-    } catch (_) {
-      // Sin conexion se sigue con lo que haya en local
-    }
-    await ZonaService.inicializarSiHaceFalta(usuarioId: usuarioId);
-  }
+  // Tras iniciar sesión, las preferencias se sincronizan con
+  // sincronizarPreferenciasTrasEntrar (services/sesion_invitado.dart).
 
   // ── Login ──────────────────────────────────────────────
   /// Adónde ir tras una sesión buena: si el usuario no posee identidad se
@@ -157,7 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
         forzar: true,
       );
       unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuario.usuarioId));
-      await _sincronizarPreferencias(usuario.usuarioId);
+      await sincronizarPreferenciasTrasEntrar(usuario.usuarioId);
       final posee = await Equipamiento.cargarDeUsuarioSiSePuede(
         usuario.usuarioId,
       );
@@ -221,7 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
         forzar: true,
       );
       unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuario.usuarioId));
-      await _sincronizarPreferencias(usuario.usuarioId);
+      await sincronizarPreferenciasTrasEntrar(usuario.usuarioId);
       final posee = await Equipamiento.cargarDeUsuarioSiSePuede(
         usuario.usuarioId,
       );
@@ -272,7 +257,7 @@ class _LoginScreenState extends State<LoginScreen> {
           forzar: true,
         );
         unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuarioId));
-        await _sincronizarPreferencias(usuarioId);
+        await sincronizarPreferenciasTrasEntrar(usuarioId);
         posee = await Equipamiento.cargarDeUsuarioSiSePuede(usuarioId);
       }
       // Sin usuarioId no se puede elegir identidad: se deja pasar y ya lo

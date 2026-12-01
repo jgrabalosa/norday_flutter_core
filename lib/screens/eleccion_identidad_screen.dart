@@ -30,10 +30,15 @@ class EleccionIdentidadScreen extends StatefulWidget {
   /// Se llama tras elegir con éxito. La app decide a dónde ir.
   final VoidCallback alElegir;
 
+  /// Si no es `null`, debajo del botón sale el enlace «Ya tengo cuenta» y lo
+  /// llama al pulsarlo. Qué pasa después lo decide la app.
+  final VoidCallback? alTenerCuenta;
+
   const EleccionIdentidadScreen({
     super.key,
     required this.usuarioId,
     required this.alElegir,
+    this.alTenerCuenta,
   });
 
   @override
@@ -312,6 +317,18 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
               ),
             ),
           ),
+          if (widget.alTenerCuenta != null) ...[
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: _enviando ? null : widget.alTenerCuenta,
+              child: Text(
+                l.identidadYaTengoCuenta,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
           if (_errorEleccion != null) ...[
             const SizedBox(height: 12),
             Text(

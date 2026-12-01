@@ -1116,6 +1116,29 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get identidadElegir => 'Escolher esta';
 
   @override
+  String get identidadYaTengoCuenta => 'Já tenho conta';
+
+  @override
+  String get perfilInvitadoTexto =>
+      'Neste momento, o Nori e os teus hábitos só estão neste telemóvel. Guarda-os na tua conta para não os perderes.';
+
+  @override
+  String get perfilInvitadoGuardar => 'Guardar a minha conta';
+
+  @override
+  String get perfilInvitadoBorrar => 'Apagar os meus dados';
+
+  @override
+  String get perfilInvitadoBorrarTitulo => 'Apagar os teus dados?';
+
+  @override
+  String get perfilInvitadoBorrarCuerpo =>
+      'Vão ser apagados o Nori, os teus hábitos e tudo o que fizeste. Como ainda não tens conta, não poderão ser recuperados.';
+
+  @override
+  String get perfilInvitadoSiBorrar => 'Sim, apagar os meus dados';
+
+  @override
   String get identidadErrorGenerico =>
       'Não foi possível guardar a tua escolha.';
 

@@ -1112,6 +1112,29 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get identidadElegir => 'Choose this one';
 
   @override
+  String get identidadYaTengoCuenta => 'I already have an account';
+
+  @override
+  String get perfilInvitadoTexto =>
+      'Right now Nori and your habits are only on this phone. Save them to your account so you don\'t lose them.';
+
+  @override
+  String get perfilInvitadoGuardar => 'Save my account';
+
+  @override
+  String get perfilInvitadoBorrar => 'Delete my data';
+
+  @override
+  String get perfilInvitadoBorrarTitulo => 'Delete your data?';
+
+  @override
+  String get perfilInvitadoBorrarCuerpo =>
+      'Nori, your habits and everything you\'ve done will be deleted. Since you don\'t have an account yet, they can\'t be recovered.';
+
+  @override
+  String get perfilInvitadoSiBorrar => 'Yes, delete my data';
+
+  @override
   String get identidadErrorGenerico => 'Your choice could not be saved.';
 
   @override
