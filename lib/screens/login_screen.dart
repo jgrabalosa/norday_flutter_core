@@ -40,10 +40,14 @@ class LoginScreen extends StatefulWidget {
   /// intento de entrar.
   final bool sesionCaducada;
 
+  /// Rellena el campo de correo al empezar. Nada más.
+  final String? emailInicial;
+
   const LoginScreen({
     super.key,
     required this.destinoTrasLogin,
     this.sesionCaducada = false,
+    this.emailInicial,
   });
 
   @override
@@ -62,6 +66,8 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    final inicial = widget.emailInicial;
+    if (inicial != null) _emailController.text = inicial;
     // La Nori de la temporada: el manifiesto se pide sin esperarlo. Sin red,
     // Nori sale como siempre.
     unawaited(asegurarManifiesto());

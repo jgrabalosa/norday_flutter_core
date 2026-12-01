@@ -613,6 +613,41 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get loginCancelado => 'Sign-in wasn\'t completed. Please try again.';
 
   @override
+  String get guardaTitulo => 'Keep Nori safe';
+
+  @override
+  String get guardaTexto =>
+      'Right now Nori and your habits are only on this phone. Sign in with Google and they are saved to your account: if you switch phones or delete the app, they are still there.';
+
+  @override
+  String get guardaConGoogle => 'Save with Google';
+
+  @override
+  String get guardaConCorreo => 'I prefer to use my email';
+
+  @override
+  String get guardaGuardar => 'Save';
+
+  @override
+  String get guardaMasTarde => 'Later';
+
+  @override
+  String get guardaAvisoGuardada => 'Nori is safe in your account';
+
+  @override
+  String get guardaCorreoOcupadoTitulo => 'That email already has an account';
+
+  @override
+  String get guardaCorreoOcupadoTexto =>
+      'You can sign in to it, but what you have done on this phone without an account will be lost.';
+
+  @override
+  String get guardaUsarOtro => 'Use another';
+
+  @override
+  String get guardaEntrarEnEsa => 'Sign in to that account';
+
+  @override
   String get recTitulo => 'Reset password';
 
   @override
