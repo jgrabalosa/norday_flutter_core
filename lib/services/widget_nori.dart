@@ -127,7 +127,11 @@ class WidgetNori {
 
   /// Arranca el servicio: desde aquí escucha el progreso, la identidad y el
   /// idioma, y recibe las lecturas de la mascota. [nombreAndroid] es el nombre
-  /// del proveedor del widget, el que se pasa a `updateWidget`.
+  /// del receptor del widget, el que se pasa a `updateWidget`: puede ser el
+  /// nombre de la clase (`home_widget` le antepone el `applicationId`) o su
+  /// nombre completo con el paquete (si lleva algún punto, se usa tal cual).
+  /// **Las apps con flavors que cambian el `applicationId` tienen que pasar el
+  /// nombre completo**: si no, buscaría la clase en el paquete del flavor.
   ///
   /// Escribe ya la identidad y los textos del idioma actual, que no dependen
   /// de la sesión: así el widget puede pintarse, con su «Inicia sesión», antes
@@ -327,7 +331,24 @@ class WidgetNori {
     await HomeWidget.saveWidgetData<Object>(clave, valor);
   }
 
+  /// Qué parámetro de `HomeWidget.updateWidget` lleva [nombreAndroid]: con
+  /// algún punto es el nombre completo (`qualifiedAndroidName`, se usa tal
+  /// cual); sin punto, el de la clase (`androidName`, `home_widget` le antepone
+  /// el `applicationId`). Solo uno de los dos viene relleno.
+  @visibleForTesting
+  static ({String? androidName, String? qualifiedAndroidName})
+  parametroDeRepintado(String nombreAndroid) {
+    if (nombreAndroid.contains('.')) {
+      return (androidName: null, qualifiedAndroidName: nombreAndroid);
+    }
+    return (androidName: nombreAndroid, qualifiedAndroidName: null);
+  }
+
   static Future<void> _repintarReal(String nombreAndroid) async {
-    await HomeWidget.updateWidget(androidName: nombreAndroid);
+    final p = parametroDeRepintado(nombreAndroid);
+    await HomeWidget.updateWidget(
+      androidName: p.androidName,
+      qualifiedAndroidName: p.qualifiedAndroidName,
+    );
   }
 }
