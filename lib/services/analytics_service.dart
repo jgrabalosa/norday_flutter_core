@@ -47,6 +47,25 @@ class AnalyticsCore {
     }
   }
 
+  /// Nori apuntó una comida nueva en su recetario (T-108b). [codigo] es el de
+  /// la comida.
+  static Future<void> recetarioNueva(String codigo) async {
+    try {
+      await enviarEvento('recetario_nueva', {'comida': codigo});
+    } catch (e) {
+      debugPrint('Analytics: no se registró recetario_nueva: $e');
+    }
+  }
+
+  /// Se abrió la pantalla del recetario de Nori (T-108b).
+  static Future<void> recetarioAbierto() async {
+    try {
+      await enviarEvento('recetario_abierto', {});
+    } catch (e) {
+      debugPrint('Analytics: no se registró recetario_abierto: $e');
+    }
+  }
+
   /// Un paso del aviso de versión nueva ([AvisoActualizacion]): [paso] es
   /// `ofrecida`, `aceptada`, `rechazada`, `descargada` o `reiniciada`.
   static Future<void> avisoActualizacion(String paso) async {

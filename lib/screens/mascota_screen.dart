@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/manifiesto_arte.dart';
 import '../models/precio_tienda.dart';
 import '../services/api_error.dart';
+import '../services/analytics_service.dart';
 import '../services/api_service_core.dart';
 import '../services/celebracion_service.dart';
 import '../services/manifiesto_compartido.dart';
@@ -46,6 +47,7 @@ import '../widgets/tarjeta_nori.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/terrario_identidad.dart';
 import '../widgets/vestidor_nori.dart';
+import 'recetario_screen.dart';
 import 'tienda_screen.dart';
 
 class MascotaScreen extends StatefulWidget {
@@ -177,6 +179,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
   int _comidasHoy = 0;
   int? _comidasMaxDia;
 
+  /// La cuenta del recetario (T-108b), que se pide al abrir la hoja Comer.
+  /// `null` si no se ha podido saber: el botón sale sin la cuenta.
+  int? _recetarioProbadas;
+  int? _recetarioTotal;
+
+  /// La comida que acaba de entrar en el recetario (T-108b): la tarjetita de
+  /// arriba la enseña unos 4 s. `null` cuando no hay ninguna.
+  String? _recetarioNuevo;
+  Timer? _timerRecetario;
+
   bool get _lleno {
     final max = _comidasMaxDia;
     return max != null && _comidasHoy >= max;
@@ -286,6 +298,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     _reaccion.dispose();
     _disparoParticulas.dispose();
     _timerFrase?.cancel();
+    _timerRecetario?.cancel();
     _medidas.dispose();
     _prendasConPrueba.dispose();
     super.dispose();
@@ -490,6 +503,10 @@ class _MascotaScreenState extends State<MascotaScreen> {
       if (!mounted) return;
       // Nori reacciona a lo que el backend dice que se comió (T-079b).
       _reaccionarA(resultado['codigoConsumido'] as String?);
+      // La primera vez que come esa comida: una tarjetita al recetario (T-108b).
+      if (widget.disenoZona && resultado['primeraVez'] == true) {
+        _avisarRecetarioNuevo(resultado['codigoConsumido'] as String?);
+      }
       // La XP la manda el backend: aquí no se cablea. Y se anima sólo si hay
       // XP de verdad — no todos los consumibles la dan, aunque hoy la comida
       // sea el único que existe.
@@ -1158,6 +1175,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
                         ),
                       ),
                     ),
+                  // La comida nueva en el recetario (T-108b), bajo la barra
+                  // y encima de todo: la hoja Comer, abierta al comer, no la
+                  // tapa.
+                  if (_recetarioNuevo case final codigo?)
+                    Positioned(
+                      top: m.barra + 8,
+                      left: 16,
+                      right: 16,
+                      child: _tarjetaRecetarioNuevo(context, l, codigo),
+                    ),
                 ],
               );
             },
@@ -1563,6 +1590,91 @@ class _MascotaScreenState extends State<MascotaScreen> {
       _prueba = null;
     });
     _alPrendasCambian();
+    if (h == _Hoja.comer && widget.disenoZona) unawaited(_cargarRecetario());
+  }
+
+  /// La cuenta del recetario para el botón de la hoja Comer. Si falla, el
+  /// botón sale sin la cuenta.
+  Future<void> _cargarRecetario() async {
+    try {
+      final entradas = await ApiServiceCore.getRecetario(widget.usuarioId);
+      if (!mounted) return;
+      setState(() {
+        _recetarioTotal = entradas.length;
+        _recetarioProbadas = entradas.where((e) => e['probada'] == true).length;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _recetarioTotal = null;
+        _recetarioProbadas = null;
+      });
+    }
+  }
+
+  void _abrirRecetario() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RecetarioScreen(usuarioId: widget.usuarioId),
+      ),
+    );
+  }
+
+  /// La tarjetita de la primera vez (T-108b): una comida nueva en el recetario.
+  /// Sale arriba, bajo la barra, dura unos 4 s y al tocarla abre el recetario.
+  /// No es un `SnackBar`: abajo la taparía la hoja Comer, y subirlo con el
+  /// margen lo dejaba fuera de su caja, sin recibir toques.
+  void _avisarRecetarioNuevo(String? codigo) {
+    if (codigo == null || !mounted) return;
+    unawaited(AnalyticsCore.recetarioNueva(codigo));
+    _timerRecetario?.cancel();
+    setState(() => _recetarioNuevo = codigo);
+    _timerRecetario = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _recetarioNuevo = null);
+    });
+  }
+
+  void _tocarRecetarioNuevo() {
+    _timerRecetario?.cancel();
+    setState(() => _recetarioNuevo = null);
+    _abrirRecetario();
+  }
+
+  Widget _tarjetaRecetarioNuevo(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    String codigo,
+  ) {
+    final estilos = Theme.of(context).textTheme;
+    final recuerdo = recuerdoDeComida(l, codigo);
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        key: const ValueKey('recetario_nuevo'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _tocarRecetarioNuevo,
+        child: SuperficieIdentidad(
+          relleno: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              DibujoComida(codigo: codigo, tamano: 40),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l.recetarioNuevo, style: estilos.titleSmall),
+                    if (recuerdo != null)
+                      Text(recuerdo, style: estilos.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// Solo cierra si la hoja que se cierra es la que está abierta. Al abrir
@@ -1960,6 +2072,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 ),
               ),
             ),
+      pie: TextButton.icon(
+        key: const ValueKey('boton_recetario'),
+        onPressed: _abrirRecetario,
+        icon: const Icon(LucideIcons.bookOpen),
+        label: Text(
+          _recetarioProbadas == null || _recetarioTotal == null
+              ? l.recetarioTitulo
+              : l.recetarioEntrada(_recetarioProbadas!, _recetarioTotal!),
+        ),
+      ),
       pestanas: [
         PestanaHoja(id: 'comida', nombre: l.hojaComida, tarjetas: tarjetas),
       ],

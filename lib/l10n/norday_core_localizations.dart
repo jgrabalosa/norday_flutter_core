@@ -2047,6 +2047,120 @@ abstract class NordayCoreLocalizations {
   /// **'Saber más →'**
   String get ayudaSaberMas;
 
+  /// No description provided for @logroRecetario3.
+  ///
+  /// In es, this message translates to:
+  /// **'Paladar curioso'**
+  String get logroRecetario3;
+
+  /// No description provided for @logroDescRecetario3.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba 3 comidas distintas'**
+  String get logroDescRecetario3;
+
+  /// No description provided for @logroRecetarioCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'Recetario completo'**
+  String get logroRecetarioCompleto;
+
+  /// No description provided for @logroDescRecetarioCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba todas las comidas de Nori'**
+  String get logroDescRecetarioCompleto;
+
+  /// Frase de recuerdo de Nori en su recetario: agua fresca (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'El agua fresca sabe a mañana de lluvia.'**
+  String get recuerdoComidaAguaFresca;
+
+  /// Frase de recuerdo en el recetario: bayas del bosque (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'Las bayas del bosque saben a paseo largo.'**
+  String get recuerdoComidaBasica;
+
+  /// Frase de recuerdo en el recetario: chocolate caliente (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'El chocolate caliente sabe a manta y ventana empañada.'**
+  String get recuerdoComidaChocolate;
+
+  /// Frase de recuerdo en el recetario: turrón (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'El turrón sabe a mesa llena y risas.'**
+  String get recuerdoComidaTurron;
+
+  /// Frase de recuerdo en el recetario: agua con gas (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'El agua con gas hace cosquillas por dentro. ¡Hip!'**
+  String get recuerdoComidaAguaGas;
+
+  /// Frase de recuerdo en el recetario: miel de flor (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'La miel de flor sabe a tarde de sol en el jardín.'**
+  String get recuerdoComidaMiel;
+
+  /// No description provided for @recetarioTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'El recetario de Nori'**
+  String get recetarioTitulo;
+
+  /// Comidas probadas frente al total del recetario
+  ///
+  /// In es, this message translates to:
+  /// **'{n} de {total}'**
+  String recetarioProgreso(int n, int total);
+
+  /// Botón de la hoja Comer que abre el recetario, con la cuenta
+  ///
+  /// In es, this message translates to:
+  /// **'El recetario de Nori · {n} de {total}'**
+  String recetarioEntrada(int n, int total);
+
+  /// Fecha de la primera vez que Nori probó la comida
+  ///
+  /// In es, this message translates to:
+  /// **'La probó el {fecha}'**
+  String recetarioProbo(String fecha);
+
+  /// Veces que Nori se ha comido esa comida
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Se la ha comido 1 vez} other{Se la ha comido {n} veces}}'**
+  String recetarioVeces(int n);
+
+  /// No description provided for @recetarioSinProbar.
+  ///
+  /// In es, this message translates to:
+  /// **'???'**
+  String get recetarioSinProbar;
+
+  /// No description provided for @recetarioPistaTienda.
+  ///
+  /// In es, this message translates to:
+  /// **'En la tienda'**
+  String get recetarioPistaTienda;
+
+  /// No description provided for @recetarioPistaTemporada.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve en su temporada'**
+  String get recetarioPistaTemporada;
+
+  /// No description provided for @recetarioNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Nuevo en el recetario!'**
+  String get recetarioNuevo;
+
   /// No description provided for @constelacionPolar.
   ///
   /// In es, this message translates to:
