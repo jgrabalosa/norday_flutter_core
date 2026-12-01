@@ -19,8 +19,18 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
   `repintar`, `ahora`, `reiniciarParaTest`, `pendiente`) están en la clase.
 - **Nunca lanza.** Cualquier error se traga y se escribe con `debugPrint`.
 - Las escrituras van en cola, en el orden en que ocurren los cambios.
-- Tras cada cambio guardado pide el repintado con
-  `HomeWidget.updateWidget(androidName: nombreAndroid)`.
+- `nombreAndroid` puede ser el nombre de la clase del receptor (a `home_widget`
+  le toca anteponerle el `applicationId`) o su **nombre completo con el
+  paquete**. **Las apps con flavors que cambian el `applicationId` tienen que
+  pasar el completo.** Ejemplo, Habits:
+  `com.norday.habitos.widget.NoriWidgetReceiver`; su flavor `prueba` cambia el
+  `applicationId` (`com.norday.habitos.prueba`) pero las clases de Kotlin siguen
+  en `com.norday.habitos`, y con el nombre corto buscaría
+  `com.norday.habitos.prueba.widget.…` y no lo encontraría.
+- Tras cada cambio guardado pide el repintado con `HomeWidget.updateWidget`:
+  si `nombreAndroid` lleva algún punto, con
+  `qualifiedAndroidName: nombreAndroid`; si no, con
+  `androidName: nombreAndroid` (`WidgetNori.parametroDeRepintado` lo decide).
 - Los textos se resuelven sin `BuildContext`: `lookupNordayCoreLocalizations`
   con `IdiomaService.localeNotifier.value`.
 
