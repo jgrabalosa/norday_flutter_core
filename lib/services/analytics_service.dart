@@ -47,6 +47,34 @@ class AnalyticsCore {
     }
   }
 
+  /// Se abrió la hoja que ofrece el widget de Nori. [origen] lo pone la app
+  /// (`menu`, `cierre_dia`, `semana`...).
+  static Future<void> widgetOfrecido(String origen) async {
+    try {
+      await enviarEvento('widget_ofrecido', {'origen': origen});
+    } catch (e) {
+      debugPrint('Analytics: no se registró widget_ofrecido: $e');
+    }
+  }
+
+  /// Se pulsó «Añadir a Nori» en la hoja del widget.
+  static Future<void> widgetAnadirPulsado(String origen) async {
+    try {
+      await enviarEvento('widget_anadir_pulsado', {'origen': origen});
+    } catch (e) {
+      debugPrint('Analytics: no se registró widget_anadir_pulsado: $e');
+    }
+  }
+
+  /// Se pulsó «Ahora no» en la hoja del widget.
+  static Future<void> widgetAhoraNo(String origen) async {
+    try {
+      await enviarEvento('widget_ahora_no', {'origen': origen});
+    } catch (e) {
+      debugPrint('Analytics: no se registró widget_ahora_no: $e');
+    }
+  }
+
   /// Un paso del aviso de versión nueva ([AvisoActualizacion]): [paso] es
   /// `ofrecida`, `aceptada`, `rechazada`, `descargada` o `reiniciada`.
   static Future<void> avisoActualizacion(String paso) async {

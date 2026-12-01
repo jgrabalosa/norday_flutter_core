@@ -104,11 +104,32 @@ class WidgetNori {
   @visibleForTesting
   static DateTime Function() ahora = DateTime.now;
 
+  /// Si el sistema deja anclar un widget desde la app (solo Android).
+  @visibleForTesting
+  static Future<bool> Function() sistemaPermiteAnclar = _permiteAnclarReal;
+
+  /// Pide al sistema anclar el widget del receptor [nombreAndroid].
+  @visibleForTesting
+  static Future<void> Function(String nombreAndroid) pedirAnclar =
+      _pedirAnclarReal;
+
+  /// Los nombres de clase de los receptores puestos en la pantalla de inicio.
+  @visibleForTesting
+  static Future<List<String>> Function() clasesInstaladas = _clasesReales;
+
+  /// Si la plataforma es Android; sustituible en tests.
+  @visibleForTesting
+  static bool Function() esAndroid = _esAndroidReal;
+
   @visibleForTesting
   static void reiniciarParaTest() {
     _detener();
     guardarClave = _guardarReal;
     repintar = _repintarReal;
+    sistemaPermiteAnclar = _permiteAnclarReal;
+    pedirAnclar = _pedirAnclarReal;
+    clasesInstaladas = _clasesReales;
+    esAndroid = _esAndroidReal;
     ahora = DateTime.now;
     _cola = Future<void>.value();
   }
@@ -342,6 +363,73 @@ class WidgetNori {
       return (androidName: null, qualifiedAndroidName: nombreAndroid);
     }
     return (androidName: nombreAndroid, qualifiedAndroidName: null);
+  }
+
+  // ── Ofrecer el widget ───────────────────────────────────
+
+  /// Si se puede pedir al sistema que ancle el widget. `false` sin [iniciar],
+  /// fuera de Android o si el móvil no lo permite. Nunca lanza.
+  static Future<bool> puedeAnclar() async {
+    try {
+      if (!iniciado || !esAndroid()) return false;
+      return await sistemaPermiteAnclar();
+    } catch (e) {
+      debugPrint('WidgetNori.puedeAnclar: $e');
+      return false;
+    }
+  }
+
+  /// Pide al sistema que ancle el widget. `true` si se ha podido pedir (el
+  /// sistema enseña su diálogo; aquí no se sabe qué responde la persona).
+  /// Nunca lanza.
+  static Future<bool> anclar() async {
+    try {
+      final nombre = _nombreAndroid;
+      if (nombre == null || !esAndroid()) return false;
+      await pedirAnclar(nombre);
+      return true;
+    } catch (e) {
+      debugPrint('WidgetNori.anclar: $e');
+      return false;
+    }
+  }
+
+  /// Si hay al menos un widget de ese receptor en la pantalla de inicio.
+  /// `false` si no se puede saber. Nunca lanza.
+  static Future<bool> tieneWidget() async {
+    try {
+      final nombre = _nombreAndroid;
+      if (nombre == null || !esAndroid()) return false;
+      final clases = await clasesInstaladas();
+      return clases.any(
+        (c) => nombre.contains('.') ? c == nombre : c.endsWith('.$nombre'),
+      );
+    } catch (e) {
+      debugPrint('WidgetNori.tieneWidget: $e');
+      return false;
+    }
+  }
+
+  static bool _esAndroidReal() =>
+      defaultTargetPlatform == TargetPlatform.android;
+
+  static Future<bool> _permiteAnclarReal() async =>
+      (await HomeWidget.isRequestPinWidgetSupported()) ?? false;
+
+  static Future<void> _pedirAnclarReal(String nombreAndroid) async {
+    final p = parametroDeRepintado(nombreAndroid);
+    await HomeWidget.requestPinWidget(
+      androidName: p.androidName,
+      qualifiedAndroidName: p.qualifiedAndroidName,
+    );
+  }
+
+  static Future<List<String>> _clasesReales() async {
+    final lista = await HomeWidget.getInstalledWidgets();
+    return [
+      for (final w in lista)
+        if (w.androidClassName != null) w.androidClassName!,
+    ];
   }
 
   static Future<void> _repintarReal(String nombreAndroid) async {
