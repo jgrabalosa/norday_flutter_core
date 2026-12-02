@@ -403,6 +403,12 @@ abstract class NordayCoreLocalizations {
   /// **'Comer'**
   String get casaComer;
 
+  /// Botón de la pantalla de Nori: compartir a Nori
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get casaCompartir;
+
   /// Botón de la pantalla de Nori: vestir a Nori
   ///
   /// In es, this message translates to:

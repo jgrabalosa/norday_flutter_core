@@ -176,6 +176,9 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get casaComer => 'Comer';
 
   @override
+  String get casaCompartir => 'Partilhar';
+
+  @override
   String get casaVestir => 'Vestir';
 
   @override

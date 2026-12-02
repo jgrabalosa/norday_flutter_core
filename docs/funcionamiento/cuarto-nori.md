@@ -3,8 +3,10 @@
 T-111a (fase 1, parte 1) y T-111b (parte 2). El cuarto de marketing: una pieza
 nueva del core que lee las casillas de un JSON y pinta el cuarto con piezas
 provisionales; con T-111b, lo que se ve por la ventana cambia según la hora
-(ver «El exterior y la luz»). **No lo monta ninguna pantalla todavía** (no toca
-`EscenaNori`, `MascotaScreen` ni `casa_nori.dart`).
+(ver «El exterior y la luz»). **Desde T-111c lo monta `MascotaScreen` en modo
+zona** (`disenoZona: true`), en lugar de `EscenaNori`, con la barra fina, los
+cinco botones y la hoja plegada (ver `casa-nori.md`, «La pantalla»). Sin
+`piezas`: el arte va en otra tarjeta.
 
 ## Qué es
 
@@ -13,10 +15,10 @@ Una pantalla de referencia de **1080 × 2340** (vertical):
 | Zona                  | Referencia (px)                                   |
 | --------------------- | ------------------------------------------------- |
 | El cuarto             | 0-1520 (el techo llega arriba, tras la barra de estado) |
-| Botones redondos (5)  | 1550-1654                                         |
+| Botones redondos (5)  | 1520-1696 (con su nombre debajo)                  |
 | La hoja               | desde 1700 hasta abajo                            |
 
-`CuartoNori(casillas, nori, piezas, botones, hoja, depuracion)`
+`CuartoNori(casillas, nori, piezas, botones, hoja, exterior, depuracion, altoMinimoHoja)`
 (`lib/widgets/cuarto_nori.dart`, exportado). El core no sabe qué son los botones
 ni la hoja (Motor vs Disparadores): los pone quien lo monta. `nori` es lo que se
 pone en la casilla «nori» (llena su rectángulo; el ejemplo lo alinea abajo).
@@ -38,7 +40,7 @@ sitio (ver «Constantes»). Manda el JSON aunque algún documento diga otra cosa
 | `linea_pared_suelo`    | fracción del alto del cuarto: 0,7                           |
 | `H_px_pantalla`        | lo que mide 1 H en la referencia: 213,2                     |
 | `recorte_cuarto_px`    | de arriba a abajo del cuarto: 0-1520                        |
-| `botones_px`           | 1550-1654                                                   |
+| `botones_px`           | 1520-1696 (antes 1550-1654: con el nombre debajo no cabían) |
 | `hoja_desde_px`        | 1700                                                        |
 | `casillas`             | 12 casillas (ver abajo)                                     |
 | `fondos`               | `techo`, `pared`, `suelo` (con `px`) y `exterior` (dentro de la ventana) |
@@ -55,7 +57,7 @@ desconocidos; si falta uno necesario lanza `FormatException` con su nombre
 (`casillas.cama.lienzo_px`). `CasillasCuarto.cargar()` lee el asset una vez con
 `rootBundle` y lo guarda (`CasillasCuarto.cargadas`).
 
-## La geometría: `GeometriaCuarto.calcular(casillas, pantalla)`
+## La geometría: `GeometriaCuarto.calcular(casillas, pantalla, {altoMinimoHoja})`
 
 Función pura (`lib/models/geometria_cuarto.dart`) que da, en px de pantalla, el
 rectángulo de cada casilla, de los fondos, del cristal (`exterior`), de la zona
@@ -64,6 +66,11 @@ de botones y de la hoja.
 - **k = min(ancho / 1080, alto / ALTO_MINIMO)**, con `ALTO_MINIMO =
   hoja_desde_px + kPestanaMinimaHoja` (96 px de referencia). Normalmente manda el
   ancho.
+- **`altoMinimoHoja`** (por defecto 0; `CuartoNori` lo recibe y lo pasa):
+  si es > 0, `k` también se limita a `(alto − altoMinimoHoja) / hoja_desde_px`,
+  así la hoja asoma al menos esos píxeles de PANTALLA (no de referencia). Nunca
+  negativo. `MascotaScreen` pasa 96, lo que mide la hoja plegada (asa + franja).
+  Con 0, todo sale como antes.
 - El cuarto se ancla arriba (y = 0). Si manda el alto (tablet, plegable), el
   cuarto queda centrado en horizontal y el techo, la pared y el suelo llegan a los
   dos bordes.

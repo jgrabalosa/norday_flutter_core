@@ -77,8 +77,8 @@ void main() {
         expect(c.cuartoPx, const Size(1080, 1015));
         expect(c.cuartoArribaPx, 342);
         expect(c.hojaDesdePx, 1700);
-        expect(c.botonesDesde, 1550);
-        expect(c.botonesHasta, 1654);
+        expect(c.botonesDesde, 1520);
+        expect(c.botonesHasta, 1696);
         final v = c.casillas['ventana']!;
         expect(
           v.cristalFraccion,
@@ -173,8 +173,8 @@ void main() {
       expect(g.fondos['techo'], const Rect.fromLTRB(0, 0, 1080, 180));
       expect(g.fondos['pared']!.top, 0);
       expect(g.fondos['suelo']!.bottom, 1760);
-      expect(g.botones.top, 1550);
-      expect(g.botones.bottom, 1654);
+      expect(g.botones.top, 1520);
+      expect(g.botones.bottom, 1696);
       expect(g.hoja.top, 1700);
       expect(g.hoja.bottom, 2340);
       final v = g.casillas['ventana']!;
@@ -190,7 +190,7 @@ void main() {
         expect(g.hoja.top, 1700);
         expect(g.hoja.height, 220);
         expect(g.hoja.height, greaterThanOrEqualTo(kPestanaMinimaHoja * g.k));
-        expect(g.botones.top, 1550);
+        expect(g.botones.top, 1520);
         expect(g.fondos['suelo']!.bottom, 1760);
       },
     );
@@ -201,13 +201,29 @@ void main() {
         final g = GeometriaCuarto.calcular(c, const Size(1080, 2600));
         expect(g.hoja.height, closeTo(2340 - 1700, 1e-9));
         expect(g.hoja.top, closeTo(1960, 1e-9));
-        expect(g.botones.top, closeTo(1810, 1e-9));
-        expect(g.botones.height, closeTo(104, 1e-9));
-        expect(g.botones.bottom + 46, closeTo(g.hoja.top, 1e-9));
+        expect(g.botones.top, closeTo(1780, 1e-9));
+        expect(g.botones.height, closeTo(176, 1e-9));
+        expect(g.botones.bottom + 4, closeTo(g.hoja.top, 1e-9));
         expect(g.fondos['suelo']!.bottom, closeTo(g.hoja.top + 60, 1e-9));
         expect(g.fondos['suelo']!.top, closeTo(g.lineaSuelo, 1));
         // El cuarto no se mueve: se ancla arriba.
         expect(g.casillas['cama']!.top, closeTo(342 + 0.5 * 1015, 1));
+      },
+    );
+
+    test(
+      'con altoMinimoHoja la hoja asoma al menos eso; sin él, como antes',
+      () {
+        const p = Size(360, 640);
+        final con = GeometriaCuarto.calcular(c, p, altoMinimoHoja: 96);
+        final sin = GeometriaCuarto.calcular(c, p);
+        expect(con.hoja.height, greaterThanOrEqualTo(96 - 1e-9));
+        expect(con.k, lessThan(sin.k));
+        expect(sin.k, closeTo(360 / 1080, 1e-9));
+        expect(
+          GeometriaCuarto.calcular(c, p, altoMinimoHoja: 0).hoja,
+          sin.hoja,
+        );
       },
     );
 
@@ -417,8 +433,8 @@ void main() {
           hoja: const SizedBox(key: Key('h')),
         ),
       );
-      expect(tester.getRect(find.byKey(const Key('b'))).top, 1550);
-      expect(tester.getRect(find.byKey(const Key('b'))).bottom, 1654);
+      expect(tester.getRect(find.byKey(const Key('b'))).top, 1520);
+      expect(tester.getRect(find.byKey(const Key('b'))).bottom, 1696);
       expect(tester.getRect(find.byKey(const Key('h'))).top, 1700);
       expect(tester.getRect(find.byKey(const Key('h'))).bottom, 2340);
     });

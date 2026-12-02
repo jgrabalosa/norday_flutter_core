@@ -89,6 +89,8 @@
   "@casaSitiosPuestos": {"description": "Cuántos sitios de la casa tienen algo puesto", "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
   "casaComer": "Comer",
   "@casaComer": {"description": "Botón de la pantalla de Nori: dar de comer"},
+  "casaCompartir": "Compartir",
+  "@casaCompartir": {"description": "Botón de la pantalla de Nori: compartir a Nori"},
   "casaVestir": "Vestir",
   "@casaVestir": {"description": "Botón de la pantalla de Nori: vestir a Nori"},
   "casaDecorar": "Decorar",

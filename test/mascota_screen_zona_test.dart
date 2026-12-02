@@ -20,6 +20,7 @@ import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/theme/comidas.dart';
 import 'package:norday_flutter_core/theme/estado_comida.dart';
 import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
+import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
 import 'package:norday_flutter_core/widgets/escena_nori.dart';
 import 'package:norday_flutter_core/widgets/particulas_comida.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
@@ -280,54 +281,125 @@ void main() {
   });
 
   group('con disenoZona: true', () {
-    testWidgets('escena, barra, panel y los cuatro botones', (tester) async {
-      await montar(tester);
-      expect(find.byType(EscenaNori), findsOneWidget);
-      expect(find.text('Casa'), findsOneWidget);
-      expect(find.text('Jardín'), findsOneWidget);
-      expect(find.text('Pepa'), findsOneWidget);
-      expect(find.text('Casa: 0 de 5 sitios'), findsOneWidget);
-      expect(find.text('Comer'), findsOneWidget);
-      expect(find.text('Vestir'), findsOneWidget);
-      expect(find.text('Decorar'), findsOneWidget);
-      expect(find.text('Tienda'), findsOneWidget);
-    });
-
-    testWidgets('los objetos puestos salen en su sitio, sin el fondo', (
+    testWidgets('el cuarto sí, la escena vieja no; barra sin Casa ni Jardín', (
       tester,
     ) async {
-      aplicarCasaEquipada(const {
-        'Suelo': 'OBJETO_COJIN_GRANDE',
-        'Arriba': 'OBJETO_BANDERINES',
-        'Fondo': 'FONDO_ATARDECER',
-      });
       await montar(tester);
-      final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
-      expect(escena.capas.keys, unorderedEquals(['Suelo', 'Arriba']));
-      expect(
-        (escena.capas['Suelo'] as ObjetoCasa).codigo,
-        'OBJETO_COJIN_GRANDE',
-      );
-      expect((escena.capas['Suelo'] as ObjetoCasa).sitio, 'Suelo');
-      expect(
-        (escena.capas['Arriba'] as ObjetoCasa).codigo,
-        'OBJETO_BANDERINES',
-      );
-      expect(find.byType(ObjetoCasa), findsNWidgets(2));
+      expect(find.byType(CuartoNori), findsOneWidget);
+      expect(find.byType(EscenaNori), findsNothing);
+      expect(find.text('Pepa'), findsOneWidget);
+      expect(find.text('Nivel 2'), findsOneWidget);
+      expect(find.text('42'), findsOneWidget);
+      expect(find.text('Casa'), findsNothing);
+      expect(find.text('Jardín'), findsNothing);
+      expect(find.textContaining('sitios'), findsNothing);
     });
 
-    testWidgets('al cambiar lo puesto, la escena cambia', (tester) async {
-      aplicarCasaEquipada(const {'Suelo': 'OBJETO_COJIN_GRANDE'});
+    testWidgets('los cinco botones por su texto (cuatro sin alCompartir)', (
+      tester,
+    ) async {
       await montar(tester);
-      aplicarCasaEquipada(const {'Izquierda': 'OBJETO_MONSTERA'});
+      for (final texto in ['Comer', 'Vestir', 'Decorar', 'Tienda']) {
+        expect(find.text(texto), findsOneWidget, reason: texto);
+      }
+      expect(find.text('Compartir'), findsNothing);
+    });
+
+    testWidgets('con alCompartir sale Compartir y llama a alCompartir', (
+      tester,
+    ) async {
+      DatosNori? datos;
+      await montar(tester, alCompartir: (d) async => datos = d);
+      expect(find.text('Compartir'), findsOneWidget);
+      await tester.tap(find.text('Compartir'));
+      await tester.pump();
+      expect(datos?.nombre, 'Pepa');
+      expect(datos?.nivel, 2);
+    });
+
+    testWidgets('el ancla del recorrido va en Comer', (tester) async {
+      final ancla = GlobalKey();
+      tester.view.physicalSize = const Size(520, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: MascotaScreen(
+              usuarioId: _usuarioId,
+              embebida: true,
+              disenoZona: true,
+              anclaAlimentar: ancla,
+            ),
+          ),
+        ),
+      );
       await asentar(tester);
-      final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
-      expect(escena.capas.keys, ['Izquierda']);
+      expect(find.byKey(ancla), findsOneWidget);
       expect(
-        (escena.capas['Izquierda'] as ObjetoCasa).codigo,
-        'OBJETO_MONSTERA',
+        find.descendant(of: find.byKey(ancla), matching: find.text('Comer')),
+        findsOneWidget,
       );
     });
+
+    testWidgets('la burbuja de ánimo sale al cargar y se va a los 8 s', (
+      tester,
+    ) async {
+      await montar(tester);
+      expect(find.byType(BurbujaContexto), findsOneWidget);
+      await tester.pump(const Duration(seconds: 9));
+      expect(find.byType(BurbujaContexto), findsNothing);
+    });
+
+    testWidgets(
+      'los objetos puestos salen en su sitio, sin el fondo',
+      (tester) async {
+        aplicarCasaEquipada(const {
+          'Suelo': 'OBJETO_COJIN_GRANDE',
+          'Arriba': 'OBJETO_BANDERINES',
+          'Fondo': 'FONDO_ATARDECER',
+        });
+        await montar(tester);
+        final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
+        expect(escena.capas.keys, unorderedEquals(['Suelo', 'Arriba']));
+        expect(
+          (escena.capas['Suelo'] as ObjetoCasa).codigo,
+          'OBJETO_COJIN_GRANDE',
+        );
+        expect((escena.capas['Suelo'] as ObjetoCasa).sitio, 'Suelo');
+        expect(
+          (escena.capas['Arriba'] as ObjetoCasa).codigo,
+          'OBJETO_BANDERINES',
+        );
+        expect(find.byType(ObjetoCasa), findsNWidgets(2));
+      },
+      skip: true, // Vuelve con Decorar por casillas (T-111e)
+    );
+
+    testWidgets(
+      'al cambiar lo puesto, la escena cambia',
+      (tester) async {
+        aplicarCasaEquipada(const {'Suelo': 'OBJETO_COJIN_GRANDE'});
+        await montar(tester);
+        aplicarCasaEquipada(const {'Izquierda': 'OBJETO_MONSTERA'});
+        await asentar(tester);
+        final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
+        expect(escena.capas.keys, ['Izquierda']);
+        expect(
+          (escena.capas['Izquierda'] as ObjetoCasa).codigo,
+          'OBJETO_MONSTERA',
+        );
+      },
+      skip: true, // Vuelve con Decorar por casillas (T-111e)
+    );
 
     testWidgets('el saldo de puntos sale de la barra', (tester) async {
       await montar(tester);
@@ -342,51 +414,6 @@ void main() {
       expect(find.text('42'), findsNothing);
       expect(find.text('Comer'), findsOneWidget);
       expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('el contador de la casa cuenta los sitios puestos', (
-      tester,
-    ) async {
-      await montar(tester);
-      aplicarCasaEquipada(const {'Fondo': 'FONDO_LLUVIA'});
-      await tester.pump();
-      expect(find.text('Casa: 1 de 5 sitios'), findsOneWidget);
-    });
-
-    testWidgets('tocar Jardín enseña «Pronto»', (tester) async {
-      await montar(tester);
-      await tester.tap(find.text('Jardín'));
-      await tester.pump();
-      expect(find.text('Pronto'), findsOneWidget);
-    });
-
-    testWidgets('Comer, Vestir y Decorar están encendidos (abren su hoja)', (
-      tester,
-    ) async {
-      await montar(tester);
-      for (final texto in ['Comer', 'Vestir', 'Decorar']) {
-        final boton = tester.widget<OutlinedButton>(
-          find.ancestor(
-            of: find.text(texto),
-            matching: find.byType(OutlinedButton),
-          ),
-        );
-        expect(boton.onPressed, isNotNull, reason: texto);
-      }
-    });
-
-    testWidgets('el botón de compartir sale en la barra con alCompartir', (
-      tester,
-    ) async {
-      await montar(tester, alCompartir: (_) async {});
-      expect(find.byTooltip('Compartir a Nori'), findsOneWidget);
-    });
-
-    testWidgets('sin alCompartir no sale el botón de compartir', (
-      tester,
-    ) async {
-      await montar(tester);
-      expect(find.byTooltip('Compartir a Nori'), findsNothing);
     });
 
     testWidgets('Nori es la de siempre, con la reacción y el toque', (
@@ -431,18 +458,26 @@ void main() {
     }
 
     for (final boton in ['Comer', 'Vestir', 'Decorar']) {
-      testWidgets('$boton abre su hoja, esconde el panel y la X vuelve', (
-        tester,
-      ) async {
+      testWidgets('$boton abre su hoja, esconde botones y franja y la X '
+          'vuelve', (tester) async {
+        publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 30));
         await entrarEnLaPantalla(tester);
+        expect(find.text('Tienda'), findsOneWidget);
+        expect(find.textContaining('a oscuras'), findsOneWidget);
         await abrir(tester, boton);
         expect(hojaNori, findsOneWidget);
         expect(enLaHoja(boton), findsOneWidget);
-        expect(find.text('Pepa'), findsNothing);
+        expect(find.text('Tienda'), findsNothing);
+        expect(find.textContaining('a oscuras'), findsNothing);
+
+        // Nori se ve por encima de la hoja.
+        final nori = tester.getRect(find.byType(MascotaAnimadaViva));
+        expect(nori.bottom, lessThan(tester.getRect(hojaNori).top));
 
         await cerrar(tester);
         expect(hojaNori, findsNothing);
-        expect(find.text('Pepa'), findsOneWidget);
+        expect(find.text('Tienda'), findsOneWidget);
+        expect(find.textContaining('a oscuras'), findsOneWidget);
       });
     }
 
@@ -878,7 +913,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(enLaHoja('Pronto'), findsNothing);
       expect(enLaHoja('Nada'), findsWidgets);
-    });
+    }, skip: true); // Vuelve con Decorar por casillas (T-111e)
 
     testWidgets('Decorar: en Fondo, tocar uno de la tienda lo prueba en el '
         'cielo sin comprarlo', (tester) async {
@@ -892,7 +927,7 @@ void main() {
         MomentoCielo.lluvia,
       );
       expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
-    });
+    }, skip: true); // Vuelve con Decorar por casillas (T-111e)
 
     testWidgets('Decorar: en Fondo, tocar uno tuyo lo equipa', (tester) async {
       await entrarEnLaPantalla(tester);
@@ -953,7 +988,7 @@ void main() {
         backend.peticiones,
         contains('POST /gamificacion/productos/equipar/7/30'),
       );
-    });
+    }, skip: true); // Vuelve con Decorar por casillas (T-111e)
 
     testWidgets('Decorar → Derecha: tocar uno de la tienda lo prueba en la '
         'escena sin comprarlo', (tester) async {
@@ -974,7 +1009,7 @@ void main() {
         'OBJETO_LAMPARA_PIE',
       );
       expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
-    });
+    }, skip: true); // Vuelve con Decorar por casillas (T-111e)
 
     testWidgets('Decorar → Derecha: «Comprar y poner» compra y pone el '
         'objeto en Derecha', (tester) async {
@@ -1000,7 +1035,7 @@ void main() {
         contains('POST /gamificacion/productos/equipar/7/31'),
       );
       expect(casaEquipadaNotifier.value['Derecha'], 'OBJETO_LAMPARA_PIE');
-    });
+    }, skip: true); // Vuelve con Decorar por casillas (T-111e)
 
     testWidgets('Decorar → Suelo: «Nada» quita lo puesto en Suelo', (
       tester,
@@ -1020,7 +1055,7 @@ void main() {
         backend.peticiones,
         contains('POST /gamificacion/productos/desequipar/7/30'),
       );
-    });
+    }, skip: true); // Vuelve con Decorar por casillas (T-111e)
 
     group('la alfombra de regalo al abrir la casa', () {
       /// Deja que acaben las cargas y la alfombra (SharedPreferences y la red
@@ -1217,24 +1252,31 @@ void main() {
           backend.peticiones.where((p) => p.contains('/comprar/')),
           isEmpty,
         );
-      });
+      }, skip: true); // Vuelve con Decorar por casillas (T-111e)
 
-      testWidgets('un fondo: abre Decorar y el cielo lo pinta', (tester) async {
-        peticionHojaNoriNotifier.value = const PeticionHojaNori(
-          hoja: HojaPedida.decorar,
-          sitio: 'Fondo',
-          codigo: 'FONDO_LLUVIA',
-          productoId: 12,
-          precio: 1000,
-          nombre: 'Lluvia',
-        );
-        await montar(tester);
+      testWidgets(
+        'un fondo: abre Decorar y el cielo lo pinta',
+        (tester) async {
+          peticionHojaNoriNotifier.value = const PeticionHojaNori(
+            hoja: HojaPedida.decorar,
+            sitio: 'Fondo',
+            codigo: 'FONDO_LLUVIA',
+            productoId: 12,
+            precio: 1000,
+            nombre: 'Lluvia',
+          );
+          await montar(tester);
 
-        expect(find.byKey(const ValueKey('hoja_zona_decorar')), findsOneWidget);
-        final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
-        expect(escena.fondoProbando, 'FONDO_LLUVIA');
-        expect(escena.sitioProbando, sitioFondo);
-      });
+          expect(
+            find.byKey(const ValueKey('hoja_zona_decorar')),
+            findsOneWidget,
+          );
+          final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
+          expect(escena.fondoProbando, 'FONDO_LLUVIA');
+          expect(escena.sitioProbando, sitioFondo);
+        },
+        skip: true, // Vuelve con Decorar por casillas (T-111e)
+      );
 
       testWidgets('con la pantalla inactiva no la atiende; al activarse, sí', (
         tester,
@@ -1301,7 +1343,7 @@ void main() {
     }
   });
 
-  group('la tarjeta del momento', () {
+  group('la franja del día en la hoja plegada', () {
     /// Lo que pone la tarjeta en español, en cada identidad.
     const textos = {
       'TEMA_PROFUNDIDAD': (
@@ -1381,35 +1423,16 @@ void main() {
       expect(find.text('Ver mis hábitos'), findsNothing);
     });
 
-    testWidgets(
-      'completa o sin hábitos: solo «Luego», nunca «Ver mis hábitos»',
-      (tester) async {
-        publicarProgresoDia(hechos: 3, total: 3, fecha: DateTime(2026, 11, 30));
-        await montar(tester, alVerHabitos: () {});
-        expect(find.text('Ver mis hábitos'), findsNothing);
-        expect(find.text('Luego'), findsOneWidget);
-      },
-    );
-
-    testWidgets('«Luego» la recoge; vuelve cuando cambia el progreso', (
+    testWidgets('completa o sin hábitos: nunca «Ver mis hábitos»', (
       tester,
     ) async {
-      publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 30));
+      publicarProgresoDia(hechos: 3, total: 3, fecha: DateTime(2026, 11, 30));
       await montar(tester, alVerHabitos: () {});
-      expect(find.textContaining('¡faltan 2!'), findsOneWidget);
+      expect(find.text('Ver mis hábitos'), findsNothing);
 
-      await tester.tap(find.text('Luego'));
+      publicarProgresoDia(hechos: 0, total: 0, fecha: DateTime(2026, 11, 30));
       await tester.pump();
-      expect(find.textContaining('¡faltan 2!'), findsNothing);
-
-      // El mismo valor no la devuelve; uno distinto, sí.
-      publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 30));
-      await tester.pump();
-      expect(find.textContaining('¡faltan 2!'), findsNothing);
-
-      publicarProgresoDia(hechos: 2, total: 3, fecha: DateTime(2026, 11, 30));
-      await tester.pump();
-      expect(find.textContaining('falta una'), findsOneWidget);
+      expect(find.text('Ver mis hábitos'), findsNothing);
     });
   });
 
@@ -1441,7 +1464,8 @@ void main() {
             pantalla: const Size(360, 640),
           );
           expect(tester.takeException(), isNull);
-          expect(find.byType(EscenaNori), findsOneWidget);
+          expect(find.byType(CuartoNori), findsOneWidget);
+          expect(find.byType(EscenaNori), findsNothing);
         });
       }
     }

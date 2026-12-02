@@ -62,19 +62,30 @@ class GeometriaCuarto {
 
   /// Calcula la geometría de [casillas] en una [pantalla].
   ///
-  /// - `k = min(ancho / ancho_ref, alto / (hoja_desde + pestaña mínima))`.
+  /// - `k = min(ancho / ancho_ref, alto / (hoja_desde + pestaña mínima))` y,
+  ///   solo si [altoMinimoHoja] > 0, también `(alto − altoMinimoHoja) /
+  ///   hoja_desde`: así la hoja asoma al menos [altoMinimoHoja] píxeles de
+  ///   pantalla (los de la hoja plegada de la pestaña de Nori).
   /// - El cuarto se ancla arriba y, si manda el alto, queda centrado.
   /// - La hoja asoma siempre `alto_ref − hoja_desde` (·k) si sobra alto: su
   ///   borde sube, los botones suben con ella y el suelo la acompaña.
   /// - Si falta alto, la hoja asoma menos, nunca menos de su pestaña.
-  static GeometriaCuarto calcular(CasillasCuarto casillas, Size pantalla) {
+  static GeometriaCuarto calcular(
+    CasillasCuarto casillas,
+    Size pantalla, {
+    double altoMinimoHoja = 0,
+  }) {
     final ancho = math.max(0.0, pantalla.width);
     final alto = math.max(0.0, pantalla.height);
     final refAncho = casillas.pantallaRef.width;
     final refAlto = casillas.pantallaRef.height;
     final desde = casillas.hojaDesdePx;
 
-    final k = math.min(ancho / refAncho, alto / (desde + kPestanaMinimaHoja));
+    var k = math.min(ancho / refAncho, alto / (desde + kPestanaMinimaHoja));
+    if (altoMinimoHoja > 0) {
+      k = math.min(k, (alto - altoMinimoHoja) / desde);
+    }
+    k = math.max(0.0, k);
     final despX = math.max(0.0, (ancho - refAncho * k) / 2);
 
     // La hoja asoma lo de la referencia si sobra alto; si no, desde su sitio.

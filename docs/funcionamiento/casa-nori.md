@@ -168,34 +168,49 @@ test/hoja_nori_test.dart --plain-name exporta` (un PNG por identidad).
   con su precio, y tocarlas las prueba). Lo mal formado se salta.
 - Solo piezas nuevas: nadie las monta todavía (T-065).
 
-## La pantalla (T-065a1)
+## La pantalla (T-065a1, cambiada por T-111c)
 
 `MascotaScreen(disenoZona: true)` es la pantalla de Nori nueva. Con `false`
 (lo normal), sale la de hoy, sin cambios.
 
-- **Las capas**, de atrás adelante: la escena (`EscenaNori`, con `zonaCasa`) a
-  pantalla completa; la barra arriba; la tarjeta del momento; el panel abajo.
-- **La barra**: las zonas «Casa» (elegida) y «Jardín» (con candado; tocarla
-  enseña «Pronto»). A la derecha, el saldo (se pide al cargar y al volver de la
-  tienda; si falla, no se pinta) y el botón de compartir, si hay `alCompartir`.
-- **La tarjeta del momento**: depende de `progresoDiaNotifier` y de la identidad
-  (Profundidad, Neotokyo+ y Dulce tienen su frase). Estados: sin hábitos
-  (`total == 0`), sin empezar (`hechos == 0`), a medias (con cuántos faltan) y
-  completa. «Ver mis hábitos» sale solo sin empezar o a medias y con
-  `alVerHabitos`. «Luego» la aparta en memoria hasta que cambie el valor de
-  `progresoDiaNotifier`; no se guarda nada.
-- **Cuándo sale la tarjeta**: solo si cabe. Se mira que el alto de la pantalla
-  menos la barra y el panel sea al menos el de la tarjeta más 200 px, para que
-  Nori tenga sitio. Si no cabe, no se pinta.
-- **Cómo se mide el hueco de Nori**: la barra, el panel y la tarjeta se miden
-  DESPUÉS de pintar (`GlobalKey` y `addPostFrameCallback`). Las medidas viven en
-  un `ValueNotifier` y solo cambian si se mueven más de 1 px, así que no hay
-  bucle de repintados. El panel es el hueco de Nori (`huecoInferior` de la
-  escena). La tarjeta va `Offstage` cuando no debe verse: así sigue medida y
-  vuelve sin esperar un frame.
-- **Los botones del panel**: Comer (con el ancla del recorrido), Vestir y
-  Decorar (sin acción hasta T-065a2) y Tienda, que abre la tienda y al volver
-  recarga los datos y el saldo.
+**Desde T-111c el modo zona es el cuarto** (`CuartoNori`, ver `cuarto-nori.md`),
+que sustituye a `EscenaNori`. Opción A del encargo: el cuarto solo cambia la
+pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
+
+- **Las capas**, de atrás adelante: el cuarto a pantalla completa (con Nori en
+  su casilla, los botones y la hoja plegada); la barra fina arriba; la burbuja
+  encima de Nori; y, con una hoja abierta, la hoja.
+- **La barra fina** (`_barraCuarto`; opción 1 de las tres, las otras dos están
+  en el encargo cuarto-integracion): fila 1, el nombre con el lápiz (editar),
+  « · Con hipo» o « · Mimoso» si hay estado de comida, y a la derecha el saldo;
+  fila 2, «Nivel N», la barra de XP y «X / Y XP». Si se cambia de opción, solo
+  cambia ese método y la burbuja.
+- **Los cinco botones** (`_botonesCuarto`): Comer (con el ancla del recorrido),
+  Vestir, Decorar, Tienda y Compartir (solo con `alCompartir`; apagado mientras
+  se prepara la postal). Círculo de 56 con icono Lucide y el nombre debajo; se
+  encogen (`FittedBox`) antes que desbordar. Iconos: `utensils`, `shirt`,
+  `sofa`, `shoppingBag`, `share2`.
+- **La hoja plegada** (`_hojaPlegada`): llena la zona `hoja` del cuarto, con el
+  asa y la franja del día: la frase de `progresoDiaNotifier` según la
+  identidad (sin hábitos, sin empezar, a medias con cuántos faltan, completa) y,
+  si hay `alVerHabitos` y el día no está completo, «Ver mis hábitos». No se
+  arrastra ni se despliega (vendrá).
+- **La burbuja** sobre Nori: la frase de la comida (4 s, también con una hoja
+  abierta, porque se come desde ella) o, si no hay, la de ánimo, 8 s cada vez
+  que `_cargarDatos` termina con la pantalla activa (con una hoja abierta, no).
+- **Con una hoja abierta**, los botones y la franja desaparecen y el cuarto
+  sube (250 ms, sin animar con «reducir movimiento») lo justo para que el borde
+  de abajo de Nori quede 16 px por encima del de arriba de la hoja.
+- **El exterior** lo da un `RelojExterior()` (sin ubicación ni lluvia) que crea
+  y libera la pantalla.
+- **Quitado** del modo zona: las píldoras Casa y Jardín, el botón de compartir
+  de la barra, «sitios puestos», el panel de abajo, la tarjeta del momento y
+  «Luego». Los textos siguen en los `.arb`.
+- **Decorar no pinta lo puesto en el cuarto hasta T-111e** (Decorar por
+  casillas): la hoja Decorar sigue abriéndose y equipando, pero el cuarto aún no
+  muestra los objetos ni el fondo, ni marca sitios (los tests que miraban la
+  escena vieja están en `skip` con ese motivo).
+- **Saldo**: se pide al cargar y al volver de la tienda; si falla, no se pinta.
 
 ## Las hojas (T-065a2)
 

@@ -147,7 +147,7 @@ const Color _colorCable = Color(0xFF6B5B4B);
 /// imagen decorativa para el lector de pantalla, salvo [nori], [botones] y
 /// [hoja].
 ///
-/// Ver `docs/funcionamiento/cuarto-nori.md`. Aún no lo monta ninguna pantalla.
+/// Ver `docs/funcionamiento/cuarto-nori.md`. Lo monta `MascotaScreen` en modo zona.
 class CuartoNori extends StatelessWidget {
   /// Las casillas leídas del JSON.
   final CasillasCuarto casillas;
@@ -174,6 +174,10 @@ class CuartoNori extends StatelessWidget {
   /// Maqueta encima y/o bordes. Solo en debug.
   final DepuracionCuarto? depuracion;
 
+  /// Lo mínimo que tiene que asomar la hoja, en píxeles de pantalla. Con 0 (lo
+  /// normal) no cuenta; con más, el cuarto se encoge lo justo para que quepa.
+  final double altoMinimoHoja;
+
   const CuartoNori({
     super.key,
     required this.casillas,
@@ -183,6 +187,7 @@ class CuartoNori extends StatelessWidget {
     this.hoja,
     this.exterior = EstadoExterior.tarde,
     this.depuracion,
+    this.altoMinimoHoja = 0,
   });
 
   @override
@@ -197,7 +202,11 @@ class CuartoNori extends StatelessWidget {
               ? constraints.maxHeight
               : MediaQuery.sizeOf(context).height,
         );
-        final g = GeometriaCuarto.calcular(casillas, tamano);
+        final g = GeometriaCuarto.calcular(
+          casillas,
+          tamano,
+          altoMinimoHoja: altoMinimoHoja,
+        );
         final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         final hijos = <Widget>[];
         for (final id in ordenCapasCuarto) {

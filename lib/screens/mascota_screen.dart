@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -9,16 +10,20 @@ import '../l10n/catalogos_core.dart';
 import '../l10n/frases_comida.dart';
 import '../l10n/mensajes_mascota.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../models/cuarto_nori.dart';
+import '../models/geometria_cuarto.dart';
 import '../models/manifiesto_arte.dart';
 import '../models/precio_tienda.dart';
 import '../services/api_error.dart';
 import '../services/api_service_core.dart';
 import '../services/celebracion_service.dart';
 import '../services/manifiesto_compartido.dart';
+import '../services/reloj_exterior.dart';
 import '../theme/app_theme.dart';
 import '../theme/casa_nori.dart';
 import '../theme/comidas.dart';
 import '../theme/estado_comida.dart';
+import '../theme/exterior_cuarto.dart';
 import '../theme/equipamiento.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
@@ -34,7 +39,8 @@ import '../widgets/celebracion_nivel.dart';
 import '../widgets/decorar_casa.dart';
 import '../widgets/dibujo_comida.dart';
 import '../widgets/particulas_comida.dart';
-import '../widgets/escena_nori.dart';
+import '../widgets/cuarto_nori.dart';
+import '../widgets/escena_nori.dart' show nombreSitioCasa;
 import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/halo_identidad.dart';
@@ -106,22 +112,6 @@ class MascotaScreen extends StatefulWidget {
 
   @override
   State<MascotaScreen> createState() => _MascotaScreenState();
-}
-
-/// Lo medido de las piezas del modo zona, en píxeles. Se compara con 1 px de
-/// margen: así una medida que no cambia nada no vuelve a pintar.
-@immutable
-class _Medidas {
-  final double barra;
-  final double panel;
-  final double tarjeta;
-
-  const _Medidas({this.barra = 0, this.panel = 0, this.tarjeta = 0});
-
-  bool pareceA(_Medidas otra) =>
-      (barra - otra.barra).abs() <= 1 &&
-      (panel - otra.panel).abs() <= 1 &&
-      (tarjeta - otra.tarjeta).abs() <= 1;
 }
 
 /// Qué hoja del modo zona está abierta. Nunca hay dos.
@@ -218,19 +208,17 @@ class _MascotaScreenState extends State<MascotaScreen> {
   String? _fraseComida;
   Timer? _timerFrase;
 
-  /// Modo zona (T-065a1). Las medidas de la barra, el panel y la tarjeta del
-  /// momento, tomadas después de pintar: el hueco de Nori sale de ellas.
-  final ValueNotifier<_Medidas> _medidas = ValueNotifier(const _Medidas());
-  final GlobalKey _claveBarra = GlobalKey();
-  final GlobalKey _clavePanel = GlobalKey();
-  final GlobalKey _claveTarjeta = GlobalKey();
+  /// Modo zona (T-111c): las casillas del cuarto (null mientras no cargan o si
+  /// fallan: entonces sale el esqueleto) y el reloj que da el exterior.
+  CasillasCuarto? _casillas;
+  RelojExterior? _reloj;
 
-  /// Lo que hay debajo de Nori, en píxeles, antes de pintar la tarjeta del
-  /// momento: si no sobran estos, la tarjeta no sale.
-  static const double _holguraNori = 200;
+  /// Lo que asoma como mínimo la hoja plegada, en píxeles de pantalla.
+  static const double _altoHojaPlegada = 96;
 
-  /// El progreso que se recogió con «Luego». Vuelve a salir cuando cambia.
-  ProgresoDia? _aparcado;
+  /// La burbuja de ánimo encima de Nori: sale 8 s al cargar la pantalla.
+  bool _animoVisible = false;
+  Timer? _timerAnimo;
 
   /// El saldo de puntos, para la barra del modo zona. `null` si no se pudo
   /// leer: entonces no se pinta el número.
@@ -268,6 +256,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     casaEquipadaNotifier.addListener(_alPrendasCambian);
     peticionHojaNoriNotifier.addListener(_atenderPeticion);
     _prendasConPrueba.value = _mapaConPrueba();
+    if (widget.disenoZona) _reloj = RelojExterior();
     _cargarDatos();
   }
 
@@ -286,7 +275,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
     _reaccion.dispose();
     _disparoParticulas.dispose();
     _timerFrase?.cancel();
-    _medidas.dispose();
+    _timerAnimo?.cancel();
+    _reloj?.dispose();
     _prendasConPrueba.dispose();
     super.dispose();
   }
@@ -302,10 +292,35 @@ class _MascotaScreenState extends State<MascotaScreen> {
       _cargarInventario(),
       if (widget.disenoZona) _cargarSaldo(),
       if (widget.disenoZona) _cargarCatalogo(),
+      if (widget.disenoZona) _cargarCasillas(),
     ]).then((_) {
+      if (widget.disenoZona && widget.activa) _mostrarAnimo();
       if (widget.disenoZona) unawaited(_asegurarAlfombra());
       if (widget.disenoZona) unawaited(cargarEstadoComida(widget.usuarioId));
       _atenderPeticion();
+    });
+  }
+
+  /// Las casillas del cuarto. Si fallan, se queda null y la pantalla enseña el
+  /// esqueleto.
+  Future<void> _cargarCasillas() async {
+    try {
+      final casillas = await CasillasCuarto.cargar();
+      if (!mounted) return;
+      setState(() => _casillas = casillas);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _casillas = null);
+    }
+  }
+
+  /// La burbuja de ánimo sobre Nori, 8 s.
+  void _mostrarAnimo() {
+    if (!mounted) return;
+    _timerAnimo?.cancel();
+    setState(() => _animoVisible = true);
+    _timerAnimo = Timer(const Duration(seconds: 8), () {
+      if (mounted) setState(() => _animoVisible = false);
     });
   }
 
@@ -797,7 +812,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final contenido = _loading
         ? _skeletonMascota(context)
         : widget.disenoZona
-        ? _pantallaZona(context, pct)
+        ? (_casillas == null
+              ? _skeletonMascota(context)
+              : _pantallaZona(context, pct))
         : RefreshIndicator(
             onRefresh: _cargarDatos,
             // El scroll se conserva aunque el contenido quepa de sobra: es lo
@@ -992,7 +1009,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           // aquí reservaba el mismo espacio por segunda vez.
           // En el modo zona la escena llena la pantalla: sus piezas se apartan
           // del borde ellas mismas (la barra arriba, el panel abajo).
-          (widget.disenoZona && !_loading)
+          (widget.disenoZona && !_loading && _casillas != null)
               ? contenido
               : SafeArea(child: contenido),
         ],
@@ -1002,208 +1019,269 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   // ---- Modo zona (T-065a1) -------------------------------------------------
 
-  /// Mide la barra, el panel y la tarjeta después de pintar. Solo cambia la
-  /// medida si se movió más de 1 px, así que no hay bucle: la segunda vuelta
-  /// mide lo mismo y no hace nada.
-  void _medirZona() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      double altoDe(GlobalKey clave) => clave.currentContext?.size?.height ?? 0;
-      final nuevas = _Medidas(
-        barra: altoDe(_claveBarra),
-        panel: altoDe(_clavePanel),
-        tarjeta: altoDe(_claveTarjeta),
-      );
-      if (!nuevas.pareceA(_medidas.value)) _medidas.value = nuevas;
-    });
-  }
-
-  /// Los objetos puestos en la casa (T-068b1), por sitio, para la escena. El
-  /// fondo no es un objeto: se pinta solo, en el cielo.
-  Map<String, Widget> _capasCasa(Map<String, String> casa) {
-    return {
-      for (final sitio in zonaCasa.sitios)
-        if (sitio.id != sitioFondo && casa[sitio.id] != null)
-          sitio.id: ObjetoCasa(codigo: casa[sitio.id]!, sitio: sitio.id),
-    };
-  }
-
-  /// La pantalla de Nori en modo zona: la escena a pantalla completa, y encima
-  /// la barra (arriba), la tarjeta del momento y el panel (abajo). El hueco de
-  /// Nori es lo que mide el panel. La tarjeta solo sale si cabe, con sus
-  /// [_holguraNori] de Nori, y no mira si está vacía: el «Luego» la aparta.
+  /// La pantalla de Nori en modo zona (T-111c): el cuarto de Nori a pantalla
+  /// completa, una barra fina arriba, la frase sobre Nori y, abajo, los cinco
+  /// botones y la hoja plegada con la franja del día. Con una hoja abierta, el
+  /// cuarto sube para que Nori se vea por encima de ella.
   Widget _pantallaZona(BuildContext context, double pct) {
     final l = NordayCoreLocalizations.of(context)!;
+    final casillas = _casillas!;
+    final reloj = _reloj!;
     return LayoutBuilder(
       builder: (context, restricciones) {
+        final ancho = restricciones.maxWidth;
         final alto = restricciones.maxHeight;
-        return ValueListenableBuilder<_Medidas>(
-          valueListenable: _medidas,
-          builder: (context, m, _) => ValueListenableBuilder<ProgresoDia>(
-            valueListenable: progresoDiaNotifier,
-            builder: (context, progreso, _) {
-              _medirZona();
-              final aparcada = _aparcado == progreso;
-              final cabe = alto - m.barra - m.panel >= m.tarjeta + _holguraNori;
-              // Con una hoja abierta, la tarjeta y el panel no se pintan y la
-              // escena sube hasta donde empieza la hoja.
-              final hoja = _hojaAbierta != _Hoja.ninguna;
-              final decorando = _hojaAbierta == _Hoja.decorar;
-              final codigoFondoProbando = _prueba?.tipo == _TipoPrueba.fondo
-                  ? _prueba!.codigo
-                  : null;
-              return Stack(
+        final g = GeometriaCuarto.calcular(
+          casillas,
+          Size(ancho, alto),
+          altoMinimoHoja: _altoHojaPlegada,
+        );
+        final nori = g.casillas['nori']!;
+        final hoja = _hojaAbierta != _Hoja.ninguna;
+        // Cuánto sube el cuarto para que Nori quede por encima de la hoja.
+        final subida = hoja
+            ? math.max(
+                0.0,
+                nori.bottom +
+                    16 -
+                    (alto -
+                        HojaNori.alturaMaxima(
+                          MediaQuery.sizeOf(context).height,
+                        )),
+              )
+            : 0.0;
+        final sinAnimar = MediaQuery.disableAnimationsOf(context);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: subida),
+              duration: sinAnimar
+                  ? Duration.zero
+                  : const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              builder: (context, valor, hijo) =>
+                  Transform.translate(offset: Offset(0, -valor), child: hijo),
+              // La burbuja sube con el cuarto: va pegada a Nori.
+              child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  EscenaNori(
-                    zona: zonaCasa,
-                    huecoInferior: hoja ? HojaNori.alturaMaxima(alto) : m.panel,
-                    capas: _capasCasa(_mapaCasaConPrueba()),
-                    marcarSitios: decorando,
-                    sitioElegido: decorando ? _pestanaDecorar : null,
-                    alTocarSitio: decorando ? _tocarSitioDecorar : null,
-                    sitioProbando: _sitioProbando(),
-                    fondoProbando: codigoFondoProbando,
-                    nori: LayoutBuilder(
-                      builder: (context, caja) => Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          // El estado de la comida (T-080) se escucha aquí: al
-                          // acabar a los 10 min, Nori vuelve a quieto.
-                          ValueListenableBuilder<EstadoComida?>(
-                            valueListenable: estadoComidaNotifier,
-                            builder: (context, estadoComida, _) =>
-                                MascotaAnimadaViva(
-                                  // La ilustración manda la clave, como en la
-                                  // pantalla de hoy: cruza cuando cambia lo que
-                                  // se ve.
-                                  key: ValueKey(_imagenMascota),
-                                  fase: _fase,
-                                  estado: _estado,
-                                  tamano: caja.maxWidth < caja.maxHeight
-                                      ? caja.maxWidth
-                                      : caja.maxHeight,
-                                  permiteToque: true,
-                                  reaccion: _reaccion,
-                                  vestida: true,
-                                  prendas: _prendasConPrueba,
-                                  estadoComida: estadoComida,
-                                ),
-                          ),
-                          // Las partículas de la comida, sobre Nori (T-079b).
-                          Positioned.fill(
-                            child: ParticulasComida(
-                              disparo: _disparoParticulas,
-                            ),
-                          ),
-                          // La frase, en una burbuja encima de Nori, unos 4 s.
-                          if (_fraseComida != null)
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: IgnorePointer(
-                                child: Center(
-                                  child: BurbujaContexto(texto: _fraseComida!),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
+                  ValueListenableBuilder<EstadoExterior>(
+                    valueListenable: reloj,
+                    builder: (context, exterior, _) => CuartoNori(
+                      casillas: casillas,
+                      exterior: exterior,
+                      altoMinimoHoja: _altoHojaPlegada,
+                      nori: _noriCuarto(),
+                      botones: hoja ? null : _botonesCuarto(context, l),
+                      hoja: hoja ? null : _hojaPlegada(context, l),
                     ),
                   ),
                   Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: KeyedSubtree(
-                      key: _claveBarra,
-                      child: SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                          child: _barraZona(context, l),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: m.barra + 8,
                     left: 16,
                     right: 16,
-                    child: Offstage(
-                      // Offstage mide igual aunque no se vea: así la tarjeta
-                      // sabe su alto cuando vuelve a caber.
-                      offstage: hoja || !cabe || aparcada,
-                      child: _tarjetaZona(context, l, progreso),
-                    ),
+                    bottom: alto - nori.top + 4,
+                    child: _burbujaNori(context, l, hoja),
                   ),
-                  if (hoja)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: _hojaZona(context, l),
-                    )
-                  else
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: SafeArea(
-                        top: false,
-                        child: KeyedSubtree(
-                          key: _clavePanel,
-                          child: _panelZona(context, l, pct),
-                        ),
-                      ),
-                    ),
                 ],
-              );
-            },
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: _barraCuarto(context, l, pct),
+                ),
+              ),
+            ),
+            if (hoja)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _hojaZona(context, l),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Nori en su casilla del cuarto, apoyada abajo: la mascota viva con el
+  /// estado de la comida y las partículas. La frase de la comida no va aquí:
+  /// sale en la burbuja de encima.
+  Widget _noriCuarto() {
+    return LayoutBuilder(
+      builder: (context, caja) {
+        final lado = math.max(0.0, math.min(caja.maxWidth, caja.maxHeight));
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(
+            width: lado,
+            height: lado,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // El estado de la comida (T-080) se escucha aquí: al acabar a
+                // los 10 min, Nori vuelve a quieto.
+                ValueListenableBuilder<EstadoComida?>(
+                  valueListenable: estadoComidaNotifier,
+                  builder: (context, estadoComida, _) => MascotaAnimadaViva(
+                    // La ilustración manda la clave, como en la pantalla de
+                    // hoy: cruza cuando cambia lo que se ve.
+                    key: ValueKey(_imagenMascota),
+                    fase: _fase,
+                    estado: _estado,
+                    tamano: lado,
+                    permiteToque: true,
+                    reaccion: _reaccion,
+                    vestida: true,
+                    prendas: _prendasConPrueba,
+                    estadoComida: estadoComida,
+                  ),
+                ),
+                // Las partículas de la comida, sobre Nori (T-079b).
+                Positioned.fill(
+                  child: ParticulasComida(disparo: _disparoParticulas),
+                ),
+              ],
+            ),
           ),
         );
       },
     );
   }
 
-  /// La barra: las dos zonas (Casa elegida, Jardín con candado), y a la
-  /// derecha el saldo y, si lo hay, compartir.
-  Widget _barraZona(BuildContext context, NordayCoreLocalizations l) {
+  /// La burbuja encima de Nori: la frase de la comida (4 s; sale también con una
+  /// hoja abierta, porque se come desde la hoja Comer) o, si no hay, la de ánimo
+  /// (8 s al cargar; con una hoja abierta no sale). Sin ninguna, nada.
+  Widget _burbujaNori(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    bool hojaAbierta,
+  ) {
+    final frase = _fraseComida;
+    if (frase != null) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: IgnorePointer(child: BurbujaContexto(texto: frase)),
+          ),
+        ],
+      );
+    }
+    if (!_animoVisible || hojaAbierta) return const SizedBox.shrink();
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: BurbujaContexto(
+            texto: MensajesMascota.contexto(
+              l,
+              codigoFase: _fase,
+              codigoEstado: _estado,
+              nivel: _nivel,
+            ),
+          ),
+        ),
+        ?widget.ayudaAnimo,
+      ],
+    );
+  }
+
+  /// Opción 1 de las tres (barra fina arriba). Las otras dos están en el
+  /// encargo cuarto-integracion; si se cambia, solo cambia este método y la
+  /// burbuja.
+  ///
+  /// Fila 1: nombre (con lápiz), estado de la comida y saldo. Fila 2: nivel,
+  /// barra de XP y XP.
+  Widget _barraCuarto(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    double pct,
+  ) {
     final t = tokens(context);
     final estilo = Theme.of(context).textTheme;
     return SuperficieIdentidad(
-      relleno: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Row(
+      relleno: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Las píldoras se encogen antes que desbordar la barra en un móvil
-          // estrecho o con el texto grande.
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _pildoraZona(context, l.casaZonaCasa, elegida: true),
-                  const SizedBox(width: 6),
-                  _pildoraZona(
-                    context,
-                    l.casaZonaJardin,
-                    candado: true,
-                    alPulsar: () => ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(l.casaPronto))),
+          Row(
+            children: [
+              Expanded(
+                child: ValueListenableBuilder<EstadoComida?>(
+                  valueListenable: estadoComidaNotifier,
+                  builder: (context, estadoComida, _) => Row(
+                    children: [
+                      Flexible(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _editarNombre,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _nombreVisible(l),
+                                    style: estilo.titleMedium?.copyWith(
+                                      color: t.text,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Icon(
+                                  LucideIcons.pencil,
+                                  size: 16,
+                                  color: t.textMuted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (estadoComida != null)
+                        Flexible(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                ' · ',
+                                style: estilo.bodyMedium?.copyWith(
+                                  color: t.textMuted,
+                                ),
+                              ),
+                              Flexible(
+                                child: Text(
+                                  estadoComida == EstadoComida.hipo
+                                      ? l.estadoComidaHipo
+                                      : l.estadoComidaMimoso,
+                                  style: estilo.bodyMedium?.copyWith(
+                                    color: t.textMuted,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-          const Spacer(),
-          if (_saldo != null)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
+              if (_saldo != null) ...[
+                const SizedBox(width: 8),
                 Icon(LucideIcons.coins, size: 18, color: t.points),
                 const SizedBox(width: 4),
                 Text(
@@ -1211,55 +1289,125 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   style: estilo.titleMedium?.copyWith(color: t.text),
                 ),
               ],
-            ),
-          if (widget.alCompartir != null)
-            IconButton(
-              onPressed: _compartiendo ? null : _compartir,
-              tooltip: l.mascotaCompartir,
-              icon: Icon(LucideIcons.share2, color: t.textMuted),
-            ),
+            ],
+          ),
+          Row(
+            children: [
+              Text(
+                l.mascotaNivel(_nivel),
+                style: estilo.labelLarge?.copyWith(color: t.primary),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: LinearProgressIndicator(
+                  value: pct,
+                  minHeight: 6,
+                  color: t.primary,
+                  backgroundColor: t.textMuted.withValues(alpha: 0.2),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
+                style: estilo.bodyMedium?.copyWith(color: t.textMuted),
+              ),
+              ?widget.ayudaXp,
+            ],
+          ),
+          const SizedBox(height: 4),
         ],
       ),
     );
   }
 
-  /// Una píldora de zona: 48 px como mínimo, la elegida en el color primario.
-  Widget _pildoraZona(
+  /// Los cinco botones redondos del cuarto, con su nombre debajo. Compartir
+  /// solo sale si la app enchufa `alCompartir`.
+  Widget _botonesCuarto(BuildContext context, NordayCoreLocalizations l) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        _botonCuarto(
+          context,
+          LucideIcons.utensils,
+          l.casaComer,
+          () => _abrirHoja(_Hoja.comer),
+          clave: widget.anclaAlimentar,
+        ),
+        _botonCuarto(
+          context,
+          LucideIcons.shirt,
+          l.casaVestir,
+          () => _abrirHoja(_Hoja.vestir),
+        ),
+        _botonCuarto(
+          context,
+          LucideIcons.sofa,
+          l.casaDecorar,
+          () => _abrirHoja(_Hoja.decorar),
+        ),
+        _botonCuarto(
+          context,
+          LucideIcons.shoppingBag,
+          l.tiendaTitulo,
+          _abrirTiendaZona,
+        ),
+        if (widget.alCompartir != null)
+          _botonCuarto(
+            context,
+            LucideIcons.share2,
+            l.casaCompartir,
+            _compartiendo ? null : _compartir,
+          ),
+      ],
+    );
+  }
+
+  /// Un botón redondo (56) con su nombre debajo. Se encoge antes que desbordar
+  /// la zona de los botones.
+  Widget _botonCuarto(
     BuildContext context,
-    String texto, {
-    bool elegida = false,
-    bool candado = false,
-    VoidCallback? alPulsar,
+    IconData icono,
+    String texto,
+    VoidCallback? alPulsar, {
+    Key? clave,
   }) {
     final t = tokens(context);
     return Semantics(
+      key: clave,
       button: true,
-      selected: elegida,
       label: texto,
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: alPulsar,
-        child: Container(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: elegida ? t.primary : null,
-            border: Border.all(color: t.textMuted.withValues(alpha: 0.5)),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Row(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        // Tocar el nombre también cuenta: todo el botón es el área táctil.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: alPulsar,
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (candado) ...[
-                Icon(LucideIcons.lock, size: 14, color: t.textMuted),
-                const SizedBox(width: 4),
-              ],
+              Material(
+                color: t.surface,
+                shape: CircleBorder(
+                  side: BorderSide(color: t.textMuted.withValues(alpha: 0.3)),
+                ),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: alPulsar,
+                  child: SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: Icon(icono, size: 26, color: t.text),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
               Text(
                 texto,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: elegida ? t.tinta : t.text,
-                ),
+                maxLines: 1,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: t.text),
               ),
             ],
           ),
@@ -1268,64 +1416,71 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// La tarjeta del momento: lo que pasa hoy con la constelación, el ciudad o
-  /// el ramo, según la identidad. Sin empezar o a medias, «Ver mis hábitos»;
-  /// siempre, «Luego».
-  Widget _tarjetaZona(
-    BuildContext context,
-    NordayCoreLocalizations l,
-    ProgresoDia progreso,
-  ) {
-    return ValueListenableBuilder<IdentidadPaleta>(
-      valueListenable: identidadEquipadaNotifier,
-      builder: (context, id, _) {
-        _medirZona();
-        final t = tokens(context);
-        final estilo = Theme.of(context).textTheme;
-        final mostrarVer =
-            widget.alVerHabitos != null &&
-            progreso.total > 0 &&
-            progreso.hechos < progreso.total;
-        return KeyedSubtree(
-          key: _claveTarjeta,
-          child: SuperficieIdentidad(
-            relleno: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  _textoMomento(l, progreso, id.fondo),
-                  style: estilo.bodyLarge?.copyWith(color: t.text),
-                ),
-                const SizedBox(height: 8),
-                // Wrap, no Row: con texto grande, los dos botones bajan a otra
-                // línea antes que desbordar.
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  children: [
-                    if (mostrarVer)
-                      TextButton(
-                        onPressed: widget.alVerHabitos,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        child: Text(l.momentoVerHabitos),
-                      ),
-                    TextButton(
-                      onPressed: () => setState(() => _aparcado = progreso),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      child: Text(l.momentoLuego),
-                    ),
-                  ],
-                ),
-              ],
+  /// La hoja de Nori plegada: llena la zona `hoja` del cuarto, con el asa y la
+  /// franja del día. No se arrastra ni se despliega (eso vendrá).
+  Widget _hojaPlegada(BuildContext context, NordayCoreLocalizations l) {
+    final t = tokens(context);
+    final estilo = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 40,
+            height: 4,
+            margin: const EdgeInsets.only(top: 8),
+            decoration: BoxDecoration(
+              color: t.textMuted.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
-        );
-      },
+          Expanded(
+            child: ClipRect(
+              child: SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                child: ValueListenableBuilder<ProgresoDia>(
+                  valueListenable: progresoDiaNotifier,
+                  builder: (context, progreso, _) =>
+                      ValueListenableBuilder<IdentidadPaleta>(
+                        valueListenable: identidadEquipadaNotifier,
+                        builder: (context, id, _) {
+                          final mostrarVer =
+                              widget.alVerHabitos != null &&
+                              progreso.total > 0 &&
+                              progreso.hechos < progreso.total;
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _textoMomento(l, progreso, id.fondo),
+                                  style: estilo.bodyLarge?.copyWith(
+                                    color: t.text,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (mostrarVer) ...[
+                                const SizedBox(width: 8),
+                                FilledButton(
+                                  onPressed: widget.alVerHabitos,
+                                  child: Text(l.momentoVerHabitos),
+                                ),
+                              ],
+                            ],
+                          );
+                        },
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1357,152 +1512,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
       FondoIdentidadTipo.ciudad => l.momentoCiudadMedias(faltan),
       FondoIdentidadTipo.acumulacion => l.momentoRamoMedias(faltan),
     };
-  }
-
-  /// El panel de abajo: el nombre, la frase, la XP, la casa y los cuatro
-  /// botones. Comer, Vestir y Decorar aún no están encendidos.
-  Widget _panelZona(
-    BuildContext context,
-    NordayCoreLocalizations l,
-    double pct,
-  ) {
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
-    return SuperficieIdentidad(
-      protagonista: true,
-      opacidadSuperficie: 0.75,
-      margen: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      relleno: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: GestureDetector(
-              onTap: _editarNombre,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      _nombreVisible(l),
-                      style: estilo.displaySmall?.copyWith(color: t.text),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Icon(LucideIcons.pencil, size: 16, color: t.textMuted),
-                ],
-              ),
-            ),
-          ),
-          // Mientras dura el estado de una comida (T-080), una línea bajo el
-          // nombre. Sin estado, no sale nada.
-          ValueListenableBuilder<EstadoComida?>(
-            valueListenable: estadoComidaNotifier,
-            builder: (context, estadoComida, _) => estadoComida == null
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      estadoComida == EstadoComida.hipo
-                          ? l.estadoComidaHipo
-                          : l.estadoComidaMimoso,
-                      textAlign: TextAlign.center,
-                      style: estilo.bodyMedium?.copyWith(color: t.textMuted),
-                    ),
-                  ),
-          ),
-          const SizedBox(height: 6),
-          Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: BurbujaContexto(
-                    texto: MensajesMascota.contexto(
-                      l,
-                      codigoFase: _fase,
-                      codigoEstado: _estado,
-                      nivel: _nivel,
-                    ),
-                  ),
-                ),
-                ?widget.ayudaAnimo,
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: LinearProgressIndicator(
-                  value: pct,
-                  minHeight: 6,
-                  color: t.primary,
-                  backgroundColor: t.textMuted.withValues(alpha: 0.2),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
-                style: estilo.bodyMedium?.copyWith(color: t.textMuted),
-              ),
-              ?widget.ayudaXp,
-            ],
-          ),
-          const SizedBox(height: 6),
-          ValueListenableBuilder<Map<String, String>>(
-            valueListenable: casaEquipadaNotifier,
-            builder: (context, casa, _) => Text(
-              l.casaSitiosPuestos(casa.length, sitiosCasa.length),
-              style: estilo.bodyMedium?.copyWith(color: t.textMuted),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _botonZona(
-                l.casaComer,
-                clave: widget.anclaAlimentar,
-                alPulsar: () => _abrirHoja(_Hoja.comer),
-              ),
-              const SizedBox(width: 6),
-              _botonZona(
-                l.casaVestir,
-                alPulsar: () => _abrirHoja(_Hoja.vestir),
-              ),
-              const SizedBox(width: 6),
-              _botonZona(
-                l.casaDecorar,
-                alPulsar: () => _abrirHoja(_Hoja.decorar),
-              ),
-              const SizedBox(width: 6),
-              _botonZona(l.tiendaTitulo, alPulsar: _abrirTiendaZona),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Un botón de la fila del panel: al menos 48 px de alto, y el texto se
-  /// encoge antes que desbordar.
-  Widget _botonZona(String texto, {VoidCallback? alPulsar, Key? clave}) {
-    return Expanded(
-      child: OutlinedButton(
-        key: clave,
-        onPressed: alPulsar,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(texto, maxLines: 1),
-        ),
-      ),
-    );
   }
 
   /// La tienda, y al volver se recargan los datos y el saldo. Con el escaparate,
@@ -1582,27 +1591,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final p = _prueba;
     if (p != null && p.tipo == _TipoPrueba.prenda) mapa[p.sitio] = p.codigo;
     return mapa;
-  }
-
-  /// Lo puesto en la casa, con el objeto que se prueba en su sitio encima (la
-  /// escena lo pinta en lugar del puesto). El fondo que se prueba no va aquí:
-  /// lo pinta el cielo.
-  Map<String, String> _mapaCasaConPrueba() {
-    final mapa = {...casaEquipadaNotifier.value};
-    final p = _prueba;
-    if (p != null && p.tipo == _TipoPrueba.objeto) mapa[p.sitio] = p.codigo;
-    return mapa;
-  }
-
-  /// El sitio donde se está probando algo: el fondo, o el objeto que se prueba.
-  String? _sitioProbando() {
-    final p = _prueba;
-    if (p == null) return null;
-    return switch (p.tipo) {
-      _TipoPrueba.fondo => sitioFondo,
-      _TipoPrueba.objeto => p.sitio,
-      _ => null,
-    };
   }
 
   /// Cambió lo puesto, o lo que se prueba: se rehace lo que pinta Nori y se
