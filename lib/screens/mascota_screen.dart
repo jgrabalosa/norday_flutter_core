@@ -1037,11 +1037,24 @@ class _MascotaScreenState extends State<MascotaScreen> {
         );
         final nori = g.casillas['nori']!;
         final hoja = _hojaAbierta != _Hoja.ninguna;
-        // Cuánto sube el cuarto para que Nori quede por encima de la hoja.
+        final decorando = _hojaAbierta == _Hoja.decorar;
+        final pestanasDecorar = decorando
+            ? _casillasDecorar(DateTime.now())
+            : const <String>[];
+        final elegida = decorando
+            ? _pestanaDecorarActual(pestanasDecorar)
+            : null;
+        // Cuánto sube el cuarto para que Nori (y, con Decorar, la casilla
+        // elegida) quede por encima de la hoja. Un fondo (pared, suelo, techo)
+        // no cuenta: llega hasta abajo.
+        final abajo = math.max(
+          nori.bottom,
+          elegida == null ? 0.0 : (g.casillas[elegida]?.bottom ?? 0.0),
+        );
         final subida = hoja
             ? math.max(
                 0.0,
-                nori.bottom +
+                abajo +
                     16 -
                     (alto -
                         HojaNori.alturaMaxima(
@@ -1072,6 +1085,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       exterior: exterior,
                       altoMinimoHoja: _altoHojaPlegada,
                       nori: _noriCuarto(),
+                      piezas: _piezasCuarto(),
+                      casillaElegida: elegida,
+                      casillasTocables: pestanasDecorar.toSet(),
+                      alTocarCasilla: decorando ? _tocarSitioDecorar : null,
+                      nombreCasilla: (id) => nombreCasilla(l, id),
                       botones: hoja ? null : _botonesCuarto(context, l),
                       hoja: hoja ? null : _hojaPlegada(context, l),
                     ),
@@ -1108,6 +1126,24 @@ class _MascotaScreenState extends State<MascotaScreen> {
         );
       },
     );
+  }
+
+  /// Lo que hay en cada casilla de [casillasCasa]: lo puesto, con el objeto que
+  /// se prueba encima.
+  Map<String, String> _mapaCasaConPrueba() {
+    final mapa = {...casaEquipadaNotifier.value};
+    final p = _prueba;
+    if (p != null && p.tipo == _TipoPrueba.objeto) mapa[p.sitio] = p.codigo;
+    return mapa;
+  }
+
+  /// Las piezas del cuarto: un [ObjetoCasa] por cada casilla con algo puesto.
+  Map<String, Widget> _piezasCuarto() {
+    final mapa = _mapaCasaConPrueba();
+    return {
+      for (final c in casillasCasa)
+        if (mapa[c] != null) c: ObjetoCasa(codigo: mapa[c]!, sitio: c),
+    };
   }
 
   /// Nori en su casilla del cuarto, apoyada abajo: la mascota viva con el
@@ -2039,6 +2075,22 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return false;
   }
 
+  /// Las casillas con pestaña en Decorar: las de [casillasCasa] (en ese orden)
+  /// que tienen algo; sin ninguna, solo alfombra (la hoja nunca va vacía).
+  List<String> _casillasDecorar(DateTime ahora) {
+    final casillas = [
+      for (final c in casillasCasa)
+        if (_casillaConAlgo(c, ahora)) c,
+    ];
+    if (casillas.isEmpty) casillas.add('alfombra');
+    return casillas;
+  }
+
+  /// La pestaña abierta de Decorar: la tocada, si sigue saliendo; si no, la
+  /// primera.
+  String _pestanaDecorarActual(List<String> casillas) =>
+      casillas.contains(_pestanaDecorar) ? _pestanaDecorar! : casillas.first;
+
   /// Decorar: una pestaña por casilla de [casillasCasa] (en ese orden), solo
   /// las que tienen algo; sin ninguna, la de alfombra (la hoja nunca va vacía).
   Widget _hojaDecorar(
@@ -2048,11 +2100,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
   ) {
     final prueba = _prueba;
     final ahora = DateTime.now();
-    final casillas = [
-      for (final c in casillasCasa)
-        if (_casillaConAlgo(c, ahora)) c,
-    ];
-    if (casillas.isEmpty) casillas.add('alfombra');
+    final casillas = _casillasDecorar(ahora);
     final pestanas = [
       for (final casilla in casillas)
         pestanaObjetosCasa(
@@ -2096,9 +2144,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
       titulo: l.casaDecorar,
       alCerrar: () => _cerrarHoja(_Hoja.decorar),
       pestanas: pestanas,
-      pestanaInicial: casillas.contains(_pestanaDecorar)
-          ? _pestanaDecorar!
-          : casillas.first,
+      pestanaInicial: _pestanaDecorarActual(casillas),
       alCambiarPestana: _tocarSitioDecorar,
       prueba: franja,
     );

@@ -371,7 +371,11 @@ void main() {
           if (w.key is ValueKey && (w.key as ValueKey).value is String)
             ((w.key as ValueKey).value as String),
       ].where((k) => k.startsWith('capa_')).map((k) => k.substring(5)).toList();
-      expect(ids, ordenCapasCuarto);
+      // Sin casilla elegida ni tocables, la capa nueva no entra en el árbol.
+      expect(
+        ids,
+        ordenCapasCuarto.where((id) => id != 'casillas_tocables').toList(),
+      );
       expect(ordenCapasCuarto, [
         'exterior',
         'pared',
@@ -392,6 +396,7 @@ void main() {
         'lampara_techo',
         'tinte',
         'luces',
+        'casillas_tocables',
         'botones',
         'hoja',
       ]);
@@ -765,7 +770,8 @@ void main() {
       final i = ordenCapasCuarto.indexOf;
       expect(i('tinte'), i('lampara_techo') + 1);
       expect(i('luces'), i('tinte') + 1);
-      expect(i('botones'), i('luces') + 1);
+      expect(i('casillas_tocables'), i('luces') + 1);
+      expect(i('botones'), i('casillas_tocables') + 1);
       expect(i('hoja'), greaterThan(i('botones')));
 
       await montar(tester, pantalla, cuarto(EstadoExterior.noche));
@@ -1008,6 +1014,150 @@ void main() {
       });
     }
   }, skip: carpeta == null);
+
+  group('Decorar en el cuarto: casilla elegida y casillas tocables', () {
+    const p = Size(1080, 2340);
+
+    testWidgets('sin los parámetros nuevos, nada nuevo en el árbol', (
+      tester,
+    ) async {
+      await montar(tester, p, CuartoNori(casillas: c));
+      expect(
+        find.byKey(const ValueKey('capa_casillas_tocables')),
+        findsNothing,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey &&
+              ((w.key as ValueKey).value.toString().startsWith('marca_') ||
+                  (w.key as ValueKey).value.toString().startsWith('casilla_')),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('la marca sale en la casilla elegida, con su etiqueta', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        p,
+        CuartoNori(
+          casillas: c,
+          casillaElegida: 'alfombra',
+          nombreCasilla: (id) => 'Nombre $id',
+        ),
+      );
+      final g = GeometriaCuarto.calcular(c, p);
+      final marca = find.byKey(const ValueKey('marca_alfombra'));
+      expect(marca, findsOneWidget);
+      expect(tester.getRect(marca), g.casillas['alfombra']);
+      expect(
+        find.descendant(of: marca, matching: find.text('Nombre alfombra')),
+        findsOneWidget,
+      );
+      // Solo esa: ninguna otra marca.
+      expect(find.byKey(const ValueKey('marca_planta')), findsNothing);
+      final borde = tester.widget<DecoratedBox>(
+        find.descendant(of: marca, matching: find.byType(DecoratedBox)).first,
+      );
+      final deco = borde.decoration as BoxDecoration;
+      expect((deco.border as Border).top.width, 3);
+      expect(deco.borderRadius, BorderRadius.circular(12));
+    });
+
+    testWidgets('sin nombreCasilla, la etiqueta es el id', (tester) async {
+      await montar(
+        tester,
+        p,
+        CuartoNori(casillas: c, casillaElegida: 'planta'),
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('marca_planta')),
+          matching: find.text('planta'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tocar una casilla tocable llama con su id; una que no, no '
+        'tiene área', (tester) async {
+      final tocadas = <String>[];
+      await montar(
+        tester,
+        p,
+        CuartoNori(
+          casillas: c,
+          casillasTocables: const {'planta', 'alfombra'},
+          alTocarCasilla: tocadas.add,
+        ),
+      );
+      final g = GeometriaCuarto.calcular(c, p);
+      expect(find.byKey(const ValueKey('casilla_cama')), findsNothing);
+      expect(find.byKey(const ValueKey('casilla_planta')), findsOneWidget);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('casilla_planta'))),
+        g.casillas['planta'],
+      );
+      await tester.tap(find.byKey(const ValueKey('casilla_planta')));
+      expect(tocadas, ['planta']);
+    });
+
+    testWidgets('la capa va por encima de las piezas y debajo de los botones', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        p,
+        CuartoNori(
+          casillas: c,
+          casillaElegida: 'planta',
+          casillasTocables: const {'planta'},
+          botones: const SizedBox(),
+          hoja: const SizedBox(),
+        ),
+      );
+      final claves = [
+        for (final w in tester.widgetList<Positioned>(find.byType(Positioned)))
+          if (w.key is ValueKey && (w.key as ValueKey).value is String)
+            (w.key as ValueKey).value as String,
+      ];
+      expect(
+        claves.indexOf('capa_luces'),
+        lessThan(claves.indexOf('capa_casillas_tocables')),
+      );
+      expect(
+        claves.indexOf('capa_casillas_tocables'),
+        lessThan(claves.indexOf('capa_botones')),
+      );
+    });
+
+    testWidgets('mesilla y despertador pisados: tocar el despertador da '
+        '«despertador»', (tester) async {
+      // Un JSON donde el despertador cae justo encima de la mesilla.
+      final j = copiaJson();
+      final mapa = j['casillas'] as Map<String, dynamic>;
+      final mesilla = mapa['mesilla'] as Map<String, dynamic>;
+      mapa['despertador'] = {...mesilla};
+      final casillasPisadas = CasillasCuarto.desdeJson(j);
+      final tocadas = <String>[];
+      await montar(
+        tester,
+        p,
+        CuartoNori(
+          casillas: casillasPisadas,
+          casillasTocables: const {'mesilla', 'despertador'},
+          alTocarCasilla: tocadas.add,
+        ),
+      );
+      final g = GeometriaCuarto.calcular(casillasPisadas, p);
+      expect(g.casillas['mesilla'], g.casillas['despertador']);
+      await tester.tapAt(g.casillas['despertador']!.center);
+      expect(tocadas, ['despertador']);
+    });
+  });
 }
 
 /// Un lienzo que solo apunta los extremos de las líneas que se le piden.

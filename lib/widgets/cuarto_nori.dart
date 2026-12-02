@@ -3,9 +3,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart' show Theme;
 
 import '../models/cuarto_nori.dart';
 import '../models/geometria_cuarto.dart';
+import '../theme/app_theme.dart';
 import '../theme/exterior_cuarto.dart';
 import 'depuracion_cuarto.dart';
 
@@ -15,7 +17,8 @@ import 'depuracion_cuarto.dart';
 /// `cable` es la línea que sujeta la lámpara de techo (la pinta el widget).
 /// `tinte` (el color del cuarto según la hora) y `luces` (el brillo de las
 /// lámparas) van entre `lampara_techo` y `botones`: los botones y la hoja no se
-/// tiñen. Las sombras de contacto no son capas: van justo antes de cada pieza
+/// tiñen. `casillas_tocables` (la marca de la casilla elegida y las áreas que se
+/// pueden tocar, solo en Decorar) va justo debajo de los botones. Las sombras de contacto no son capas: van justo antes de cada pieza
 /// de pie.
 const List<String> ordenCapasCuarto = [
   'exterior',
@@ -37,13 +40,19 @@ const List<String> ordenCapasCuarto = [
   'lampara_techo',
   'tinte',
   'luces',
+  'casillas_tocables',
   'botones',
   'hoja',
 ];
 
 /// Las capas que NO son una imagen decorativa: lo ponen quien monta el cuarto
 /// (`nori`, `botones`, `hoja`) y conservan su semántica.
-const Set<String> _capasConSemantica = {'nori', 'botones', 'hoja'};
+const Set<String> _capasConSemantica = {
+  'nori',
+  'botones',
+  'hoja',
+  'casillas_tocables',
+};
 
 // ── Colores provisionales (relleno de desarrollo, no son de la app) ──────
 const Color _colorPared = Color(0xFFF3E7CF);
@@ -118,6 +127,10 @@ const double _radioProvisional = 12;
 /// Tamaño del id escrito en una pieza provisional (relleno de desarrollo).
 const double _textoProvisional = 10;
 
+/// La marca de la casilla elegida: borde redondeado.
+const double _marcaRadio = 12;
+const double _marcaGrosor = 3;
+
 /// Las 3 vigas del techo provisional: fracción del alto del techo donde
 /// empieza cada una y lo que mide.
 const List<double> _vigasInicio = [0.10, 0.42, 0.74];
@@ -171,6 +184,22 @@ class CuartoNori extends StatelessWidget {
   /// del brillo provisional de `lampara_techo` y `lampara_leer`.
   final EstadoExterior exterior;
 
+  /// La casilla (o fondo) elegida en Decorar: se marca con un borde
+  /// (`ValueKey('marca_<id>')`) y una etiqueta con su nombre. `null`: nada.
+  final String? casillaElegida;
+
+  /// Las casillas que se pueden tocar: sobre cada una va un área transparente
+  /// (`ValueKey('casilla_<id>')`) que llama a [alTocarCasilla]. Si dos se
+  /// pisan, gana la de delante (la que va después en [ordenCapasCuarto]).
+  final Set<String> casillasTocables;
+
+  /// Se toca una casilla de [casillasTocables]: recibe su id.
+  final ValueChanged<String>? alTocarCasilla;
+
+  /// El nombre de una casilla, para la etiqueta de la marca y para el lector
+  /// de pantalla. Sin él, el id.
+  final String Function(String id)? nombreCasilla;
+
   /// Maqueta encima y/o bordes. Solo en debug.
   final DepuracionCuarto? depuracion;
 
@@ -186,6 +215,10 @@ class CuartoNori extends StatelessWidget {
     this.botones,
     this.hoja,
     this.exterior = EstadoExterior.tarde,
+    this.casillaElegida,
+    this.casillasTocables = const {},
+    this.alTocarCasilla,
+    this.nombreCasilla,
     this.depuracion,
     this.altoMinimoHoja = 0,
   });
@@ -210,7 +243,7 @@ class CuartoNori extends StatelessWidget {
         final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         final hijos = <Widget>[];
         for (final id in ordenCapasCuarto) {
-          final capa = _capa(id, g, reducir);
+          final capa = _capa(context, id, g, reducir);
           if (capa == null) continue;
           hijos.add(
             Positioned.fill(
@@ -241,8 +274,15 @@ class CuartoNori extends StatelessWidget {
   }
 
   /// La capa [id] (con su sombra delante, si es de pie), o `null` si no hay.
-  Widget? _capa(String id, GeometriaCuarto g, bool reducir) {
+  Widget? _capa(
+    BuildContext context,
+    String id,
+    GeometriaCuarto g,
+    bool reducir,
+  ) {
     switch (id) {
+      case 'casillas_tocables':
+        return _casillasTocables(context, g);
       case 'exterior':
         final r = g.exterior;
         if (r == null) return null;
@@ -320,6 +360,58 @@ class CuartoNori extends StatelessWidget {
       children: [
         if (conSombra) _sombra(id, r, g.k),
         Positioned.fromRect(rect: r, child: pieza),
+      ],
+    );
+  }
+
+  /// El rectángulo de una casilla o de un fondo (pared, suelo, techo).
+  Rect? _rectDe(GeometriaCuarto g, String id) => g.casillas[id] ?? g.fondos[id];
+
+  /// La marca de la casilla elegida y las áreas táctiles, o `null` si no hay
+  /// ni una cosa ni otra. Las áreas van de atrás adelante según
+  /// [ordenCapasCuarto]: la de delante gana.
+  Widget? _casillasTocables(BuildContext context, GeometriaCuarto g) {
+    final elegida = casillaElegida;
+    final rectElegida = elegida == null ? null : _rectDe(g, elegida);
+    final areas = <Widget>[];
+    for (final id in ordenCapasCuarto) {
+      if (!casillasTocables.contains(id)) continue;
+      final r = _rectDe(g, id);
+      if (r == null) continue;
+      final nombre = nombreCasilla?.call(id) ?? id;
+      areas.add(
+        Positioned.fromRect(
+          key: ValueKey('casilla_$id'),
+          rect: r,
+          child: Semantics(
+            button: true,
+            label: nombre,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => alTocarCasilla?.call(id),
+            ),
+          ),
+        ),
+      );
+    }
+    if (rectElegida == null && areas.isEmpty) return null;
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: [
+        ...areas,
+        if (rectElegida != null)
+          Positioned.fromRect(
+            rect: rectElegida,
+            child: ExcludeSemantics(
+              child: IgnorePointer(
+                child: _MarcaCasilla(
+                  key: ValueKey('marca_$elegida'),
+                  nombre: nombreCasilla?.call(elegida!) ?? elegida!,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -438,6 +530,46 @@ class CuartoNori extends StatelessWidget {
       ),
       child: IgnorePointer(
         child: CustomPaint(painter: _PintorSombra(opacidad: sombraOpacidad)),
+      ),
+    );
+  }
+}
+
+/// El borde de la casilla elegida con su nombre, centrado encima.
+class _MarcaCasilla extends StatelessWidget {
+  final String nombre;
+  const _MarcaCasilla({super.key, required this.nombre});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = tokens(context).primary;
+    final estilo =
+        Theme.of(context).textTheme.labelMedium ??
+        const TextStyle(fontSize: 12);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_marcaRadio),
+        border: Border.all(color: color, width: _marcaGrosor),
+      ),
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF).withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(_marcaRadio),
+            border: Border.all(color: color),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            child: Text(
+              nombre,
+              textDirection: TextDirection.ltr,
+              style: estilo.copyWith(
+                color: tokens(context).text,
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

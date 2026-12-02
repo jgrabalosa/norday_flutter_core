@@ -93,13 +93,40 @@ pasa y el suelo sí llega por detrás de los botones.
 techo, ventana, cortina, librería, planta, lámpara de leer, sillón, cama,
 mesilla, despertador, alfombra, Nori, cable, lámpara de techo, **tinte**
 (el color del cuarto según la hora), **luces** (el brillo de las lámparas),
-botones, hoja. Cada capa lleva `ValueKey('capa_<id>')`.
+**casillas_tocables** (ver abajo), botones, hoja. Cada capa lleva `ValueKey('capa_<id>')`.
 
 El **exterior** va en el hueco del cristal y detrás de la pared. **El widget
 recorta ese hueco en CUALQUIER pared** (la provisional o una pieza `pared` de
 verdad, con un `ClipPath`): una pared no trae agujero y se puede cambiar sin
 mirar dónde está la ventana. Si la ventana cambia de casilla, el hueco la sigue
 solo.
+
+## Casilla elegida y casillas tocables (T-111e2)
+
+Tres parámetros opcionales, para Decorar. Sin ellos el cuarto es idéntico (la
+capa `casillas_tocables` ni entra en el árbol):
+
+- `casillaElegida` (`String?`): se marca con un borde redondeado (radio 12,
+  3 px, `tokens.primary`) del tamaño de su casilla, con una etiqueta pequeña
+  centrada encima (fondo blanco al 90 %, borde del mismo color, `labelMedium`).
+  Clave: `ValueKey('marca_<id>')`.
+- `casillasTocables` (`Set<String>`, vacío) y `alTocarCasilla`
+  (`ValueChanged<String>?`): sobre cada casilla tocable, un área transparente
+  (`ValueKey('casilla_<id>')`, `Semantics(button: true, label: nombre)`) que
+  llama con su id. Si dos se pisan, gana la de delante (la que va después en
+  `ordenCapasCuarto`). Valen también `pared`, `suelo` y `techo` (su rectángulo
+  es el de `g.fondos`).
+- `nombreCasilla` (`String Function(String)?`): el nombre de la etiqueta y de
+  Semantics; sin él, el id.
+
+La marca y las áreas van en la capa `casillas_tocables`, entre `luces` y
+`botones`: encima de piezas, tinte y luces, debajo de botones y hoja. La marca
+no recibe toques.
+
+**Cómo sube con Decorar** (lo hace `MascotaScreen`, no el widget): el cuarto se
+desplaza hacia arriba `max(0, max(nori.bottom, elegida.bottom) + 16 -
+arribaDeLaHoja)`, para que se vean Nori y la casilla elegida; con otra hoja,
+solo Nori.
 
 ## El exterior y la luz
 
@@ -223,7 +250,8 @@ techo (su apoyo es otro).
 ## Accesibilidad
 
 El cuarto entero es una imagen decorativa (`ExcludeSemantics` por capa) salvo lo
-que pongan `nori`, `botones` y `hoja`.
+que pongan `nori`, `botones` y `hoja`, y las áreas tocables de Decorar (botón
+con el nombre de la casilla; la marca va excluida).
 
 ## El estado
 

@@ -40,8 +40,17 @@ producto es la casilla, en minúscula, igual que los ids de
   `alfombra`. Empieza en la primera que salga; si la pedida (por la tienda o la
   guardada) no sale, la primera. Una petición de Decorar es siempre un objeto.
 - La alfombra de regalo se mira y se pone en `alfombra`.
-- **Todavía no**: el cuarto no pinta lo puesto ni marca casillas (T-111e2). Los
-  tests de `mascota_screen_zona_test` que dependen de eso están en `skip`.
+- **Decorar en el cuarto (T-111e2)**: `CuartoNori` pinta lo puesto, más lo que
+  se prueba (`_mapaCasaConPrueba`), como un `ObjetoCasa` por casilla de
+  `casillasCasa` (`piezas`). Con Decorar abierta, **solo se marca la casilla de
+  la pestaña abierta** (borde `marca_<id>` con su nombre); **tocar una pieza del
+  cuarto abre su pestaña** (`casilla_<id>` → `_tocarSitioDecorar`); **solo se
+  pueden tocar las casillas que tienen pestaña** (las mismas que calcula
+  `_casillasDecorar`: una casilla sin nada, como `cama` sin productos, no
+  tiene área). Pared, suelo y techo se tocan igual que el resto. Sin Decorar
+  abierta no hay marca ni áreas. Al tocar una pieza, `HojaNori` cambia de
+  pestaña porque sigue a `pestanaInicial`. Un toque sobre una pieza no tocable
+  cae en el área de lo que haya detrás (p. ej. la pared).
 
 ## Las dos capas
 
@@ -244,10 +253,13 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
 - **Quitado** del modo zona: las píldoras Casa y Jardín, el botón de compartir
   de la barra, «sitios puestos», el panel de abajo, la tarjeta del momento y
   «Luego». Los textos siguen en los `.arb`.
-- **Decorar no pinta lo puesto en el cuarto hasta T-111e** (Decorar por
-  casillas): la hoja Decorar sigue abriéndose y equipando, pero el cuarto aún no
-  muestra los objetos ni el fondo, ni marca sitios (los tests que miraban la
-  escena vieja están en `skip` con ese motivo).
+- **Decorar en el cuarto** (T-111e2): el cuarto pinta lo puesto y, con Decorar
+  abierta, marca la casilla elegida y deja tocar las casillas con pestaña
+  (ver «Las casillas»). Con Decorar, el cuarto sube lo justo para que se vean
+  Nori **y** la casilla elegida por encima de la hoja:
+  `max(0, max(nori.bottom, elegida.bottom) + 16 - arribaDeLaHoja)`; con otra
+  hoja, solo Nori. Una casilla de fondo (pared, suelo, techo) no cuenta para
+  la subida: llega hasta abajo.
 - **Saldo**: se pide al cargar y al volver de la tienda; si falla, no se pinta.
 
 ## Las hojas (T-065a2)
