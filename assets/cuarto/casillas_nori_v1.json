@@ -1,5 +1,5 @@
 {
- "version": "cuarto v1 (colocación 14, 2-dic-2026: la ventana de Quim, más grande: 1,98 × 2,19 H)",
+ "version": "cuarto v1, arte de la primera tanda (base y Brote), 2-dic-2026; en el core, con los botones de D-89 y los fondos al tamaño real de los PNG (T-112c)",
  "pantalla_ref": [
   1080,
   2340
@@ -40,11 +40,12 @@
    "apoyo": "centro",
    "angulo": "frente",
    "cristal_fraccion": [
-    0.199,
-    0.091,
-    0.801,
-    0.883
-   ]
+    0.193,
+    0.073,
+    0.807,
+    0.906
+   ],
+   "sombras": []
   },
   "libreria": {
    "x": [
@@ -52,80 +53,97 @@
     0.8
    ],
    "y": [
-    0.22,
+    0.06,
     0.715
    ],
    "ancho_H": 1.72,
-   "alto_H": 2.36,
+   "alto_H": 3.12,
    "lienzo_px": [
     1128,
-    1544
+    2042
    ],
    "apoyo": "abajo_centro",
-   "angulo": "frente"
+   "angulo": "frente",
+   "sombras": [
+    "pared",
+    "contacto"
+   ]
   },
   "cama": {
    "x": [
     0.0,
-    0.25
+    0.325
    ],
    "y": [
-    0.5,
+    0.392,
     0.86
    ],
-   "ancho_H": 1.27,
-   "alto_H": 1.71,
+   "ancho_H": 1.65,
+   "alto_H": 2.23,
    "lienzo_px": [
-    830,
-    1123
+    1078,
+    1459
    ],
    "apoyo": "abajo_centro",
-   "angulo": "frente"
+   "angulo": "frente",
+   "sombras": [
+    "pared",
+    "contacto"
+   ]
   },
   "mesilla": {
    "x": [
-    0.265,
-    0.365
+    0.25,
+    0.4
    ],
    "y": [
-    0.585,
+    0.555,
     0.715
    ],
-   "ancho_H": 0.51,
-   "alto_H": 0.62,
+   "ancho_H": 0.76,
+   "alto_H": 0.76,
    "lienzo_px": [
-    332,
-    405
+    498,
+    499
    ],
    "apoyo": "abajo_centro",
-   "angulo": "frente"
+   "angulo": "frente",
+   "nota": "Provisional (2-dic, 15:11): junto al cabecero de la cama (acaba en x 0,245), por detrás de los pies de la cama: se pinta ANTES que la cama. Tamaño a la altura del cabecero. Se ajusta al final.",
+   "sombras": [
+    "pared",
+    "contacto"
+   ]
   },
   "sillon": {
    "x": [
-    0.815,
-    1.06
+    0.735,
+    1.0658
    ],
    "y": [
-    0.55,
-    0.85
+    0.475,
+    0.88
    ],
-   "ancho_H": 1.24,
-   "alto_H": 1.43,
+   "ancho_H": 1.68,
+   "alto_H": 1.93,
    "lienzo_px": [
-    813,
-    936
+    1098,
+    1263
    ],
    "apoyo": "abajo_centro",
-   "angulo": "girado_al_centro"
+   "angulo": "girado_al_centro",
+   "nota": "2-dic (16:17): tamaño aprobado por Quim (A). Va sobre patas: sombra \"patas\" (núcleo bajo cada pata y la huella entre ellas), no la de contacto normal.",
+   "sombras": [
+    "patas"
+   ]
   },
   "lampara_leer": {
    "x": [
-    0.775,
-    0.885
+    0.79,
+    0.9
    ],
    "y": [
-    0.33,
-    0.74
+    0.345,
+    0.755
    ],
    "ancho_H": 0.56,
    "alto_H": 1.95,
@@ -134,7 +152,10 @@
     1279
    ],
    "apoyo": "abajo_centro",
-   "angulo": "frente"
+   "angulo": "frente",
+   "sombras": [
+    "contacto"
+   ]
   },
   "alfombra": {
    "x": [
@@ -152,34 +173,39 @@
     374
    ],
    "apoyo": "centro",
-   "angulo": "aplastada"
+   "angulo": "aplastada",
+   "sombras": []
   },
   "nori": {
    "x": [
-    0.35,
-    0.51
+    0.3196,
+    0.5404
    ],
    "y": [
-    0.72,
-    0.93
+    0.7102,
+    1.0
    ],
-   "ancho_H": 0.81,
-   "alto_H": 1.0,
+   "ancho_H": 1.12,
+   "alto_H": 1.38,
    "lienzo_px": [
-    531,
-    655
+    733,
+    904
    ],
    "apoyo": "abajo_centro",
-   "angulo": null
+   "angulo": null,
+   "nota": "2-dic (15:58): sobre la alfombra, con la cabeza por debajo del zócalo (Quim aprueba las mejoras).",
+   "sombras": [
+    "contacto"
+   ]
   },
   "planta": {
    "x": [
-    0.375,
-    0.455
+    0.395,
+    0.475
    ],
    "y": [
-    0.5,
-    0.715
+    0.515,
+    0.73
    ],
    "ancho_H": 0.41,
    "alto_H": 1.02,
@@ -188,74 +214,88 @@
     671
    ],
    "apoyo": "abajo_centro",
-   "angulo": "frente"
+   "angulo": "frente",
+   "nota": "Sin arte en la V1 (Quim, 2-dic): la casilla existe pero se queda vacía. Medidas provisionales.",
+   "sombras": [
+    "pared",
+    "contacto"
+   ]
   },
   "despertador": {
    "x": [
-    0.29,
-    0.34
+    0.2955,
+    0.3545
    ],
    "y": [
-    0.515,
-    0.585
+    0.486,
+    0.57
    ],
-   "ancho_H": 0.25,
-   "alto_H": 0.33,
+   "ancho_H": 0.3,
+   "alto_H": 0.4,
    "lienzo_px": [
-    166,
-    218
+    196,
+    262
    ],
    "apoyo": "abajo_centro",
-   "angulo": "frente"
+   "angulo": "frente",
+   "nota": "Provisional (2-dic): encima de la mesilla movida, un 20 % más grande. Se ajusta al final.",
+   "sombras": [
+    "pared",
+    "contacto"
+   ]
   },
   "lampara_techo": {
    "x": [
-    0.417,
-    0.583
+    0.3914,
+    0.6086
    ],
    "y": [
-    -0.151,
-    -0.072
+    -0.2266,
+    -0.1006
    ],
-   "ancho_H": 0.84,
-   "alto_H": 0.38,
+   "ancho_H": 1.1,
+   "alto_H": 0.6,
    "lienzo_px": [
-    551,
-    246
+    721,
+    393
    ],
    "apoyo": "arriba_centro",
-   "angulo": "frente"
+   "angulo": "frente",
+   "nota": "2-dic (16:05): sube ~40 px (arriba en y = 112 de la pantalla); la barra de Nori, más transparente, deja ver la parte de arriba de la pantalla.",
+   "sombras": []
   },
   "cortina": {
    "x": [
-    0.04,
-    0.43
+    -0.0185,
+    0.4885
    ],
    "y": [
-    -0.04,
-    0.42
+    -0.08,
+    0.3672
    ],
-   "ancho_H": 1.98,
-   "alto_H": 2.19,
+   "ancho_H": 2.57,
+   "alto_H": 2.13,
    "lienzo_px": [
-    1294,
-    1434
+    1682,
+    1395
    ],
-   "apoyo": "centro",
-   "angulo": "frente"
+   "apoyo": "arriba_centro",
+   "angulo": "frente",
+   "opcional": true,
+   "nota": "Más ancha que la ventana para que los paños caigan por fuera del cristal; la barra queda justo encima de la ventana. Se puede quitar del todo. 2-dic: cortinas redibujadas, más cortas y sin deformar; el lienzo no cambia.",
+   "sombras": []
   }
  },
  "fondos": {
-  "nota": "px de la pantalla de referencia 1080x2340; se escalan por el ancho (k = ancho/1080). Margen: entregar 1200 de ancho y 15 % más de alto.",
+  "nota": "px de la pantalla de referencia 1080x2340; se escalan por el ancho (k = ancho/1080), sin margen. Medidas reales de los PNG de la primera tanda (2-dic-2026): el techo es opaco y va encima de la pared; el suelo baja hasta el final de la pantalla (lo de abajo queda detrás de los botones y la hoja).",
   "techo": {
    "px": [
     0,
     0,
     1080,
-    180
+    205
    ],
-   "apoyo": "arriba",
-   "transparente_abajo": true
+   "apoyo": "arriba"
   },
   "pared": {
    "px": [
@@ -271,24 +311,37 @@
     0,
     1052,
     1080,
-    1760
+    2340
    ],
    "apoyo": "arriba, en la línea del suelo"
   },
   "exterior": {
    "dentro_de": "ventana",
    "cristal_fraccion_del_lienzo": [
-    0.199,
-    0.091,
-    0.801,
-    0.883
+    0.193,
+    0.073,
+    0.807,
+    0.906
    ],
    "estados": [
     "amanecer",
     "tarde",
     "noche",
     "lluvia"
-   ]
+   ],
+   "nota": "El hueco de verdad es la máscara «cristal» de cada ventana (manifiesto); esta fracción es la de la ventana provisional."
   }
- }
+ },
+ "sombras": {
+  "contacto": "Bajo el apoyo: un núcleo oscuro y apretado (elipse del ancho de la base, aplastada según la distancia al horizonte y = 690) y otra más ancha y suave desplazada a la derecha. Nori con fuerza 1,2.",
+  "pared": "La silueta de la pieza desplazada +16 px en x y −6 px en y, difuminada (radio 16) y al 22 %, solo por encima de la línea pared-suelo.",
+  "patas": "Para muebles sobre patas (sillón): un núcleo oscuro bajo cada pata (posiciones en casa.json, \"patas_px\") y una sombra suave en la huella entre ellas, algo hacia atrás y hacia la derecha.",
+  "color": [
+   70,
+   45,
+   25
+  ],
+  "referencia": "escena.py de marketing"
+ },
+ "horizonte_px": 690
 }
