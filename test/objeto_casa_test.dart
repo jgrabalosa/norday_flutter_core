@@ -131,6 +131,58 @@ void main() {
     });
   });
 
+  group('conReserva: false (T-112d1b)', () {
+    Future<void> montarSinReserva(
+      WidgetTester tester, {
+      required String codigo,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          home: Center(
+            child: SizedBox(
+              width: 200,
+              height: 200,
+              child: ObjetoCasa(
+                codigo: codigo,
+                sitio: 'cama',
+                manifiesto: manifiesto,
+                imagen: imagen,
+                conReserva: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('sin entrada en el manifiesto no pinta el dibujo de reserva', (
+      tester,
+    ) async {
+      await montarSinReserva(tester, codigo: 'OBJETO_NO_EXISTE');
+      expect(_dibujos, findsNothing);
+      expect(_imagenes, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('con el fichero que no llega, tampoco', (tester) async {
+      sinFichero.add('objetos/ban.webp');
+      await montarSinReserva(tester, codigo: 'OBJETO_BANDERINES');
+      expect(_dibujos, findsNothing);
+      expect(_imagenes, findsNothing);
+    });
+
+    testWidgets('con fichero, pinta la imagen', (tester) async {
+      await montarSinReserva(tester, codigo: 'OBJETO_COJIN_GRANDE');
+      expect(_imagenes, findsOneWidget);
+      expect(_dibujos, findsNothing);
+    });
+  });
+
   testWidgets('reconstruir varias veces pide la misma ruta UNA vez', (
     tester,
   ) async {

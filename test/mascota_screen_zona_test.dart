@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -7,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/models/manifiesto_arte.dart';
 import 'package:norday_flutter_core/screens/mascota_screen.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
@@ -363,6 +365,121 @@ void main() {
       final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
       expect(cuarto.piezas.keys, ['planta']);
       expect((cuarto.piezas['planta'] as ObjetoCasa).codigo, 'OBJETO_MONSTERA');
+    });
+
+    testWidgets('la barra de arriba lleva el crema fijo al 60 % (T-112d1b)', (
+      tester,
+    ) async {
+      await montar(tester);
+      final caja = tester.widget<DecoratedBox>(
+        find.ancestor(
+          of: find.text('Pepa'),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox &&
+                w.decoration is BoxDecoration &&
+                (w.decoration as BoxDecoration).color == colorBarraCuarto,
+          ),
+        ),
+      );
+      expect(
+        (caja.decoration as BoxDecoration).borderRadius,
+        BorderRadius.circular(20),
+      );
+      expect(colorBarraCuarto, const Color(0x99FAF5EE));
+    });
+
+    group('la máscara del cristal (T-112d1b)', () {
+      final manifiestoConCristal = ManifiestoArte.fromJson({
+        'version': 1,
+        'objetos': {
+          'OBJETO_VENTANA_X': {
+            'sitio': 'ventana',
+            'imagen': 'objetos/ventana_x.webp',
+            'cristal': 'objetos/ventana_x_cristal.webp',
+          },
+          'OBJETO_VENTANA_Y': {
+            'sitio': 'ventana',
+            'imagen': 'objetos/ventana_y.webp',
+          },
+        },
+      });
+
+      Future<void> montarConArte(WidgetTester tester) async {
+        // Que la recarga de la pantalla no pise el manifiesto de prueba.
+        servicioManifiesto = () => throw StateError('sin servicio');
+        final carpeta = Directory.systemTemp.createTempSync('cristal_');
+        addTearDown(() => carpeta.deleteSync(recursive: true));
+        tester.view.physicalSize = const Size(520, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('es'),
+            localizationsDelegates:
+                NordayCoreLocalizations.localizationsDelegates,
+            supportedLocales: NordayCoreLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: MascotaScreen(
+                usuarioId: _usuarioId,
+                embebida: true,
+                disenoZona: true,
+                imagenArte: (ruta) async {
+                  final f = File(
+                    '${carpeta.path}/${ruta.replaceAll('/', '_')}',
+                  );
+                  f.writeAsBytesSync(const [0, 1, 2, 3]);
+                  return f;
+                },
+              ),
+            ),
+          ),
+        );
+        await asentar(tester);
+      }
+
+      testWidgets('con «cristal» en la ventana puesta, CuartoNori la recibe', (
+        tester,
+      ) async {
+        aplicarCasaEquipada(const {'ventana': 'OBJETO_VENTANA_X'});
+        await montarConArte(tester);
+        manifiestoArteNotifier.value = manifiestoConCristal;
+        await asentar(tester);
+        final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+        expect(cuarto.mascaraCristal, isA<FileImage>());
+      });
+
+      testWidgets('sin «cristal» (o sin manifiesto), null', (tester) async {
+        aplicarCasaEquipada(const {'ventana': 'OBJETO_VENTANA_Y'});
+        await montarConArte(tester);
+        expect(
+          tester.widget<CuartoNori>(find.byType(CuartoNori)).mascaraCristal,
+          isNull,
+        );
+        manifiestoArteNotifier.value = manifiestoConCristal;
+        await asentar(tester);
+        expect(
+          tester.widget<CuartoNori>(find.byType(CuartoNori)).mascaraCristal,
+          isNull,
+        );
+      });
+
+      testWidgets('al cambiar de ventana, la máscara cambia', (tester) async {
+        aplicarCasaEquipada(const {'ventana': 'OBJETO_VENTANA_X'});
+        await montarConArte(tester);
+        manifiestoArteNotifier.value = manifiestoConCristal;
+        await asentar(tester);
+        aplicarCasaEquipada(const {'ventana': 'OBJETO_VENTANA_Y'});
+        await asentar(tester);
+        expect(
+          tester.widget<CuartoNori>(find.byType(CuartoNori)).mascaraCristal,
+          isNull,
+        );
+      });
     });
 
     testWidgets('el saldo de puntos sale de la barra', (tester) async {

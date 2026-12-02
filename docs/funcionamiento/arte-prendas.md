@@ -243,6 +243,9 @@ de las prendas, un objeto tiene **una sola imagen**, sin fases ni estados:
   en el suelo, una maceta con hojas a la izquierda, un poste con pantalla a la
   derecha y una guirnalda arriba. Son los únicos colores fijos del objeto, a
   propósito, hasta que llegue el arte.
+- **`conReserva`** (T-112d1b, por defecto `true`): con `false`, mientras no hay
+  fichero no se pinta el dibujo de reserva, solo un hueco vacío; con fichero,
+  igual. La `Semantics` con el nombre no cambia. Lo usa el cuarto de Nori.
 - Tests: `test/manifiesto_objetos_test.dart` (el apartado) y
   `test/objeto_casa_test.dart` (el widget, el dibujo de reserva y los nombres).
 

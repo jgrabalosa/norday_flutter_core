@@ -147,6 +147,35 @@ siempre: recorte rectangular de `g.exterior` y exterior en `g.exterior`. Un erro
 nunca lanza. La resolución del proveedor va en un `StatefulWidget` privado
 (suelta el viejo al cambiar de proveedor y quita su listener al morir).
 
+### Lo monta `MascotaScreen` (T-112d1b)
+
+- **Piezas sin reserva**: todas las del cuarto son `ObjetoCasa(..., conReserva:
+  false)`: mientras no hay fichero no se pinta nada (ni dibujo de reserva).
+- **Fondos en su caja de referencia**: pared, suelo y techo van dentro de un
+  `SizedBox.fromSize(size: casillas.fondos[id]!.px.size)` (con el JSON de hoy:
+  techo 1080 × 205, pared 1080 × 1052, suelo 1080 × 1288), que es el hijo con
+  tamaño propio que necesita el `FittedBox` de `CuartoNori`. Si el fondo no está
+  en el JSON, esa pieza no entra.
+- **La máscara del cristal sale del manifiesto**: la ruta es
+  `manifiestoArteNotifier.value.objetos[<código en «ventana», con la prueba
+  encima>]?.cristal`. Cuando cambia (otra ventana, llega o cambia el manifiesto)
+  se pide el fichero sin esperar y, al llegar, si la ruta sigue siendo la misma
+  y la pantalla está montada, se pasa `FileImage` a `CuartoNori.mascaraCristal`.
+  Sin ruta o sin fichero, `null`. Nunca lanza. Seam de test:
+  `MascotaScreen.imagenArte` (también para las `ObjetoCasa` del cuarto).
+- **La barra de arriba (D-89)** es crema al 60 % (`colorBarraCuarto`), deja ver el
+  cuarto por detrás y es igual en las tres identidades: colores fijos
+  (`colorTextoBarraCuarto`, `colorTextoSuaveBarraCuarto`, `colorXpBarraCuarto`),
+  no los tokens. Mismos textos, estructura y toques.
+- **Test a petición con el arte real**: `test/cuarto_arte_real_test.dart` pinta
+  la colección `basica` y la `brote` a 1080 × 2340 y exporta
+  `build/cuarto_arte_basica.png` y `build/cuarto_arte_brote.png`. Necesita una
+  carpeta `arte/` hecha con `publicar_arte.py --casa`:
+
+```
+NORDAY_ARTE_CUARTO=<carpeta arte> flutter test test/cuarto_arte_real_test.dart
+```
+
 ## Casilla elegida y casillas tocables (T-111e2)
 
 Tres parámetros opcionales, para Decorar. Sin ellos el cuarto es idéntico (la

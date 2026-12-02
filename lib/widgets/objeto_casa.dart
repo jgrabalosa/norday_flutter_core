@@ -27,12 +27,18 @@ class ObjetoCasa extends StatefulWidget {
   final ValueListenable<ManifiestoArte>? manifiesto;
   final Future<File?> Function(String ruta)? imagen;
 
+  /// Con `false`, mientras no hay fichero (sin manifiesto, sin entrada, sin
+  /// red o aún bajando) no se pinta el dibujo de reserva: un hueco vacío. Con
+  /// fichero, igual que siempre. Por defecto `true`.
+  final bool conReserva;
+
   const ObjetoCasa({
     super.key,
     required this.codigo,
     required this.sitio,
     this.manifiesto,
     this.imagen,
+    this.conReserva = true,
   });
 
   @override
@@ -128,7 +134,9 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
     final fichero = _fichero;
     final Widget dibujo = fichero != null
         ? Image.file(fichero, fit: BoxFit.contain, gaplessPlayback: true)
-        : CustomPaint(painter: _DibujoReserva(widget.sitio));
+        : widget.conReserva
+        ? CustomPaint(painter: _DibujoReserva(widget.sitio))
+        : const SizedBox.shrink();
     final nombre = CatalogosCore.producto(context, widget.codigo, '');
     final pieza = SizedBox.expand(child: dibujo);
     if (nombre.isEmpty) return pieza;

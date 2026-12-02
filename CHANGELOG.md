@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **La pantalla de Nori monta el arte del cuarto (T-112d1b)**: las piezas sin dibujo de reserva, el hueco de la ventana con su cristal y la barra de arriba crema al 60 %, igual en las tres identidades.
+
 - **El cuarto pinta el arte de verdad (T-112d1a)**: la mesilla y el despertador detrás de la cama; sin piezas provisionales fuera del ejemplo (una casilla vacía no pinta nada); pared, suelo y techo al ancho y alineados arriba; el hueco de la ventana con la máscara de su cristal.
 
 - **Los datos del cuarto con la primera tanda de arte (T-112c)**: el JSON de marketing del 2-dic (casillas nuevas, sombras por casilla, horizonte), la casilla ventana y los campos cristal, patas, tarjeta y luz de los objetos del manifiesto. Aún no cambia lo que se pinta.

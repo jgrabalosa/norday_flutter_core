@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import '../models/manifiesto_arte.dart';
 import '../models/precio_tienda.dart';
 import '../services/api_error.dart';
 import '../services/api_service_core.dart';
+import '../services/arte_prendas_service.dart';
 import '../services/celebracion_service.dart';
 import '../services/manifiesto_compartido.dart';
 import '../services/reloj_exterior.dart';
@@ -52,6 +54,20 @@ import '../widgets/superficie_identidad.dart';
 import '../widgets/terrario_identidad.dart';
 import '../widgets/vestidor_nori.dart';
 import 'tienda_screen.dart';
+
+// La barra de arriba del cuarto (D-89): crema al 60 % que deja ver el cuarto
+// por detrás, igual en las tres identidades. Colores FIJOS, no los tokens.
+/// El fondo de la barra: crema al 60 %.
+const Color colorBarraCuarto = Color(0x99FAF5EE);
+
+/// El nombre y el saldo.
+const Color colorTextoBarraCuarto = Color(0xFF3C2A1E);
+
+/// El lápiz, el estado de la comida, el nivel, la XP y el icono de los puntos.
+const Color colorTextoSuaveBarraCuarto = Color(0xFF6E5A48);
+
+/// La barra de experiencia (verde Nori).
+const Color colorXpBarraCuarto = Color(0xFF22B064);
 
 class MascotaScreen extends StatefulWidget {
   final int usuarioId;
@@ -96,6 +112,11 @@ class MascotaScreen extends StatefulWidget {
   /// no sale.
   final VoidCallback? alVerHabitos;
 
+  /// Seam para tests: cómo se pide el fichero de una imagen del arte (las
+  /// piezas del cuarto y la máscara del cristal). Si es null,
+  /// `ArtePrendasService().imagen`.
+  final Future<File?> Function(String ruta)? imagenArte;
+
   const MascotaScreen({
     super.key,
     required this.usuarioId,
@@ -107,6 +128,7 @@ class MascotaScreen extends StatefulWidget {
     this.alCompartir,
     this.disenoZona = false,
     this.alVerHabitos,
+    this.imagenArte,
   });
 
   @override
@@ -253,6 +275,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     super.initState();
     prendasEquipadasNotifier.addListener(_alPrendasCambian);
     casaEquipadaNotifier.addListener(_alPrendasCambian);
+    manifiestoArteNotifier.addListener(_alCambiarManifiesto);
     peticionHojaNoriNotifier.addListener(_atenderPeticion);
     _prendasConPrueba.value = _mapaConPrueba();
     if (widget.disenoZona) _reloj = RelojExterior();
@@ -270,6 +293,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
   void dispose() {
     prendasEquipadasNotifier.removeListener(_alPrendasCambian);
     casaEquipadaNotifier.removeListener(_alPrendasCambian);
+    manifiestoArteNotifier.removeListener(_alCambiarManifiesto);
     peticionHojaNoriNotifier.removeListener(_atenderPeticion);
     _reaccion.dispose();
     _disparoParticulas.dispose();
@@ -1026,6 +1050,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final l = NordayCoreLocalizations.of(context)!;
     final casillas = _casillas!;
     final reloj = _reloj!;
+    _sincronizarCristal();
     return LayoutBuilder(
       builder: (context, restricciones) {
         final ancho = restricciones.maxWidth;
@@ -1086,6 +1111,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       altoMinimoHoja: _altoHojaPlegada,
                       nori: _noriCuarto(),
                       piezas: _piezasCuarto(),
+                      mascaraCristal: _mascaraCristal,
                       casillaElegida: elegida,
                       casillasTocables: pestanasDecorar.toSet(),
                       alTocarCasilla: decorando ? _tocarSitioDecorar : null,
@@ -1137,13 +1163,68 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return mapa;
   }
 
-  /// Las piezas del cuarto: un [ObjetoCasa] por cada casilla con algo puesto.
+  /// La máscara del cristal de la ventana puesta: su ruta en el manifiesto y,
+  /// cuando llega, su imagen. `null` sin ruta o sin fichero.
+  String? _rutaCristal;
+  ImageProvider? _mascaraCristal;
+
+  void _alCambiarManifiesto() {
+    if (mounted) setState(() {});
+  }
+
+  /// Mira la ruta del cristal de la ventana puesta y, si cambió, pide el
+  /// fichero (sin esperar). Nunca lanza.
+  void _sincronizarCristal() {
+    final codigo = _mapaCasaConPrueba()['ventana'];
+    final ruta = codigo == null
+        ? null
+        : manifiestoArteNotifier.value.objetos[codigo]?.cristal;
+    if (ruta == _rutaCristal) return;
+    _rutaCristal = ruta;
+    _mascaraCristal = null;
+    if (ruta == null) return;
+    final imagen = widget.imagenArte ?? ArtePrendasService().imagen;
+    unawaited(() async {
+      File? fichero;
+      try {
+        fichero = await imagen(ruta);
+      } catch (_) {
+        fichero = null;
+      }
+      if (fichero == null || !mounted || _rutaCristal != ruta) return;
+      setState(() => _mascaraCristal = FileImage(fichero!));
+    }());
+  }
+
+  /// Las piezas del cuarto: un [ObjetoCasa] por cada casilla con algo puesto,
+  /// sin dibujo de reserva. Pared, suelo y techo van en una caja del tamaño de
+  /// su fondo (`CuartoNori` los mete en un `FittedBox`); si el fondo no está en
+  /// el JSON, esa pieza no entra.
   Map<String, Widget> _piezasCuarto() {
     final mapa = _mapaCasaConPrueba();
-    return {
-      for (final c in casillasCasa)
-        if (mapa[c] != null) c: ObjetoCasa(codigo: mapa[c]!, sitio: c),
-    };
+    final casillas = _casillas;
+    final piezas = <String, Widget>{};
+    for (final c in casillasCasa) {
+      final codigo = mapa[c];
+      if (codigo == null) continue;
+      final pieza = ObjetoCasa(
+        codigo: codigo,
+        sitio: c,
+        conReserva: false,
+        imagen: widget.imagenArte,
+      );
+      final fondo = casillas?.fondos[c];
+      if (fondo != null) {
+        final px = fondo.px;
+        if (px == null) continue;
+        piezas[c] = SizedBox.fromSize(size: px.size, child: pieza);
+      } else if (c == 'pared' || c == 'suelo' || c == 'techo') {
+        continue;
+      } else {
+        piezas[c] = pieza;
+      }
+    }
+    return piezas;
   }
 
   /// Nori en su casilla del cuarto, apoyada abajo: la mascota viva con el
@@ -1240,117 +1321,134 @@ class _MascotaScreenState extends State<MascotaScreen> {
     NordayCoreLocalizations l,
     double pct,
   ) {
-    final t = tokens(context);
     final estilo = Theme.of(context).textTheme;
-    return SuperficieIdentidad(
-      relleno: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: ValueListenableBuilder<EstadoComida?>(
-                  valueListenable: estadoComidaNotifier,
-                  builder: (context, estadoComida, _) => Row(
-                    children: [
-                      Flexible(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _editarNombre,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorBarraCuarto,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: ValueListenableBuilder<EstadoComida?>(
+                    valueListenable: estadoComidaNotifier,
+                    builder: (context, estadoComida, _) => Row(
+                      children: [
+                        Flexible(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _editarNombre,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      _nombreVisible(l),
+                                      style: estilo.titleMedium?.copyWith(
+                                        color: colorTextoBarraCuarto,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Icon(
+                                    LucideIcons.pencil,
+                                    size: 16,
+                                    color: colorTextoSuaveBarraCuarto,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (estadoComida != null)
+                          Flexible(
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                Text(
+                                  ' · ',
+                                  style: estilo.bodyMedium?.copyWith(
+                                    color: colorTextoSuaveBarraCuarto,
+                                  ),
+                                ),
                                 Flexible(
                                   child: Text(
-                                    _nombreVisible(l),
-                                    style: estilo.titleMedium?.copyWith(
-                                      color: t.text,
+                                    estadoComida == EstadoComida.hipo
+                                        ? l.estadoComidaHipo
+                                        : l.estadoComidaMimoso,
+                                    style: estilo.bodyMedium?.copyWith(
+                                      color: colorTextoSuaveBarraCuarto,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                const SizedBox(width: 6),
-                                Icon(
-                                  LucideIcons.pencil,
-                                  size: 16,
-                                  color: t.textMuted,
-                                ),
                               ],
                             ),
                           ),
-                        ),
-                      ),
-                      if (estadoComida != null)
-                        Flexible(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                ' · ',
-                                style: estilo.bodyMedium?.copyWith(
-                                  color: t.textMuted,
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  estadoComida == EstadoComida.hipo
-                                      ? l.estadoComidaHipo
-                                      : l.estadoComidaMimoso,
-                                  style: estilo.bodyMedium?.copyWith(
-                                    color: t.textMuted,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              if (_saldo != null) ...[
-                const SizedBox(width: 8),
-                Icon(LucideIcons.coins, size: 18, color: t.points),
-                const SizedBox(width: 4),
-                Text(
-                  '$_saldo',
-                  style: estilo.titleMedium?.copyWith(color: t.text),
-                ),
+                if (_saldo != null) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    LucideIcons.coins,
+                    size: 18,
+                    color: colorTextoSuaveBarraCuarto,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$_saldo',
+                    style: estilo.titleMedium?.copyWith(
+                      color: colorTextoBarraCuarto,
+                    ),
+                  ),
+                ],
               ],
-            ],
-          ),
-          Row(
-            children: [
-              Text(
-                l.mascotaNivel(_nivel),
-                style: estilo.labelLarge?.copyWith(color: t.primary),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: LinearProgressIndicator(
-                  value: pct,
-                  minHeight: 6,
-                  color: t.primary,
-                  backgroundColor: t.textMuted.withValues(alpha: 0.2),
+            ),
+            Row(
+              children: [
+                Text(
+                  l.mascotaNivel(_nivel),
+                  style: estilo.labelLarge?.copyWith(
+                    color: colorTextoSuaveBarraCuarto,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
-                style: estilo.bodyMedium?.copyWith(color: t.textMuted),
-              ),
-              ?widget.ayudaXp,
-            ],
-          ),
-          const SizedBox(height: 4),
-        ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: LinearProgressIndicator(
+                    value: pct,
+                    minHeight: 6,
+                    color: colorXpBarraCuarto,
+                    backgroundColor: colorTextoSuaveBarraCuarto.withValues(
+                      alpha: 0.2,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
+                  style: estilo.bodyMedium?.copyWith(
+                    color: colorTextoSuaveBarraCuarto,
+                  ),
+                ),
+                ?widget.ayudaXp,
+              ],
+            ),
+            const SizedBox(height: 4),
+          ],
+        ),
       ),
     );
   }
