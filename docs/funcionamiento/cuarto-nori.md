@@ -18,7 +18,7 @@ Una pantalla de referencia de **1080 × 2340** (vertical):
 | Botones redondos (5)  | 1520-1696 (con su nombre debajo)                  |
 | La hoja               | desde 1700 hasta abajo                            |
 
-`CuartoNori(casillas, nori, piezas, botones, hoja, exterior, depuracion, altoMinimoHoja)`
+`CuartoNori(casillas, nori, piezas, botones, hoja, exterior, depuracion, altoMinimoHoja, provisionales, mascaraCristal)`
 (`lib/widgets/cuarto_nori.dart`, exportado). El core no sabe qué son los botones
 ni la hoja (Motor vs Disparadores): los pone quien lo monta. `nori` es lo que se
 pone en la casilla «nori» (llena su rectángulo; el ejemplo lo alinea abajo).
@@ -99,16 +99,53 @@ pasa y el suelo sí llega por detrás de los botones.
 ## Las capas
 
 `ordenCapasCuarto` (un solo sitio), de atrás adelante: exterior, pared, suelo,
-techo, ventana, cortina, librería, planta, lámpara de leer, sillón, cama,
-mesilla, despertador, alfombra, Nori, cable, lámpara de techo, **tinte**
+techo, ventana, cortina, librería, planta, lámpara de leer, sillón, mesilla,
+despertador, cama, alfombra, Nori, cable, lámpara de techo, **tinte**
 (el color del cuarto según la hora), **luces** (el brillo de las lámparas),
 **casillas_tocables** (ver abajo), botones, hoja. Cada capa lleva `ValueKey('capa_<id>')`.
 
+La mesilla y el despertador van ANTES que la cama (T-112d1a): la cama los tapa.
+
 El **exterior** va en el hueco del cristal y detrás de la pared. **El widget
 recorta ese hueco en CUALQUIER pared** (la provisional o una pieza `pared` de
-verdad, con un `ClipPath`): una pared no trae agujero y se puede cambiar sin
-mirar dónde está la ventana. Si la ventana cambia de casilla, el hueco la sigue
-solo.
+verdad): una pared no trae agujero y se puede cambiar sin mirar dónde está la
+ventana. Si la ventana cambia de casilla, el hueco la sigue solo.
+
+### Casillas vacías: `provisionales` (T-112d1a)
+
+- `provisionales: false` (por defecto): una casilla (también la ventana) sin
+  pieza en `piezas` NO pinta nada: ni rectángulo, ni etiqueta, ni sombra de
+  contacto. Nori sigue igual. Sin pieza de ventana, ni exterior ni hueco en la
+  pared.
+- `provisionales: true`: como antes, el rectángulo con su id. Lo usa el ejemplo.
+- Pared, suelo y techo sin pieza se ven provisionales SIEMPRE: el cuarto nunca se
+  ve vacío por detrás.
+
+### Fondos al ancho y alineados arriba
+
+La pieza de pared, suelo o techo se pinta al ANCHO del rectángulo de su fondo
+(`g.fondos[id]`), alineada arriba y conservando la proporción (un `FittedBox`
+`fitWidth`, `topCenter`, `hardEdge`). El suelo mide 1080 × 1288 en la
+referencia: si el rectángulo es más alto, lo de abajo queda sin pieza (detrás de
+la hoja); si es más bajo, la pieza se corta por abajo. Las casillas no cambian:
+su pieza llena su rectángulo. La pieza provisional de un fondo llena el
+rectángulo, sin `FittedBox`.
+
+### La máscara del cristal (`mascaraCristal`)
+
+`ImageProvider?`: la máscara del cristal de la ventana puesta, opaca donde va el
+cristal y del tamaño del lienzo de la ventana. Una vez decodificada:
+
+- la pared se pinta con el hueco que da la máscara (un `ShaderMask` con
+  `BlendMode.dstOut` y un `ImageShader` de la máscara, estirada sobre el
+  rectángulo de la casilla `ventana` en las coordenadas de la pared);
+- el exterior se pinta en TODO el rectángulo de la casilla `ventana` (la pared
+  tapa lo que no es cristal), no en `g.exterior`.
+
+Sin máscara (`null`, aún sin decodificar o error al decodificarla) vuelve a lo de
+siempre: recorte rectangular de `g.exterior` y exterior en `g.exterior`. Un error
+nunca lanza. La resolución del proveedor va en un `StatefulWidget` privado
+(suelta el viejo al cambiar de proveedor y quita su listener al morir).
 
 ## Casilla elegida y casillas tocables (T-111e2)
 
@@ -230,7 +267,8 @@ El panel del ejemplo lleva un selector «Exterior»: Automático (el de
 
 ## Piezas provisionales
 
-Sin pieza en `piezas`, una casilla pinta un rectángulo redondeado del tamaño
+Con `provisionales: true` (sin él, una casilla vacía no pinta nada; ver arriba),
+una casilla sin pieza en `piezas` pinta un rectángulo redondeado del tamaño
 EXACTO de su casilla, con un color suave distinto y su id del JSON pequeño en el
 centro (relleno de desarrollo, no un texto de la app). La ventana es solo el
 marco (el cristal, transparente); la cortina es translúcida para que se vea la

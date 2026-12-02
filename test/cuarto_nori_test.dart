@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -398,7 +399,11 @@ void main() {
         await montar(
           tester,
           p,
-          CuartoNori(casillas: c, piezas: {'pared': pieza('pared')}),
+          CuartoNori(
+            casillas: c,
+            provisionales: true,
+            piezas: {'pared': pieza('pared')},
+          ),
         );
         final g = GeometriaCuarto.calcular(c, p);
         final pared = g.fondos['pared']!;
@@ -426,6 +431,7 @@ void main() {
         const Size(1080, 2340),
         CuartoNori(
           casillas: c,
+          provisionales: true,
           nori: const SizedBox(),
           botones: const SizedBox(),
           hoja: const SizedBox(),
@@ -452,9 +458,9 @@ void main() {
         'planta',
         'lampara_leer',
         'sillon',
-        'cama',
         'mesilla',
         'despertador',
+        'cama',
         'alfombra',
         'nori',
         'cable',
@@ -471,7 +477,7 @@ void main() {
       'sin pieza, la provisional: tamaño exacto de la casilla y su id',
       (tester) async {
         const p = Size(1080, 2340);
-        await montar(tester, p, CuartoNori(casillas: c));
+        await montar(tester, p, CuartoNori(casillas: c, provisionales: true));
         final g = GeometriaCuarto.calcular(c, p);
         for (final id in c.casillas.keys) {
           expect(find.text(id), findsOneWidget, reason: id);
@@ -515,7 +521,7 @@ void main() {
         await montar(
           tester,
           const Size(1080, 2340),
-          CuartoNori(casillas: c, nori: const SizedBox()),
+          CuartoNori(casillas: c, provisionales: true, nori: const SizedBox()),
         );
         for (final id in [
           'libreria',
@@ -607,6 +613,140 @@ void main() {
         expect(find.textContaining(' H'), findsNWidgets(12));
       },
     );
+
+    testWidgets('mesilla y despertador van antes que la cama', (tester) async {
+      await montar(
+        tester,
+        const Size(1080, 2340),
+        CuartoNori(casillas: c, provisionales: true),
+      );
+      final claves = [
+        for (final w in tester.widgetList<Positioned>(find.byType(Positioned)))
+          if (w.key is ValueKey && (w.key as ValueKey).value is String)
+            (w.key as ValueKey).value as String,
+      ];
+      final cama = claves.indexOf('capa_cama');
+      expect(cama, isNonNegative);
+      expect(claves.indexOf('capa_mesilla'), lessThan(cama));
+      expect(claves.indexOf('capa_despertador'), lessThan(cama));
+      expect(claves.indexOf('capa_mesilla'), isNonNegative);
+      expect(claves.indexOf('capa_despertador'), isNonNegative);
+    });
+
+    testWidgets('sin provisionales y sin piezas, una casilla vacía no pinta', (
+      tester,
+    ) async {
+      await montar(tester, const Size(1080, 2340), CuartoNori(casillas: c));
+      expect(find.byKey(const ValueKey('capa_cama')), findsNothing);
+      expect(find.byKey(const ValueKey('sombra_cama')), findsNothing);
+      expect(find.text('cama'), findsNothing);
+      expect(find.byKey(const ValueKey('capa_ventana')), findsNothing);
+      expect(find.byKey(const ValueKey('capa_pared')), findsOneWidget);
+      expect(find.byKey(const ValueKey('capa_suelo')), findsOneWidget);
+      expect(find.byKey(const ValueKey('capa_techo')), findsOneWidget);
+      expect(find.byKey(const ValueKey('capa_exterior')), findsNothing);
+      // Sin ventana, tampoco hueco en la pared.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('capa_pared')),
+          matching: find.byType(ClipPath),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('con una pieza en cama y sin provisionales: capa y sombra', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        const Size(1080, 2340),
+        CuartoNori(casillas: c, piezas: {'cama': pieza('cama')}),
+      );
+      expect(find.byKey(const ValueKey('capa_cama')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sombra_cama')), findsOneWidget);
+      expect(find.byKey(const ValueKey('capa_mesilla')), findsNothing);
+    });
+
+    testWidgets('el fondo va al ancho del rectángulo y alineado arriba', (
+      tester,
+    ) async {
+      for (final p in const [Size(1080, 2340), Size(1080, 2600)]) {
+        await montar(
+          tester,
+          p,
+          CuartoNori(
+            casillas: c,
+            piezas: {
+              'suelo': const SizedBox(
+                key: Key('mi_suelo'),
+                width: 1080,
+                height: 1288,
+              ),
+            },
+          ),
+        );
+        final r = tester.getRect(find.byKey(const Key('mi_suelo')));
+        expect(r.left, closeTo(0, 0.01), reason: '$p');
+        expect(r.right, closeTo(1080, 0.01), reason: '$p');
+        expect(r.top, closeTo(1052, 1), reason: '$p');
+        expect(r.height, closeTo(1288, 0.01), reason: '$p');
+      }
+    });
+
+    group('la máscara del cristal', () {
+      const p = Size(1080, 2340);
+
+      Future<ui.Image> imagenMascara() async {
+        final rec = ui.PictureRecorder();
+        final lienzo = Canvas(rec);
+        lienzo.drawRect(
+          const Rect.fromLTWH(3, 3, 4, 4),
+          Paint()..color = const Color(0xFF000000),
+        );
+        return rec.endRecording().toImage(10, 10);
+      }
+
+      CuartoNori cuarto(ImageProvider? m) =>
+          CuartoNori(casillas: c, provisionales: true, mascaraCristal: m);
+
+      testWidgets('con máscara el exterior llena la casilla ventana; sin ella, '
+          'g.exterior', (tester) async {
+        final img = (await tester.runAsync(imagenMascara))!;
+        addTearDown(img.dispose);
+        final g = GeometriaCuarto.calcular(c, p);
+        final ext = find.byKey(const ValueKey('exterior_tarde'));
+
+        await montar(tester, p, cuarto(null));
+        expect(tester.getRect(ext), g.exterior);
+
+        await montar(tester, p, cuarto(_ProveedorImagen(img)));
+        await tester.pump();
+        await tester.pump();
+        expect(tester.getRect(ext), g.casillas['ventana']);
+        expect(find.byType(ShaderMask), findsOneWidget);
+
+        // Quitar la máscara vuelve al rectángulo.
+        await montar(tester, p, cuarto(null));
+        await tester.pump();
+        expect(tester.getRect(ext), g.exterior);
+        expect(find.byType(ShaderMask), findsNothing);
+      });
+
+      testWidgets('un proveedor que falla no lanza y se queda sin máscara', (
+        tester,
+      ) async {
+        final g = GeometriaCuarto.calcular(c, p);
+        await montar(tester, p, cuarto(const _ProveedorRoto()));
+        await tester.pump();
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getRect(find.byKey(const ValueKey('exterior_tarde'))),
+          g.exterior,
+        );
+      });
+    });
   });
 
   group('el estado del cuarto', () {
@@ -691,6 +831,7 @@ void main() {
     Widget cuarto(EstadoExterior e, {Map<String, Widget> piezas = const {}}) =>
         CuartoNori(
           casillas: c,
+          provisionales: true,
           nori: const SizedBox(),
           botones: const SizedBox(key: Key('mis_botones')),
           hoja: const SizedBox(key: Key('mi_hoja')),
@@ -723,7 +864,7 @@ void main() {
       await montar(
         tester,
         pantalla,
-        CuartoNori(casillas: c, nori: const SizedBox()),
+        CuartoNori(casillas: c, provisionales: true, nori: const SizedBox()),
       );
       expect(exteriorDe(EstadoExterior.tarde), findsOneWidget);
     });
@@ -1239,4 +1380,37 @@ class _LienzoEspia implements Canvas {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// Un proveedor de test que entrega una imagen ya decodificada.
+class _ProveedorImagen extends ImageProvider<_ProveedorImagen> {
+  final ui.Image imagen;
+  const _ProveedorImagen(this.imagen);
+
+  @override
+  Future<_ProveedorImagen> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<_ProveedorImagen>(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _ProveedorImagen key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(
+    Future.value(ImageInfo(image: imagen.clone())),
+  );
+}
+
+/// Un proveedor de test que siempre falla al decodificar.
+class _ProveedorRoto extends ImageProvider<_ProveedorRoto> {
+  const _ProveedorRoto();
+
+  @override
+  Future<_ProveedorRoto> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<_ProveedorRoto>(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _ProveedorRoto key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(Future<ImageInfo>.error('no decodifica'));
 }

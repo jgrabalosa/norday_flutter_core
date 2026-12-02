@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -31,9 +32,9 @@ const List<String> ordenCapasCuarto = [
   'planta',
   'lampara_leer',
   'sillon',
-  'cama',
   'mesilla',
   'despertador',
+  'cama',
   'alfombra',
   'nori',
   'cable',
@@ -155,10 +156,15 @@ const Color _colorCable = Color(0xFF6B5B4B);
 /// redondos y la hoja.
 ///
 /// El core no sabe qué son los botones ni la hoja: los pone quien lo monta.
-/// Una casilla sin pieza en [piezas] se pinta con su pieza PROVISIONAL (un
-/// rectángulo del tamaño exacto de la casilla con su id). Todo el cuarto es una
-/// imagen decorativa para el lector de pantalla, salvo [nori], [botones] y
-/// [hoja].
+/// Una casilla sin pieza en [piezas] NO pinta nada (ni rectángulo, ni etiqueta,
+/// ni sombra), salvo con [provisionales], que la pinta con su pieza PROVISIONAL
+/// (un rectángulo del tamaño exacto de la casilla con su id). Pared, suelo y
+/// techo sin pieza se pintan siempre con su dibujo provisional. Todo el cuarto
+/// es una imagen decorativa para el lector de pantalla, salvo [nori], [botones]
+/// y [hoja].
+///
+/// Pared, suelo y techo se pintan con su pieza al ANCHO de su rectángulo y
+/// alineados arriba (conservando la proporción); las casillas, llenando el suyo.
 ///
 /// Ver `docs/funcionamiento/cuarto-nori.md`. Lo monta `MascotaScreen` en modo zona.
 class CuartoNori extends StatelessWidget {
@@ -207,6 +213,22 @@ class CuartoNori extends StatelessWidget {
   /// normal) no cuenta; con más, el cuarto se encoge lo justo para que quepa.
   final double altoMinimoHoja;
 
+  /// Con `true`, una casilla (también la ventana) sin pieza en [piezas] se
+  /// pinta con su rectángulo provisional y su id (el ejemplo lo usa). Con
+  /// `false` (por defecto), una casilla vacía no pinta nada: ni rectángulo, ni
+  /// etiqueta, ni sombra de contacto; y sin pieza de ventana, tampoco hay
+  /// exterior ni hueco en la pared. Nori no cambia. Pared, suelo y techo sin
+  /// pieza se ven provisionales siempre.
+  final bool provisionales;
+
+  /// La máscara del cristal de la ventana puesta: opaca donde va el cristal,
+  /// del tamaño del lienzo de la ventana. Ya resuelta, la pared se pinta con el
+  /// hueco que da la máscara, estirada sobre el rectángulo de la casilla
+  /// `ventana`, y el exterior se pinta en TODO ese rectángulo (la pared tapa lo
+  /// que no es cristal). Sin máscara (`null`, aún sin decodificar o con error),
+  /// el hueco es el rectángulo de `exterior` del JSON. Nunca lanza.
+  final ImageProvider? mascaraCristal;
+
   const CuartoNori({
     super.key,
     required this.casillas,
@@ -221,10 +243,22 @@ class CuartoNori extends StatelessWidget {
     this.nombreCasilla,
     this.depuracion,
     this.altoMinimoHoja = 0,
+    this.provisionales = false,
+    this.mascaraCristal,
   });
+
+  /// ¿Hay ventana que pintar (con pieza, o provisional)?
+  bool get _hayVentana => provisionales || piezas['ventana'] != null;
 
   @override
   Widget build(BuildContext context) {
+    return _ResolutorMascara(
+      proveedor: mascaraCristal,
+      builder: (context, mascara) => _cuarto(context, mascara),
+    );
+  }
+
+  Widget _cuarto(BuildContext context, ui.Image? mascara) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final tamano = Size(
@@ -243,7 +277,7 @@ class CuartoNori extends StatelessWidget {
         final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         final hijos = <Widget>[];
         for (final id in ordenCapasCuarto) {
-          final capa = _capa(context, id, g, reducir);
+          final capa = _capa(context, id, g, reducir, mascara);
           if (capa == null) continue;
           hijos.add(
             Positioned.fill(
@@ -279,12 +313,17 @@ class CuartoNori extends StatelessWidget {
     String id,
     GeometriaCuarto g,
     bool reducir,
+    ui.Image? mascara,
   ) {
     switch (id) {
       case 'casillas_tocables':
         return _casillasTocables(context, g);
       case 'exterior':
-        final r = g.exterior;
+        if (!_hayVentana) return null;
+        final v = g.casillas['ventana'];
+        // Con máscara, el exterior llena la casilla ventana (la pared tapa lo
+        // que no es cristal); sin ella, solo el hueco rectangular del JSON.
+        final r = (mascara != null && v != null) ? v : g.exterior;
         if (r == null) return null;
         // El cielo nuevo entra encima del viejo (no se transparenta el hueco).
         return _Fundido(
@@ -307,24 +346,34 @@ class CuartoNori extends StatelessWidget {
         // El hueco del cristal se recorta SIEMPRE aquí, en cualquier pared
         // (la provisional o una de verdad): así una pared no tiene que traer
         // su agujero y se puede cambiar sin mirar dónde está la ventana.
-        final hueco = g.exterior?.shift(-r.topLeft);
-        final pared = piezas[id] ?? const ColoredBox(color: _colorPared);
-        return _en(
-          r,
-          hueco == null
+        final pared = _fondo(id, const ColoredBox(color: _colorPared));
+        final v = g.casillas['ventana'];
+        final Widget conHueco;
+        if (!_hayVentana) {
+          conHueco = pared;
+        } else if (mascara != null && v != null) {
+          conHueco = _ParedConMascara(
+            mascara: mascara,
+            ventana: v.shift(-r.topLeft),
+            child: pared,
+          );
+        } else {
+          final hueco = g.exterior?.shift(-r.topLeft);
+          conHueco = hueco == null
               ? pared
-              : ClipPath(clipper: _RecorteCristal(hueco), child: pared),
-        );
+              : ClipPath(clipper: _RecorteCristal(hueco), child: pared);
+        }
+        return _en(r, conHueco);
       case 'suelo':
         final r = g.fondos[id];
         if (r == null) return null;
-        return _en(r, piezas[id] ?? const ColoredBox(color: _colorSuelo));
+        return _en(r, _fondo(id, const ColoredBox(color: _colorSuelo)));
       case 'techo':
         final r = g.fondos[id];
         if (r == null) return null;
         return _en(
           r,
-          piezas[id] ?? CustomPaint(painter: _PintorTecho(), size: r.size),
+          _fondo(id, CustomPaint(painter: _PintorTecho(), size: r.size)),
         );
       case 'cable':
         final r = g.casillas['lampara_techo'];
@@ -348,9 +397,11 @@ class CuartoNori extends StatelessWidget {
     final casilla = casillas.casillas[id];
     final r = g.casillas[id];
     if (casilla == null || r == null) return null;
-    final Widget pieza = id == 'nori'
-        ? (nori ?? piezas[id] ?? _provisional(id, casilla, r, g))
-        : (piezas[id] ?? _provisional(id, casilla, r, g));
+    // Nori siempre se pinta (como antes); el resto, solo con pieza o
+    // provisionales.
+    final Widget? real = id == 'nori' ? (nori ?? piezas[id]) : piezas[id];
+    if (real == null && !provisionales && id != 'nori') return null;
+    final Widget pieza = real ?? _provisional(id, casilla, r, g);
     // Solo lo que se apoya abajo lleva sombra: ni ventana, ni cortina, ni
     // alfombra, ni lámpara de techo (su apoyo, en el JSON, es otro).
     final conSombra = casilla.apoyo == ApoyoCasilla.abajoCentro;
@@ -361,6 +412,20 @@ class CuartoNori extends StatelessWidget {
         if (conSombra) _sombra(id, r, g.k),
         Positioned.fromRect(rect: r, child: pieza),
       ],
+    );
+  }
+
+  /// El fondo [id]: su pieza al ANCHO del rectángulo y alineada arriba
+  /// (conservando la proporción; lo que sobra por abajo se corta), o
+  /// [provisional] llenando el rectángulo.
+  Widget _fondo(String id, Widget provisional) {
+    final pieza = piezas[id];
+    if (pieza == null) return provisional;
+    return FittedBox(
+      fit: BoxFit.fitWidth,
+      alignment: Alignment.topCenter,
+      clipBehavior: Clip.hardEdge,
+      child: pieza,
     );
   }
 
@@ -531,6 +596,134 @@ class CuartoNori extends StatelessWidget {
       child: IgnorePointer(
         child: CustomPaint(painter: _PintorSombra(opacidad: sombraOpacidad)),
       ),
+    );
+  }
+}
+
+/// Resuelve el [ImageProvider] de la máscara y da su imagen ya decodificada
+/// (o `null`: sin proveedor, aún cargando o con error). Nunca lanza.
+class _ResolutorMascara extends StatefulWidget {
+  final ImageProvider? proveedor;
+  final Widget Function(BuildContext context, ui.Image? mascara) builder;
+  const _ResolutorMascara({required this.proveedor, required this.builder});
+
+  @override
+  State<_ResolutorMascara> createState() => _ResolutorMascaraState();
+}
+
+class _ResolutorMascaraState extends State<_ResolutorMascara> {
+  late final ImageStreamListener _escucha = ImageStreamListener(
+    _alImagen,
+    onError: _alError,
+  );
+  ImageStream? _stream;
+  ImageProvider? _resuelto;
+  ImageInfo? _info;
+  bool _resolviendo = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolver();
+  }
+
+  @override
+  void didUpdateWidget(_ResolutorMascara old) {
+    super.didUpdateWidget(old);
+    _resolver();
+  }
+
+  void _resolver() {
+    final nuevo = widget.proveedor;
+    if (nuevo == _resuelto && (nuevo == null || _stream != null)) return;
+    _soltar();
+    _resuelto = nuevo;
+    if (nuevo == null) return;
+    _resolviendo = true;
+    try {
+      _stream = nuevo.resolve(createLocalImageConfiguration(context));
+      _stream!.addListener(_escucha);
+    } catch (_) {
+      // Un proveedor roto se queda en «sin máscara».
+      _stream = null;
+    } finally {
+      _resolviendo = false;
+    }
+  }
+
+  void _soltar() {
+    _stream?.removeListener(_escucha);
+    _stream = null;
+    _info?.dispose();
+    _info = null;
+  }
+
+  void _alImagen(ImageInfo info, bool sincrona) {
+    if (!mounted) {
+      info.dispose();
+      return;
+    }
+    final vieja = _info;
+    _info = info;
+    vieja?.dispose();
+    if (!_resolviendo) setState(() {});
+  }
+
+  void _alError(Object error, StackTrace? pila) {
+    if (!mounted) return;
+    _info?.dispose();
+    _info = null;
+    if (!_resolviendo) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _soltar();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _info?.image);
+}
+
+/// La pared con el hueco que da la máscara: la máscara (opaca donde va el
+/// cristal) se estira sobre [ventana] (en coordenadas de la pared) y borra lo
+/// que cubre (`dstOut`).
+class _ParedConMascara extends StatelessWidget {
+  final ui.Image mascara;
+  final Rect ventana;
+  final Widget child;
+  const _ParedConMascara({
+    required this.mascara,
+    required this.ventana,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstOut,
+      shaderCallback: (bounds) {
+        final w = mascara.width;
+        final h = mascara.height;
+        final sx = w > 0 ? ventana.width / w : 0.0;
+        final sy = h > 0 ? ventana.height / h : 0.0;
+        final m = Float64List(16)
+          ..[0] = sx
+          ..[5] = sy
+          ..[10] = 1
+          ..[12] = ventana.left
+          ..[13] = ventana.top
+          ..[15] = 1;
+        return ui.ImageShader(
+          mascara,
+          TileMode.decal,
+          TileMode.decal,
+          m,
+          filterQuality: FilterQuality.medium,
+        );
+      },
+      child: child,
     );
   }
 }
