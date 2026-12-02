@@ -380,8 +380,10 @@ son sigma = el radio de PIL, por `k`. No inventamos ningún número.
 ## Nori a su tamaño: `cajaNori` y `formaNori`
 
 `cajaNori(casillaNori, fase)` da el cuadrado donde se pinta el lienzo de 1024
-de Nori: lado `T = alto de la casilla / ((787 − 132) / 1024)` (como `escena.py`:
-Nori cría llena el alto de su casilla; huevo y adulto, a la misma escala),
+de Nori: lado `T = alto de la casilla / ((787 − 230) / 1024)`: el CUERPO de Nori
+cría (sin el brote, que empieza en 230) llena el alto de su casilla, como en la
+maqueta de marketing, y el brote asoma por encima (Quim, 2-dic, la opción A);
+huevo y adulto, a la misma escala,
 centrado en x y con los pies (el «abajo» visible de su fase: cría 787, huevo
 853, adulto 894) en el borde de abajo de la casilla. `formaNori(casillaNori,
 fase)` da su `FormaPieza` (base y silueta con alfa > 40, medidas el 2-dic) en

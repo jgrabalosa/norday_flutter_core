@@ -330,12 +330,12 @@ void main() {
         GeometriaCuarto.calcular(c, pantalla).casillas['nori']!;
     const abajoVisible = {'CRIA': 787.0, 'HUEVO': 853.0, 'ADULTO': 894.0};
 
-    test('el lado es el alto de la casilla entre (787 − 132) / 1024', () {
+    test('el lado es el alto de la casilla entre (787 − 230) / 1024', () {
       final casilla = casillaNori();
       final caja = cajaNori(casilla, 'CRIA');
-      expect(caja.width, closeTo(casilla.height / (655 / 1024), 1e-9));
-      expect(caja.width, closeTo(459.9, 0.1));
-      expect(caja.height, caja.width);
+      expect(caja.width, closeTo(casilla.height / (557 / 1024), 1e-9));
+      expect(caja.width, closeTo(540.8, 0.1));
+      expect(caja.height, closeTo(caja.width, 1e-9));
       expect(caja.center.dx, closeTo(casilla.center.dx, 1e-9));
     });
 
@@ -354,11 +354,15 @@ void main() {
       }
     });
 
-    test('la cría llena el alto de su casilla', () {
-      final casilla = casillaNori();
-      final caja = cajaNori(casilla, 'CRIA');
-      expect(caja.top + 132 / 1024 * caja.width, closeTo(casilla.top, 1));
-    });
+    test(
+      'el cuerpo de la cría llena el alto de su casilla y el brote asoma',
+      () {
+        final casilla = casillaNori();
+        final caja = cajaNori(casilla, 'CRIA');
+        expect(caja.top + 230 / 1024 * caja.width, closeTo(casilla.top, 1));
+        expect(caja.top + 132 / 1024 * caja.width, lessThan(casilla.top - 40));
+      },
+    );
 
     test('fase desconocida: la de cría', () {
       final casilla = casillaNori();

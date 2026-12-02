@@ -139,14 +139,20 @@ class FormaPieza {
   }
 }
 
+/// Dónde empieza el CUERPO de Nori cría, sin el brote, en su lienzo de 1024
+/// (`assets/mascota/canonica/Nori_cria_sonriente_cuerpo.png`, alfa > 0).
+const double _arribaCuerpoCria = 230;
+
 /// El cuadrado donde se pinta el lienzo de Nori dentro de su casilla
-/// [casillaNori]: Nori cría llena el alto de su casilla (lado
-/// `alto / ((787 - 132) / 1024)`, como `escena.py`); huevo y adulto, a la misma
-/// escala. Centrado en x, con los pies (el «abajo» visible de su fase) en el
-/// borde de abajo de la casilla. Fase desconocida: la de cría.
+/// [casillaNori]: el CUERPO de Nori cría (sin el brote) llena el alto de su
+/// casilla, como en la maqueta de marketing (lado
+/// `alto / ((787 - 230) / 1024)`); el brote asoma por encima (Quim, 2-dic-2026,
+/// la opción A). Huevo y adulto, a la misma escala. Centrado en x, con los pies
+/// (el «abajo» visible de su fase) en el borde de abajo de la casilla. Fase
+/// desconocida: la de cría.
 Rect cajaNori(Rect casillaNori, String fase) {
   final lado =
-      casillaNori.height / ((_cria.abajo - _cria.arriba) / _lienzoNori);
+      casillaNori.height / ((_cria.abajo - _arribaCuerpoCria) / _lienzoNori);
   final m = _medidasDe(fase);
   final izquierda = casillaNori.center.dx - lado / 2;
   final arriba = casillaNori.bottom - m.abajo / _lienzoNori * lado;
