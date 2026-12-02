@@ -42,6 +42,18 @@ export 'theme/avatares.dart';
 export 'theme/equipamiento.dart';
 export 'theme/casa_nori.dart';
 export 'theme/cuarto_nori_estado.dart';
+export 'theme/exterior_cuarto.dart'
+    show
+        EstadoExterior,
+        solDelDia,
+        estadoExterior,
+        antelacionAmanecer,
+        duracionAmanecerTrasSalida,
+        retrasoNocheTrasPuesta,
+        minutoFijoAmanecer,
+        minutoFijoTarde,
+        minutoFijoNoche;
+export 'services/reloj_exterior.dart' show RelojExterior;
 export 'theme/prendas.dart';
 export 'theme/comidas.dart';
 export 'theme/estado_comida.dart';

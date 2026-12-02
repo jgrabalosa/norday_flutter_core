@@ -73,6 +73,10 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     `cuartoEquipadoNotifier` (`theme/cuarto_nori_estado.dart`) y
     `DepuracionCuarto`. Aún no lo monta ninguna pantalla (T-111a; ver
     `cuarto-nori.md`);
+  - el exterior del cuarto (T-111b): `EstadoExterior`, `solDelDia` y
+    `estadoExterior` (`theme/exterior_cuarto.dart`, puras) y `RelojExterior`
+    (`services/reloj_exterior.dart`); ver «El exterior y la luz» en
+    `cuarto-nori.md`;
   - escena de mascota (9): `MascotaAnimadaViva` (con `vestida`, la pinta
     `NoriVestida` dentro de la misma animación; con `reaccion`, un
     `Listenable` cuyo aviso lanza el gesto del toque sin ser un toque: la

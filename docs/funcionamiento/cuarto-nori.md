@@ -1,10 +1,10 @@
 # El cuarto de Nori: `CuartoNori`
 
-T-111a (fase 1, parte 1). El esqueleto del cuarto de marketing: una pieza nueva
-del core que lee las casillas de un JSON y pinta el cuarto con piezas
-provisionales. **No lo monta ninguna pantalla todavía** (no toca `EscenaNori`,
-`MascotaScreen` ni `casa_nori.dart`). La parte 2 (T-111b) pone el exterior por el
-cristal, el tinte del cuarto y el arte.
+T-111a (fase 1, parte 1) y T-111b (parte 2). El cuarto de marketing: una pieza
+nueva del core que lee las casillas de un JSON y pinta el cuarto con piezas
+provisionales; con T-111b, lo que se ve por la ventana cambia según la hora
+(ver «El exterior y la luz»). **No lo monta ninguna pantalla todavía** (no toca
+`EscenaNori`, `MascotaScreen` ni `casa_nori.dart`).
 
 ## Qué es
 
@@ -84,8 +84,9 @@ pasa y el suelo sí llega por detrás de los botones.
 
 `ordenCapasCuarto` (un solo sitio), de atrás adelante: exterior, pared, suelo,
 techo, ventana, cortina, librería, planta, lámpara de leer, sillón, cama,
-mesilla, despertador, alfombra, Nori, cable, lámpara de techo, [el tinte del
-cuarto: T-111b], botones, hoja. Cada capa lleva `ValueKey('capa_<id>')`.
+mesilla, despertador, alfombra, Nori, cable, lámpara de techo, **tinte**
+(el color del cuarto según la hora), **luces** (el brillo de las lámparas),
+botones, hoja. Cada capa lleva `ValueKey('capa_<id>')`.
 
 El **exterior** va en el hueco del cristal y detrás de la pared. **El widget
 recorta ese hueco en CUALQUIER pared** (la provisional o una pieza `pared` de
@@ -93,13 +94,104 @@ verdad, con un `ClipPath`): una pared no trae agujero y se puede cambiar sin
 mirar dónde está la ventana. Si la ventana cambia de casilla, el hueco la sigue
 solo.
 
+## El exterior y la luz
+
+T-111b. Lo que se ve por el cristal cambia solo según la hora. **Diseño de
+marketing, decidido por Quim el 2-dic.**
+
+### La regla
+
+Cuatro estados, `EstadoExterior { amanecer, tarde, noche, lluvia }`
+(`lib/theme/exterior_cuarto.dart`); `tarde` es el de día.
+
+Con la salida y la puesta del sol del día (calculadas en el móvil, sin red, con
+latitud y longitud):
+
+| Estado   | Desde                             | Hasta                            |
+| -------- | --------------------------------- | -------------------------------- |
+| amanecer | 45 min antes de la salida del sol | 1 h después de la salida         |
+| tarde    | el fin del amanecer               | 45 min después de la puesta      |
+| noche    | 45 min después de la puesta       | el amanecer (pasa la medianoche) |
+
+Sin ubicación, o si ese día no hay salida o puesta (latitudes polares), horas
+fijas en la **hora local del móvil**: amanecer de 7:00 a 9:00, noche de 20:30 a
+7:00, tarde el resto.
+
+**Lluvia**: si llueve y NO es de noche, `lluvia`; si llueve de noche, `noche`.
+**Nunca un error**: lo que falle (coordenadas absurdas, NaN), horas fijas.
+
+Todas las horas están juntas y con nombre al principio del fichero:
+`antelacionAmanecer` (45 min), `duracionAmanecerTrasSalida` (1 h),
+`retrasoNocheTrasPuesta` (45 min), `minutoFijoAmanecer` (7:00),
+`minutoFijoTarde` (9:00), `minutoFijoNoche` (20:30).
+
+### Las funciones (puras)
+
+- `solDelDia(DateTime dia, double latitud, double longitud)` →
+  `({DateTime salida, DateTime puesta})?`, en UTC. Algoritmo de la NOAA (Solar
+  Calculator) con la refracción estándar (zenit 90,833°), afinado una vez con
+  el sol de la propia salida y puesta. `null` si el sol no sale o no se pone, o
+  si las coordenadas no valen. Se escribe, no se importa: el core no gana
+  dependencias.
+- `estadoExterior(ahora, {latitud, longitud, lloviendo = false})`: la regla.
+  El día del sol es el día solar del lugar (la hora UTC corrida por la
+  longitud), así la noche que pasa la medianoche se compara con la salida del
+  sol que le toca.
+- Cifras de referencia de los tests (timeanddate.com, Madrid): 21-jun-2026
+  sale 6:44 y se pone 21:48 (CEST); 21-dic-2026 sale 8:34 y se pone 17:51 (CET).
+
+### El reloj: `RelojExterior`
+
+`lib/services/reloj_exterior.dart`. Un `ValueNotifier<EstadoExterior>` que
+calcula al crearse, al volver la app a primer plano (`WidgetsBindingObserver`,
+`resumed`) y cada 15 min con un `Timer` mientras vive. **Solo avisa si el
+estado cambia.** El reloj (`DateTime Function() ahora`), la ubicación
+(`latitud`, `longitud`; `null` en esta fase) y `lloviendo` (siempre `false` en
+esta fase) se pasan en el constructor. `dispose()` para el `Timer` y el
+observador.
+
+### En `CuartoNori`
+
+Parámetro `exterior` (por defecto `tarde`):
+
+- **El exterior**, dentro del cristal (la capa `exterior`): un degradado liso por
+  estado (amanecer, melocotón claro a amarillo pálido; tarde, azul cielo;
+  noche, azul marino oscuro; lluvia, gris azulado). Si `piezas` trae
+  `exterior_<estado>`, se pinta eso (y `exterior` a secas, el de T-111a, sirve
+  para todos los estados).
+- **El tinte** (capa `tinte`, entre `lampara_techo` y `botones`): un color
+  translúcido por estado, constantes `tinteCuartoAmanecer`, `tinteCuartoTarde`
+  (ninguno), `tinteCuartoNoche` y `tinteCuartoLluvia` (**se ajustan con
+  Quim**). Los botones y la hoja no se tiñen.
+- **Las luces** (capa `luces`, justo después del tinte): para `lampara_techo` y
+  `lampara_leer`, si `piezas` trae `<casilla>_luz`, se pinta en su casilla con
+  `BlendMode.plus`; si no, un brillo provisional (degradado radial amarillo
+  cálido, centrado en la casilla y del doble de grande). Entero de noche y con
+  lluvia, al 50 % al amanecer, nada de tarde.
+- **El fundido**: al cambiar `exterior`, el exterior, el tinte y las luces pasan
+  al estado nuevo en 2 s (`duracionFundidoExterior`) sin que se mueva nada. El
+  cielo nuevo entra encima del viejo (el hueco no se transparenta). Con
+  «reducir movimiento» (`MediaQuery.maybeDisableAnimationsOf`), de golpe.
+
+### Qué queda para la fase 2
+
+Lo decide Quim: la **ubicación aproximada** (permiso, privacidad y de dónde
+sale) y el **servicio del tiempo** (para saber si llueve). Hoy no hay permisos
+ni red en el core ni en el ejemplo, y `RelojExterior` va sin ubicación y sin
+lluvia.
+
+### Depuración en el ejemplo
+
+El panel del ejemplo lleva un selector «Exterior»: Automático (el de
+`RelojExterior`) o forzado a amanecer, tarde, noche o lluvia.
+
 ## Piezas provisionales
 
 Sin pieza en `piezas`, una casilla pinta un rectángulo redondeado del tamaño
 EXACTO de su casilla, con un color suave distinto y su id del JSON pequeño en el
 centro (relleno de desarrollo, no un texto de la app). La ventana es solo el
 marco (el cristal, transparente); la cortina es translúcida para que se vea la
-ventana; el exterior es un cielo de día liso. Pared crema, suelo madera clara y
+ventana; el exterior es un degradado liso por estado (ver «El exterior y la luz»). Pared crema, suelo madera clara y
 techo con 3 vigas de lado a lado. Los colores están juntos al principio del
 fichero.
 
@@ -167,9 +259,11 @@ flutter run
 
 ## Tests y PNG
 
-`test/cuarto_nori_test.dart`. Un test que solo corre a petición exporta las
-tres pantallas (`cuarto_1080x2340.png`, `cuarto_1080x1920.png`,
-`cuarto_1600x2560.png`):
+`test/cuarto_nori_test.dart` y `test/exterior_cuarto_test.dart` (la regla, el
+sol y el reloj). Dos tests que solo corren a petición exportan las tres
+pantallas (`cuarto_1080x2340.png`, `cuarto_1080x1920.png`,
+`cuarto_1600x2560.png`) y, en 1080 × 2340, un PNG por estado del exterior
+(`cuarto_1080x2340_<estado>.png`):
 
 ```
 NORDAY_CUARTO_PNG=/ruta/carpeta flutter test test/cuarto_nori_test.dart --plain-name exporta

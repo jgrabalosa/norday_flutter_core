@@ -374,6 +374,8 @@ void main() {
         'nori',
         'cable',
         'lampara_techo',
+        'tinte',
+        'luces',
         'botones',
         'hoja',
       ]);
@@ -599,7 +601,348 @@ void main() {
     );
   });
 
+  group('el exterior y la luz (T-111b)', () {
+    Widget cuarto(EstadoExterior e, {Map<String, Widget> piezas = const {}}) =>
+        CuartoNori(
+          casillas: c,
+          nori: const SizedBox(),
+          botones: const SizedBox(key: Key('mis_botones')),
+          hoja: const SizedBox(key: Key('mi_hoja')),
+          exterior: e,
+          piezas: piezas,
+        );
+
+    const pantalla = Size(1080, 2340);
+    Finder exteriorDe(EstadoExterior e) =>
+        find.byKey(ValueKey('exterior_${e.name}'));
+    final luzTecho = find.byKey(const ValueKey('luz_lampara_techo'));
+    final luzLeer = find.byKey(const ValueKey('luz_lampara_leer'));
+
+    /// El primer color del degradado radial de la luz provisional.
+    double alfaLuz(WidgetTester tester, Finder f) {
+      final caja = tester.widget<DecoratedBox>(
+        find.descendant(of: f, matching: find.byType(DecoratedBox)),
+      );
+      final g = (caja.decoration as BoxDecoration).gradient! as RadialGradient;
+      return g.colors.first.a;
+    }
+
+    Finder tintes() => find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey &&
+          '${(w.key as ValueKey).value}'.startsWith('tinte_'),
+    );
+
+    testWidgets('por defecto es tarde', (tester) async {
+      await montar(
+        tester,
+        pantalla,
+        CuartoNori(casillas: c, nori: const SizedBox()),
+      );
+      expect(exteriorDe(EstadoExterior.tarde), findsOneWidget);
+    });
+
+    for (final e in EstadoExterior.values) {
+      testWidgets('con ${e.name} sale su exterior, y solo ese', (tester) async {
+        await montar(tester, pantalla, cuarto(e));
+        for (final otro in EstadoExterior.values) {
+          expect(exteriorDe(otro), otro == e ? findsOneWidget : findsNothing);
+        }
+        // El exterior sigue llenando el hueco del cristal.
+        final g = GeometriaCuarto.calcular(c, pantalla);
+        expect(tester.getRect(exteriorDe(e)), g.exterior);
+      });
+    }
+
+    testWidgets('los exteriores provisionales son degradados distintos', (
+      tester,
+    ) async {
+      final colores = <Color>{};
+      for (final e in EstadoExterior.values) {
+        await montar(tester, pantalla, cuarto(e));
+        final caja = tester.widget<DecoratedBox>(exteriorDe(e));
+        final g =
+            (caja.decoration as BoxDecoration).gradient! as LinearGradient;
+        expect(g.colors.length, 2);
+        colores.add(g.colors.first);
+      }
+      expect(colores.length, 4);
+    });
+
+    testWidgets(
+      'exterior_<estado> en piezas se pinta en lugar del provisional',
+      (tester) async {
+        await montar(
+          tester,
+          pantalla,
+          cuarto(
+            EstadoExterior.noche,
+            piezas: {
+              'exterior_noche': const ColoredBox(
+                key: Key('mi_noche'),
+                color: Colors.purple,
+              ),
+            },
+          ),
+        );
+        expect(
+          find.descendant(
+            of: exteriorDe(EstadoExterior.noche),
+            matching: find.byKey(const Key('mi_noche')),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: exteriorDe(EstadoExterior.noche),
+            matching: find.byType(DecoratedBox),
+          ),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets('el tinte: ninguno de tarde, uno translúcido en el resto', (
+      tester,
+    ) async {
+      for (final e in EstadoExterior.values) {
+        await tester.pumpWidget(const SizedBox());
+        await montar(tester, pantalla, cuarto(e));
+        if (e == EstadoExterior.tarde) {
+          // De tarde, la capa existe pero está vacía: nada que pinte.
+          expect(
+            find.byType(ColoredBox).evaluate().where((el) {
+              final k = el.widget.key;
+              return k is ValueKey && '${k.value}'.startsWith('tinte_');
+            }),
+            isEmpty,
+          );
+          continue;
+        }
+        final tinte = find.byKey(ValueKey('tinte_${e.name}'));
+        expect(tinte, findsOneWidget);
+        final color = tester.widget<ColoredBox>(tinte).color;
+        expect(color.a, greaterThan(0));
+        expect(color.a, lessThan(1));
+      }
+    });
+
+    testWidgets(
+      'el tinte de noche es más oscuro y azulado que el de amanecer',
+      (tester) async {
+        Color tinte(EstadoExterior e) => tester
+            .widget<ColoredBox>(find.byKey(ValueKey('tinte_${e.name}')))
+            .color;
+        await montar(tester, pantalla, cuarto(EstadoExterior.noche));
+        final noche = tinte(EstadoExterior.noche);
+        await montar(tester, pantalla, cuarto(EstadoExterior.amanecer));
+        final alba = tinte(EstadoExterior.amanecer);
+        expect(noche.b, greaterThan(noche.r));
+        expect(noche.a, greaterThan(alba.a));
+        expect(alba.r, greaterThan(alba.b));
+      },
+    );
+
+    testWidgets('tinte y luces van entre la lámpara de techo y los botones', (
+      tester,
+    ) async {
+      final i = ordenCapasCuarto.indexOf;
+      expect(i('tinte'), i('lampara_techo') + 1);
+      expect(i('luces'), i('tinte') + 1);
+      expect(i('botones'), i('luces') + 1);
+      expect(i('hoja'), greaterThan(i('botones')));
+
+      await montar(tester, pantalla, cuarto(EstadoExterior.noche));
+      // En el árbol: el tinte se pinta antes que los botones y la hoja.
+      final claves = [
+        for (final w in tester.widgetList<Positioned>(find.byType(Positioned)))
+          if (w.key is ValueKey && (w.key as ValueKey).value is String)
+            (w.key as ValueKey).value as String,
+      ];
+      expect(
+        claves.indexOf('capa_tinte'),
+        lessThan(claves.indexOf('capa_botones')),
+      );
+      expect(
+        claves.indexOf('capa_luces'),
+        lessThan(claves.indexOf('capa_botones')),
+      );
+      expect(
+        claves.indexOf('capa_botones'),
+        lessThan(claves.indexOf('capa_hoja')),
+      );
+      // Los botones y la hoja no llevan tinte dentro: no se tiñen.
+      for (final capa in ['capa_botones', 'capa_hoja']) {
+        expect(
+          find.descendant(of: find.byKey(ValueKey(capa)), matching: tintes()),
+          findsNothing,
+        );
+      }
+    });
+
+    testWidgets('de tarde no hay luces; de noche y con lluvia, enteras', (
+      tester,
+    ) async {
+      await montar(tester, pantalla, cuarto(EstadoExterior.tarde));
+      expect(luzTecho, findsNothing);
+      expect(luzLeer, findsNothing);
+
+      for (final e in [EstadoExterior.noche, EstadoExterior.lluvia]) {
+        await tester.pumpWidget(const SizedBox());
+        await montar(tester, pantalla, cuarto(e));
+        expect(luzTecho, findsOneWidget);
+        expect(luzLeer, findsOneWidget);
+        expect(alfaLuz(tester, luzTecho), greaterThan(0.5));
+      }
+      final entera = alfaLuz(tester, luzTecho);
+
+      await tester.pumpWidget(const SizedBox());
+      await montar(tester, pantalla, cuarto(EstadoExterior.amanecer));
+      expect(luzTecho, findsOneWidget);
+      expect(alfaLuz(tester, luzTecho), closeTo(entera / 2, 0.01));
+    });
+
+    testWidgets(
+      'la luz provisional va centrada en la casilla y es más grande',
+      (tester) async {
+        await montar(tester, pantalla, cuarto(EstadoExterior.noche));
+        final g = GeometriaCuarto.calcular(c, pantalla);
+        for (final par in {
+          'lampara_techo': luzTecho,
+          'lampara_leer': luzLeer,
+        }.entries) {
+          final casilla = g.casillas[par.key]!;
+          final luz = tester.getRect(par.value);
+          expect(luz.center.dx, closeTo(casilla.center.dx, 0.5));
+          expect(luz.center.dy, closeTo(casilla.center.dy, 0.5));
+          expect(luz.width, greaterThan(casilla.width));
+          expect(luz.height, greaterThan(casilla.height));
+        }
+      },
+    );
+
+    testWidgets('<casilla>_luz en piezas se pinta en su casilla', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        pantalla,
+        cuarto(
+          EstadoExterior.noche,
+          piezas: {
+            'lampara_techo_luz': const ColoredBox(
+              key: Key('mi_luz'),
+              color: Colors.yellow,
+            ),
+          },
+        ),
+      );
+      final g = GeometriaCuarto.calcular(c, pantalla);
+      expect(
+        tester.getRect(find.byKey(const Key('mi_luz'))),
+        g.casillas['lampara_techo'],
+      );
+      // La otra lámpara sigue con su brillo provisional.
+      expect(alfaLuz(tester, luzLeer), greaterThan(0));
+    });
+
+    testWidgets('al cambiar de estado hay fundido de 2 s', (tester) async {
+      await montar(tester, pantalla, cuarto(EstadoExterior.tarde));
+      expect(luzTecho, findsNothing);
+
+      await montar(tester, pantalla, cuarto(EstadoExterior.noche));
+      await tester.pump();
+      // Mitad del fundido: el cielo viejo sigue debajo del nuevo.
+      await tester.pump(const Duration(seconds: 1));
+      expect(exteriorDe(EstadoExterior.tarde), findsOneWidget);
+      expect(exteriorDe(EstadoExterior.noche), findsOneWidget);
+      expect(luzTecho, findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 1, milliseconds: 100));
+      await tester.pump();
+      expect(exteriorDe(EstadoExterior.tarde), findsNothing);
+      expect(exteriorDe(EstadoExterior.noche), findsOneWidget);
+    });
+
+    testWidgets('con «reducir movimiento» el cambio es de golpe', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+
+      await montar(tester, pantalla, cuarto(EstadoExterior.tarde));
+      await montar(tester, pantalla, cuarto(EstadoExterior.noche));
+      await tester.pump(); // el primer frame
+      expect(exteriorDe(EstadoExterior.noche), findsOneWidget);
+      expect(exteriorDe(EstadoExterior.tarde), findsNothing);
+      expect(luzTecho, findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('cambiar de estado no mueve ninguna casilla', (tester) async {
+      await montar(tester, pantalla, cuarto(EstadoExterior.tarde));
+      final claves = [
+        for (final id in c.ids) ValueKey('capa_$id'),
+      ].where((k) => find.byKey(k).evaluate().isNotEmpty);
+      final antes = {for (final k in claves) k: tester.getRect(find.byKey(k))};
+      await montar(tester, pantalla, cuarto(EstadoExterior.lluvia));
+      await tester.pumpAndSettle();
+      for (final e in antes.entries) {
+        expect(tester.getRect(find.byKey(e.key)), e.value);
+      }
+    });
+  });
+
   final carpeta = Platform.environment['NORDAY_CUARTO_PNG'];
+  testWidgets('exporta el cuarto en cuatro estados', (tester) async {
+    for (final e in EstadoExterior.values) {
+      final clave = GlobalKey();
+      await montar(
+        tester,
+        const Size(1080, 2340),
+        CuartoNori(
+          casillas: c,
+          nori: const SizedBox.expand(),
+          exterior: e,
+          botones: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              for (var i = 0; i < 5; i++)
+                Container(
+                  width: 104,
+                  height: 104,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFF3DC),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+            ],
+          ),
+          hoja: const DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color(0xFFFFFFFF),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(48)),
+            ),
+          ),
+        ),
+        clave: clave,
+      );
+      await tester.pump();
+      await tester.runAsync(() async {
+        final frontera =
+            clave.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final imagen = await frontera.toImage();
+        final bytes = await imagen.toByteData(format: ui.ImageByteFormat.png);
+        File(
+          '$carpeta/cuarto_1080x2340_${e.name}.png',
+        ).writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+  }, skip: carpeta == null);
+
   testWidgets('exporta el cuarto en tres pantallas', (tester) async {
     const pantallas = {
       'cuarto_1080x2340': Size(1080, 2340),

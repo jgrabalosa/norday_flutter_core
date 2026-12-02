@@ -1,17 +1,22 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../models/cuarto_nori.dart';
 import '../models/geometria_cuarto.dart';
+import '../theme/exterior_cuarto.dart';
 import 'depuracion_cuarto.dart';
 
 /// Las capas del cuarto, de atrás adelante. Es el ÚNICO sitio donde está el
 /// orden.
 ///
 /// `cable` es la línea que sujeta la lámpara de techo (la pinta el widget).
-/// Entre `lampara_techo` y `botones` irá el tinte del cuarto (T-111b). Las
-/// sombras de contacto no son capas: van justo antes de cada pieza de pie.
+/// `tinte` (el color del cuarto según la hora) y `luces` (el brillo de las
+/// lámparas) van entre `lampara_techo` y `botones`: los botones y la hoja no se
+/// tiñen. Las sombras de contacto no son capas: van justo antes de cada pieza
+/// de pie.
 const List<String> ordenCapasCuarto = [
   'exterior',
   'pared',
@@ -30,6 +35,8 @@ const List<String> ordenCapasCuarto = [
   'nori',
   'cable',
   'lampara_techo',
+  'tinte',
+  'luces',
   'botones',
   'hoja',
 ];
@@ -39,13 +46,54 @@ const List<String> ordenCapasCuarto = [
 const Set<String> _capasConSemantica = {'nori', 'botones', 'hoja'};
 
 // ── Colores provisionales (relleno de desarrollo, no son de la app) ──────
-const Color _colorCielo = Color(0xFF9FD3F0);
 const Color _colorPared = Color(0xFFF3E7CF);
 const Color _colorSuelo = Color(0xFFD9B98A);
 const Color _colorTecho = Color(0xFFF7EFE0);
 const Color _colorViga = Color(0xFF9B6B3F);
 const Color _colorMarco = Color(0xFFFFFFFF);
 const Color _colorTextoProvisional = Color(0xFF4A4034);
+
+// ── El exterior, el tinte y las luces por estado (se ajustan con Quim) ──────
+/// Degradado del exterior provisional: color de arriba y de abajo.
+const Map<EstadoExterior, List<Color>> _degradadosExterior = {
+  EstadoExterior.amanecer: [Color(0xFFFFCBA4), Color(0xFFFFF3B0)],
+  EstadoExterior.tarde: [Color(0xFF7EC3EE), Color(0xFFBDE4F7)],
+  EstadoExterior.noche: [Color(0xFF0B1D3F), Color(0xFF1B3260)],
+  EstadoExterior.lluvia: [Color(0xFF8593A3), Color(0xFFB5BFCA)],
+};
+
+/// El tinte translúcido que se pone sobre el cuarto (menos botones y hoja).
+const Color tinteCuartoAmanecer = Color(0x30FFB27A);
+const Color tinteCuartoTarde = Color(0x00000000);
+const Color tinteCuartoNoche = Color(0x700B1E55);
+const Color tinteCuartoLluvia = Color(0x30708090);
+
+const Map<EstadoExterior, Color> _tintes = {
+  EstadoExterior.amanecer: tinteCuartoAmanecer,
+  EstadoExterior.tarde: tinteCuartoTarde,
+  EstadoExterior.noche: tinteCuartoNoche,
+  EstadoExterior.lluvia: tinteCuartoLluvia,
+};
+
+/// Cuánto brillan las lámparas en cada estado (0 a 1).
+const Map<EstadoExterior, double> _intensidadLuces = {
+  EstadoExterior.amanecer: 0.5,
+  EstadoExterior.tarde: 0,
+  EstadoExterior.noche: 1,
+  EstadoExterior.lluvia: 1,
+};
+
+/// Las casillas que encienden luz.
+const List<String> _casillasConLuz = ['lampara_techo', 'lampara_leer'];
+
+/// Color del brillo provisional, cuánto más grande que la casilla es y su
+/// opacidad en el centro (a intensidad 1).
+const Color _colorLuzProvisional = Color(0xFFFFD36B);
+const double _luzProvisionalFactor = 2.0;
+const double _luzProvisionalOpacidad = 0.75;
+
+/// Lo que dura el fundido al cambiar de estado.
+const Duration duracionFundidoExterior = Duration(seconds: 2);
 
 /// Un color suave por casilla. Una casilla que no esté aquí sale en gris.
 const Map<String, Color> _coloresProvisionales = {
@@ -116,6 +164,13 @@ class CuartoNori extends StatelessWidget {
   /// Va desde el borde de arriba de la hoja hasta abajo.
   final Widget? hoja;
 
+  /// Lo que se ve por la ventana, el tinte del cuarto y el brillo de las
+  /// lámparas. Al cambiar, pasan al estado nuevo con un fundido de 2 s (de
+  /// golpe con «reducir movimiento»). Si [piezas] trae `exterior_<estado>`, se
+  /// pinta eso en lugar del exterior provisional; y `<casilla>_luz` en lugar
+  /// del brillo provisional de `lampara_techo` y `lampara_leer`.
+  final EstadoExterior exterior;
+
   /// Maqueta encima y/o bordes. Solo en debug.
   final DepuracionCuarto? depuracion;
 
@@ -126,6 +181,7 @@ class CuartoNori extends StatelessWidget {
     this.piezas = const {},
     this.botones,
     this.hoja,
+    this.exterior = EstadoExterior.tarde,
     this.depuracion,
   });
 
@@ -142,9 +198,10 @@ class CuartoNori extends StatelessWidget {
               : MediaQuery.sizeOf(context).height,
         );
         final g = GeometriaCuarto.calcular(casillas, tamano);
+        final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         final hijos = <Widget>[];
         for (final id in ordenCapasCuarto) {
-          final capa = _capa(id, g);
+          final capa = _capa(id, g, reducir);
           if (capa == null) continue;
           hijos.add(
             Positioned.fill(
@@ -175,12 +232,26 @@ class CuartoNori extends StatelessWidget {
   }
 
   /// La capa [id] (con su sombra delante, si es de pie), o `null` si no hay.
-  Widget? _capa(String id, GeometriaCuarto g) {
+  Widget? _capa(String id, GeometriaCuarto g, bool reducir) {
     switch (id) {
       case 'exterior':
         final r = g.exterior;
         if (r == null) return null;
-        return _en(r, piezas[id] ?? const ColoredBox(color: _colorCielo));
+        // El cielo nuevo entra encima del viejo (no se transparenta el hueco).
+        return _Fundido(
+          estado: exterior,
+          reducir: reducir,
+          opaco: true,
+          child: _en(r, _piezaExterior(exterior)),
+        );
+      case 'tinte':
+        return _Fundido(
+          estado: exterior,
+          reducir: reducir,
+          child: _tinte(exterior),
+        );
+      case 'luces':
+        return _Fundido(estado: exterior, reducir: reducir, child: _luces(g));
       case 'pared':
         final r = g.fondos[id];
         if (r == null) return null;
@@ -241,6 +312,78 @@ class CuartoNori extends StatelessWidget {
         if (conSombra) _sombra(id, r, g.k),
         Positioned.fromRect(rect: r, child: pieza),
       ],
+    );
+  }
+
+  /// El exterior de [e]: la pieza `exterior_<estado>` o el degradado liso.
+  Widget _piezaExterior(EstadoExterior e) {
+    final clave = ValueKey('exterior_${e.name}');
+    // `exterior` a secas (T-111a) sirve de pieza para todos los estados.
+    final pieza = piezas[clave.value] ?? piezas['exterior'];
+    if (pieza != null) return KeyedSubtree(key: clave, child: pieza);
+    return DecoratedBox(
+      key: clave,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: _degradadosExterior[e]!,
+        ),
+      ),
+    );
+  }
+
+  Widget _tinte(EstadoExterior e) {
+    final clave = ValueKey('tinte_${e.name}');
+    final color = _tintes[e]!;
+    if (color.a == 0) return SizedBox.shrink(key: clave);
+    return ColoredBox(key: clave, color: color);
+  }
+
+  /// El brillo de las lámparas en el estado actual (nada de tarde).
+  Widget _luces(GeometriaCuarto g) {
+    final intensidad = _intensidadLuces[exterior]!;
+    final clave = ValueKey('luces_${exterior.name}');
+    if (intensidad <= 0) return SizedBox.shrink(key: clave);
+    final hijos = <Widget>[];
+    for (final id in _casillasConLuz) {
+      final r = g.casillas[id];
+      if (r == null) continue;
+      final pieza = piezas['${id}_luz'];
+      if (pieza != null) {
+        hijos.add(
+          Positioned.fromRect(
+            key: ValueKey('luz_$id'),
+            rect: r,
+            child: _Mezcla(opacidad: intensidad, child: pieza),
+          ),
+        );
+      } else {
+        final lado = math.max(r.width, r.height) * _luzProvisionalFactor;
+        final alfa = _luzProvisionalOpacidad * intensidad;
+        hijos.add(
+          Positioned.fromRect(
+            key: ValueKey('luz_$id'),
+            rect: Rect.fromCenter(center: r.center, width: lado, height: lado),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  colors: [
+                    _colorLuzProvisional.withValues(alpha: alfa),
+                    _colorLuzProvisional.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    return Stack(
+      key: clave,
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: hijos,
     );
   }
 
@@ -437,4 +580,131 @@ class _PintorSombra extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorSombra old) => old.opacidad != opacidad;
+}
+
+/// Cambia de [child] al cambiar [estado] con un fundido de
+/// [duracionFundidoExterior]: el viejo se queda debajo mientras el nuevo entra.
+/// Si [opaco], el viejo no se desvanece (el hueco no se transparenta); si no,
+/// los dos se mezclan. Con [reducir] el cambio es de golpe.
+class _Fundido extends StatefulWidget {
+  final EstadoExterior estado;
+  final bool reducir;
+  final bool opaco;
+  final Widget child;
+
+  const _Fundido({
+    required this.estado,
+    required this.reducir,
+    required this.child,
+    this.opaco = false,
+  });
+
+  @override
+  State<_Fundido> createState() => _FundidoState();
+}
+
+class _FundidoState extends State<_Fundido>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: duracionFundidoExterior,
+    value: 1,
+  )..addStatusListener(_alTerminar);
+  Widget? _anterior;
+
+  void _alTerminar(AnimationStatus s) {
+    if (s == AnimationStatus.completed && _anterior != null && mounted) {
+      setState(() => _anterior = null);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_Fundido old) {
+    super.didUpdateWidget(old);
+    if (old.estado == widget.estado) return;
+    if (widget.reducir) {
+      _controller.stop();
+      _anterior = null;
+      _controller.value = 1;
+    } else {
+      _anterior = old.child;
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final anterior = _anterior;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          if (anterior != null)
+            KeyedSubtree(
+              key: const ValueKey('fundido_anterior'),
+              child: widget.opaco
+                  ? anterior
+                  : FadeTransition(
+                      opacity: ReverseAnimation(_controller),
+                      child: anterior,
+                    ),
+            ),
+          FadeTransition(
+            key: const ValueKey('fundido_actual'),
+            opacity: _controller,
+            child: widget.child,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pinta [child] SUMANDO su color al de detrás (`BlendMode.plus`), con
+/// [opacidad]: así brilla una luz.
+class _Mezcla extends SingleChildRenderObjectWidget {
+  final double opacidad;
+  const _Mezcla({required this.opacidad, super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMezcla(opacidad);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMezcla renderObject) {
+    renderObject.opacidad = opacidad;
+  }
+}
+
+class _RenderMezcla extends RenderProxyBox {
+  double _opacidad;
+  _RenderMezcla(this._opacidad);
+
+  set opacidad(double v) {
+    if (v == _opacidad) return;
+    _opacidad = v;
+    markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final hijo = child;
+    if (hijo == null) return;
+    context.canvas.saveLayer(
+      offset & size,
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..color = Color.fromRGBO(0, 0, 0, _opacidad.clamp(0.0, 1.0)),
+    );
+    context.paintChild(hijo, offset);
+    context.canvas.restore();
+  }
 }
