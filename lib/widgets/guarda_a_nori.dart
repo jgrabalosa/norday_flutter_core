@@ -129,7 +129,7 @@ class _HojaState extends State<_Hoja> {
         });
         return;
       }
-      await _salioBien('google');
+      await _salioBien('google', usuario.usuarioId);
     } catch (e) {
       await _fallo(e, l, correo: null);
     }
@@ -148,19 +148,24 @@ class _HojaState extends State<_Hoja> {
     });
     try {
       final nombre = _nombre.text.trim();
-      await ApiServiceCore.convertirInvitado(
+      final usuario = await ApiServiceCore.convertirInvitado(
         nombre: nombre.isEmpty ? null : nombre,
         email: email,
         contrasena: _contrasena.text,
       );
       if (!mounted) return;
-      await _salioBien('correo');
+      await _salioBien('correo', usuario.usuarioId);
     } catch (e) {
       await _fallo(e, l, correo: email);
     }
   }
 
-  Future<void> _salioBien(String metodo) async {
+  Future<void> _salioBien(String metodo, int usuarioId) async {
+    await AnalyticsCore.registro(
+      usuarioId,
+      metodo: metodo,
+      desdeInvitado: true,
+    );
     await AnalyticsCore.muroAceptado(widget.origen, metodo);
     if (!mounted) return;
     Navigator.pop(context, ResultadoGuardaANori.guardada);

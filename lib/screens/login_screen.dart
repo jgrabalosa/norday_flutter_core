@@ -42,6 +42,12 @@ class LoginScreen extends StatefulWidget {
   /// Rellena el campo de correo al empezar. Nada más.
   final String? emailInicial;
 
+  /// Entrar con Google: `true` si la cuenta es nueva, `null` si se cancela.
+  /// Sustituible en tests, donde no hay Google.
+  @visibleForTesting
+  static Future<bool?> Function() entrarConGoogle =
+      ApiServiceCore.loginConGoogle;
+
   const LoginScreen({
     super.key,
     required this.destinoTrasLogin,
@@ -234,7 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-      final esNuevo = await ApiServiceCore.loginConGoogle();
+      final esNuevo = await LoginScreen.entrarConGoogle();
       // El flujo no llegó a completarse. Puede ser que el usuario cancelara
       // el selector, o que Google lo abortara por un fallo de configuración
       // que llega indistinguible de una cancelación. En ambos casos se
@@ -252,6 +258,11 @@ class _LoginScreenState extends State<LoginScreen> {
       bool? posee;
       if (usuarioLocal != null && usuarioLocal['usuarioId'] != null) {
         usuarioId = usuarioLocal['usuarioId'] as int;
+        if (esNuevo) {
+          await AnalyticsCore.registro(usuarioId, metodo: 'google');
+        } else {
+          await AnalyticsCore.login(usuarioId, metodo: 'google');
+        }
         await NotificacionesService.registrarSiHayPermiso(
           usuarioId,
           forzar: true,

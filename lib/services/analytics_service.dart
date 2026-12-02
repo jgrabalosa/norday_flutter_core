@@ -95,10 +95,36 @@ class AnalyticsCore {
     }
   }
 
-  static Future<void> registro(int usuarioId) async {
+  /// Fija el id de usuario en Firebase. Sustituible en tests.
+  @visibleForTesting
+  static Future<void> Function(String id) fijarUsuario = _fijarEnFirebase;
+
+  static Future<void> _fijarEnFirebase(String id) =>
+      analytics.setUserId(id: id);
+
+  /// Fija el id sin dejar que un fallo suyo pierda el evento que sigue.
+  static Future<void> _fijar(int usuarioId) async {
     try {
-      await analytics.setUserId(id: usuarioId.toString());
-      await analytics.logEvent(name: 'registro_completado');
+      await fijarUsuario(usuarioId.toString());
+    } catch (e) {
+      debugPrint('Analytics: no se fijó el id de usuario: $e');
+    }
+  }
+
+  /// Alta completada. [metodo]: `correo` o `google`. [desdeInvitado]: la
+  /// cuenta es la de un invitado que la guardó (`desde_invitado` va como
+  /// `si`/`no`: Firebase no admite booleanos).
+  static Future<void> registro(
+    int usuarioId, {
+    String metodo = 'correo',
+    bool desdeInvitado = false,
+  }) async {
+    try {
+      await _fijar(usuarioId);
+      await enviarEvento('registro_completado', {
+        'metodo': metodo,
+        'desde_invitado': desdeInvitado ? 'si' : 'no',
+      });
     } catch (e) {
       debugPrint('Analytics: no se registró registro_completado: $e');
     }
@@ -107,8 +133,8 @@ class AnalyticsCore {
   /// Se creó una cuenta de invitado en este móvil.
   static Future<void> invitadoCreado(int usuarioId) async {
     try {
-      await analytics.setUserId(id: usuarioId.toString());
-      await analytics.logEvent(name: 'invitado_creado');
+      await _fijar(usuarioId);
+      await enviarEvento('invitado_creado', {});
     } catch (e) {
       debugPrint('Analytics: no se registró invitado_creado: $e');
     }
@@ -142,10 +168,11 @@ class AnalyticsCore {
     }
   }
 
-  static Future<void> login(int usuarioId) async {
+  /// Entrada en una cuenta. [metodo]: `correo`, `google` o `invitado`.
+  static Future<void> login(int usuarioId, {String metodo = 'correo'}) async {
     try {
-      await analytics.setUserId(id: usuarioId.toString());
-      await analytics.logEvent(name: 'login');
+      await _fijar(usuarioId);
+      await enviarEvento('login', {'metodo': metodo});
     } catch (e) {
       debugPrint('Analytics: no se registró login: $e');
     }
