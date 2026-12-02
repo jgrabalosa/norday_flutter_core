@@ -290,6 +290,11 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           debugShowCheckedModeBanner: false,
+          // ObjetoCasa pide el nombre de la pieza a los textos del core.
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
           home: Scaffold(
             body: RepaintBoundary(
               key: clave,
