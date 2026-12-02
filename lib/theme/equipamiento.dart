@@ -176,7 +176,7 @@ class Equipamiento {
   /// sustituye. Igual que [equiparPrenda], pero con los sitios de la casa: una
   /// prenda nunca va a la casa ni al revés.
   ///
-  /// Un [sitio] que no está en [sitiosCasa] se rechaza sin llamar al backend.
+  /// Un [sitio] que no está en [casillasCasa] se rechaza sin llamar al backend.
   ///
   /// Devuelve los logros que el backend haya otorgado por equiparlo.
   static Future<List<String>> equiparCasa(
@@ -185,7 +185,7 @@ class Equipamiento {
     String codigo,
     String sitio,
   ) async {
-    _comprobarSitio(sitio, sitiosCasa);
+    _comprobarSitio(sitio, casillasCasa);
     final logros = await equiparEnBackend(usuarioId, productoId);
     final casa = {...casaEquipadaNotifier.value, sitio: codigo};
     aplicarCasaEquipada(casa);
@@ -200,7 +200,7 @@ class Equipamiento {
     int productoId,
     String sitio,
   ) async {
-    _comprobarSitio(sitio, sitiosCasa);
+    _comprobarSitio(sitio, casillasCasa);
     await desequiparEnBackend(usuarioId, productoId);
     final casa = {...casaEquipadaNotifier.value}..remove(sitio);
     aplicarCasaEquipada(casa);
@@ -300,7 +300,7 @@ class Equipamiento {
   /// Igual que las prendas: sin copia de la casa, la casa queda vacía (la
   /// noche de serie), que es lo que se ve sin red.
   static Future<void> _aplicarCopiaCasa(int usuarioId) async {
-    aplicarCasaEquipada(await _leerMapa(_claveCasa(usuarioId), sitiosCasa));
+    aplicarCasaEquipada(await _leerMapa(_claveCasa(usuarioId), casillasCasa));
   }
 
   /// Guarda el código de identidad equipada o quita la copia si no hay. Un
@@ -370,9 +370,9 @@ class Equipamiento {
       _equipadosPorSitio(inventario, sitiosPrenda);
 
   /// Lo puesto en la casa según el inventario: sitio → código. Solo cuentan
-  /// los sitios de [sitiosCasa]; una prenda nunca entra aquí.
+  /// los sitios de [casillasCasa]; una prenda nunca entra aquí.
   static Map<String, String> _casaEquipada(List<dynamic> inventario) =>
-      _equipadosPorSitio(inventario, sitiosCasa);
+      _equipadosPorSitio(inventario, casillasCasa);
 
   /// Lo equipado por sitio, de entre [sitios]. El sitio es la `categoria` del
   /// producto; lo que no es de [sitios] (temas, avatares, un backend antiguo

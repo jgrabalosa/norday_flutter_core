@@ -29,7 +29,6 @@ import '../widgets/nori_vestida.dart';
 import '../widgets/preview_identidad_tienda.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/dibujo_comida.dart';
-import '../widgets/escena_nori.dart';
 
 class TiendaScreen extends StatefulWidget {
   final int usuarioId;
@@ -508,8 +507,9 @@ class _TiendaScreenState extends State<TiendaScreen>
     );
   }
 
-  /// La pestaña Casa: primero los fondos y luego los objetos, agrupados por
-  /// sitio en el orden de `sitiosCasa`, con el nombre del sitio de subtítulo.
+  /// La pestaña Casa: los objetos agrupados por casilla en el orden de
+  /// `casillasCasa`, con el nombre de la casilla de subtítulo. Solo salen las
+  /// casillas con productos.
   List<Widget> _contenidoCasa(
     NordayCoreLocalizations l,
     TokensContextuales t,
@@ -517,12 +517,12 @@ class _TiendaScreenState extends State<TiendaScreen>
   ) {
     final texto = Theme.of(context).textTheme;
     return [
-      for (final sitio in sitiosCasa)
+      for (final sitio in casillasCasa)
         if (productos.any((p) => p['categoria'] == sitio)) ...[
           Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 8),
             child: Text(
-              nombreSitioCasa(l, sitio),
+              nombreCasilla(l, sitio),
               style: texto.titleSmall?.copyWith(color: t.textMuted),
             ),
           ),

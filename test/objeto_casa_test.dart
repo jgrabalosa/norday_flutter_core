@@ -25,11 +25,11 @@ void main() {
     'version': 1,
     'objetos': {
       'OBJETO_COJIN_GRANDE': {
-        'sitio': 'Suelo',
+        'sitio': 'alfombra',
         'imagen': 'objetos/cojin_grande.webp',
       },
-      'OBJETO_BANDERINES': {'sitio': 'Arriba', 'imagen': 'objetos/ban.webp'},
-      'OBJETO_MALO': {'sitio': 'Suelo', 'imagen': '../x.png'},
+      'OBJETO_BANDERINES': {'sitio': 'cortina', 'imagen': 'objetos/ban.webp'},
+      'OBJETO_MALO': {'sitio': 'alfombra', 'imagen': '../x.png'},
     },
   });
 
@@ -88,7 +88,7 @@ void main() {
 
   group('con imagen', () {
     testWidgets('pinta la imagen del manifiesto', (tester) async {
-      await montar(tester, codigo: 'OBJETO_COJIN_GRANDE', sitio: 'Suelo');
+      await montar(tester, codigo: 'OBJETO_COJIN_GRANDE', sitio: 'alfombra');
       expect(pedidas, ['objetos/cojin_grande.webp']);
       expect(_imagenes, findsOneWidget);
       expect(_dibujos, findsNothing);
@@ -96,7 +96,13 @@ void main() {
   });
 
   group('sin imagen, cae al dibujo de reserva', () {
-    for (final sitio in ['Suelo', 'Izquierda', 'Derecha', 'Arriba']) {
+    for (final sitio in [
+      'alfombra',
+      'planta',
+      'lampara_leer',
+      'cama',
+      'cortina',
+    ]) {
       testWidgets('sin entrada en el manifiesto, en $sitio', (tester) async {
         await montar(tester, codigo: 'OBJETO_NO_EXISTE', sitio: sitio);
         expect(_imagenes, findsNothing);
@@ -117,7 +123,7 @@ void main() {
     testWidgets('con la ruta mala (../x.png), el servicio no da fichero: '
         'dibujo de reserva', (tester) async {
       sinFichero.add('../x.png');
-      await montar(tester, codigo: 'OBJETO_MALO', sitio: 'Suelo');
+      await montar(tester, codigo: 'OBJETO_MALO', sitio: 'alfombra');
       expect(pedidas, ['../x.png']);
       expect(_imagenes, findsNothing);
       expect(_dibujos, findsWidgets);
@@ -129,7 +135,7 @@ void main() {
     tester,
   ) async {
     sinFichero.add('objetos/ban.webp');
-    await montar(tester, codigo: 'OBJETO_BANDERINES', sitio: 'Arriba');
+    await montar(tester, codigo: 'OBJETO_BANDERINES', sitio: 'cortina');
     for (var i = 0; i < 3; i++) {
       await tester.pumpWidget(
         MaterialApp(
@@ -142,7 +148,7 @@ void main() {
               height: 200,
               child: ObjetoCasa(
                 codigo: 'OBJETO_BANDERINES',
-                sitio: 'Arriba',
+                sitio: 'cortina',
                 manifiesto: manifiesto,
                 imagen: imagen,
               ),

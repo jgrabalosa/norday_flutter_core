@@ -40,7 +40,6 @@ import '../widgets/decorar_casa.dart';
 import '../widgets/dibujo_comida.dart';
 import '../widgets/particulas_comida.dart';
 import '../widgets/cuarto_nori.dart';
-import '../widgets/escena_nori.dart' show nombreSitioCasa;
 import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/halo_identidad.dart';
@@ -117,17 +116,17 @@ class MascotaScreen extends StatefulWidget {
 /// Qué hoja del modo zona está abierta. Nunca hay dos.
 enum _Hoja { ninguna, comer, vestir, decorar }
 
-/// Lo que se prueba en una hoja: una prenda, un fondo o la comida. Probar no
+/// Lo que se prueba en una hoja: una prenda, un objeto de la casa o la comida. Probar no
 /// compra: la franja de abajo es la que compra.
-enum _TipoPrueba { prenda, fondo, objeto, comida }
+enum _TipoPrueba { prenda, objeto, comida }
 
 @immutable
 class _Prueba {
   final _TipoPrueba tipo;
   final String codigo;
 
-  /// El sitio de una prenda (Cabeza o Cuerpo). Vacío en la comida; en un
-  /// fondo, `Fondo`.
+  /// El sitio de una prenda (Cabeza o Cuerpo) o la casilla de un objeto.
+  /// Vacío en la comida.
   final String sitio;
   final int productoId;
   final int precio;
@@ -228,7 +227,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// la de Decorar (el sitio), y lo que se prueba ahora mismo.
   _Hoja _hojaAbierta = _Hoja.ninguna;
   String _pestanaVestir = 'Cabeza';
-  String _pestanaDecorar = sitioFondo;
+  String? _pestanaDecorar; // null = la primera pestaña que salga
   _Prueba? _prueba;
 
   /// La tienda entera (`/gamificacion/productos/catalogo`). Vacía si no llega:
@@ -351,12 +350,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
         final productoId = producto['productoId'];
         if (productoId is! int) return;
         await ApiServiceCore.comprarProducto(widget.usuarioId, productoId);
-        if (casaEquipadaNotifier.value['Suelo'] == null) {
+        if (casaEquipadaNotifier.value['alfombra'] == null) {
           await Equipamiento.equiparCasa(
             widget.usuarioId,
             productoId,
             codigoAlfombraRegalo,
-            'Suelo',
+            'alfombra',
           );
         }
       }
@@ -1540,11 +1539,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     if (peticion == null) return;
     peticionHojaNoriNotifier.value = null;
     final decorar = peticion.hoja == HojaPedida.decorar;
-    final tipo = !decorar
-        ? _TipoPrueba.prenda
-        : peticion.sitio == sitioFondo
-        ? _TipoPrueba.fondo
-        : _TipoPrueba.objeto;
+    final tipo = decorar ? _TipoPrueba.objeto : _TipoPrueba.prenda;
     setState(() {
       _hojaAbierta = decorar ? _Hoja.decorar : _Hoja.vestir;
       if (decorar) {
@@ -1629,7 +1624,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// Compra lo que se prueba y, si es una prenda o un fondo, lo pone. Como la
+  /// Compra lo que se prueba y, si es una prenda o un objeto, lo pone. Como la
   /// tienda: un 409 avisa de que ya no se puede y deja la prueba; un 400 (el
   /// saldo cambió) y lo demás, el error de siempre. Luego recarga y celebra los
   /// logros de la compra y del equipar.
@@ -1650,15 +1645,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
             p.productoId,
             p.codigo,
             p.sitio,
-          ),
-        );
-      } else if (p.tipo == _TipoPrueba.fondo) {
-        logros.addAll(
-          await Equipamiento.equiparCasa(
-            widget.usuarioId,
-            p.productoId,
-            p.codigo,
-            sitioFondo,
           ),
         );
       } else if (p.tipo == _TipoPrueba.objeto) {
@@ -1721,22 +1707,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
     }
   }
 
-  /// Pone un fondo tuyo.
-  Future<void> _equiparFondoZona(int productoId, String codigo) async {
-    _dejarPrueba();
-    try {
-      final logros = await Equipamiento.equiparCasa(
-        widget.usuarioId,
-        productoId,
-        codigo,
-        sitioFondo,
-      );
-      if (mounted) await CelebracionService.mostrar(logros);
-    } catch (e) {
-      _mostrarErrorZona(e);
-    }
-  }
-
   /// «Nada» en un sitio de objetos: quita lo que hay puesto en él.
   Future<void> _quitarCasaZona(String sitio) async {
     final id = _productoIdDe(casaEquipadaNotifier.value[sitio]);
@@ -1764,18 +1734,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
         sitio,
       );
       if (mounted) await CelebracionService.mostrar(logros);
-    } catch (e) {
-      _mostrarErrorZona(e);
-    }
-  }
-
-  /// «Noche»: quita el fondo puesto.
-  Future<void> _quitarFondoZona() async {
-    final id = _productoIdDe(casaEquipadaNotifier.value[sitioFondo]);
-    if (id == null) return;
-    _dejarPrueba();
-    try {
-      await Equipamiento.desequiparCasa(widget.usuarioId, id, sitioFondo);
     } catch (e) {
       _mostrarErrorZona(e);
     }
@@ -1827,13 +1785,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// Dibujos provisionales (iconos) hasta el arte de marketing.
   Widget _iconoZona(BuildContext context, IconData icono) =>
       Icon(icono, size: 32, color: tokens(context).text);
-
-  IconData _iconoFondo(String? codigo) => switch (codigo) {
-    null => LucideIcons.moon,
-    codigoFondoAtardecer => LucideIcons.sunset,
-    codigoFondoLluvia => LucideIcons.cloudRain,
-    _ => LucideIcons.image,
-  };
 
   /// La hoja abierta, con la franja de prueba si se prueba algo.
   Widget _hojaZona(BuildContext context, NordayCoreLocalizations l) {
@@ -2070,88 +2021,84 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return tarjetas;
   }
 
-  /// Decorar: una pestaña por sitio de la casa. Fondo es `pestanaFondo`; los
-  /// cuatro sitios de objetos, `pestanaObjetosCasa` (T-068b2).
+  /// Si la casilla tiene algo: algo tuyo en el inventario, algo a la venta
+  /// hoy o algo puesto.
+  bool _casillaConAlgo(String casilla, DateTime ahora) {
+    if (casaEquipadaNotifier.value[casilla] != null) return true;
+    for (final up in _inventario) {
+      final producto = up is Map ? up['producto'] : null;
+      if (producto is Map && producto['categoria'] == casilla) return true;
+    }
+    for (final p in _catalogo) {
+      if (p is Map &&
+          p['categoria'] == casilla &&
+          precioEnTienda(p, ahora) != null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Decorar: una pestaña por casilla de [casillasCasa] (en ese orden), solo
+  /// las que tienen algo; sin ninguna, la de alfombra (la hoja nunca va vacía).
   Widget _hojaDecorar(
     BuildContext context,
     NordayCoreLocalizations l,
     FranjaPrueba? franja,
   ) {
     final prueba = _prueba;
-    final fondoProbando = prueba?.tipo == _TipoPrueba.fondo
-        ? prueba!.codigo
-        : null;
-    final fondo = pestanaFondo(
-      inventario: _inventario,
-      catalogo: _catalogo,
-      puesto: casaEquipadaNotifier.value[sitioFondo],
-      probando: fondoProbando,
-      ahora: DateTime.now(),
-      nombrePestana: l.casaSitioFondo,
-      nombreNoche: l.casaFondoNoche,
-      nombre: (codigo, nombreBackend) =>
-          CatalogosCore.producto(context, codigo, nombreBackend),
-      dibujo: (codigo) => _iconoZona(context, _iconoFondo(codigo)),
-      alQuitar: _quitarFondoZona,
-      alPoner: (productoId, codigo) => _equiparFondoZona(productoId, codigo),
-      alProbar: (productoId, codigo, precio) => _probar(
-        _Prueba(
-          tipo: _TipoPrueba.fondo,
-          codigo: codigo,
-          sitio: sitioFondo,
-          productoId: productoId,
-          precio: precio,
-          nombre: CatalogosCore.producto(context, codigo, ''),
-        ),
-      ),
-    );
+    final ahora = DateTime.now();
+    final casillas = [
+      for (final c in casillasCasa)
+        if (_casillaConAlgo(c, ahora)) c,
+    ];
+    if (casillas.isEmpty) casillas.add('alfombra');
     final pestanas = [
-      for (final sitio in zonaCasa.sitios)
-        if (sitio.id == sitioFondo)
-          fondo
-        else
-          pestanaObjetosCasa(
-            sitio: sitio.id,
-            inventario: _inventario,
-            catalogo: _catalogo,
-            puesto: casaEquipadaNotifier.value[sitio.id],
-            probando:
-                prueba?.tipo == _TipoPrueba.objeto && prueba?.sitio == sitio.id
-                ? prueba!.codigo
-                : null,
-            ahora: DateTime.now(),
-            nombrePestana: nombreSitioCasa(l, sitio.id),
-            nombreNada: l.hojaNada,
-            nombre: (codigo, nombreBackend) =>
-                CatalogosCore.producto(context, codigo, nombreBackend),
-            dibujo: (codigo) => codigo == null
-                ? _iconoZona(context, LucideIcons.circleOff)
-                : SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: ObjetoCasa(codigo: codigo, sitio: sitio.id),
-                  ),
-            alQuitar: () => _quitarCasaZona(sitio.id),
-            alPoner: (productoId, codigo) =>
-                _equiparCasaZona(productoId, codigo, sitio.id),
-            alProbar: (productoId, codigo, precio) => _probar(
-              _Prueba(
-                tipo: _TipoPrueba.objeto,
-                codigo: codigo,
-                sitio: sitio.id,
-                productoId: productoId,
-                precio: precio,
-                nombre: CatalogosCore.producto(context, codigo, ''),
-              ),
+      for (final casilla in casillas)
+        pestanaObjetosCasa(
+          sitio: casilla,
+          inventario: _inventario,
+          catalogo: _catalogo,
+          puesto: casaEquipadaNotifier.value[casilla],
+          probando:
+              prueba?.tipo == _TipoPrueba.objeto && prueba?.sitio == casilla
+              ? prueba!.codigo
+              : null,
+          ahora: ahora,
+          nombrePestana: nombreCasilla(l, casilla),
+          nombreNada: l.hojaNada,
+          nombre: (codigo, nombreBackend) =>
+              CatalogosCore.producto(context, codigo, nombreBackend),
+          dibujo: (codigo) => codigo == null
+              ? _iconoZona(context, LucideIcons.circleOff)
+              : SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: ObjetoCasa(codigo: codigo, sitio: casilla),
+                ),
+          alQuitar: () => _quitarCasaZona(casilla),
+          alPoner: (productoId, codigo) =>
+              _equiparCasaZona(productoId, codigo, casilla),
+          alProbar: (productoId, codigo, precio) => _probar(
+            _Prueba(
+              tipo: _TipoPrueba.objeto,
+              codigo: codigo,
+              sitio: casilla,
+              productoId: productoId,
+              precio: precio,
+              nombre: CatalogosCore.producto(context, codigo, ''),
             ),
           ),
+        ),
     ];
     return HojaNori(
       key: const ValueKey('hoja_zona_decorar'),
       titulo: l.casaDecorar,
       alCerrar: () => _cerrarHoja(_Hoja.decorar),
       pestanas: pestanas,
-      pestanaInicial: _pestanaDecorar,
+      pestanaInicial: casillas.contains(_pestanaDecorar)
+          ? _pestanaDecorar!
+          : casillas.first,
       alCambiarPestana: _tocarSitioDecorar,
       prueba: franja,
     );

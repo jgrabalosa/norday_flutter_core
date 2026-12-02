@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../l10n/norday_core_localizations.dart';
+
 /// Por dónde se apoya lo que va en un sitio dentro de su caja.
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 enum ApoyoSitio {
   /// De pie: lo que va en el sitio se pega al borde de abajo de la caja.
   abajo,
@@ -16,6 +19,7 @@ enum ApoyoSitio {
 /// de su zona y no sabe cuáles son. Un sitio nuevo se añade solo en
 /// [zonaCasa].
 @immutable
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 class SitioZona {
   /// Identificador estable: la clave de [casaEquipadaNotifier], de `capas` y
   /// de `alTocarSitio`.
@@ -43,6 +47,7 @@ class SitioZona {
 /// sitios. Hoy solo hay la casa; más adelante habrá muebles fijos (una
 /// estantería con huecos), que será otra zona o más sitios aquí.
 @immutable
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 class ZonaNori {
   final String id;
   final String nombre;
@@ -64,6 +69,7 @@ class ZonaNori {
 }
 
 /// El sitio del fondo, el único sin caja: es todo el mundo.
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 const String sitioFondo = 'Fondo';
 
 /// La caja de Nori dentro del área del escenario (fracciones). No es un sitio:
@@ -76,6 +82,7 @@ const double lineaSuelo = 0.80;
 
 /// La casa de Nori: cinco sitios. Todo lo demás se pinta a partir de estos
 /// datos.
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 const ZonaNori zonaCasa = ZonaNori(
   id: 'casa',
   nombre: 'Casa',
@@ -92,10 +99,59 @@ const ZonaNori zonaCasa = ZonaNori(
   ],
 );
 
-/// Los id de los sitios de [zonaCasa], en orden.
-final List<String> sitiosCasa = List.unmodifiable([
-  for (final s in zonaCasa.sitios) s.id,
-]);
+/// Las casillas del cuarto de Nori (T-111e1): el id de una casilla es la
+/// categoría del producto que va en ella, en minúscula, igual que los ids de
+/// `assets/cuarto/casillas_nori_v1.json` (pared, suelo y techo no tienen caja
+/// en ese JSON). Es el orden de la tienda y de las pestañas de Decorar.
+const List<String> casillasCasa = [
+  'alfombra',
+  'planta',
+  'lampara_leer',
+  'cama',
+  'mesilla',
+  'despertador',
+  'libreria',
+  'sillon',
+  'lampara_techo',
+  'cortina',
+  'pared',
+  'suelo',
+  'techo',
+];
+
+/// El nombre de una casilla, traducido. Un id desconocido se ve tal cual.
+String nombreCasilla(NordayCoreLocalizations l, String id) {
+  switch (id) {
+    case 'alfombra':
+      return l.casillaAlfombra;
+    case 'planta':
+      return l.casillaPlanta;
+    case 'lampara_leer':
+      return l.casillaLamparaLeer;
+    case 'cama':
+      return l.casillaCama;
+    case 'mesilla':
+      return l.casillaMesilla;
+    case 'despertador':
+      return l.casillaDespertador;
+    case 'libreria':
+      return l.casillaLibreria;
+    case 'sillon':
+      return l.casillaSillon;
+    case 'lampara_techo':
+      return l.casillaLamparaTecho;
+    case 'cortina':
+      return l.casillaCortina;
+    case 'pared':
+      return l.casillaPared;
+    case 'suelo':
+      return l.casillaSuelo;
+    case 'techo':
+      return l.casillaTecho;
+    default:
+      return id;
+  }
+}
 
 /// Lo que hay puesto en la casa: sitio → código de producto. Vacío si no hay
 /// nada (la noche de serie). Igual que `prendasEquipadasNotifier`.
@@ -106,11 +162,11 @@ final ValueNotifier<Map<String, String>> casaEquipadaNotifier = ValueNotifier(
 /// Aplica lo puesto en la casa. Solo pinta: quién está equipado lo decide el
 /// backend.
 ///
-/// Se queda solo con los sitios de [sitiosCasa], publica un mapa que no se
+/// Se queda solo con las casillas de [casillasCasa], publica un mapa que no se
 /// puede modificar desde fuera y no avisa si lo puesto no ha cambiado.
 void aplicarCasaEquipada(Map<String, String> casa) {
   final nuevas = Map<String, String>.unmodifiable({
-    for (final sitio in sitiosCasa)
+    for (final sitio in casillasCasa)
       if (casa[sitio] != null) sitio: casa[sitio]!,
   });
   if (mapEquals(nuevas, casaEquipadaNotifier.value)) return;
@@ -132,6 +188,7 @@ const String codigoAlfombraRegalo = 'OBJETO_ALFOMBRA_REDONDA';
 
 /// El momento del cielo de un código de fondo. `null` es la noche de serie, y
 /// un código que no se conoce también.
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 MomentoCielo momentoDeFondo(String? codigo) {
   switch (codigo) {
     case codigoFondoAtardecer:

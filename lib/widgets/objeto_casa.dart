@@ -20,7 +20,7 @@ class ObjetoCasa extends StatefulWidget {
   /// Código de producto del objeto (la clave de `objetos` del manifiesto).
   final String codigo;
 
-  /// El sitio donde está (`Suelo`, `Izquierda`, `Derecha`, `Arriba`): elige el
+  /// El sitio donde está (una casilla de `casillasCasa`): elige el
   /// dibujo de reserva.
   final String sitio;
 
@@ -160,6 +160,7 @@ class _DibujoReserva extends CustomPainter {
       ..color = _trazo;
 
     switch (sitio) {
+      case 'alfombra':
       case 'Suelo':
         // Una alfombra vista de lado: una elipse ancha y baja.
         final rect = Rect.fromLTWH(
@@ -170,6 +171,7 @@ class _DibujoReserva extends CustomPainter {
         );
         canvas.drawOval(rect, relleno);
         canvas.drawOval(rect, trazo);
+      case 'planta':
       case 'Izquierda':
         // Una maceta con un tallo y tres hojas.
         final base = size.height * 0.95;
@@ -209,6 +211,7 @@ class _DibujoReserva extends CustomPainter {
           canvas.drawOval(hoja, relleno);
           canvas.drawOval(hoja, trazo);
         }
+      case 'lampara_leer':
       case 'Derecha':
         // Un poste con una pantalla arriba (una lámpara).
         final poste = Rect.fromLTWH(
@@ -249,6 +252,19 @@ class _DibujoReserva extends CustomPainter {
           canvas.drawPath(banderin, i.isEven ? relleno : oscuro);
           canvas.drawPath(banderin, trazo);
         }
+      default:
+        // Cualquier otra casilla: un rectángulo redondeado neutro.
+        final caja = RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            size.width * 0.1,
+            size.height * 0.1,
+            size.width * 0.8,
+            size.height * 0.8,
+          ),
+          Radius.circular(size.shortestSide * 0.18),
+        );
+        canvas.drawRRect(caja, relleno);
+        canvas.drawRRect(caja, trazo);
     }
   }
 

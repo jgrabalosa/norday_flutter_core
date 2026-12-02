@@ -20,8 +20,8 @@
 
 ## La regla, pura (`lib/models/escaparate_tienda.dart`)
 
-- `pestanaDe(producto)`: prendas → Nori; fondos y objetos (`esDeCasa`, la
-  categoría está en `sitiosCasa`) → Casa; `Tema` y `Avatar` → Identidades; lo
+- `pestanaDe(producto)`: prendas → Nori; objetos de la casa (`esDeCasa`, la
+  categoría es una casilla de `casillasCasa`) → Casa; `Tema` y `Avatar` → Identidades; lo
   demás, incluida una categoría que no se conoce → Comida y pausas.
 - `franjaEscaparate(catalogo, ahora)`:
   - **Temporada**: de los productos con una oferta vigente hoy y con `coleccion`,

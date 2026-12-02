@@ -25,10 +25,9 @@ PestanaTienda pestanaDe(Map producto) {
   return PestanaTienda.comida;
 }
 
-/// Si [producto] es de la casa: su categoría es un sitio de [sitiosCasa]
-/// (el fondo o un objeto). Estos no salen en el catálogo de siempre: se ven
+/// Si [producto] es de la casa: su categoría es una casilla de [casillasCasa]. Estos no salen en el catálogo de siempre: se ven
 /// en el escaparate y en Decorar.
-bool esDeCasa(Map producto) => sitiosCasa.contains(producto['categoria']);
+bool esDeCasa(Map producto) => casillasCasa.contains(producto['categoria']);
 
 /// Lo que dice la franja: la temporada (una colección con una oferta vigente y
 /// la fecha en que acaba) y las novedades. Sin temporada, [coleccion] y [hasta]

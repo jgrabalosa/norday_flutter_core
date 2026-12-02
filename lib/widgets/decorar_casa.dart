@@ -15,6 +15,7 @@ import 'hoja_nori.dart';
 ///   prueba, o en tienda con su precio.
 ///
 /// Lo mal formado (sin código, sin productoId) se salta sin lanzar.
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 PestanaHoja pestanaFondo({
   required List<dynamic> inventario,
   required List<dynamic> catalogo,

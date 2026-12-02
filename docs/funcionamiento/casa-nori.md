@@ -5,6 +5,44 @@ de suelo. La casa es donde vive, y ocupa toda la pantalla de Nori. Esta tarea
 solo añade las piezas; nadie las monta todavía (eso es T-065, detrás del
 interruptor `pantallaNoriZona` de Habits).
 
+> **Desde T-111e1 el core usa las casillas del cuarto, no los sitios de
+> abajo.** Todo lo que sigue sobre `EscenaNori`, `MundoCasa`, `zonaCasa`
+> (`Fondo`, `Suelo`, `Izquierda`, `Derecha`, `Arriba`) y los fondos está
+> **obsoleto**: sigue compilando y con sus tests, marcado `@Deprecated`, hasta
+> la tarjeta de limpieza del cuarto. Lo vigente es la sección siguiente.
+
+## Las casillas (T-111e1)
+
+Lo puesto en la casa se guarda **por casilla del cuarto**: la categoría del
+producto es la casilla, en minúscula, igual que los ids de
+`assets/cuarto/casillas_nori_v1.json` (el backend, V46).
+
+- `casillasCasa` (`lib/theme/casa_nori.dart`): `alfombra`, `planta`,
+  `lampara_leer`, `cama`, `mesilla`, `despertador`, `libreria`, `sillon`,
+  `lampara_techo`, `cortina`, `pared`, `suelo`, `techo`. Ese orden es el de la
+  tienda y el de las pestañas de Decorar. Pared, suelo y techo no tienen caja
+  en el JSON. `sitiosCasa` ya no existe.
+- `nombreCasilla(l, id)`: el nombre traducido (`casilla*` en los `.arb`); un id
+  desconocido se ve tal cual.
+- `casaEquipadaNotifier` (casilla → código), `aplicarCasaEquipada` y
+  `Equipamiento` (validación, copia local, inventario) usan `casillasCasa`. Un
+  sitio viejo se rechaza.
+- `esDeCasa`: la categoría está en `casillasCasa`. La pestaña Casa de la tienda
+  agrupa por casilla en ese orden, solo las que tienen productos.
+- `ObjetoArte.fromJson` acepta como `sitio` una casilla (sin mayúsculas, se
+  guarda en minúscula). Los cinco sitios viejos tal cual (`Suelo`...) dan
+  `null`. `ObjetoCasa`: dibujo de reserva de `alfombra` (el de Suelo), `planta`
+  (el de Izquierda) y `lampara_leer` (el de Derecha); cualquier otra casilla,
+  un rectángulo redondeado neutro.
+- **Decorar** (`MascotaScreen._hojaDecorar`): sin fondos. Una pestaña
+  `pestanaObjetosCasa` por casilla, **solo las que tienen algo** (algo tuyo en
+  el inventario, algo a la venta hoy o algo puesto); si no sale ninguna, la de
+  `alfombra`. Empieza en la primera que salga; si la pedida (por la tienda o la
+  guardada) no sale, la primera. Una petición de Decorar es siempre un objeto.
+- La alfombra de regalo se mira y se pone en `alfombra`.
+- **Todavía no**: el cuarto no pinta lo puesto ni marca casillas (T-111e2). Los
+  tests de `mascota_screen_zona_test` que dependen de eso están en `skip`.
+
 ## Las dos capas
 
 - **El mundo es de la identidad.** Cada identidad pinta la casa a su manera,
@@ -244,8 +282,8 @@ la escena sube hasta `HojaNori.alturaMaxima` y la hoja va pegada abajo. Cerrarla
 
 ## Los objetos en la escena (T-068b1)
 
-Lo que hay puesto en un sitio de la casa (`Suelo`, `Izquierda`, `Derecha`,
-`Arriba`) se pinta en la escena detrás de Nori. `MascotaScreen._capasCasa`
+(Obsoleto desde T-111e1: ahora son casillas.) Lo que hay puesto en un sitio
+de la casa (`Suelo`, `Izquierda`, `Derecha`, `Arriba`) se pinta en la escena detrás de Nori. `MascotaScreen._capasCasa`
 convierte `casaEquipadaNotifier` en `EscenaNori.capas`: por cada sitio con un
 código, un `ObjetoCasa(codigo, sitio)`. El fondo no es un objeto y no entra
 (el cielo lo pinta `MundoCasa`). Al cambiar lo puesto, la pantalla se repinta
@@ -263,7 +301,7 @@ código, un `ObjetoCasa(codigo, sitio)`. El fondo no es un objeto y no entra
 
 ## Decorar con los objetos (T-068b2)
 
-Decorar tiene una pestaña por sitio de la casa. **Fondo** es `pestanaFondo`
+(Obsoleto desde T-111e1: sin fondos y por casillas, ver arriba.) Decorar tiene una pestaña por sitio de la casa. **Fondo** es `pestanaFondo`
 (sin cambios). **Suelo, Izquierda, Derecha y Arriba** son `pestanaObjetosCasa`
 (`lib/widgets/decorar_casa.dart`), una función pura con el mismo orden de
 tarjetas: «Nada» primero (siempre con estado `nada`; tocarla quita lo puesto si
@@ -286,7 +324,7 @@ es el objeto que se regala al abrir la casa, una vez por cuenta:
   0.65.0 o más (el backend lo da solo con esa cabecera).
 - A las cuentas de antes, `MascotaScreen._asegurarAlfombra`, al cargar la casa
   (solo en el modo zona): si el inventario ya la tiene, pone la marca; si el
-  catálogo la trae a precio 0, la compra y, si `Suelo` está libre, la pone; y
+  catálogo la trae a precio 0, la compra y, si `alfombra` está libre, la pone; y
   deja la marca `casa_alfombra_regalo_<usuarioId>` en `SharedPreferences`.
 - Si algo falla, no hay marca ni aviso: se reintenta al abrir la casa otra
   vez. Si el catálogo no la da a precio 0, tampoco hay marca.

@@ -205,6 +205,84 @@ abstract class NordayCoreLocalizations {
   /// **'Arriba'**
   String get casaSitioArriba;
 
+  /// No description provided for @casillaAlfombra.
+  ///
+  /// In es, this message translates to:
+  /// **'Alfombra'**
+  String get casillaAlfombra;
+
+  /// No description provided for @casillaPlanta.
+  ///
+  /// In es, this message translates to:
+  /// **'Planta'**
+  String get casillaPlanta;
+
+  /// No description provided for @casillaLamparaLeer.
+  ///
+  /// In es, this message translates to:
+  /// **'Lámpara de leer'**
+  String get casillaLamparaLeer;
+
+  /// No description provided for @casillaCama.
+  ///
+  /// In es, this message translates to:
+  /// **'Cama'**
+  String get casillaCama;
+
+  /// No description provided for @casillaMesilla.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesilla'**
+  String get casillaMesilla;
+
+  /// No description provided for @casillaDespertador.
+  ///
+  /// In es, this message translates to:
+  /// **'Despertador'**
+  String get casillaDespertador;
+
+  /// No description provided for @casillaLibreria.
+  ///
+  /// In es, this message translates to:
+  /// **'Librería'**
+  String get casillaLibreria;
+
+  /// No description provided for @casillaSillon.
+  ///
+  /// In es, this message translates to:
+  /// **'Sillón'**
+  String get casillaSillon;
+
+  /// No description provided for @casillaLamparaTecho.
+  ///
+  /// In es, this message translates to:
+  /// **'Lámpara de techo'**
+  String get casillaLamparaTecho;
+
+  /// No description provided for @casillaCortina.
+  ///
+  /// In es, this message translates to:
+  /// **'Cortina'**
+  String get casillaCortina;
+
+  /// No description provided for @casillaPared.
+  ///
+  /// In es, this message translates to:
+  /// **'Pared'**
+  String get casillaPared;
+
+  /// No description provided for @casillaSuelo.
+  ///
+  /// In es, this message translates to:
+  /// **'Suelo'**
+  String get casillaSuelo;
+
+  /// No description provided for @casillaTecho.
+  ///
+  /// In es, this message translates to:
+  /// **'Techo'**
+  String get casillaTecho;
+
   /// No description provided for @casaProbando.
   ///
   /// In es, this message translates to:

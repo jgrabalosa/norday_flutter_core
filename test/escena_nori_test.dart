@@ -132,15 +132,15 @@ void main() {
         await montar(tester, const EscenaNori(nori: noriFalso));
         expect(momentoPuesto(tester), MomentoCielo.noche);
 
-        aplicarCasaEquipada(const {'Fondo': 'FONDO_ATARDECER'});
+        _ponerCasaVieja({'Fondo': 'FONDO_ATARDECER'});
         await tester.pump(const Duration(seconds: 1));
         expect(momentoPuesto(tester), MomentoCielo.atardecer);
 
-        aplicarCasaEquipada(const {'Fondo': 'FONDO_LLUVIA'});
+        _ponerCasaVieja({'Fondo': 'FONDO_LLUVIA'});
         await tester.pump(const Duration(seconds: 1));
         expect(momentoPuesto(tester), MomentoCielo.lluvia);
 
-        aplicarCasaEquipada(const {'Fondo': 'FONDO_RARO'});
+        _ponerCasaVieja({'Fondo': 'FONDO_RARO'});
         await tester.pump(const Duration(seconds: 1));
         expect(momentoPuesto(tester), MomentoCielo.noche);
         expect(tester.takeException(), isNull);
@@ -151,7 +151,7 @@ void main() {
       tester,
     ) async {
       aplicarIdentidadEquipada('TEMA_DULCE');
-      aplicarCasaEquipada(const {'Fondo': 'FONDO_ATARDECER'});
+      _ponerCasaVieja({'Fondo': 'FONDO_ATARDECER'});
       await montar(
         tester,
         const EscenaNori(nori: noriFalso, fondoProbando: 'FONDO_LLUVIA'),
@@ -161,7 +161,7 @@ void main() {
 
     testWidgets('sin fondoProbando manda el fondo puesto', (tester) async {
       aplicarIdentidadEquipada('TEMA_DULCE');
-      aplicarCasaEquipada(const {'Fondo': 'FONDO_ATARDECER'});
+      _ponerCasaVieja({'Fondo': 'FONDO_ATARDECER'});
       await montar(tester, const EscenaNori(nori: noriFalso));
       expect(momentoPuesto(tester), MomentoCielo.atardecer);
     });
@@ -218,7 +218,7 @@ void main() {
 
   group('los sitios', () {
     test('son cinco y salen de los datos', () {
-      expect(sitiosCasa, ['Fondo', 'Suelo', 'Izquierda', 'Derecha', 'Arriba']);
+      expect(_idsSitios, ['Fondo', 'Suelo', 'Izquierda', 'Derecha', 'Arriba']);
       expect(zonaCasa.sitio('Fondo')!.caja, isNull);
       expect(zonaCasa.sitio('Arriba')!.apoyo, ApoyoSitio.arriba);
     });
@@ -238,7 +238,7 @@ void main() {
             ),
             pantalla: pantalla,
           );
-          for (final id in sitiosCasa) {
+          for (final id in _idsSitios) {
             final r = tester.getRect(find.byKey(ValueKey('marca_$id')));
             expect(
               r.left >= 0 &&
@@ -307,14 +307,14 @@ void main() {
 
     testWidgets('las marcas solo salen con marcarSitios', (tester) async {
       await montar(tester, const EscenaNori(nori: noriFalso));
-      for (final id in sitiosCasa) {
+      for (final id in _idsSitios) {
         expect(find.byKey(ValueKey('marca_$id')), findsNothing);
       }
       await montar(
         tester,
         const EscenaNori(nori: noriFalso, marcarSitios: true),
       );
-      for (final id in sitiosCasa) {
+      for (final id in _idsSitios) {
         expect(find.byKey(ValueKey('marca_$id')), findsOneWidget);
       }
     });
@@ -329,10 +329,10 @@ void main() {
           alTocarSitio: tocados.add,
         ),
       );
-      for (final id in sitiosCasa) {
+      for (final id in _idsSitios) {
         await tester.tap(find.byKey(ValueKey('marca_$id')));
       }
-      expect(tocados, sitiosCasa);
+      expect(tocados, _idsSitios);
     });
 
     testWidgets('cada marca es un botón con su nombre', (tester) async {
@@ -421,25 +421,32 @@ void main() {
   });
 
   group('aplicarCasaEquipada', () {
-    test('ignora lo que no es un sitio de la casa', () {
+    test('ignora lo que no es una casilla del cuarto', () {
       aplicarCasaEquipada(const {
+        'alfombra': 'OBJETO_ALFOMBRA_REDONDA',
         'Fondo': 'FONDO_LLUVIA',
+        'Suelo': 'x',
         'Cabeza': 'PRENDA_GORRO',
         'Nevera': 'X',
       });
-      expect(casaEquipadaNotifier.value, {'Fondo': 'FONDO_LLUVIA'});
+      expect(casaEquipadaNotifier.value, {
+        'alfombra': 'OBJETO_ALFOMBRA_REDONDA',
+      });
       expect(
-        () => casaEquipadaNotifier.value['Suelo'] = 'x',
+        () => casaEquipadaNotifier.value['planta'] = 'x',
         throwsUnsupportedError,
       );
     });
 
     test('no avisa si no cambia', () {
-      aplicarCasaEquipada(const {'Fondo': 'FONDO_LLUVIA'});
+      aplicarCasaEquipada(const {'alfombra': 'OBJETO_ALFOMBRA_REDONDA'});
       var avisos = 0;
       void oyente() => avisos++;
       casaEquipadaNotifier.addListener(oyente);
-      aplicarCasaEquipada(const {'Fondo': 'FONDO_LLUVIA', 'Otro': 'x'});
+      aplicarCasaEquipada(const {
+        'alfombra': 'OBJETO_ALFOMBRA_REDONDA',
+        'Otro': 'x',
+      });
       expect(avisos, 0);
       aplicarCasaEquipada(const {});
       expect(avisos, 1);
@@ -470,7 +477,7 @@ void main() {
     for (final codigo in codigos) {
       for (final f in fondos.entries) {
         aplicarIdentidadEquipada(codigo);
-        aplicarCasaEquipada({if (f.value != null) 'Fondo': f.value!});
+        _ponerCasaVieja({if (f.value != null) 'Fondo': f.value!});
         publicarProgresoDia(hechos: 3, total: 5, fecha: DateTime(2026, 11, 28));
         final clave = GlobalKey();
         await montar(
@@ -498,4 +505,13 @@ void main() {
       }
     }
   }, skip: carpeta == null);
+}
+
+/// Los id de los sitios de la zona vieja (antes `sitiosCasa`).
+final List<String> _idsSitios = [for (final s in zonaCasa.sitios) s.id];
+
+/// La escena vieja lee los sitios viejos (Fondo, Suelo...) del notifier;
+/// `aplicarCasaEquipada` ya solo deja pasar las casillas del cuarto.
+void _ponerCasaVieja(Map<String, String> casa) {
+  casaEquipadaNotifier.value = Map.unmodifiable(casa);
 }

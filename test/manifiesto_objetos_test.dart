@@ -15,13 +15,13 @@ void main() {
         'version': 1,
         'objetos': {
           'OBJETO_COJIN_GRANDE': {
-            'sitio': 'Suelo',
+            'sitio': 'alfombra',
             'imagen': 'objetos/cojin_grande.webp',
           },
         },
       });
       final o = m.objetos['OBJETO_COJIN_GRANDE']!;
-      expect(o.sitio, 'Suelo');
+      expect(o.sitio, 'alfombra');
       expect(o.imagen, 'objetos/cojin_grande.webp');
     });
 
@@ -31,27 +31,31 @@ void main() {
         final m = ManifiestoArte.fromJson({
           'version': 1,
           'objetos': {
-            'OBJETO_RARO': {'sitio': 'Techo', 'imagen': 'objetos/raro.webp'},
-            'OBJETO_SIN_IMAGEN': {'sitio': 'Suelo'},
+            'OBJETO_RARO': {'sitio': 'nevera', 'imagen': 'objetos/raro.webp'},
+            'OBJETO_SIN_IMAGEN': {'sitio': 'alfombra'},
             'OBJETO_FONDO': {'sitio': 'Fondo', 'imagen': 'objetos/f.webp'},
-            'OBJETO_BUENO': {'sitio': 'Derecha', 'imagen': 'objetos/b.webp'},
+            'OBJETO_VIEJO': {'sitio': 'Suelo', 'imagen': 'objetos/v.webp'},
+            'OBJETO_BUENO': {'sitio': 'planta', 'imagen': 'objetos/b.webp'},
           },
         });
         expect(m.objetos.keys, ['OBJETO_BUENO']);
       },
     );
 
-    test('el sitio se guarda con la forma de sitiosCasa aunque llegue en '
-        'minúsculas', () {
+    test('el sitio se guarda en minúscula aunque llegue en '
+        'mayúsculas', () {
       final m = ManifiestoArte.fromJson({
         'version': 1,
         'objetos': {
-          'OBJETO_BONSAI': {'sitio': 'izquierda', 'imagen': 'objetos/b.webp'},
-          'OBJETO_BANDERINES': {'sitio': 'ARRIBA', 'imagen': 'objetos/x.webp'},
+          'OBJETO_BONSAI': {'sitio': 'Planta', 'imagen': 'objetos/b.webp'},
+          'OBJETO_BANDERINES': {
+            'sitio': 'LAMPARA_TECHO',
+            'imagen': 'objetos/x.webp',
+          },
         },
       });
-      expect(m.objetos['OBJETO_BONSAI']!.sitio, 'Izquierda');
-      expect(m.objetos['OBJETO_BANDERINES']!.sitio, 'Arriba');
+      expect(m.objetos['OBJETO_BONSAI']!.sitio, 'planta');
+      expect(m.objetos['OBJETO_BANDERINES']!.sitio, 'lampara_techo');
     });
 
     test('lo que no es un mapa se ignora y nunca lanza', () {
@@ -70,7 +74,7 @@ void main() {
         'version': 1,
         'objetos': {
           'OBJETO_TONTO': 42,
-          'OBJETO_BUENO': {'sitio': 'Suelo', 'imagen': 'objetos/s.webp'},
+          'OBJETO_BUENO': {'sitio': 'alfombra', 'imagen': 'objetos/s.webp'},
         },
       });
       expect(m.objetos.keys, ['OBJETO_BUENO']);

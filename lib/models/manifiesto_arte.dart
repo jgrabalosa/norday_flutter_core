@@ -172,8 +172,8 @@ class PeriodoLogin {
 /// Un objeto de la casa (T-068b1): dónde va y su imagen. Una sola imagen, sin
 /// fases ni estados.
 class ObjetoArte {
-  /// Uno de los sitios de la casa que no son el fondo, con la forma de
-  /// [sitiosCasa] (`Suelo`, `Izquierda`, `Derecha`, `Arriba`).
+  /// Una casilla de [casillasCasa] (`alfombra`, `planta`, `lampara_leer`...),
+  /// en minúscula.
   final String sitio;
 
   /// Ruta relativa a `<servidor>/arte/`.
@@ -181,21 +181,28 @@ class ObjetoArte {
 
   const ObjetoArte({required this.sitio, required this.imagen});
 
-  /// `null` si falta la imagen o el sitio no es uno de los de la casa (sin
-  /// contar el fondo). El sitio se compara sin mayúsculas y se guarda con la
-  /// forma de [sitiosCasa].
+  /// `null` si falta la imagen o el sitio no es una casilla de [casillasCasa]
+  /// (los cinco sitios viejos, como `Suelo`, también se rechazan tal cual). El sitio se compara sin
+  /// mayúsculas y se guarda en minúscula.
   static ObjetoArte? fromJson(Map<String, dynamic> json) {
     final imagen = json['imagen'];
     final sitioCrudo = json['sitio'];
     if (imagen is! String || imagen.isEmpty) return null;
     if (sitioCrudo is! String) return null;
-    for (final sitio in sitiosCasa) {
-      if (sitio == sitioFondo) continue;
-      if (sitio.toLowerCase() == sitioCrudo.toLowerCase()) {
-        return ObjetoArte(sitio: sitio, imagen: imagen);
-      }
+    // `Suelo` (con mayúscula) es el sitio viejo; `suelo` es una casilla nueva.
+    // Los cinco sitios viejos, tal cual vienen, se rechazan.
+    if (const {
+      'Fondo',
+      'Suelo',
+      'Izquierda',
+      'Derecha',
+      'Arriba',
+    }.contains(sitioCrudo)) {
+      return null;
     }
-    return null;
+    final sitio = sitioCrudo.toLowerCase();
+    if (!casillasCasa.contains(sitio)) return null;
+    return ObjetoArte(sitio: sitio, imagen: imagen);
   }
 }
 

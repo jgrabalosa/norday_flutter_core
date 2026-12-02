@@ -29,6 +29,7 @@ import 'terrario_identidad.dart';
 ///
 /// Necesita constraints acotadas del padre. Con «reducir movimiento» solo se
 /// anima lo que ya anima Nori; la nieve queda quieta.
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 class EscenaNori extends StatelessWidget {
   /// Nori: su ropa y su animación las pone quien lo monta.
   final Widget nori;
@@ -322,6 +323,7 @@ class EscenaNori extends StatelessWidget {
 
 /// El nombre de un sitio de la casa, traducido. Un sitio nuevo añade aquí su
 /// clave; hasta entonces se ve su id, nunca vacío.
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 String nombreSitioCasa(NordayCoreLocalizations l, String id) {
   switch (id) {
     case 'Fondo':

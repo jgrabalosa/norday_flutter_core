@@ -43,17 +43,17 @@ void main() {
       );
     });
 
-    test('fondos y objetos van a Casa', () {
+    test('los objetos de una casilla van a Casa', () {
       expect(
-        pestanaDe(_producto(3, 'FONDO_LLUVIA', 'Fondo')),
+        pestanaDe(_producto(3, 'OBJETO_CORTINA', 'cortina')),
         PestanaTienda.casa,
       );
       expect(
-        pestanaDe(_producto(4, 'OBJETO_BONSAI', 'Izquierda')),
+        pestanaDe(_producto(4, 'OBJETO_BONSAI', 'planta')),
         PestanaTienda.casa,
       );
       expect(
-        pestanaDe(_producto(5, 'OBJETO_COJIN', 'Suelo')),
+        pestanaDe(_producto(5, 'OBJETO_COJIN', 'alfombra')),
         PestanaTienda.casa,
       );
     });
@@ -85,9 +85,11 @@ void main() {
     });
   });
 
-  test('esDeCasa: el fondo y los objetos sí; prendas y comida no', () {
-    expect(esDeCasa(_producto(1, 'F', 'Fondo')), isTrue);
-    expect(esDeCasa(_producto(2, 'O', 'Arriba')), isTrue);
+  test('esDeCasa: las casillas sí; sitios viejos, prendas y comida no', () {
+    expect(esDeCasa(_producto(1, 'F', 'cama')), isTrue);
+    expect(esDeCasa(_producto(2, 'O', 'lampara_techo')), isTrue);
+    expect(esDeCasa(_producto(5, 'V', 'Suelo')), isFalse);
+    expect(esDeCasa(_producto(6, 'V', 'Fondo')), isFalse);
     expect(esDeCasa(_producto(3, 'P', 'Cabeza')), isFalse);
     expect(esDeCasa(_producto(4, 'C', 'Consumible')), isFalse);
   });
@@ -112,7 +114,7 @@ void main() {
         _producto(
           3,
           'B2',
-          'Fondo',
+          'cama',
           coleccion: 'COL_B',
           ofertas: [_oferta('2026-12-05', '2026-12-15', 50)],
         ),
@@ -145,7 +147,7 @@ void main() {
         _producto(
           1,
           'A1',
-          'Fondo',
+          'cama',
           ofertas: [_oferta('2026-12-01', '2026-12-20', 100)],
         ),
       ], _ahora);
@@ -176,13 +178,13 @@ void main() {
         _producto(
           1,
           'A',
-          'Fondo',
+          'cama',
           ofertas: [_oferta('2026-12-01', '2026-12-31', 0)],
         ),
         _producto(
           2,
           'B',
-          'Fondo',
+          'cama',
           ofertas: [_oferta('2026-10-31', '2026-12-31', 0)],
         ),
       ], _ahora);

@@ -21,6 +21,7 @@ import 'ramo_del_dia.dart';
 ///
 /// [sueloY] es la línea del suelo en píxeles de la pantalla entera: el mundo
 /// llena todo, pero el suelo sube con la hoja abierta y se sigue viendo.
+@Deprecated('Sin montar desde T-111c; se borra en la limpieza del cuarto')
 class MundoCasa extends StatelessWidget {
   final MomentoCielo momento;
   final double sueloY;

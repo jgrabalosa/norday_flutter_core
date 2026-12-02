@@ -76,8 +76,8 @@ void main() {
     );
     catalogo = [
       _producto(1, 'PRENDA_RARA', 'Prenda rara', 'Cabeza'),
-      _producto(2, 'FONDO_RARO', 'Fondo raro', 'Fondo', precio: 100),
-      _producto(3, 'OBJETO_RARO', 'Objeto raro', 'Suelo', precio: 200),
+      _producto(2, 'FONDO_RARO', 'Fondo raro', 'cortina', precio: 100),
+      _producto(3, 'OBJETO_RARO', 'Objeto raro', 'alfombra', precio: 200),
       _producto(4, 'TEMA_RARO', 'Tema raro', 'Tema', precio: 1000),
       _producto(5, 'AVATAR_RARO', 'Avatar raro', 'Avatar', precio: 50),
       _producto(
@@ -221,10 +221,10 @@ void main() {
     );
 
     testWidgets(
-      'un fondo que no es tuyo: «Probar» pone la petición (decorar)',
+      'un objeto de cortina que no es tuyo: «Probar» pone la petición (decorar)',
       (tester) async {
         catalogo = [
-          _producto(2, 'FONDO_RARO', 'Fondo raro', 'Fondo', precio: 100),
+          _producto(2, 'FONDO_RARO', 'Fondo raro', 'cortina', precio: 100),
         ];
         var vueltas = 0;
         await montar(tester, alIrANori: () => vueltas++);
@@ -235,7 +235,7 @@ void main() {
 
         final p = peticionHojaNoriNotifier.value!;
         expect(p.hoja, HojaPedida.decorar);
-        expect(p.sitio, 'Fondo');
+        expect(p.sitio, 'cortina');
         expect(p.codigo, 'FONDO_RARO');
         expect(vueltas, 1);
         expect(comprados, isEmpty);
@@ -245,7 +245,7 @@ void main() {
     testWidgets('un objeto que no es tuyo: «Probar» pone la petición (decorar '
         'en su sitio)', (tester) async {
       catalogo = [
-        _producto(3, 'OBJETO_RARO', 'Objeto raro', 'Suelo', precio: 200),
+        _producto(3, 'OBJETO_RARO', 'Objeto raro', 'alfombra', precio: 200),
       ];
       var vueltas = 0;
       await montar(tester, alIrANori: () => vueltas++);
@@ -256,7 +256,7 @@ void main() {
 
       final p = peticionHojaNoriNotifier.value!;
       expect(p.hoja, HojaPedida.decorar);
-      expect(p.sitio, 'Suelo');
+      expect(p.sitio, 'alfombra');
       expect(p.codigo, 'OBJETO_RARO');
       expect(vueltas, 1);
     });
@@ -276,7 +276,7 @@ void main() {
 
     testWidgets('sin alIrANori, lo de casa no tiene «Probar»', (tester) async {
       catalogo = [
-        _producto(2, 'FONDO_RARO', 'Fondo raro', 'Fondo', precio: 100),
+        _producto(2, 'FONDO_RARO', 'Fondo raro', 'cortina', precio: 100),
       ];
       await montar(tester);
       await irA(tester, 'Casa');
@@ -286,7 +286,7 @@ void main() {
 
     testWidgets('lo de casa que ya es tuyo no tiene «Probar»', (tester) async {
       catalogo = [
-        _producto(2, 'FONDO_RARO', 'Fondo raro', 'Fondo', precio: 100),
+        _producto(2, 'FONDO_RARO', 'Fondo raro', 'cortina', precio: 100),
       ];
       inventario = [_inv(2)];
       await montar(tester, alIrANori: () {});
@@ -330,7 +330,7 @@ void main() {
       expect(find.text('Pausa rara'), findsOneWidget);
     });
 
-    testWidgets('un fondo tuyo dice «Tuyo» y no tiene «Equipar»', (
+    testWidgets('un objeto tuyo dice «Tuyo» y no tiene «Equipar»', (
       tester,
     ) async {
       inventario = [_inv(2)];
@@ -382,7 +382,7 @@ void main() {
           2,
           'FONDO_RARO',
           'Fondo raro',
-          'Fondo',
+          'cortina',
           precio: 100,
           fechaAlta: '2026-12-01',
         ),
@@ -410,7 +410,7 @@ void main() {
           2,
           'FONDO_RARO',
           'Fondo raro',
-          'Fondo',
+          'cortina',
           precio: 100,
           fechaAlta: '2026-12-01',
         ),
@@ -429,7 +429,7 @@ void main() {
           2,
           'FONDO_RARO',
           'Fondo raro',
-          'Fondo',
+          'cortina',
           precio: 100,
           fechaAlta: '2026-12-01',
         ),

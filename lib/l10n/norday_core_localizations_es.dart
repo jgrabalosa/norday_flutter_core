@@ -68,6 +68,45 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get casaSitioArriba => 'Arriba';
 
   @override
+  String get casillaAlfombra => 'Alfombra';
+
+  @override
+  String get casillaPlanta => 'Planta';
+
+  @override
+  String get casillaLamparaLeer => 'Lámpara de leer';
+
+  @override
+  String get casillaCama => 'Cama';
+
+  @override
+  String get casillaMesilla => 'Mesilla';
+
+  @override
+  String get casillaDespertador => 'Despertador';
+
+  @override
+  String get casillaLibreria => 'Librería';
+
+  @override
+  String get casillaSillon => 'Sillón';
+
+  @override
+  String get casillaLamparaTecho => 'Lámpara de techo';
+
+  @override
+  String get casillaCortina => 'Cortina';
+
+  @override
+  String get casillaPared => 'Pared';
+
+  @override
+  String get casillaSuelo => 'Suelo';
+
+  @override
+  String get casillaTecho => 'Techo';
+
+  @override
   String get casaProbando => 'Probando';
 
   @override

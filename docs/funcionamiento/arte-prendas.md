@@ -224,13 +224,13 @@ de las prendas, un objeto tiene **una sola imagen**, sin fases ni estados:
 
 ```json
 "objetos": {
-  "OBJETO_COJIN_GRANDE": { "sitio": "Suelo", "imagen": "objetos/cojin_grande.1a2b3c4d.webp" }
+  "OBJETO_COJIN_GRANDE": { "sitio": "alfombra", "imagen": "objetos/cojin_grande.1a2b3c4d.webp" }
 }
 ```
 
-- `sitio`: `Suelo`, `Izquierda`, `Derecha` o `Arriba` (el fondo no es un
-  objeto). Se compara sin mayúsculas y se guarda con esa forma
-  (`sitiosCasa`).
+- `sitio`: una casilla de `casillasCasa` (`alfombra`, `planta`,
+  `lampara_leer`...). Se compara sin mayúsculas y se guarda en minúscula; un
+  sitio viejo (`Suelo`, `Izquierda`...) se rechaza.
 - `imagen`: ruta relativa a `<servidor>/arte/`, con la huella en el nombre,
   como en las prendas.
 - **Tolerancia**: `ManifiestoArte.fromJson` ignora (no entra en el mapa) un
