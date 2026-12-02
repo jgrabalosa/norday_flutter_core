@@ -76,10 +76,6 @@ void aplicarCasaEquipada(Map<String, String> casa) {
   casaEquipadaNotifier.value = nuevas;
 }
 
-/// Códigos de producto de los fondos con nombre.
-const String codigoFondoAtardecer = 'FONDO_ATARDECER';
-const String codigoFondoLluvia = 'FONDO_LLUVIA';
-
 /// El objeto que se regala al abrir la casa por primera vez (T-068b2): la
 /// alfombra redonda. El backend lo da al registrarse con el core 0.65.0 o más;
 /// a las cuentas de antes, el core lo compra una vez al abrir la casa (ver
