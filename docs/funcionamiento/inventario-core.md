@@ -67,6 +67,12 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - escena de la casa (1): `EscenaNori` (`widgets/escena_nori.dart`) y los datos
     de `theme/casa_nori.dart` (`zonaCasa`, `casaEquipadaNotifier`). Aún no la
     monta ninguna pantalla (T-064; ver `casa-nori.md`);
+  - cuarto de Nori (1): `CuartoNori` (`widgets/cuarto_nori.dart`), con
+    `CasillasCuarto` (`models/cuarto_nori.dart`, lee
+    `assets/cuarto/casillas_nori_v1.json`), `GeometriaCuarto`,
+    `cuartoEquipadoNotifier` (`theme/cuarto_nori_estado.dart`) y
+    `DepuracionCuarto`. Aún no lo monta ninguna pantalla (T-111a; ver
+    `cuarto-nori.md`);
   - escena de mascota (9): `MascotaAnimadaViva` (con `vestida`, la pinta
     `NoriVestida` dentro de la misma animación; con `reaccion`, un
     `Listenable` cuyo aviso lanza el gesto del toque sin ser un toque: la
