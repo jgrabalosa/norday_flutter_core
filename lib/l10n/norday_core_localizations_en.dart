@@ -1158,6 +1158,81 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get ayudaSaberMas => 'Learn more →';
 
   @override
+  String get logroRecetario3 => 'Curious palate';
+
+  @override
+  String get logroDescRecetario3 => 'Try 3 different foods';
+
+  @override
+  String get logroRecetarioCompleto => 'Recipe book complete';
+
+  @override
+  String get logroDescRecetarioCompleto => 'Try every food Nori has';
+
+  @override
+  String get recuerdoComidaAguaFresca =>
+      'Fresh water tastes like a rainy morning.';
+
+  @override
+  String get recuerdoComidaBasica => 'Forest berries taste like a long walk.';
+
+  @override
+  String get recuerdoComidaChocolate =>
+      'Hot chocolate tastes like a blanket and a steamed-up window.';
+
+  @override
+  String get recuerdoComidaTurron =>
+      'Nougat tastes like a full table and laughter.';
+
+  @override
+  String get recuerdoComidaAguaGas => 'Sparkling water tickles me inside. Hic!';
+
+  @override
+  String get recuerdoComidaMiel =>
+      'Blossom honey tastes like a sunny afternoon in the garden.';
+
+  @override
+  String get recetarioTitulo => 'Nori\'s recipe book';
+
+  @override
+  String recetarioProgreso(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String recetarioEntrada(int n, int total) {
+    return 'Nori\'s recipe book · $n of $total';
+  }
+
+  @override
+  String recetarioProbo(String fecha) {
+    return 'He first tried it on $fecha';
+  }
+
+  @override
+  String recetarioVeces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'He has eaten it $n times',
+      one: 'He has eaten it 1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recetarioSinProbar => '???';
+
+  @override
+  String get recetarioPistaTienda => 'In the shop';
+
+  @override
+  String get recetarioPistaTemporada => 'Back in its season';
+
+  @override
+  String get recetarioNuevo => 'New in the recipe book!';
+
+  @override
   String get constelacionPolar => 'North Star';
 
   @override

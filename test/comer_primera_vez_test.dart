@@ -1,0 +1,216 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/screens/mascota_screen.dart';
+import 'package:norday_flutter_core/screens/recetario_screen.dart';
+import 'package:norday_flutter_core/services/analytics_service.dart';
+import 'package:norday_flutter_core/services/api_service_core.dart';
+import 'package:norday_flutter_core/theme/casa_nori.dart';
+import 'package:norday_flutter_core/theme/estado_comida.dart';
+import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/theme/mascota_refresh.dart';
+import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
+import 'package:norday_flutter_core/theme/prendas.dart';
+import 'package:norday_flutter_core/theme/progreso_dia.dart';
+import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// T-108b: la primera vez que Nori come algo (tarjetita flotante y evento) y la
+/// entrada al recetario desde la hoja Comer.
+const _usuarioId = 7;
+
+http.Response _json(Object cuerpo) => http.Response(
+  jsonEncode(cuerpo),
+  200,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
+
+  var primeraVez = true;
+  var recetarioCaido = false;
+  final falso = MockClient((r) async {
+    final ruta = r.url.toString().replaceFirst(ApiServiceCore.baseUrl, '');
+    if (ruta == '/mascota/$_usuarioId') {
+      return _json({
+        'nombre': 'Pepa',
+        'nivel': 2,
+        'xpEnNivelActual': 5,
+        'xpParaSiguienteNivel': 20,
+        'fase': 'CRIA',
+        'faseReal': 'CRIA',
+        'animo': 'feliz',
+        'comidasHoy': 0,
+        'comidasMaxDia': 3,
+      });
+    }
+    if (ruta == '/gamificacion/productos/usuario/$_usuarioId') {
+      return _json([
+        {
+          'cantidad': 3,
+          'producto': {
+            'productoId': 1,
+            'codigo': 'COMIDA_BASICA',
+            'nombre': 'Comida',
+            'categoria': 'Consumible',
+          },
+        },
+      ]);
+    }
+    if (ruta == '/gamificacion/saldo/$_usuarioId') return _json({'saldo': 42});
+    if (ruta == '/gamificacion/productos/catalogo') return _json([]);
+    if (ruta == '/gamificacion/recetario/$_usuarioId') {
+      if (recetarioCaido) return http.Response('', 500);
+      return _json([
+        for (var i = 0; i < 6; i++)
+          {
+            'codigo': 'COMIDA_$i',
+            'nombre': 'Comida $i',
+            'probada': i < 2,
+            'primeraVez': i < 2 ? '2026-12-03T12:00:00Z' : null,
+            'veces': i < 2 ? 3 : 0,
+            'aLaVenta': true,
+          },
+      ]);
+    }
+    if (r.method == 'POST' &&
+        ruta.startsWith('/gamificacion/productos/usar/')) {
+      return _json({
+        'codigoConsumido': 'COMIDA_BASICA',
+        'subioNivel': false,
+        'nivelNuevo': 0,
+        'xpGanada': 0,
+        'primeraVez': primeraVez,
+      });
+    }
+    return http.Response('', 404);
+  });
+  http.runWithClient(() => ApiServiceCore.cliente, () => falso);
+
+  final eventos = <(String, Map<String, Object>)>[];
+  final enviarOriginal = AnalyticsCore.enviarEvento;
+  final identidadInicial = identidadEquipadaNotifier.value;
+
+  setUp(() {
+    primeraVez = true;
+    recetarioCaido = false;
+    eventos.clear();
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({'token': 'tok'});
+    AnalyticsCore.enviarEvento = (n, p) async => eventos.add((n, p));
+    aplicarPrendasEquipadas(const {});
+    aplicarCasaEquipada(const {});
+    aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+    limpiarProgresoDia();
+  });
+
+  tearDown(() {
+    AnalyticsCore.enviarEvento = enviarOriginal;
+    aplicarPrendasEquipadas(const {});
+    aplicarCasaEquipada(const {});
+    aplicarIdentidadEquipada(identidadInicial.codigo);
+    limpiarProgresoDia();
+    faseMascotaNotifier.value = null;
+    reiniciarManifiestoParaTest();
+    peticionHojaNoriNotifier.value = null;
+    reiniciarEstadoComidaParaTest();
+  });
+
+  Future<void> asentar(WidgetTester tester) async {
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> abrirComer(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(520, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+        supportedLocales: NordayCoreLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: const Scaffold(
+          body: MascotaScreen(
+            usuarioId: _usuarioId,
+            embebida: true,
+            disenoZona: true,
+          ),
+        ),
+      ),
+    );
+    await asentar(tester);
+    await tester.tap(find.text('Comer'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await asentar(tester);
+  }
+
+  Future<void> comer(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('comer con primeraVez: true enseña la tarjetita y manda '
+      'recetario_nueva', (tester) async {
+    await abrirComer(tester);
+    await comer(tester);
+
+    expect(find.text('¡Nuevo en el recetario!'), findsOneWidget);
+    expect(
+      find.text('Las bayas del bosque saben a paseo largo.'),
+      findsOneWidget,
+    );
+    expect(eventos.where((e) => e.$1 == 'recetario_nueva').map((e) => e.$2), [
+      {'comida': 'COMIDA_BASICA'},
+    ]);
+  });
+
+  testWidgets('tocar la tarjetita abre el recetario', (tester) async {
+    await abrirComer(tester);
+    await comer(tester);
+    await tester.tap(find.text('¡Nuevo en el recetario!'));
+    await asentar(tester);
+    expect(find.byType(RecetarioScreen), findsOneWidget);
+  });
+
+  testWidgets('con primeraVez: false no sale nada nuevo', (tester) async {
+    primeraVez = false;
+    await abrirComer(tester);
+    await comer(tester);
+
+    expect(find.text('¡Nuevo en el recetario!'), findsNothing);
+    expect(eventos.where((e) => e.$1 == 'recetario_nueva'), isEmpty);
+  });
+
+  testWidgets('la hoja Comer enseña «· 2 de 6» y al tocarlo abre el '
+      'recetario', (tester) async {
+    await abrirComer(tester);
+    expect(find.text('El recetario de Nori · 2 de 6'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('boton_recetario')));
+    await asentar(tester);
+    expect(find.byType(RecetarioScreen), findsOneWidget);
+  });
+
+  testWidgets('si el recetario falla, el botón sale sin la cuenta', (
+    tester,
+  ) async {
+    recetarioCaido = true;
+    await abrirComer(tester);
+    expect(find.byKey(const ValueKey('boton_recetario')), findsOneWidget);
+    expect(find.textContaining('de 6'), findsNothing);
+  });
+}

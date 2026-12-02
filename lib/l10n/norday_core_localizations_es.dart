@@ -1169,6 +1169,82 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get ayudaSaberMas => 'Saber más →';
 
   @override
+  String get logroRecetario3 => 'Paladar curioso';
+
+  @override
+  String get logroDescRecetario3 => 'Prueba 3 comidas distintas';
+
+  @override
+  String get logroRecetarioCompleto => 'Recetario completo';
+
+  @override
+  String get logroDescRecetarioCompleto => 'Prueba todas las comidas de Nori';
+
+  @override
+  String get recuerdoComidaAguaFresca =>
+      'El agua fresca sabe a mañana de lluvia.';
+
+  @override
+  String get recuerdoComidaBasica =>
+      'Las bayas del bosque saben a paseo largo.';
+
+  @override
+  String get recuerdoComidaChocolate =>
+      'El chocolate caliente sabe a manta y ventana empañada.';
+
+  @override
+  String get recuerdoComidaTurron => 'El turrón sabe a mesa llena y risas.';
+
+  @override
+  String get recuerdoComidaAguaGas =>
+      'El agua con gas hace cosquillas por dentro. ¡Hip!';
+
+  @override
+  String get recuerdoComidaMiel =>
+      'La miel de flor sabe a tarde de sol en el jardín.';
+
+  @override
+  String get recetarioTitulo => 'El recetario de Nori';
+
+  @override
+  String recetarioProgreso(int n, int total) {
+    return '$n de $total';
+  }
+
+  @override
+  String recetarioEntrada(int n, int total) {
+    return 'El recetario de Nori · $n de $total';
+  }
+
+  @override
+  String recetarioProbo(String fecha) {
+    return 'La probó el $fecha';
+  }
+
+  @override
+  String recetarioVeces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Se la ha comido $n veces',
+      one: 'Se la ha comido 1 vez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recetarioSinProbar => '???';
+
+  @override
+  String get recetarioPistaTienda => 'En la tienda';
+
+  @override
+  String get recetarioPistaTemporada => 'Vuelve en su temporada';
+
+  @override
+  String get recetarioNuevo => '¡Nuevo en el recetario!';
+
+  @override
   String get constelacionPolar => 'Estrella Polar';
 
   @override
