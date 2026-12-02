@@ -80,6 +80,9 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get casillaLamparaTecho => 'Lámpara de techo';
 
   @override
+  String get casillaVentana => 'Ventana';
+
+  @override
   String get casillaCortina => 'Cortina';
 
   @override

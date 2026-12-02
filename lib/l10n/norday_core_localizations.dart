@@ -229,6 +229,12 @@ abstract class NordayCoreLocalizations {
   /// **'Lámpara de techo'**
   String get casillaLamparaTecho;
 
+  /// Nombre de la casilla de la ventana del cuarto de Nori
+  ///
+  /// In es, this message translates to:
+  /// **'Ventana'**
+  String get casillaVentana;
+
   /// No description provided for @casillaCortina.
   ///
   /// In es, this message translates to:

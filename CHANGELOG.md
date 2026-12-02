@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Los datos del cuarto con la primera tanda de arte (T-112c)**: el JSON de marketing del 2-dic (casillas nuevas, sombras por casilla, horizonte), la casilla ventana y los campos cristal, patas, tarjeta y luz de los objetos del manifiesto. Aún no cambia lo que se pinta.
+
 - Fuera la escena vieja de la casa de Nori, los mundos por identidad y los fondos (los sustituye el cuarto).
 
 - **El exterior del cuarto de Nori por la hora (T-111b, fase 1 parte 2)**: lo que se ve por la ventana de `CuartoNori` cambia solo (amanecer, tarde, noche y lluvia) con el tinte del cuarto, el brillo de las lámparas y un fundido de 2 s (de golpe con «reducir movimiento»). Nuevos: `EstadoExterior`, `solDelDia` (salida y puesta del sol, algoritmo de la NOAA, sin red), `estadoExterior` (la regla) y `RelojExterior`; `CuartoNori.exterior`; capas `tinte` y `luces`. Sin ubicación (lo único que hay en esta fase), horas fijas. Aún no lo monta ninguna pantalla. Ver `docs/funcionamiento/cuarto-nori.md`.

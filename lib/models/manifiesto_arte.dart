@@ -179,7 +179,26 @@ class ObjetoArte {
   /// Ruta relativa a `<servidor>/arte/`.
   final String imagen;
 
-  const ObjetoArte({required this.sitio, required this.imagen});
+  /// Máscara del hueco de la ventana, ruta relativa a `<servidor>/arte/`.
+  final String? cristal;
+
+  /// La tarjeta del objeto (256 × 256), ruta relativa a `<servidor>/arte/`.
+  final String? tarjeta;
+
+  /// El brillo de noche de las lámparas, ruta relativa a `<servidor>/arte/`.
+  final String? luz;
+
+  /// Dónde apoya cada pata, en px del lienzo de la pieza. Vacía si no hay.
+  final List<PataObjeto> patas;
+
+  const ObjetoArte({
+    required this.sitio,
+    required this.imagen,
+    this.cristal,
+    this.tarjeta,
+    this.luz,
+    this.patas = const [],
+  });
 
   /// `null` si falta la imagen o el sitio no es una casilla de [casillasCasa]
   /// (los cinco sitios viejos, como `Suelo`, también se rechazan tal cual). El sitio se compara sin
@@ -202,8 +221,45 @@ class ObjetoArte {
     }
     final sitio = sitioCrudo.toLowerCase();
     if (!casillasCasa.contains(sitio)) return null;
-    return ObjetoArte(sitio: sitio, imagen: imagen);
+    return ObjetoArte(
+      sitio: sitio,
+      imagen: imagen,
+      cristal: _ruta(json['cristal']),
+      tarjeta: _ruta(json['tarjeta']),
+      luz: _ruta(json['luz']),
+      patas: _patas(json['patas']),
+    );
   }
+
+  /// Solo un texto no vacío; si no, `null`.
+  static String? _ruta(Object? valor) =>
+      valor is String && valor.isNotEmpty ? valor : null;
+
+  /// Lista de `[x, y, ancho]` con x >= 0, y >= 0 y ancho > 0. Si cualquiera no
+  /// vale, ninguna (el objeto entra igual).
+  static List<PataObjeto> _patas(Object? valor) {
+    if (valor is! List) return const [];
+    final patas = <PataObjeto>[];
+    for (final p in valor) {
+      if (p is! List || p.length != 3 || !p.every((e) => e is num)) {
+        return const [];
+      }
+      final x = (p[0] as num).toDouble();
+      final y = (p[1] as num).toDouble();
+      final ancho = (p[2] as num).toDouble();
+      if (!(x >= 0) || !(y >= 0) || !(ancho > 0)) return const [];
+      patas.add(PataObjeto(x: x, y: y, ancho: ancho));
+    }
+    return List.unmodifiable(patas);
+  }
+}
+
+/// Una pata de un mueble: dónde apoya y cuánto mide de ancho, en px del lienzo
+/// de la pieza.
+class PataObjeto {
+  final double x, y, ancho;
+
+  const PataObjeto({required this.x, required this.y, required this.ancho});
 }
 
 /// Cómo se pinta una prenda.

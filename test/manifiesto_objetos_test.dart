@@ -80,4 +80,101 @@ void main() {
       expect(m.objetos.keys, ['OBJETO_BUENO']);
     });
   });
+
+  group('ObjetoArte: los campos del cuarto (T-112c)', () {
+    ObjetoArte? leer(Map<String, dynamic> extra, {String sitio = 'sillon'}) =>
+        ObjetoArte.fromJson({
+          'sitio': sitio,
+          'imagen': 'objetos/x.webp',
+          ...extra,
+        });
+
+    test('sin campos nuevos: todo null y patas vacías', () {
+      final o = leer({})!;
+      expect(o.cristal, isNull);
+      expect(o.tarjeta, isNull);
+      expect(o.luz, isNull);
+      expect(o.patas, isEmpty);
+    });
+
+    test('lee cristal, tarjeta, luz y patas', () {
+      final o = leer({
+        'cristal': 'objetos/v_cristal.webp',
+        'tarjeta': 'objetos/v_tarjeta.webp',
+        'luz': 'objetos/l_luz.webp',
+        'patas': [
+          [10, 20.5, 30],
+          [0, 0, 1],
+        ],
+      })!;
+      expect(o.cristal, 'objetos/v_cristal.webp');
+      expect(o.tarjeta, 'objetos/v_tarjeta.webp');
+      expect(o.luz, 'objetos/l_luz.webp');
+      expect(o.patas.length, 2);
+      expect(o.patas[0].x, 10);
+      expect(o.patas[0].y, 20.5);
+      expect(o.patas[0].ancho, 30);
+    });
+
+    test('un cristal, tarjeta o luz vacíos o que no son texto quedan null', () {
+      final o = leer({
+        'cristal': '',
+        'tarjeta': 5,
+        'luz': ['a'],
+      })!;
+      expect(o.cristal, isNull);
+      expect(o.tarjeta, isNull);
+      expect(o.luz, isNull);
+    });
+
+    test('con una pata mala, patas queda vacía y el objeto entra', () {
+      for (final malas in [
+        [
+          [1, 2, 3],
+          [1, 2],
+        ],
+        [
+          [1, 2, 3],
+          [-1, 2, 3],
+        ],
+        [
+          [1, 2, 3],
+          [1, -2, 3],
+        ],
+        [
+          [1, 2, 3],
+          [1, 2, 0],
+        ],
+        [
+          [1, 2, 3],
+          [1, 'a', 3],
+        ],
+        [
+          [1, 2, 3],
+          'x',
+        ],
+        'no es lista',
+      ]) {
+        final o = leer({'patas': malas, 'luz': 'objetos/l.webp'});
+        expect(o, isNotNull, reason: '$malas');
+        expect(o!.patas, isEmpty, reason: '$malas');
+        expect(o.luz, 'objetos/l.webp');
+      }
+    });
+
+    test('el sitio «ventana» se acepta', () {
+      final m = ManifiestoArte.fromJson({
+        'version': 1,
+        'objetos': {
+          'OBJETO_VENTANA': {
+            'sitio': 'ventana',
+            'imagen': 'objetos/v.webp',
+            'cristal': 'objetos/v_cristal.webp',
+          },
+        },
+      });
+      expect(m.objetos['OBJETO_VENTANA']!.sitio, 'ventana');
+      expect(m.objetos['OBJETO_VENTANA']!.cristal, 'objetos/v_cristal.webp');
+    });
+  });
 }

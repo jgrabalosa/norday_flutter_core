@@ -23,6 +23,12 @@ void main() {
     },
   );
 
+  test('la ventana está en casillasCasa y tiene nombre', () async {
+    expect(casillasCasa, contains('ventana'));
+    final l = await NordayCoreLocalizations.delegate.load(const Locale('es'));
+    expect(nombreCasilla(l, 'ventana'), 'Ventana');
+  });
+
   test(
     'nombreCasilla: un texto por casilla; un id desconocido, tal cual',
     () async {

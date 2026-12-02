@@ -27,6 +27,8 @@
   "casillaLibreria": "Librería",
   "casillaSillon": "Sillón",
   "casillaLamparaTecho": "Lámpara de techo",
+  "casillaVentana": "Ventana",
+  "@casillaVentana": {"description": "Nombre de la casilla de la ventana del cuarto de Nori"},
   "casillaCortina": "Cortina",
   "casillaPared": "Pared",
   "casillaSuelo": "Suelo",

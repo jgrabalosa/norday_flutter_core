@@ -272,7 +272,12 @@ Con el arte del cuarto (2-dic-2026), una entrada puede llevar además:
   ellas se pinta la sombra `patas` en lugar de la de contacto.
 - `tarjeta` (256 × 256, para la hoja y la tienda) y `luz` (el brillo de noche de
   las lámparas, del tamaño del lienzo): opcionales; llegarán en otra tanda.
-- Lo lee el core desde T-112c; hasta entonces, los campos nuevos se ignoran.
+- El core lo lee desde T-112c en `ObjetoArte` (`cristal`, `tarjeta`, `luz`,
+  `patas`, esta con `PataObjeto {x, y, ancho}`). Todos son opcionales y
+  `ObjetoArte.fromJson` nunca lanza: `cristal`, `tarjeta` y `luz` solo valen si
+  son texto no vacío (si no, `null`); `patas` es una lista de `[x, y, ancho]`
+  con `x >= 0`, `y >= 0` y `ancho > 0`, y si una sola no vale quedan todas
+  fuera (`[]`). Un campo opcional que no vale nunca deja fuera al objeto.
 
 **Cómo se publican:** `publicar_arte.py --casa CARPETA` (se puede repetir), con
 la carpeta de la tanda de marketing (su `casa.json` y los PNG, en la carpeta o

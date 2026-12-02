@@ -82,7 +82,7 @@ void main() {
         final v = c.casillas['ventana']!;
         expect(
           v.cristalFraccion,
-          const Rect.fromLTRB(0.199, 0.091, 0.801, 0.883),
+          const Rect.fromLTRB(0.193, 0.073, 0.807, 0.906),
         );
         expect(v.lienzo, const Size(1294, 1434));
         expect(v.apoyo, ApoyoCasilla.centro);
@@ -97,12 +97,77 @@ void main() {
         );
         expect(c.fondos.length, 4);
         expect(c.fondos['pared']!.px, const Rect.fromLTRB(0, 0, 1080, 1052));
-        expect(c.fondos['suelo']!.px, const Rect.fromLTRB(0, 1052, 1080, 1760));
+        expect(c.fondos['techo']!.px, const Rect.fromLTRB(0, 0, 1080, 205));
+        expect(c.fondos['suelo']!.px, const Rect.fromLTRB(0, 1052, 1080, 2340));
         expect(c.fondos['exterior']!.px, isNull);
         expect(c.fondos['exterior']!.dentroDe, 'ventana');
         expect(c.ids.length, 16);
       },
     );
+
+    test('sombras por casilla, opcional, horizonte y color de la sombra', () {
+      expect(c.casillas['cama']!.sombras, [
+        TipoSombra.pared,
+        TipoSombra.contacto,
+      ]);
+      expect(c.casillas['sillon']!.sombras, [TipoSombra.patas]);
+      expect(c.casillas['ventana']!.sombras, isEmpty);
+      expect(c.casillas['cortina']!.opcional, isTrue);
+      expect(c.casillas['cama']!.opcional, isFalse);
+      expect(c.horizontePx, 690);
+      expect(c.colorSombra, const Color.fromARGB(255, 70, 45, 25));
+      expect(
+        () => c.casillas['cama']!.sombras.add(TipoSombra.patas),
+        throwsUnsupportedError,
+      );
+    });
+
+    test('sin «sombras» en la casilla: lista vacía inmodificable', () {
+      final j = copiaJson();
+      (j['casillas']['cama'] as Map).remove('sombras');
+      final cama = CasillasCuarto.desdeJson(j).casillas['cama']!;
+      expect(cama.sombras, isEmpty);
+      expect(() => cama.sombras.add(TipoSombra.pared), throwsUnsupportedError);
+    });
+
+    test('una sombra desconocida lanza con su nombre', () {
+      final j = copiaJson();
+      j['casillas']['cama']['sombras'] = ['pared', 'brillo'];
+      expect(
+        () => CasillasCuarto.desdeJson(j),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'mensaje',
+            'casillas.cama.sombras: valor desconocido «brillo»',
+          ),
+        ),
+      );
+    });
+
+    test('sin horizonte_px o sin sombras.color lanza con su nombre', () {
+      void sin(String nombre, void Function(Map<String, dynamic>) quitar) {
+        final j = copiaJson();
+        quitar(j);
+        expect(
+          () => CasillasCuarto.desdeJson(j),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'mensaje',
+              contains(nombre),
+            ),
+          ),
+          reason: nombre,
+        );
+      }
+
+      sin('horizonte_px', (j) => j.remove('horizonte_px'));
+      sin('sombras.color', (j) => j['sombras'].remove('color'));
+      sin('sombras.color', (j) => j.remove('sombras'));
+      sin('sombras.color', (j) => j['sombras']['color'] = [70, 45]);
+      sin('sombras.color', (j) => j['sombras']['color'] = [70, 45, 300]);
+    });
 
     test('cargar lee una vez y guarda', () async {
       expect(CasillasCuarto.cargadas, same(c));
@@ -170,16 +235,16 @@ void main() {
       expect(g.lineaSuelo, closeTo(342 + 0.7 * 1015, 1));
       expect(g.fondos['pared']!.bottom, closeTo(g.lineaSuelo, 1));
       expect(g.fondos['suelo']!.top, closeTo(g.lineaSuelo, 1));
-      expect(g.fondos['techo'], const Rect.fromLTRB(0, 0, 1080, 180));
+      expect(g.fondos['techo'], const Rect.fromLTRB(0, 0, 1080, 205));
       expect(g.fondos['pared']!.top, 0);
-      expect(g.fondos['suelo']!.bottom, 1760);
+      expect(g.fondos['suelo']!.bottom, 2340);
       expect(g.botones.top, 1520);
       expect(g.botones.bottom, 1696);
       expect(g.hoja.top, 1700);
       expect(g.hoja.bottom, 2340);
       final v = g.casillas['ventana']!;
-      expect(g.exterior!.left, closeTo(v.left + 0.199 * v.width, 1e-6));
-      expect(g.exterior!.bottom, closeTo(v.top + 0.883 * v.height, 1e-6));
+      expect(g.exterior!.left, closeTo(v.left + 0.193 * v.width, 1e-6));
+      expect(g.exterior!.bottom, closeTo(v.top + 0.906 * v.height, 1e-6));
     });
 
     test(
@@ -191,7 +256,7 @@ void main() {
         expect(g.hoja.height, 220);
         expect(g.hoja.height, greaterThanOrEqualTo(kPestanaMinimaHoja * g.k));
         expect(g.botones.top, 1520);
-        expect(g.fondos['suelo']!.bottom, 1760);
+        expect(g.fondos['suelo']!.bottom, 2340);
       },
     );
 
@@ -204,10 +269,10 @@ void main() {
         expect(g.botones.top, closeTo(1780, 1e-9));
         expect(g.botones.height, closeTo(176, 1e-9));
         expect(g.botones.bottom + 4, closeTo(g.hoja.top, 1e-9));
-        expect(g.fondos['suelo']!.bottom, closeTo(g.hoja.top + 60, 1e-9));
+        expect(g.fondos['suelo']!.bottom, closeTo(g.hoja.top + 640, 1e-9));
         expect(g.fondos['suelo']!.top, closeTo(g.lineaSuelo, 1));
         // El cuarto no se mueve: se ancla arriba.
-        expect(g.casillas['cama']!.top, closeTo(342 + 0.5 * 1015, 1));
+        expect(g.casillas['cama']!.top, closeTo(342 + 0.392 * 1015, 1));
       },
     );
 
@@ -538,7 +603,7 @@ void main() {
             depuracion: const DepuracionCuarto(bordes: true),
           ),
         );
-        expect(find.text('cama 1.27 × 1.71 H'), findsOneWidget);
+        expect(find.text('cama 1.65 × 2.23 H'), findsOneWidget);
         expect(find.textContaining(' H'), findsNWidgets(12));
       },
     );

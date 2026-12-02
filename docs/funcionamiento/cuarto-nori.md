@@ -40,19 +40,28 @@ sitio (ver «Constantes»). Manda el JSON aunque algún documento diga otra cosa
 | `linea_pared_suelo`    | fracción del alto del cuarto: 0,7                           |
 | `H_px_pantalla`        | lo que mide 1 H en la referencia: 213,2                     |
 | `recorte_cuarto_px`    | de arriba a abajo del cuarto: 0-1520                        |
-| `botones_px`           | 1520-1696 (antes 1550-1654: con el nombre debajo no cabían) |
+| `botones_px`           | 1520-1696 (D-89; el JSON de marketing dice 1550-1654, pero en el core manda 1520-1696: con el nombre debajo no cabían) |
 | `hoja_desde_px`        | 1700                                                        |
+| `horizonte_px`         | línea del horizonte de las sombras de contacto: 690 (obligatorio) |
+| `sombras`              | apartado de la raíz con el `color` de todas las sombras, `[r, g, b]` 0-255: `[70, 45, 25]` (obligatorio). Sus textos y `referencia` se ignoran |
 | `casillas`             | 12 casillas (ver abajo)                                     |
-| `fondos`               | `techo`, `pared`, `suelo` (con `px`) y `exterior` (dentro de la ventana) |
+| `fondos`               | `techo` (0-205, opaco, va encima de la pared), `pared` (0-1052), `suelo` (1052-2340) y `exterior` (dentro de la ventana) |
+
+El suelo llega al final de la pantalla (2340): lo de abajo queda detrás de los
+botones y de la hoja.
 
 Cada **casilla**: `x` y `y` (fracciones del cuarto; una `y` negativa está por
 encima del cuarto, en el techo), `ancho_H`/`alto_H`, `lienzo_px` (el tamaño de
 entrega de todas sus piezas: cambiar una por otra no mueve nada), `apoyo`
 (`abajo_centro`, `centro`, `arriba_centro`) y `angulo`. La **ventana** añade
 `cristal_fraccion` (el hueco transparente del marco dentro de su lienzo).
+Además, cada casilla puede traer `sombras` (lista de `contacto`, `pared` y/o
+`patas`; si falta, ninguna; un valor desconocido lanza `FormatException`) y
+`opcional` (`true` en la cortina: se puede quitar del todo; si falta, `false`).
+`nota` se ignora. Aún no se pinta nada con ellos (T-112d).
 
 Modelo (`lib/models/cuarto_nori.dart`): `CasillasCuarto`, `CasillaCuarto`,
-`FondoCuarto` y `ApoyoCasilla`. `CasillasCuarto.desdeJson` ignora los campos
+`FondoCuarto`, `ApoyoCasilla` y `TipoSombra`. `CasillasCuarto.desdeJson` ignora los campos
 desconocidos; si falta uno necesario lanza `FormatException` con su nombre
 (`casillas.cama.lienzo_px`). `CasillasCuarto.cargar()` lee el asset una vez con
 `rootBundle` y lo guarda (`CasillasCuarto.cargadas`).
@@ -77,7 +86,7 @@ de botones y de la hoja.
 - **Si sobra alto**, se lo queda el suelo: la hoja asoma siempre
   `(2340 − 1700)·k`, su borde sube, los botones suben con ella (misma separación
   que en la referencia) y el suelo llega hasta el borde de arriba de la hoja más
-  `(1760 − 1700)·k`.
+  `(2340 − 1700)·k`.
 - **Si falta alto**, la hoja asoma menos, nunca menos de su pestaña (lo garantiza
   `k`).
 - Lo que se usa como tamaño va protegido con `max(0.0, …)`; un área absurda no

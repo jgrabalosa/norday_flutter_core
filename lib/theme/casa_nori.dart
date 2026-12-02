@@ -5,7 +5,9 @@ import '../l10n/norday_core_localizations.dart';
 /// Las casillas del cuarto de Nori (T-111e1): el id de una casilla es la
 /// categoría del producto que va en ella, en minúscula, igual que los ids de
 /// `assets/cuarto/casillas_nori_v1.json` (pared, suelo y techo no tienen caja
-/// en ese JSON). Es el orden de la tienda y de las pestañas de Decorar.
+/// en ese JSON). Es el orden de la tienda y de las pestañas de Decorar. La
+/// ventana ya se compra (T-112a) y por eso está aquí; `nori` no, porque no es
+/// un producto.
 const List<String> casillasCasa = [
   'alfombra',
   'planta',
@@ -16,6 +18,7 @@ const List<String> casillasCasa = [
   'libreria',
   'sillon',
   'lampara_techo',
+  'ventana',
   'cortina',
   'pared',
   'suelo',
@@ -43,6 +46,8 @@ String nombreCasilla(NordayCoreLocalizations l, String id) {
       return l.casillaSillon;
     case 'lampara_techo':
       return l.casillaLamparaTecho;
+    case 'ventana':
+      return l.casillaVentana;
     case 'cortina':
       return l.casillaCortina;
     case 'pared':

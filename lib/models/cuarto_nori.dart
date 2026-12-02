@@ -32,6 +32,30 @@ ApoyoCasilla _apoyoDe(String valor, String donde) {
   throw FormatException('$donde.apoyo: valor desconocido «$valor»');
 }
 
+/// Qué sombras lleva una casilla (ver «sombras» del JSON).
+enum TipoSombra {
+  /// Bajo el apoyo: núcleo oscuro y otra más ancha y suave.
+  contacto,
+
+  /// La silueta desplazada sobre la pared.
+  pared,
+
+  /// Bajo cada pata de un mueble sobre patas.
+  patas,
+}
+
+TipoSombra _sombraDe(String valor, String donde) {
+  switch (valor) {
+    case 'contacto':
+      return TipoSombra.contacto;
+    case 'pared':
+      return TipoSombra.pared;
+    case 'patas':
+      return TipoSombra.patas;
+  }
+  throw FormatException('$donde.sombras: valor desconocido «$valor»');
+}
+
 Map<String, dynamic> _mapa(Object? valor, String donde) {
   if (valor is Map) return Map<String, dynamic>.from(valor);
   throw FormatException('Falta «$donde» (o no es un objeto)');
@@ -85,6 +109,12 @@ class CasillaCuarto {
   /// Solo la ventana lo trae.
   final Rect? cristalFraccion;
 
+  /// Las sombras que lleva (campo «sombras»); vacía si falta. Inmodificable.
+  final List<TipoSombra> sombras;
+
+  /// `true` si se puede quitar del todo (la cortina). Si falta, `false`.
+  final bool opcional;
+
   const CasillaCuarto({
     required this.id,
     required this.x0,
@@ -97,6 +127,8 @@ class CasillaCuarto {
     required this.apoyo,
     this.angulo,
     this.cristalFraccion,
+    this.sombras = const [],
+    this.opcional = false,
   });
 
   /// Lee una casilla. Los campos desconocidos se ignoran; si falta uno
@@ -117,6 +149,13 @@ class CasillaCuarto {
       cristal = Rect.fromLTRB(c[0], c[1], c[2], c[3]);
     }
     final angulo = m['angulo'];
+    final crudas = m['sombras'];
+    final sombras = <TipoSombra>[];
+    if (crudas is List) {
+      for (final s in crudas) {
+        sombras.add(_sombraDe('$s', donde));
+      }
+    }
     return CasillaCuarto(
       id: id,
       x0: x[0],
@@ -129,6 +168,8 @@ class CasillaCuarto {
       apoyo: _apoyoDe(apoyo, donde),
       angulo: angulo is String ? angulo : null,
       cristalFraccion: cristal,
+      sombras: List.unmodifiable(sombras),
+      opcional: m['opcional'] == true,
     );
   }
 }
@@ -195,6 +236,13 @@ class CasillasCuarto {
   /// Dónde empieza la hoja en la referencia.
   final double hojaDesdePx;
 
+  /// La línea del horizonte en la pantalla de referencia (y): las sombras de
+  /// contacto se aplastan según la distancia a ella.
+  final double horizontePx;
+
+  /// El color de todas las sombras (sin opacidad).
+  final Color colorSombra;
+
   /// Las casillas, en el orden del JSON.
   final Map<String, CasillaCuarto> casillas;
 
@@ -213,6 +261,8 @@ class CasillasCuarto {
     required this.botonesDesde,
     required this.botonesHasta,
     required this.hojaDesdePx,
+    required this.horizontePx,
+    required this.colorSombra,
     required this.casillas,
     required this.fondos,
   });
@@ -231,6 +281,15 @@ class CasillasCuarto {
     final casillasJson = _mapa(m['casillas'], 'casillas');
     final fondosJson = _mapa(m['fondos'], 'fondos');
     final version = m['version'];
+    final sombrasJson = m['sombras'];
+    final c = sombrasJson is Map ? sombrasJson['color'] : null;
+    if (c is! List ||
+        c.length != 3 ||
+        !c.every((e) => e is int && e >= 0 && e <= 255)) {
+      throw const FormatException(
+        'Falta «sombras.color» (o no es [r, g, b] de enteros 0-255)',
+      );
+    }
     return CasillasCuarto(
       version: version is String ? version : null,
       pantallaRef: Size(pantalla[0], pantalla[1]),
@@ -243,6 +302,8 @@ class CasillasCuarto {
       botonesDesde: botones[0],
       botonesHasta: botones[1],
       hojaDesdePx: _numero(m, 'hoja_desde_px', 'raíz'),
+      horizontePx: _numero(m, 'horizonte_px', 'raíz'),
+      colorSombra: Color.fromARGB(255, c[0] as int, c[1] as int, c[2] as int),
       casillas: Map.unmodifiable({
         for (final e in casillasJson.entries)
           e.key: CasillaCuarto.desdeJson(e.key, e.value),
