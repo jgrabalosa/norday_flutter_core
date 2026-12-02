@@ -246,6 +246,43 @@ de las prendas, un objeto tiene **una sola imagen**, sin fases ni estados:
 - Tests: `test/manifiesto_objetos_test.dart` (el apartado) y
   `test/objeto_casa_test.dart` (el widget, el dibujo de reserva y los nombres).
 
+### Los campos del cuarto (T-112b)
+
+Con el arte del cuarto (2-dic-2026), una entrada puede llevar además:
+
+```json
+"OBJETO_VENTANA_BROTE": {
+  "sitio": "ventana",
+  "imagen": "objetos/ventana_brote.d037e7c5.webp",
+  "cristal": "objetos/ventana_brote_cristal.d0f63967.webp"
+},
+"OBJETO_SILLON_BROTE": {
+  "sitio": "sillon",
+  "imagen": "objetos/sillon_brote.cf9b3247.webp",
+  "patas": [[157, 1126, 36], [702, 1262, 87]]
+}
+```
+
+- `imagen`: del tamaño del lienzo de su casilla (`lienzo_px` del JSON del
+  cuarto), transparente y sin sombra. Techo, pared y suelo, opacos.
+- `cristal` (solo `ventana`): una máscara del tamaño del lienzo, opaca donde va
+  el cristal. La pared se recorta con ella: así el hueco tiene la forma de cada
+  ventana (con arco o con barras), no un rectángulo.
+- `patas` (el sillón): `[x, y, ancho]` en px del lienzo, una por pata. Con
+  ellas se pinta la sombra `patas` en lugar de la de contacto.
+- `tarjeta` (256 × 256, para la hoja y la tienda) y `luz` (el brillo de noche de
+  las lámparas, del tamaño del lienzo): opcionales; llegarán en otra tanda.
+- Lo lee el core desde T-112c; hasta entonces, los campos nuevos se ignoran.
+
+**Cómo se publican:** `publicar_arte.py --casa CARPETA` (se puede repetir), con
+la carpeta de la tanda de marketing (su `casa.json` y los PNG, en la carpeta o
+en `piezas/`). El código de producto es `OBJETO_<CODIGO>` salvo los de
+`CODIGOS_PRODUCTO` (la alfombra básica es `OBJETO_ALFOMBRA_REDONDA`). La
+máscara del cristal la saca el script del propio PNG: lo transparente
+(alfa < 128) encerrado por el marco. Una ventana sin marco cerrado no se
+publica. `luz_casa.png` no va al servidor: es un asset del core. Tests:
+`tool/nori_canonica/test_publicar_objetos.py`.
+
 ## Las comidas (`comidas`, T-079a)
 
 Opcional. Por código de producto, la imagen de una comida de Nori. Como un
