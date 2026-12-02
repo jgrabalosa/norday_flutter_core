@@ -87,9 +87,11 @@ techo, ventana, cortina, librería, planta, lámpara de leer, sillón, cama,
 mesilla, despertador, alfombra, Nori, cable, lámpara de techo, [el tinte del
 cuarto: T-111b], botones, hoja. Cada capa lleva `ValueKey('capa_<id>')`.
 
-El **exterior** va en el hueco del cristal y detrás de la pared: la pared
-provisional lleva un agujero justo ahí. Una pieza `pared` propia tiene que traer
-su propio hueco.
+El **exterior** va en el hueco del cristal y detrás de la pared. **El widget
+recorta ese hueco en CUALQUIER pared** (la provisional o una pieza `pared` de
+verdad, con un `ClipPath`): una pared no trae agujero y se puede cambiar sin
+mirar dónde está la ventana. Si la ventana cambia de casilla, el hueco la sigue
+solo.
 
 ## Piezas provisionales
 

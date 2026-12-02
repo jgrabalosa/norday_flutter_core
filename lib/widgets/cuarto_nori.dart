@@ -184,14 +184,16 @@ class CuartoNori extends StatelessWidget {
       case 'pared':
         final r = g.fondos[id];
         if (r == null) return null;
+        // El hueco del cristal se recorta SIEMPRE aquí, en cualquier pared
+        // (la provisional o una de verdad): así una pared no tiene que traer
+        // su agujero y se puede cambiar sin mirar dónde está la ventana.
         final hueco = g.exterior?.shift(-r.topLeft);
+        final pared = piezas[id] ?? const ColoredBox(color: _colorPared);
         return _en(
           r,
-          piezas[id] ??
-              CustomPaint(
-                painter: _PintorPared(hueco: hueco),
-                size: r.size,
-              ),
+          hueco == null
+              ? pared
+              : ClipPath(clipper: _RecorteCristal(hueco), child: pared),
         );
       case 'suelo':
         final r = g.fondos[id];
@@ -312,22 +314,21 @@ class _EtiquetaProvisional extends StatelessWidget {
   }
 }
 
-/// La pared lisa con el hueco del cristal, para que se vea el exterior.
-class _PintorPared extends CustomPainter {
-  final Rect? hueco;
-  const _PintorPared({required this.hueco});
+/// Toda la pared menos el hueco del cristal (en coordenadas de la pared), para
+/// que se vea el exterior que va detrás.
+class _RecorteCristal extends CustomClipper<Path> {
+  final Rect hueco;
+  const _RecorteCristal(this.hueco);
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final todo = Path()..addRect(Offset.zero & size);
-    final path = hueco == null
-        ? todo
-        : Path.combine(PathOperation.difference, todo, Path()..addRect(hueco!));
-    canvas.drawPath(path, Paint()..color = _colorPared);
-  }
+  Path getClip(Size size) => Path.combine(
+    PathOperation.difference,
+    Path()..addRect(Offset.zero & size),
+    Path()..addRect(hueco),
+  );
 
   @override
-  bool shouldRepaint(_PintorPared old) => old.hueco != hueco;
+  bool shouldReclip(_RecorteCristal old) => old.hueco != hueco;
 }
 
 /// El techo liso con 3 vigas de lado a lado.

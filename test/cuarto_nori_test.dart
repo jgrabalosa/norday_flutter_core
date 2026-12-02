@@ -309,6 +309,36 @@ void main() {
       }
     });
 
+    testWidgets(
+      'cualquier pared (también una de verdad) deja ver el exterior por el cristal',
+      (tester) async {
+        const p = Size(1080, 2340);
+        // Una pared «de verdad»: una imagen opaca que no trae ningún agujero.
+        await montar(
+          tester,
+          p,
+          CuartoNori(casillas: c, piezas: {'pared': pieza('pared')}),
+        );
+        final g = GeometriaCuarto.calcular(c, p);
+        final pared = g.fondos['pared']!;
+        final cristal = g.exterior!;
+        final recorte = tester.widget<ClipPath>(
+          find.descendant(
+            of: find.byKey(const ValueKey('capa_pared')),
+            matching: find.byType(ClipPath),
+          ),
+        );
+        final camino = recorte.clipper!.getClip(pared.size);
+        // En coordenadas de la pared: el centro del cristal queda fuera (se ve
+        // el exterior); un punto de pared lejos de la ventana, dentro.
+        expect(camino.contains(cristal.center - pared.topLeft), isFalse);
+        expect(
+          camino.contains(Offset(pared.width * 0.9, pared.height * 0.5)),
+          isTrue,
+        );
+      },
+    );
+
     testWidgets('las capas van en el orden de la lista', (tester) async {
       await montar(
         tester,
