@@ -1676,4 +1676,14 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get logroOrigenAmbas => 'Las dos';
+
+  @override
+  String get cuartoAvisoTitulo => '¡Nori estrena cuarto!';
+
+  @override
+  String get cuartoAvisoTexto =>
+      'Ya tiene lo básico para empezar. Con Decorar puedes cambiar cada pieza, como la cama o la ventana, y en la tienda hay cosas nuevas.';
+
+  @override
+  String get cuartoAvisoBoton => '¡A verlo!';
 }

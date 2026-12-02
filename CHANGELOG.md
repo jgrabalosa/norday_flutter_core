@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **La habitación básica de serie y el aviso «¡Nori estrena cuarto!» (T-112e)**: al abrir el cuarto, la app consigue sola las 9 piezas básicas (a 0 puntos) y pone las que falten; una vez por cuenta, la hoja de Nori explica el cuarto nuevo.
+
 - **Las sombras y la luz del cuarto, como las de marketing (T-112d2)**: sombra de contacto, sobre la pared y bajo las patas del sillón; la luz de la casa; Nori a su tamaño en el cuarto; el cambio de luz por la hora, aparcado (luzPorHora).
 
 - **La pantalla de Nori monta el arte del cuarto (T-112d1b)**: las piezas sin dibujo de reserva, el hueco de la ventana con su cristal y la barra de arriba crema al 60 %, igual en las tres identidades.

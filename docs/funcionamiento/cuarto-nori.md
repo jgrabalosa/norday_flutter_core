@@ -151,6 +151,13 @@ nunca lanza. La resolución del proveedor va en un `StatefulWidget` privado
 
 ### Lo monta `MascotaScreen` (T-112d1b)
 
+- **La habitación básica de serie y el aviso (T-112e)**: al abrir el cuarto la
+  app consigue sola las nueve piezas de `piezasBasicasCuarto` (a 0 puntos) y
+  pone las que falten, una vez por cuenta; después, una vez por cuenta, el aviso
+  «¡Nori estrena cuarto!» tapa los botones y la hoja plegada hasta «¡A verlo!».
+  Reglas y marcas en `casa-nori.md` («La alfombra de regalo y la habitación
+  básica de serie»).
+
 - **Piezas sin reserva**: todas las del cuarto son `ObjetoCasa(..., conReserva:
   false)`: mientras no hay fichero no se pinta nada (ni dibujo de reserva).
 - **Fondos en su caja de referencia**: pared, suelo y techo van dentro de un

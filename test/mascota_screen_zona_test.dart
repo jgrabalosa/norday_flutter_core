@@ -1229,124 +1229,286 @@ void main() {
       );
     });
 
-    group('la alfombra de regalo al abrir la casa', () {
-      /// Deja que acaben las cargas y la alfombra (SharedPreferences y la red
+    group('la habitación básica de serie al abrir el cuarto (T-112e)', () {
+      /// Deja que acaben las cargas y las compras (SharedPreferences y la red
       /// falsa van en microtareas).
+      Future<void> esperar(WidgetTester tester) async {
+        for (var i = 0; i < 30; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      const casillasBasicas = [
+        'techo',
+        'pared',
+        'suelo',
+        'ventana',
+        'cortina',
+        'cama',
+        'libreria',
+        'lampara_techo',
+        'alfombra',
+      ];
+
+      /// El id de producto de cada básica: 101 para la primera, 102...
+      int idDe(String casilla) => 101 + casillasBasicas.indexOf(casilla);
+
+      /// Las nueve en el catálogo, a [precio], salvo las de [sin].
+      void catalogo({int precio = 0, Set<String> sin = const {}}) {
+        for (final e in piezasBasicasCuarto.entries) {
+          if (sin.contains(e.key)) continue;
+          backend.extraCatalogo.add({
+            'productoId': idDe(e.key),
+            'codigo': e.value,
+            'nombre': e.value,
+            'categoria': e.key,
+            'precio': precio,
+          });
+        }
+      }
+
+      List<String> compras() => [
+        for (final p in backend.peticiones)
+          if (p.contains('/comprar/')) p,
+      ];
+
+      List<String> equipadas() => [
+        for (final p in backend.peticiones)
+          if (p.contains('/equipar/') && !p.contains('desequipar')) p,
+      ];
+
+      test('la constante: las nueve, en orden, con la alfombra de regalo', () {
+        expect(piezasBasicasCuarto.keys.toList(), casillasBasicas);
+        expect(piezasBasicasCuarto['alfombra'], codigoAlfombraRegalo);
+        expect(piezasBasicasCuarto['cama'], 'OBJETO_CAMA_BASICA');
+      });
+
+      testWidgets('sin nada, compra las 9 en orden, las pone y deja la marca', (
+        tester,
+      ) async {
+        catalogo();
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras(), [
+          for (final c in casillasBasicas)
+            'POST /gamificacion/productos/comprar/7/${idDe(c)}',
+        ]);
+        expect(equipadas().length, 9);
+        for (final e in piezasBasicasCuarto.entries) {
+          expect(casaEquipadaNotifier.value[e.key], e.value, reason: e.key);
+        }
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isTrue);
+      });
+
+      testWidgets('las que ya tiene no se compran (pero se ponen)', (
+        tester,
+      ) async {
+        catalogo();
+        backend.extraInventario.add({
+          'cantidad': 1,
+          'usuarioProductoId': 1500,
+          'equipado': false,
+          'producto': {
+            'productoId': idDe('cama'),
+            'codigo': 'OBJETO_CAMA_BASICA',
+            'nombre': 'cama',
+            'categoria': 'cama',
+          },
+        });
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras().length, 8);
+        expect(
+          compras(),
+          isNot(contains('POST /gamificacion/productos/comprar/7/106')),
+        );
+        expect(casaEquipadaNotifier.value['cama'], 'OBJETO_CAMA_BASICA');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isTrue);
+      });
+
+      testWidgets('una casilla ocupada no se toca', (tester) async {
+        catalogo();
+        aplicarCasaEquipada(const {'cama': 'OBJETO_CAMA_OTRA'});
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras().length, 9);
+        expect(
+          equipadas(),
+          isNot(contains('POST /gamificacion/productos/equipar/7/106')),
+        );
+        expect(equipadas().length, 8);
+        expect(casaEquipadaNotifier.value['cama'], 'OBJETO_CAMA_OTRA');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isTrue);
+      });
+
+      testWidgets(
+        'con una fuera del catálogo, sigue con las demás y sin marca',
+        (tester) async {
+          catalogo(sin: {'ventana'});
+          await montar(tester);
+          await esperar(tester);
+
+          expect(compras().length, 8);
+          expect(
+            compras(),
+            isNot(contains('POST /gamificacion/productos/comprar/7/104')),
+          );
+          final prefs = await SharedPreferences.getInstance();
+          expect(prefs.getBool('cuarto_basicas_7'), isNull);
+        },
+      );
+
+      testWidgets('con precio distinto de 0, no compra ni pone la marca', (
+        tester,
+      ) async {
+        catalogo(precio: 50);
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras(), isEmpty);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isNull);
+      });
+
+      testWidgets('con la marca puesta, no hace ninguna llamada', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({
+          'cuarto_basicas_7': true,
+          'cuarto_aviso_7': true,
+        });
+        catalogo();
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras(), isEmpty);
+        expect(equipadas(), isEmpty);
+      });
+
+      testWidgets('la marca vieja de la alfombra ya no cuenta', (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'casa_alfombra_regalo_7': true,
+        });
+        catalogo();
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras().length, 9);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('casa_alfombra_regalo_7'), isTrue);
+      });
+
+      testWidgets('si la compra falla, no hay marca ni aviso', (tester) async {
+        backend.estadoAlComprar = 500;
+        catalogo();
+        await montar(tester);
+        await esperar(tester);
+
+        expect(equipadas(), isEmpty);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isNull);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(find.text('¡Nori estrena cuarto!'), findsNothing);
+      });
+    });
+
+    group('el aviso «¡Nori estrena cuarto!» (T-112e)', () {
+      const pantalla = Size(520, 1200);
+      const titulo = '¡Nori estrena cuarto!';
+      const boton = '¡A verlo!';
+
       Future<void> esperar(WidgetTester tester) async {
         for (var i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
       }
 
-      testWidgets('sin marca y sin ella, la compra, la pone en alfombra y deja '
-          'la marca', (tester) async {
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'alfombra', 0),
-        );
-        await montar(tester);
+      Future<void> entrar(WidgetTester tester) async {
+        await montar(tester, pantalla: pantalla);
         await esperar(tester);
+      }
 
-        expect(
-          backend.peticiones,
-          contains('POST /gamificacion/productos/comprar/7/32'),
-        );
-        expect(
-          backend.peticiones,
-          contains('POST /gamificacion/productos/equipar/7/32'),
-        );
-        expect(
-          casaEquipadaNotifier.value['alfombra'],
-          'OBJETO_ALFOMBRA_REDONDA',
-        );
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('casa_alfombra_regalo_7'), isTrue);
+      testWidgets('con la marca de básicas y sin la del aviso, sale y tapa los '
+          'botones', (tester) async {
+        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        await entrar(tester);
+
+        expect(find.text(titulo), findsOneWidget);
+        expect(find.textContaining('Ya tiene lo básico'), findsOneWidget);
+        expect(find.text(boton), findsOneWidget);
+        for (final b in ['Comer', 'Vestir', 'Decorar', 'Tienda']) {
+          expect(find.text(b), findsNothing, reason: b);
+        }
+        // El título es un encabezado para el lector de pantalla.
+        final semantica = tester.getSemantics(find.text(titulo));
+        expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);
       });
 
-      testWidgets('con la marca puesta, no compra nada', (tester) async {
+      testWidgets(
+        '«¡A verlo!» lo quita, vuelven los botones y queda la marca',
+        (tester) async {
+          SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+          await entrar(tester);
+          await tester.tap(find.text(boton));
+          await esperar(tester);
+
+          expect(find.text(titulo), findsNothing);
+          for (final b in ['Comer', 'Vestir', 'Decorar', 'Tienda']) {
+            expect(find.text(b), findsOneWidget, reason: b);
+          }
+          final prefs = await SharedPreferences.getInstance();
+          expect(prefs.getBool('cuarto_aviso_7'), isTrue);
+        },
+      );
+
+      testWidgets('con la marca del aviso, no sale', (tester) async {
         SharedPreferences.setMockInitialValues({
-          'casa_alfombra_regalo_7': true,
+          'cuarto_basicas_7': true,
+          'cuarto_aviso_7': true,
         });
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'alfombra', 0),
-        );
-        await montar(tester);
-        await esperar(tester);
+        await entrar(tester);
 
-        expect(
-          backend.peticiones.where((p) => p.contains('/comprar/')),
-          isEmpty,
-        );
+        expect(find.text(titulo), findsNothing);
+        expect(find.text('Comer'), findsOneWidget);
       });
 
-      testWidgets('si el inventario ya la tiene, pone la marca sin comprar', (
+      testWidgets('sin la marca de básicas, no sale', (tester) async {
+        await entrar(tester);
+
+        expect(find.text(titulo), findsNothing);
+        expect(find.text('Comer'), findsOneWidget);
+      });
+
+      testWidgets('con una hoja abierta no se ve, y abrirla no lo marca', (
         tester,
       ) async {
-        backend.extraInventario.add(
-          enInventario(32, 'OBJETO_ALFOMBRA_REDONDA', 'alfombra'),
+        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        peticionHojaNoriNotifier.value = const PeticionHojaNori(
+          hoja: HojaPedida.vestir,
+          sitio: 'Cabeza',
+          codigo: 'PRENDA_GORRO_LANA',
+          productoId: 10,
+          precio: 40,
+          nombre: 'Gorro de lana',
         );
-        await montar(tester);
-        await esperar(tester);
+        await entrar(tester);
 
-        expect(
-          backend.peticiones.where((p) => p.contains('/comprar/')),
-          isEmpty,
-        );
+        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
+        expect(find.text(titulo), findsNothing);
+        expect(find.byKey(const ValueKey('aviso_cuarto')), findsNothing);
         final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('casa_alfombra_regalo_7'), isTrue);
-      });
+        expect(prefs.getBool('cuarto_aviso_7'), isNull);
 
-      testWidgets('si el catálogo no la da a precio 0, no compra ni pone la '
-          'marca', (tester) async {
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'alfombra', 50),
-        );
-        await montar(tester);
-        await esperar(tester);
-
-        expect(
-          backend.peticiones.where((p) => p.contains('/comprar/')),
-          isEmpty,
-        );
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('casa_alfombra_regalo_7'), isNull);
-      });
-
-      testWidgets('si la compra falla, no hay marca ni aviso', (tester) async {
-        backend.estadoAlComprar = 500;
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'alfombra', 0),
-        );
-        await montar(tester);
-        await esperar(tester);
-
-        expect(
-          backend.peticiones,
-          isNot(contains('POST /gamificacion/productos/equipar/7/32')),
-        );
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('casa_alfombra_regalo_7'), isNull);
-        expect(find.byType(SnackBar), findsNothing);
-      });
-
-      testWidgets('con algo ya en alfombra, la compra pero no la pone', (
-        tester,
-      ) async {
-        aplicarCasaEquipada(const {'alfombra': 'OBJETO_COJIN_GRANDE'});
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'alfombra', 0),
-        );
-        await montar(tester);
-        await esperar(tester);
-
-        expect(
-          backend.peticiones,
-          contains('POST /gamificacion/productos/comprar/7/32'),
-        );
-        expect(
-          backend.peticiones,
-          isNot(contains('POST /gamificacion/productos/equipar/7/32')),
-        );
-        expect(casaEquipadaNotifier.value['alfombra'], 'OBJETO_COJIN_GRANDE');
+        // Al cerrar la hoja, el aviso sigue pendiente.
+        await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text(titulo), findsOneWidget);
       });
     });
 

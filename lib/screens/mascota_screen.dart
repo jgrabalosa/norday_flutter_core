@@ -319,7 +319,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
       if (widget.disenoZona) _cargarCasillas(),
     ]).then((_) {
       if (widget.disenoZona && widget.activa) _mostrarAnimo();
-      if (widget.disenoZona) unawaited(_asegurarAlfombra());
+      if (widget.disenoZona) unawaited(_asegurarBasicas());
       if (widget.disenoZona) unawaited(cargarEstadoComida(widget.usuarioId));
       _atenderPeticion();
     });
@@ -348,49 +348,96 @@ class _MascotaScreenState extends State<MascotaScreen> {
     });
   }
 
-  bool _alfombraEnMarcha = false;
+  bool _basicasEnMarcha = false;
 
-  /// La alfombra de regalo (T-068b2): una vez por cuenta, al abrir la casa. Si
-  /// el inventario ya la tiene, solo pone la marca. Si el catálogo no la trae
-  /// a precio 0, no pone la marca y se intentará la próxima vez. Si la compra
-  /// o el poner fallan, no hay marca ni aviso: se reintenta. Lo que la compra
-  /// devuelve de logros se ignora.
-  Future<void> _asegurarAlfombra() async {
-    if (_alfombraEnMarcha) return;
-    _alfombraEnMarcha = true;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final clave = 'casa_alfombra_regalo_${widget.usuarioId}';
-      if (prefs.getBool(clave) ?? false) return;
-      final tiene = _inventario.any(
-        (up) =>
-            up is Map &&
-            up['producto'] is Map &&
-            up['producto']['codigo'] == codigoAlfombraRegalo,
-      );
-      if (!tiene) {
-        final producto = _enCatalogo(codigoAlfombraRegalo);
-        if (producto == null) return;
-        if (precioEnTienda(producto, DateTime.now())?.precio != 0) return;
-        final productoId = producto['productoId'];
-        if (productoId is! int) return;
-        await ApiServiceCore.comprarProducto(widget.usuarioId, productoId);
-        if (casaEquipadaNotifier.value['alfombra'] == null) {
-          await Equipamiento.equiparCasa(
-            widget.usuarioId,
-            productoId,
-            codigoAlfombraRegalo,
-            'alfombra',
-          );
+  /// Si se ve el aviso «¡Nori estrena cuarto!» (T-112e).
+  bool _avisoVisible = false;
+
+  /// El `productoId` de [codigo] en el inventario, o `null` si no lo tiene.
+  int? _productoIdEnInventario(String codigo) {
+    for (final up in _inventario) {
+      if (up is Map && up['producto'] is Map) {
+        final producto = up['producto'] as Map;
+        if (producto['codigo'] == codigo && producto['productoId'] is int) {
+          return producto['productoId'] as int;
         }
       }
-      await prefs.setBool(clave, true);
-      await _cargarInventario();
-    } catch (_) {
-      // Sin marca: se reintentará al abrir la casa otra vez.
-    } finally {
-      _alfombraEnMarcha = false;
     }
+    return null;
+  }
+
+  /// La habitación básica de serie (T-112e): una vez por cuenta, al abrir el
+  /// cuarto, consigue las piezas de [piezasBasicasCuarto], EN ORDEN y una
+  /// detrás de otra. La que el inventario ya tiene no se compra; la que no, tiene
+  /// que estar en el catálogo a precio 0 hoy (si no, se sigue con la siguiente
+  /// y no habrá marca); y si su casilla está vacía, se pone. Solo si las nueve
+  /// quedan en el inventario se pone la marca `cuarto_basicas_<usuarioId>`. Un
+  /// fallo de red: sin marca y sin aviso, se reintenta al abrir otra vez. Lo que
+  /// la compra devuelve de logros se ignora. Al acabar, mira si toca el aviso.
+  Future<void> _asegurarBasicas() async {
+    if (_basicasEnMarcha) return;
+    _basicasEnMarcha = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final clave = 'cuarto_basicas_${widget.usuarioId}';
+      if (!(prefs.getBool(clave) ?? false)) {
+        var todas = true;
+        for (final e in piezasBasicasCuarto.entries) {
+          final casilla = e.key;
+          final codigo = e.value;
+          var productoId = _productoIdEnInventario(codigo);
+          if (productoId == null) {
+            final producto = _enCatalogo(codigo);
+            final id = producto?['productoId'];
+            if (producto == null ||
+                id is! int ||
+                precioEnTienda(producto, DateTime.now())?.precio != 0) {
+              todas = false;
+              continue;
+            }
+            await ApiServiceCore.comprarProducto(widget.usuarioId, id);
+            productoId = id;
+          }
+          if (casaEquipadaNotifier.value[casilla] == null) {
+            await Equipamiento.equiparCasa(
+              widget.usuarioId,
+              productoId,
+              codigo,
+              casilla,
+            );
+          }
+        }
+        if (todas) await prefs.setBool(clave, true);
+        await _cargarInventario();
+      }
+      _revisarAviso(prefs);
+    } catch (_) {
+      // Sin marca ni aviso: se reintentará al abrir el cuarto otra vez.
+    } finally {
+      _basicasEnMarcha = false;
+    }
+  }
+
+  /// El aviso sale solo en el modo zona, con la pantalla activa, con la marca
+  /// de las básicas y sin la del aviso.
+  void _revisarAviso(SharedPreferences prefs) {
+    if (!mounted || !widget.disenoZona || !widget.activa || _avisoVisible) {
+      return;
+    }
+    final id = widget.usuarioId;
+    if (!(prefs.getBool('cuarto_basicas_$id') ?? false)) return;
+    if (prefs.getBool('cuarto_aviso_$id') ?? false) return;
+    setState(() => _avisoVisible = true);
+  }
+
+  /// «¡A verlo!»: quita el aviso y deja la marca. Si guardar falla, se quita
+  /// igual (puede volver a salir otro día).
+  Future<void> _cerrarAviso() async {
+    setState(() => _avisoVisible = false);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('cuarto_aviso_${widget.usuarioId}', true);
+    } catch (_) {}
   }
 
   /// La tienda, para las hojas del modo zona. Si falla, las hojas salen sin
@@ -1063,6 +1110,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
         );
         final nori = g.casillas['nori']!;
         final hoja = _hojaAbierta != _Hoja.ninguna;
+        // El aviso del cuarto nuevo tapa botones y hoja plegada; con una hoja
+        // abierta no se ve.
+        final aviso = _avisoVisible && !hoja;
         final decorando = _hojaAbierta == _Hoja.decorar;
         final pestanasDecorar = decorando
             ? _casillasDecorar(DateTime.now())
@@ -1119,8 +1169,10 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       casillasTocables: pestanasDecorar.toSet(),
                       alTocarCasilla: decorando ? _tocarSitioDecorar : null,
                       nombreCasilla: (id) => nombreCasilla(l, id),
-                      botones: hoja ? null : _botonesCuarto(context, l),
-                      hoja: hoja ? null : _hojaPlegada(context, l),
+                      botones: (hoja || aviso)
+                          ? null
+                          : _botonesCuarto(context, l),
+                      hoja: (hoja || aviso) ? null : _hojaPlegada(context, l),
                     ),
                   ),
                   Positioned(
@@ -1150,6 +1202,15 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 right: 0,
                 bottom: 0,
                 child: _hojaZona(context, l),
+              ),
+            if (aviso)
+              Positioned(
+                key: const ValueKey('aviso_cuarto'),
+                left: 0,
+                right: 0,
+                top: g.botones.top,
+                bottom: 0,
+                child: _hojaAviso(context, l),
               ),
           ],
         );
@@ -1581,8 +1642,22 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// La hoja de Nori plegada: llena la zona `hoja` del cuarto, con el asa y la
   /// franja del día. No se arrastra ni se despliega (eso vendrá).
   Widget _hojaPlegada(BuildContext context, NordayCoreLocalizations l) {
+    return _hojaBase(
+      context,
+      ClipRect(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: _franjaDia(context, l, conBoton: true),
+        ),
+      ),
+    );
+  }
+
+  /// El fondo de una hoja de Nori: `surface`, esquinas de arriba de 24 y el asa;
+  /// [contenido] llena lo que queda.
+  Widget _hojaBase(BuildContext context, Widget contenido) {
     final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: t.surface,
@@ -1599,49 +1674,90 @@ class _MascotaScreenState extends State<MascotaScreen> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          Expanded(
-            child: ClipRect(
-              child: SingleChildScrollView(
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                child: ValueListenableBuilder<ProgresoDia>(
-                  valueListenable: progresoDiaNotifier,
-                  builder: (context, progreso, _) =>
-                      ValueListenableBuilder<IdentidadPaleta>(
-                        valueListenable: identidadEquipadaNotifier,
-                        builder: (context, id, _) {
-                          final mostrarVer =
-                              widget.alVerHabitos != null &&
-                              progreso.total > 0 &&
-                              progreso.hechos < progreso.total;
-                          return Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  _textoMomento(l, progreso, id.fondo),
-                                  style: estilo.bodyLarge?.copyWith(
-                                    color: t.text,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              if (mostrarVer) ...[
-                                const SizedBox(width: 8),
-                                FilledButton(
-                                  onPressed: widget.alVerHabitos,
-                                  child: Text(l.momentoVerHabitos),
-                                ),
-                              ],
-                            ],
-                          );
-                        },
-                      ),
-                ),
+          Expanded(child: contenido),
+        ],
+      ),
+    );
+  }
+
+  /// La franja del día: el texto del momento y, con [conBoton], «Ver mis
+  /// hábitos» si quedan hábitos por hacer.
+  Widget _franjaDia(
+    BuildContext context,
+    NordayCoreLocalizations l, {
+    required bool conBoton,
+  }) {
+    final t = tokens(context);
+    final estilo = Theme.of(context).textTheme;
+    return ValueListenableBuilder<ProgresoDia>(
+      valueListenable: progresoDiaNotifier,
+      builder: (context, progreso, _) =>
+          ValueListenableBuilder<IdentidadPaleta>(
+            valueListenable: identidadEquipadaNotifier,
+            builder: (context, id, _) {
+              final mostrarVer =
+                  conBoton &&
+                  widget.alVerHabitos != null &&
+                  progreso.total > 0 &&
+                  progreso.hechos < progreso.total;
+              return Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _textoMomento(l, progreso, id.fondo),
+                      style: estilo.bodyLarge?.copyWith(color: t.text),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (mostrarVer) ...[
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: widget.alVerHabitos,
+                      child: Text(l.momentoVerHabitos),
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+    );
+  }
+
+  /// El aviso «¡Nori estrena cuarto!» (T-112e): con el aspecto de la hoja
+  /// plegada, título, texto y botón a todo el ancho; debajo, la franja del día
+  /// sin «Ver mis hábitos».
+  Widget _hojaAviso(BuildContext context, NordayCoreLocalizations l) {
+    final t = tokens(context);
+    final estilo = Theme.of(context).textTheme;
+    return _hojaBase(
+      context,
+      SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                l.cuartoAvisoTitulo,
+                style: estilo.headlineSmall?.copyWith(color: t.text),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              l.cuartoAvisoTexto,
+              style: estilo.bodyLarge?.copyWith(color: t.textMuted),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _cerrarAviso,
+              child: Text(l.cuartoAvisoBoton),
+            ),
+            const SizedBox(height: 16),
+            _franjaDia(context, l, conBoton: false),
+          ],
+        ),
       ),
     );
   }

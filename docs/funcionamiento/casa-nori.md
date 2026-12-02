@@ -36,7 +36,7 @@ producto es la casilla, en minúscula, igual que los ids de
   el inventario, algo a la venta hoy o algo puesto); si no sale ninguna, la de
   `alfombra`. Empieza en la primera que salga; si la pedida (por la tienda o la
   guardada) no sale, la primera. Una petición de Decorar es siempre un objeto.
-- La alfombra de regalo se mira y se pone en `alfombra`.
+- La alfombra de regalo (una de las nueve básicas) se mira y se pone en `alfombra`.
 - **Decorar en el cuarto (T-111e2)**: `CuartoNori` pinta lo puesto, más lo que
   se prueba (`_mapaCasaConPrueba`), como un `ObjetoCasa` por casilla de
   `casillasCasa` (`piezas`). Con Decorar abierta, **solo se marca la casilla de
@@ -210,20 +210,43 @@ nunca sale.
   lugar del puesto, y la franja compra y pone (`_comprarPrueba`). Probar no
   compra.
 
-### La alfombra de regalo
+### La alfombra de regalo y la habitación básica de serie (T-112e)
 
 `codigoAlfombraRegalo` (`OBJETO_ALFOMBRA_REDONDA`, en `lib/theme/casa_nori.dart`)
-es el objeto que se regala al abrir la casa, una vez por cuenta:
+es el objeto que se regala al abrir la casa, una vez por cuenta. Desde T-112e es
+una de las nueve piezas de `piezasBasicasCuarto` (casilla → código, colección
+CASA a 0 puntos, en este orden): techo, pared, suelo, ventana, cortina, cama,
+librería, lámpara de techo y alfombra.
 
-- Las cuentas nuevas la reciben del backend al registrarse con el core
+- Las cuentas nuevas reciben la alfombra del backend al registrarse con el core
   0.65.0 o más (el backend lo da solo con esa cabecera).
-- A las cuentas de antes, `MascotaScreen._asegurarAlfombra`, al cargar la casa
-  (solo en el modo zona): si el inventario ya la tiene, pone la marca; si el
-  catálogo la trae a precio 0, la compra y, si `alfombra` está libre, la pone; y
-  deja la marca `casa_alfombra_regalo_<usuarioId>` en `SharedPreferences`.
-- Si algo falla, no hay marca ni aviso: se reintenta al abrir la casa otra
-  vez. Si el catálogo no la da a precio 0, tampoco hay marca.
-- Los logros que devuelve la compra se ignoran.
+- `MascotaScreen._asegurarBasicas` (sustituye a `_asegurarAlfombra`), al cargar
+  el cuarto (solo en el modo zona), UNA VEZ por cuenta (marca
+  `cuarto_basicas_<usuarioId>` en `SharedPreferences`; con la marca no hace
+  nada). Para cada pieza, EN ORDEN y una detrás de otra (nunca en paralelo): si
+  el inventario ya la tiene, no se compra; si no, tiene que estar en el
+  catálogo a precio 0 hoy (`precioEnTienda`) — si no, se sigue con la siguiente
+  y no habrá marca, se reintenta otro día — y se compra; y si su casilla está
+  vacía en `casaEquipadaNotifier`, se pone (`Equipamiento.equiparCasa`); si ya
+  tiene algo, no se toca.
+- Solo si las nueve quedan en el inventario se pone la marca. Un fallo de red
+  en cualquiera: sin marca y sin aviso; se reintenta al abrir otra vez (las ya
+  compradas no se vuelven a comprar). Al acabar se recarga el inventario. Los
+  logros que devuelve la compra se ignoran. La marca vieja
+  `casa_alfombra_regalo_<usuarioId>` ya no se mira (y no se borra).
+
+### El aviso «¡Nori estrena cuarto!» (T-112e)
+
+Sale UNA vez por cuenta (marca `cuarto_aviso_<usuarioId>`), solo en el modo
+zona, con la pantalla activa, cuando ya está la marca de las básicas y no la del
+aviso; se mira al acabar `_asegurarBasicas`. Mientras sale, `CuartoNori` recibe
+`botones: null` y `hoja: null` y encima va una hoja con el aspecto de la plegada
+(desde `g.botones.top` hasta abajo): título (header para el lector de pantalla),
+texto y un botón «¡A verlo!» a todo el ancho; debajo, la franja del día sin «Ver
+mis hábitos». «¡A verlo!» pone la marca y lo quita (vuelven los cinco botones y
+la hoja plegada); si guardar la marca falla, se quita igual. Con una hoja abierta
+(Comer, Vestir, Decorar) el aviso no se ve, y abrirla no lo marca como visto.
+Textos: `cuartoAvisoTitulo`, `cuartoAvisoTexto`, `cuartoAvisoBoton` (es, en, pt).
 
 La cabecera `X-Norday-Core` la lleva también `elegirIdentidad`, por lo mismo:
 el backend solo regala la alfombra a quien elige identidad con este core.

@@ -3096,6 +3096,24 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Las dos'**
   String get logroOrigenAmbas;
+
+  /// Título del aviso de la primera vez que Nori estrena su cuarto, en la hoja de Nori
+  ///
+  /// In es, this message translates to:
+  /// **'¡Nori estrena cuarto!'**
+  String get cuartoAvisoTitulo;
+
+  /// Texto del aviso del cuarto nuevo: explica Decorar y la tienda
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tiene lo básico para empezar. Con Decorar puedes cambiar cada pieza, como la cama o la ventana, y en la tienda hay cosas nuevas.'**
+  String get cuartoAvisoTexto;
+
+  /// Botón del aviso del cuarto nuevo: cierra el aviso
+  ///
+  /// In es, this message translates to:
+  /// **'¡A verlo!'**
+  String get cuartoAvisoBoton;
 }
 
 class _NordayCoreLocalizationsDelegate

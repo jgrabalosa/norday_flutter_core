@@ -84,5 +84,20 @@ void aplicarCasaEquipada(Map<String, String> casa) {
 /// El objeto que se regala al abrir la casa por primera vez (T-068b2): la
 /// alfombra redonda. El backend lo da al registrarse con el core 0.65.0 o más;
 /// a las cuentas de antes, el core lo compra una vez al abrir la casa (ver
-/// `MascotaScreen._asegurarAlfombra`).
+/// `MascotaScreen._asegurarBasicas`).
 const String codigoAlfombraRegalo = 'OBJETO_ALFOMBRA_REDONDA';
+
+/// La habitación básica de serie (T-112e): casilla → código de producto
+/// (backend T-112a, colección CASA, 0 puntos). `MascotaScreen._asegurarBasicas`
+/// las consigue y pone las que falten, una vez por cuenta, EN ESTE ORDEN.
+const Map<String, String> piezasBasicasCuarto = {
+  'techo': 'OBJETO_TECHO_BASICA',
+  'pared': 'OBJETO_PARED_BASICA',
+  'suelo': 'OBJETO_SUELO_BASICA',
+  'ventana': 'OBJETO_VENTANA_BASICA',
+  'cortina': 'OBJETO_CORTINA_BASICA',
+  'cama': 'OBJETO_CAMA_BASICA',
+  'libreria': 'OBJETO_LIBRERIA_BASICA',
+  'lampara_techo': 'OBJETO_LAMPARA_TECHO_BASICA',
+  'alfombra': codigoAlfombraRegalo,
+};
