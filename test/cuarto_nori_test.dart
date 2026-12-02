@@ -442,10 +442,16 @@ void main() {
           if (w.key is ValueKey && (w.key as ValueKey).value is String)
             ((w.key as ValueKey).value as String),
       ].where((k) => k.startsWith('capa_')).map((k) => k.substring(5)).toList();
-      // Sin casilla elegida ni tocables, la capa nueva no entra en el árbol.
+      // Sin casilla elegida ni tocables no entra casillas_tocables, y sin
+      // luzPorHora no entran tinte ni luces.
       expect(
         ids,
-        ordenCapasCuarto.where((id) => id != 'casillas_tocables').toList(),
+        ordenCapasCuarto
+            .where(
+              (id) =>
+                  !const {'casillas_tocables', 'tinte', 'luces'}.contains(id),
+            )
+            .toList(),
       );
       expect(ordenCapasCuarto, [
         'exterior',
@@ -465,6 +471,7 @@ void main() {
         'nori',
         'cable',
         'lampara_techo',
+        'luz_casa',
         'tinte',
         'luces',
         'casillas_tocables',
@@ -514,44 +521,6 @@ void main() {
       expect(tester.getRect(find.byKey(const Key('h'))).top, 1700);
       expect(tester.getRect(find.byKey(const Key('h'))).bottom, 2340);
     });
-
-    testWidgets(
-      'sombra bajo lo que se apoya abajo y bajo Nori; no bajo lo demás',
-      (tester) async {
-        await montar(
-          tester,
-          const Size(1080, 2340),
-          CuartoNori(casillas: c, provisionales: true, nori: const SizedBox()),
-        );
-        for (final id in [
-          'libreria',
-          'cama',
-          'mesilla',
-          'sillon',
-          'lampara_leer',
-          'planta',
-          'despertador',
-          'nori',
-        ]) {
-          expect(
-            find.byKey(ValueKey('sombra_$id')),
-            findsOneWidget,
-            reason: id,
-          );
-        }
-        for (final id in ['ventana', 'cortina', 'alfombra', 'lampara_techo']) {
-          expect(find.byKey(ValueKey('sombra_$id')), findsNothing, reason: id);
-        }
-        final g = GeometriaCuarto.calcular(c, const Size(1080, 2340));
-        final s = tester.getRect(find.byKey(const ValueKey('sombra_cama')));
-        expect(s.center.dx, closeTo(g.casillas['cama']!.center.dx, 0.01));
-        expect(s.center.dy, closeTo(g.casillas['cama']!.bottom, 0.01));
-        expect(
-          s.width,
-          closeTo(g.casillas['cama']!.width * sombraFactorAncho, 0.01),
-        );
-      },
-    );
 
     testWidgets('accesibilidad: decorativo salvo nori, botones y hoja', (
       tester,
@@ -638,7 +607,7 @@ void main() {
     ) async {
       await montar(tester, const Size(1080, 2340), CuartoNori(casillas: c));
       expect(find.byKey(const ValueKey('capa_cama')), findsNothing);
-      expect(find.byKey(const ValueKey('sombra_cama')), findsNothing);
+      expect(find.byKey(const ValueKey('sombra_contacto_cama')), findsNothing);
       expect(find.text('cama'), findsNothing);
       expect(find.byKey(const ValueKey('capa_ventana')), findsNothing);
       expect(find.byKey(const ValueKey('capa_pared')), findsOneWidget);
@@ -664,7 +633,9 @@ void main() {
         CuartoNori(casillas: c, piezas: {'cama': pieza('cama')}),
       );
       expect(find.byKey(const ValueKey('capa_cama')), findsOneWidget);
-      expect(find.byKey(const ValueKey('sombra_cama')), findsOneWidget);
+      // Sin forma, no hay sombra (nunca se inventa).
+      expect(find.byKey(const ValueKey('sombra_contacto_cama')), findsNothing);
+      expect(find.byKey(const ValueKey('sombra_pared_cama')), findsNothing);
       expect(find.byKey(const ValueKey('capa_mesilla')), findsNothing);
     });
 
@@ -837,6 +808,7 @@ void main() {
           hoja: const SizedBox(key: Key('mi_hoja')),
           exterior: e,
           piezas: piezas,
+          luzPorHora: true,
         );
 
     const pantalla = Size(1080, 2340);
@@ -974,7 +946,8 @@ void main() {
       tester,
     ) async {
       final i = ordenCapasCuarto.indexOf;
-      expect(i('tinte'), i('lampara_techo') + 1);
+      expect(i('luz_casa'), i('lampara_techo') + 1);
+      expect(i('tinte'), i('luz_casa') + 1);
       expect(i('luces'), i('tinte') + 1);
       expect(i('casillas_tocables'), i('luces') + 1);
       expect(i('botones'), i('casillas_tocables') + 1);
@@ -1321,6 +1294,7 @@ void main() {
           casillas: c,
           casillaElegida: 'planta',
           casillasTocables: const {'planta'},
+          luzPorHora: true,
           botones: const SizedBox(),
           hoja: const SizedBox(),
         ),

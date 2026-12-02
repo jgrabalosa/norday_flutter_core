@@ -12,6 +12,7 @@ import '../l10n/frases_comida.dart';
 import '../l10n/mensajes_mascota.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/cuarto_nori.dart';
+import '../models/forma_pieza.dart';
 import '../models/geometria_cuarto.dart';
 import '../models/manifiesto_arte.dart';
 import '../models/precio_tienda.dart';
@@ -1111,6 +1112,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       altoMinimoHoja: _altoHojaPlegada,
                       nori: _noriCuarto(),
                       piezas: _piezasCuarto(),
+                      formas: _formasCuarto(nori),
+                      luzPorHora: false,
                       mascaraCristal: _mascaraCristal,
                       casillaElegida: elegida,
                       casillasTocables: pestanasDecorar.toSet(),
@@ -1227,46 +1230,72 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return piezas;
   }
 
-  /// Nori en su casilla del cuarto, apoyada abajo: la mascota viva con el
-  /// estado de la comida y las partículas. La frase de la comida no va aquí:
-  /// sale en la burbuja de encima.
+  /// La forma de cada pieza puesta (silueta, base y patas del manifiesto,
+  /// entre el lienzo de su casilla) y la de Nori en [rectNori]. Una pieza a la
+  /// que le falte la silueta o la base no lleva forma: sin sombra.
+  Map<String, FormaPieza> _formasCuarto(Rect rectNori) {
+    final casillas = _casillas;
+    final formas = <String, FormaPieza>{};
+    if (casillas != null) {
+      final mapa = _mapaCasaConPrueba();
+      final objetos = manifiestoArteNotifier.value.objetos;
+      for (final c in casillasCasa) {
+        final codigo = mapa[c];
+        final objeto = codigo == null ? null : objetos[codigo];
+        final casilla = casillas.casillas[c];
+        if (objeto == null || casilla == null) continue;
+        final forma = FormaPieza.deObjeto(objeto, casilla.lienzo);
+        if (forma != null) formas[c] = forma;
+      }
+    }
+    formas['nori'] = formaNori(rectNori, _fase);
+    return formas;
+  }
+
+  /// Nori en su casilla del cuarto: la mascota viva con el estado de la comida
+  /// y las partículas, en un cuadrado de lado T con los pies en el borde de
+  /// abajo de la casilla ([cajaNori]; sin recortar). La frase de la comida no
+  /// va aquí: sale en la burbuja de encima.
   Widget _noriCuarto() {
     return LayoutBuilder(
       builder: (context, caja) {
-        final lado = math.max(0.0, math.min(caja.maxWidth, caja.maxHeight));
-        return Align(
-          alignment: Alignment.bottomCenter,
-          child: SizedBox(
-            width: lado,
-            height: lado,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // El estado de la comida (T-080) se escucha aquí: al acabar a
-                // los 10 min, Nori vuelve a quieto.
-                ValueListenableBuilder<EstadoComida?>(
-                  valueListenable: estadoComidaNotifier,
-                  builder: (context, estadoComida, _) => MascotaAnimadaViva(
-                    // La ilustración manda la clave, como en la pantalla de
-                    // hoy: cruza cuando cambia lo que se ve.
-                    key: ValueKey(_imagenMascota),
-                    fase: _fase,
-                    estado: _estado,
-                    tamano: lado,
-                    permiteToque: true,
-                    reaccion: _reaccion,
-                    vestida: true,
-                    prendas: _prendasConPrueba,
-                    estadoComida: estadoComida,
+        final casilla = Offset.zero & Size(caja.maxWidth, caja.maxHeight);
+        final cuadro = cajaNori(casilla, _fase);
+        final lado = math.max(0.0, cuadro.width);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fromRect(
+              rect: cuadro,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // El estado de la comida (T-080) se escucha aquí: al acabar a
+                  // los 10 min, Nori vuelve a quieto.
+                  ValueListenableBuilder<EstadoComida?>(
+                    valueListenable: estadoComidaNotifier,
+                    builder: (context, estadoComida, _) => MascotaAnimadaViva(
+                      // La ilustración manda la clave, como en la pantalla de
+                      // hoy: cruza cuando cambia lo que se ve.
+                      key: ValueKey(_imagenMascota),
+                      fase: _fase,
+                      estado: _estado,
+                      tamano: lado,
+                      permiteToque: true,
+                      reaccion: _reaccion,
+                      vestida: true,
+                      prendas: _prendasConPrueba,
+                      estadoComida: estadoComida,
+                    ),
                   ),
-                ),
-                // Las partículas de la comida, sobre Nori (T-079b).
-                Positioned.fill(
-                  child: ParticulasComida(disparo: _disparoParticulas),
-                ),
-              ],
+                  // Las partículas de la comida, sobre Nori (T-079b).
+                  Positioned.fill(
+                    child: ParticulasComida(disparo: _disparoParticulas),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         );
       },
     );

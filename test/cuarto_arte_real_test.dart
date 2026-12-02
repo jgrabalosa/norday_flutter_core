@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -15,6 +16,12 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 /// `NORDAY_ARTE_CUARTO=<carpeta arte> flutter test test/cuarto_arte_real_test.dart`
 ///
 /// Exporta `build/cuarto_arte_basica.png` y `build/cuarto_arte_brote.png`.
+///
+/// Las imágenes se cargan ANTES de `pumpWidget`, dentro de `runAsync`: durante
+/// el tiempo simulado de `pumpWidget` empiezan a cargarse y `precacheImage`
+/// espera una carga que nunca avanza (así se colgaba). Nori es la cría
+/// sonriente en su caja ([cajaNori]); las sombras, con las formas del
+/// manifiesto y `formaNori`; `luzPorHora: false`, como la pantalla de Nori.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -63,12 +70,26 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    const noriProvider = AssetImage(
+      'assets/mascota/Nori_cria_sonriente.png',
+      package: 'norday_flutter_core',
+    );
+    final g = GeometriaCuarto.calcular(casillas, const Size(1080, 2340));
+    final rectNori = g.casillas['nori']!;
+
     for (final coleccion in colecciones.entries) {
       final piezas = <String, Widget>{};
-      final proveedores = <ImageProvider>[];
+      final formas = <String, FormaPieza>{};
+      final proveedores = <ImageProvider>[noriProvider];
       for (final e in coleccion.value.entries) {
-        final ruta = manifiesto.objetos[e.value]?.imagen;
-        if (ruta == null) continue;
+        final objeto = manifiesto.objetos[e.value];
+        final ruta = objeto?.imagen;
+        if (objeto == null || ruta == null) continue;
+        final casilla = casillas.casillas[e.key];
+        if (casilla != null) {
+          final forma = FormaPieza.deObjeto(objeto, casilla.lienzo);
+          if (forma != null) formas[e.key] = forma;
+        }
         final proveedor = FileImage(fichero(ruta));
         proveedores.add(proveedor);
         final pieza = Image(
@@ -94,6 +115,28 @@ void main() {
         proveedores.add(cristal);
       }
 
+      // Todas las imágenes, cargadas antes de montar nada.
+      await tester.runAsync(() async {
+        for (final p in proveedores) {
+          final listo = Completer<void>();
+          final flujo = p.resolve(ImageConfiguration.empty);
+          late final ImageStreamListener escucha;
+          escucha = ImageStreamListener(
+            (info, _) {
+              if (!listo.isCompleted) listo.complete();
+              flujo.removeListener(escucha);
+            },
+            onError: (e, _) {
+              if (!listo.isCompleted) listo.completeError(e);
+              flujo.removeListener(escucha);
+            },
+          );
+          flujo.addListener(escucha);
+          await listo.future;
+        }
+      });
+
+      formas['nori'] = formaNori(rectNori, 'CRIA');
       final clave = GlobalKey();
       await tester.pumpWidget(
         MaterialApp(
@@ -105,20 +148,28 @@ void main() {
                 casillas: casillas,
                 exterior: EstadoExterior.tarde,
                 piezas: piezas,
+                formas: formas,
+                luzPorHora: false,
                 mascaraCristal: cristal,
-                // El mismo Nori cría contento que usa el ejemplo.
+                // Nori cría sonriente, en su caja (los pies en el borde de
+                // abajo de la casilla), sin recortar.
                 nori: LayoutBuilder(
-                  builder: (context, caja) => Align(
-                    alignment: Alignment.bottomCenter,
-                    child: MascotaAnimadaViva(
-                      fase: 'CRIA',
-                      estado: 'feliz',
-                      tamano: caja.maxWidth < caja.maxHeight
-                          ? caja.maxWidth
-                          : caja.maxHeight,
-                      vestida: true,
-                    ),
-                  ),
+                  builder: (context, caja) {
+                    final casilla = Offset.zero & caja.biggest;
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fromRect(
+                          rect: cajaNori(casilla, 'CRIA'),
+                          child: Image.asset(
+                            'assets/mascota/Nori_cria_sonriente.png',
+                            package: 'norday_flutter_core',
+                            fit: BoxFit.fill,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -126,13 +177,6 @@ void main() {
         ),
       );
 
-      // Las imágenes se cargan de verdad antes de capturar.
-      final contexto = tester.element(find.byType(CuartoNori));
-      await tester.runAsync(() async {
-        for (final p in proveedores) {
-          await precacheImage(p, contexto);
-        }
-      });
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 

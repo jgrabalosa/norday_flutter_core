@@ -7,20 +7,25 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart' show Theme;
 
 import '../models/cuarto_nori.dart';
+import '../models/forma_pieza.dart';
 import '../models/geometria_cuarto.dart';
 import '../theme/app_theme.dart';
 import '../theme/exterior_cuarto.dart';
 import 'depuracion_cuarto.dart';
+import 'sombras_cuarto.dart';
 
 /// Las capas del cuarto, de atrás adelante. Es el ÚNICO sitio donde está el
 /// orden.
 ///
 /// `cable` es la línea que sujeta la lámpara de techo (la pinta el widget).
-/// `tinte` (el color del cuarto según la hora) y `luces` (el brillo de las
-/// lámparas) van entre `lampara_techo` y `botones`: los botones y la hoja no se
-/// tiñen. `casillas_tocables` (la marca de la casilla elegida y las áreas que se
-/// pueden tocar, solo en Decorar) va justo debajo de los botones. Las sombras de contacto no son capas: van justo antes de cada pieza
-/// de pie.
+/// `luz_casa` (la luz común de la casa, en modo multiplicar) va justo después
+/// de `lampara_techo`: encima de todo el cuarto y de Nori, debajo de los
+/// botones y la hoja. `tinte` (el color del cuarto según la hora) y `luces` (el
+/// brillo de las lámparas) van después, solo con `luzPorHora`: los botones y la
+/// hoja no se tiñen. `casillas_tocables` (la marca de la casilla elegida y las
+/// áreas que se pueden tocar, solo en Decorar) va justo debajo de los botones.
+/// Las sombras no son capas: van justo antes de cada pieza (la de la pared
+/// primero, luego la de contacto o la de las patas).
 const List<String> ordenCapasCuarto = [
   'exterior',
   'pared',
@@ -39,6 +44,7 @@ const List<String> ordenCapasCuarto = [
   'nori',
   'cable',
   'lampara_techo',
+  'luz_casa',
   'tinte',
   'luces',
   'casillas_tocables',
@@ -137,19 +143,37 @@ const double _marcaGrosor = 3;
 const List<double> _vigasInicio = [0.10, 0.42, 0.74];
 const double _vigaAlto = 0.16;
 
-// ── Sombra de contacto (se ajustarán con Quim) ───────────────────────────
-/// Ancho de la sombra respecto al ancho de la casilla.
-const double sombraFactorAncho = 0.8;
+// ── Sombras del cuarto: las fórmulas de `escena.py` (docs/referencia) ─────
+/// Color de la sombra de la pared (el de la referencia, (90, 60, 35); las de
+/// contacto y patas usan `CasillasCuarto.colorSombra`).
+const Color _colorSombraPared = Color(0xFF5A3C23);
 
-/// Alto de la sombra en px de la pantalla de referencia (se escala por k).
-const double sombraAltoRef = 28;
+/// Desplazamiento (+16, −6), desenfoque 16 (sigma) y opacidad 22 % de la
+/// sombra de la pared; recorta 4 px por debajo de la línea pared-suelo. Todo
+/// en px de referencia (se multiplica por k).
+const double _paredDx = 16;
+const double _paredDy = -6;
+const double _paredSigma = 16;
+const double _paredOpacidad = 0.22;
+const double _paredCorteBajoSuelo = 4;
 
-/// Opacidad de la sombra (0 a 1).
-const double sombraOpacidad = 0.22;
+/// La fuerza de la sombra de contacto de Nori.
+const double _fuerzaContactoNori = 1.2;
+
+/// La luz común de la casa: un asset del core, en modo multiplicar.
+const String rutaLuzCasa = 'assets/cuarto/luz_casa.png';
+const AssetImage _luzCasaPorDefecto = AssetImage(
+  rutaLuzCasa,
+  package: 'norday_flutter_core',
+);
 
 /// Grosor del cable de la lámpara de techo en px de la referencia.
 const double _cableGrosorRef = 3;
-const Color _colorCable = Color(0xFF6B5B4B);
+const Color _colorCable = Color(0xFF785F46); // (120, 95, 70)
+
+/// Lo que baja el cable por debajo del borde de arriba de la lámpara, en px de
+/// referencia.
+const double _cableBajaRef = 2;
 
 /// El cuarto de Nori: pared, suelo, techo, ventana y las piezas de cada casilla
 /// del JSON (`casillas_nori_v1.json`), con Nori en su casilla, los botones
@@ -170,6 +194,19 @@ const Color _colorCable = Color(0xFF6B5B4B);
 class CuartoNori extends StatelessWidget {
   /// Las casillas leídas del JSON.
   final CasillasCuarto casillas;
+
+  /// La forma de cada pieza (y de `nori`), por casilla: con ella se pintan sus
+  /// sombras. Sin forma, esa casilla no lleva sombra (nunca se inventa).
+  final Map<String, FormaPieza> formas;
+
+  /// Con `true`, el cuarto se tiñe según la hora (`tinte`) y las lámparas
+  /// brillan (`luces`). Con `false` (por defecto) esas dos capas no se añaden
+  /// (marketing las ha aparcado). El exterior por la hora no cambia.
+  final bool luzPorHora;
+
+  /// La imagen de la luz de la casa. Por defecto, el asset del core; se pinta
+  /// cuando llega y, si falla, no se pinta. Para los tests.
+  final ImageProvider? luzCasaImagen;
 
   /// Nori: se pone en la casilla «nori» (llena su rectángulo).
   final Widget? nori;
@@ -245,6 +282,9 @@ class CuartoNori extends StatelessWidget {
     this.altoMinimoHoja = 0,
     this.provisionales = false,
     this.mascaraCristal,
+    this.formas = const {},
+    this.luzPorHora = false,
+    this.luzCasaImagen,
   });
 
   /// ¿Hay ventana que pintar (con pieza, o provisional)?
@@ -254,11 +294,14 @@ class CuartoNori extends StatelessWidget {
   Widget build(BuildContext context) {
     return _ResolutorMascara(
       proveedor: mascaraCristal,
-      builder: (context, mascara) => _cuarto(context, mascara),
+      builder: (context, mascara) => _ResolutorMascara(
+        proveedor: luzCasaImagen ?? _luzCasaPorDefecto,
+        builder: (context, luz) => _cuarto(context, mascara, luz),
+      ),
     );
   }
 
-  Widget _cuarto(BuildContext context, ui.Image? mascara) {
+  Widget _cuarto(BuildContext context, ui.Image? mascara, ui.Image? luz) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final tamano = Size(
@@ -277,7 +320,7 @@ class CuartoNori extends StatelessWidget {
         final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         final hijos = <Widget>[];
         for (final id in ordenCapasCuarto) {
-          final capa = _capa(context, id, g, reducir, mascara);
+          final capa = _capa(context, id, g, reducir, mascara, luz);
           if (capa == null) continue;
           hijos.add(
             Positioned.fill(
@@ -314,8 +357,11 @@ class CuartoNori extends StatelessWidget {
     GeometriaCuarto g,
     bool reducir,
     ui.Image? mascara,
+    ui.Image? luz,
   ) {
     switch (id) {
+      case 'luz_casa':
+        return _luzCasa(g, luz);
       case 'casillas_tocables':
         return _casillasTocables(context, g);
       case 'exterior':
@@ -333,12 +379,14 @@ class CuartoNori extends StatelessWidget {
           child: _en(r, _piezaExterior(exterior)),
         );
       case 'tinte':
+        if (!luzPorHora) return null;
         return _Fundido(
           estado: exterior,
           reducir: reducir,
           child: _tinte(exterior),
         );
       case 'luces':
+        if (!luzPorHora) return null;
         return _Fundido(estado: exterior, reducir: reducir, child: _luces(g));
       case 'pared':
         final r = g.fondos[id];
@@ -378,10 +426,16 @@ class CuartoNori extends StatelessWidget {
       case 'cable':
         final r = g.casillas['lampara_techo'];
         if (r == null) return null;
+        // Hasta el borde de arriba de su silueta (+2·k); sin forma, hasta el
+        // borde de arriba de la casilla.
+        final forma = formas['lampara_techo'];
+        final hasta = forma == null
+            ? r.top
+            : r.top + forma.silueta.top * r.height + _cableBajaRef * g.k;
         return CustomPaint(
           painter: _PintorCable(
             x: r.center.dx,
-            hasta: r.top,
+            hasta: hasta,
             grosor: _cableGrosorRef * g.k,
           ),
         );
@@ -402,16 +456,134 @@ class CuartoNori extends StatelessWidget {
     final Widget? real = id == 'nori' ? (nori ?? piezas[id]) : piezas[id];
     if (real == null && !provisionales && id != 'nori') return null;
     final Widget pieza = real ?? _provisional(id, casilla, r, g);
-    // Solo lo que se apoya abajo lleva sombra: ni ventana, ni cortina, ni
-    // alfombra, ni lámpara de techo (su apoyo, en el JSON, es otro).
-    final conSombra = casilla.apoyo == ApoyoCasilla.abajoCentro;
+    // Las sombras van justo antes de la pieza: la de la pared y luego la de
+    // contacto o la de las patas. Solo con pieza (Nori siempre cuenta) y con
+    // su forma: sin forma no hay sombra.
+    final forma = formas[id];
+    final conPieza = real != null || id == 'nori';
     return Stack(
       fit: StackFit.expand,
       clipBehavior: Clip.none,
       children: [
-        if (conSombra) _sombra(id, r, g.k),
+        if (conPieza && forma != null)
+          ..._sombras(id, casilla, pieza, forma, r, g),
         Positioned.fromRect(rect: r, child: pieza),
       ],
+    );
+  }
+
+  /// Las sombras de una pieza, en el orden en que se pintan.
+  List<Widget> _sombras(
+    String id,
+    CasillaCuarto casilla,
+    Widget pieza,
+    FormaPieza forma,
+    Rect r,
+    GeometriaCuarto g,
+  ) {
+    final k = g.k;
+    final color = casillas.colorSombra;
+    final res = <Widget>[];
+    if (casilla.sombras.contains(TipoSombra.pared)) {
+      res.add(_sombraPared(id, pieza, r, g));
+    }
+    if (casilla.sombras.contains(TipoSombra.patas)) {
+      if (forma.patas.isNotEmpty) {
+        final patas = [
+          for (final p in forma.patas)
+            PataPantalla(
+              r.left + p.x * r.width,
+              r.top + p.y * r.height,
+              p.ancho * r.width,
+            ),
+        ];
+        res.add(
+          _sinToques(
+            ValueKey('sombra_patas_$id'),
+            PintorSombraPatas(
+              patas: patas,
+              h: forma.silueta.height * r.height,
+              pw: r.width,
+              k: k,
+              color: color,
+            ),
+          ),
+        );
+      }
+    } else if (casilla.sombras.contains(TipoSombra.contacto)) {
+      res.add(
+        _sinToques(
+          ValueKey('sombra_contacto_$id'),
+          PintorSombraContacto(
+            xa: r.left + forma.baseXa * r.width,
+            xb: r.left + forma.baseXb * r.width,
+            yb: r.top + forma.baseYb * r.height,
+            k: k,
+            horizontePx: casillas.horizontePx,
+            color: color,
+            fuerza: id == 'nori' ? _fuerzaContactoNori : 1.0,
+          ),
+        ),
+      );
+    }
+    return res;
+  }
+
+  Widget _sinToques(Key clave, CustomPainter pintor) => Positioned.fill(
+    key: clave,
+    child: IgnorePointer(child: CustomPaint(painter: pintor)),
+  );
+
+  /// `sombra_pared`: la silueta de la pieza (el mismo widget), desplazada
+  /// (+16, −6)·k, desenfocada (sigma 16·k), en el color de la referencia, al
+  /// 22 % y recortada a lo que queda por encima de la línea pared-suelo + 4·k.
+  Widget _sombraPared(String id, Widget pieza, Rect r, GeometriaCuarto g) {
+    final k = g.k;
+    return Positioned.fill(
+      key: ValueKey('sombra_pared_$id'),
+      child: IgnorePointer(
+        child: ClipRect(
+          clipper: _RecorteHasta(g.lineaSuelo + _paredCorteBajoSuelo * k),
+          child: Opacity(
+            opacity: _paredOpacidad,
+            child: Transform.translate(
+              offset: Offset(_paredDx * k, _paredDy * k),
+              child: ImageFiltered(
+                imageFilter: ui.ImageFilter.blur(
+                  sigmaX: _paredSigma * k,
+                  sigmaY: _paredSigma * k,
+                  tileMode: TileMode.decal,
+                ),
+                child: ColorFiltered(
+                  colorFilter: const ColorFilter.mode(
+                    _colorSombraPared,
+                    BlendMode.srcIn,
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    clipBehavior: Clip.none,
+                    children: [Positioned.fromRect(rect: r, child: pieza)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// La luz de la casa: [luz] estirada sobre el recorte del cuarto, en modo
+  /// multiplicar. La capa existe siempre; sin imagen no pinta nada.
+  Widget _luzCasa(GeometriaCuarto g, ui.Image? luz) {
+    final rect = Rect.fromLTRB(
+      g.cuarto.left,
+      casillas.recorteCuartoDesde * g.k,
+      g.cuarto.right,
+      casillas.recorteCuartoHasta * g.k,
+    );
+    return IgnorePointer(
+      child: CustomPaint(painter: _PintorLuzCasa(luz, rect)),
     );
   }
 
@@ -581,21 +753,6 @@ class CuartoNori extends StatelessWidget {
         borderRadius: BorderRadius.circular(_radioProvisional),
       ),
       child: _EtiquetaProvisional(id: id),
-    );
-  }
-
-  Widget _sombra(String id, Rect r, double k) {
-    final alto = sombraAltoRef * k;
-    return Positioned.fromRect(
-      key: ValueKey('sombra_$id'),
-      rect: Rect.fromCenter(
-        center: Offset(r.center.dx, r.bottom),
-        width: r.width * sombraFactorAncho,
-        height: alto,
-      ),
-      child: IgnorePointer(
-        child: CustomPaint(painter: _PintorSombra(opacidad: sombraOpacidad)),
-      ),
     );
   }
 }
@@ -894,26 +1051,46 @@ class _PintorCable extends CustomPainter {
       old.x != x || old.hasta != hasta || old.grosor != grosor;
 }
 
-/// Una elipse difuminada.
-class _PintorSombra extends CustomPainter {
-  final double opacidad;
-  const _PintorSombra({required this.opacidad});
+/// Recorta a lo que queda por encima de [hasta] (el resto, nada).
+class _RecorteHasta extends CustomClipper<Rect> {
+  final double hasta;
+  const _RecorteHasta(this.hasta);
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+    -size.width,
+    -size.height,
+    size.width * 2,
+    math.max(-size.height, hasta),
+  );
+
+  @override
+  bool shouldReclip(_RecorteHasta old) => old.hasta != hasta;
+}
+
+/// La luz de la casa: la imagen entera en [rect], multiplicando.
+class _PintorLuzCasa extends CustomPainter {
+  final ui.Image? imagen;
+  final Rect rect;
+  const _PintorLuzCasa(this.imagen, this.rect);
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawOval(
-      Offset.zero & size,
+    final img = imagen;
+    if (img == null || rect.isEmpty) return;
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      rect,
       Paint()
-        ..color = const Color(0xFF000000).withValues(alpha: opacidad)
-        ..maskFilter = ui.MaskFilter.blur(
-          BlurStyle.normal,
-          size.shortestSide / 3,
-        ),
+        ..blendMode = BlendMode.multiply
+        ..filterQuality = FilterQuality.medium,
     );
   }
 
   @override
-  bool shouldRepaint(_PintorSombra old) => old.opacidad != opacidad;
+  bool shouldRepaint(_PintorLuzCasa old) =>
+      old.imagen != imagen || old.rect != rect;
 }
 
 /// Cambia de [child] al cambiar [estado] con un fundido de

@@ -1,3 +1,5 @@
+import 'dart:ui' show Rect;
+
 import '../theme/casa_nori.dart';
 import '../theme/prendas.dart';
 
@@ -191,6 +193,15 @@ class ObjetoArte {
   /// Dónde apoya cada pata, en px del lienzo de la pieza. Vacía si no hay.
   final List<PataObjeto> patas;
 
+  /// La caja de lo dibujado (alfa > 40) en px del lienzo: `[x0, y0, x1, y1]`
+  /// como un [Rect], con `x1` e `y1` INCLUIDOS (el último píxel dibujado, no el
+  /// siguiente). `null` si falta o no vale.
+  final Rect? silueta;
+
+  /// De dónde a dónde llega la pieza en sus filas de abajo y la fila de abajo,
+  /// en px del lienzo, extremos incluidos. `null` si falta o no vale.
+  final BaseObjeto? base;
+
   const ObjetoArte({
     required this.sitio,
     required this.imagen,
@@ -198,6 +209,8 @@ class ObjetoArte {
     this.tarjeta,
     this.luz,
     this.patas = const [],
+    this.silueta,
+    this.base,
   });
 
   /// `null` si falta la imagen o el sitio no es una casilla de [casillasCasa]
@@ -228,7 +241,33 @@ class ObjetoArte {
       tarjeta: _ruta(json['tarjeta']),
       luz: _ruta(json['luz']),
       patas: _patas(json['patas']),
+      silueta: _silueta(json['silueta']),
+      base: _base(json['base']),
     );
+  }
+
+  /// `[x0, y0, x1, y1]`: 4 números finitos con `x0 <= x1` y `y0 <= y1`.
+  static Rect? _silueta(Object? valor) {
+    final n = _numeros(valor, 4);
+    if (n == null || n[0] > n[2] || n[1] > n[3]) return null;
+    return Rect.fromLTRB(n[0], n[1], n[2], n[3]);
+  }
+
+  /// `[xa, xb, yb]`: 3 números finitos con `xa <= xb`.
+  static BaseObjeto? _base(Object? valor) {
+    final n = _numeros(valor, 3);
+    if (n == null || n[0] > n[1]) return null;
+    return BaseObjeto(xa: n[0], xb: n[1], yb: n[2]);
+  }
+
+  static List<double>? _numeros(Object? valor, int largo) {
+    if (valor is! List || valor.length != largo) return null;
+    final r = <double>[];
+    for (final e in valor) {
+      if (e is! num || !e.isFinite) return null;
+      r.add(e.toDouble());
+    }
+    return r;
   }
 
   /// Solo un texto no vacío; si no, `null`.
@@ -260,6 +299,14 @@ class PataObjeto {
   final double x, y, ancho;
 
   const PataObjeto({required this.x, required this.y, required this.ancho});
+}
+
+/// Dónde apoya una pieza: de [xa] a [xb] en sus filas de abajo y [yb], la fila
+/// de abajo, en px del lienzo (extremos incluidos).
+class BaseObjeto {
+  final double xa, xb, yb;
+
+  const BaseObjeto({required this.xa, required this.xb, required this.yb});
 }
 
 /// Cómo se pinta una prenda.

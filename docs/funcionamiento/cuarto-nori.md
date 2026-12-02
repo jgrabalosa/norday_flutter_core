@@ -100,9 +100,11 @@ pasa y el suelo sí llega por detrás de los botones.
 
 `ordenCapasCuarto` (un solo sitio), de atrás adelante: exterior, pared, suelo,
 techo, ventana, cortina, librería, planta, lámpara de leer, sillón, mesilla,
-despertador, cama, alfombra, Nori, cable, lámpara de techo, **tinte**
-(el color del cuarto según la hora), **luces** (el brillo de las lámparas),
-**casillas_tocables** (ver abajo), botones, hoja. Cada capa lleva `ValueKey('capa_<id>')`.
+despertador, cama, alfombra, Nori, cable, lámpara de techo, **luz_casa**
+(la luz común de la casa, T-112d2), **tinte** (el color del cuarto según la
+hora) y **luces** (el brillo de las lámparas) — estas dos SOLO con `luzPorHora`
+—, **casillas_tocables** (ver abajo), botones, hoja. Cada capa lleva
+`ValueKey('capa_<id>')`.
 
 La mesilla y el despertador van ANTES que la cama (T-112d1a): la cama los tapa.
 
@@ -167,10 +169,23 @@ nunca lanza. La resolución del proveedor va en un `StatefulWidget` privado
   cuarto por detrás y es igual en las tres identidades: colores fijos
   (`colorTextoBarraCuarto`, `colorTextoSuaveBarraCuarto`, `colorXpBarraCuarto`),
   no los tokens. Mismos textos, estructura y toques.
+- **Formas y Nori a su tamaño (T-112d2)**: `formas` sale de cada `ObjetoArte`
+  puesto (silueta, base y patas entre `casillas[id].lienzo`; sin silueta o sin
+  base, sin forma) más `'nori': formaNori(rect de la casilla nori, fase)`.
+  `_noriCuarto` pinta a Nori en `cajaNori(...)` (un cuadrado de lado T con los
+  pies en el borde de abajo de la casilla), sin recortar (`Clip.none`).
+  `luzPorHora: false`.
 - **Test a petición con el arte real**: `test/cuarto_arte_real_test.dart` pinta
   la colección `basica` y la `brote` a 1080 × 2340 y exporta
-  `build/cuarto_arte_basica.png` y `build/cuarto_arte_brote.png`. Necesita una
-  carpeta `arte/` hecha con `publicar_arte.py --casa`:
+  `build/cuarto_arte_basica.png` y `build/cuarto_arte_brote.png`, con las
+  sombras (formas del manifiesto y `formaNori`), Nori cría sonriente
+  (`Image.asset`) en `cajaNori` y `luzPorHora: false`. Ya no se cuelga: carga
+  TODAS las imágenes (también Nori) ANTES de `pumpWidget`, dentro de
+  `tester.runAsync`, con `provider.resolve(ImageConfiguration.empty)` y un
+  `Completer` en su `ImageStreamListener` (durante el tiempo simulado de
+  `pumpWidget` las imágenes empiezan a cargarse y `precacheImage` esperaba una
+  carga que nunca avanzaba). Necesita una carpeta `arte/` hecha con
+  `publicar_arte.py --casa`:
 
 ```
 NORDAY_ARTE_CUARTO=<carpeta arte> flutter test test/cuarto_arte_real_test.dart
@@ -305,21 +320,79 @@ ventana; el exterior es un degradado liso por estado (ver «El exterior y la luz
 techo con 3 vigas de lado a lado. Los colores están juntos al principio del
 fichero.
 
-El **cable** de la lámpara de techo lo pinta el widget: una línea fina del borde
-de arriba de la pantalla al centro de arriba de su casilla.
+El **cable** de la lámpara de techo lo pinta el widget como la referencia: color
+(120, 95, 70), grosor 3·k, del borde de arriba de la pantalla hasta el borde de
+arriba de su silueta + 2·k (`formas['lampara_techo'].silueta.top`); sin forma,
+hasta el borde de arriba de la casilla.
 
-## Sombras de contacto
+## Sombras (T-112d2)
 
-Una elipse difuminada bajo cada pieza con `apoyo: abajo_centro` (y bajo Nori),
-centrada en el centro de abajo de su casilla, justo antes de pintar la pieza
-(`ValueKey('sombra_<id>')`). No llevan ventana, cortina, alfombra ni lámpara de
-techo (su apoyo es otro).
+Las tres sombras son las de `escena.py` de marketing, con sus fórmulas TAL CUAL:
+están en `docs/referencia/escena_marketing_20261202.py` (`sombra_contacto`,
+`sombra_huella`, `sombra_pared`). Las medidas están en px de la pantalla de
+referencia (1080 × 2340) y en el móvil se multiplican por `k`; los desenfoques
+son sigma = el radio de PIL, por `k`. No inventamos ningún número.
+
+- **Quién las lleva**: la lista `sombras` del JSON de cada casilla (Nori:
+  `["contacto"]`, con fuerza 1,2). Van justo antes de la pieza (también Nori) y
+  en este orden: `pared` si la casilla la tiene; después `contacto` o `patas`.
+  Solo con pieza y con su forma: **sin forma no hay sombra** (nunca se
+  inventa). Claves: `sombra_pared_<id>`, `sombra_contacto_<id>`,
+  `sombra_patas_<id>`.
+- **La forma** (`FormaPieza`, `models/forma_pieza.dart`): silueta, base y
+  patas en FRACCIONES del rectángulo de su casilla (pueden salirse de 0-1). Sale
+  de `silueta`, `base` y `patas` del manifiesto dividiendo por
+  `casilla.lienzo` (`FormaPieza.deObjeto`). Se pasa a `CuartoNori.formas`.
+- **Contacto** (`PintorSombraContacto`): `w` = ancho de la base, `cx` su centro,
+  `yb` su fila de abajo; `aplast = clamp((yb_ref − 690) / 1600, 0,10, 0,35)`
+  (690 = `horizonte_px`). Núcleo: elipse `(cx ± 0,55w, yb ± 0,35·w·aplast)`,
+  intensidad 110·fuerza, desenfoque `max(3, 0,03w)`. Ancha: `dx = 0,18w`, elipse
+  `(cx − 0,6w + dx, yb − 0,5·w·aplast, cx + 0,75w + dx, yb + 0,9·w·aplast)`,
+  intensidad 70·fuerza, desenfoque `max(8, 0,09w)`.
+- **Patas** (`PintorSombraPatas`, el sillón): `cx` = centro de las patas, `cy` =
+  media de `y` − 0,04h, `sx = max(ancho entre patas, 0,3·pw) · 0,62`. Huella:
+  elipse `(cx − 0,9sx, cy − 0,1h, cx + 1,15sx, cy + 0,04h)`, intensidad 150,
+  desenfoque `max(8, 0,1sx)`. Cada pata: `r = max(ancho·0,9, 0,055·pw)`, elipse
+  `(x − r, y − 0,32r, x + 1,3r, y + 0,3r)`, intensidad 170, desenfoque 3.
+- **El máximo, no la suma**: las dos capas de contacto (y huella + patas) se
+  juntan como `ImageChops.lighter`: `saveLayer` con un filtro de color que deja
+  el color en `sombras.color` (70, 45, 25) y pone como alfa el canal rojo;
+  dentro, un fondo negro opaco y cada elipse en gris con su `MaskFilter.blur` y
+  `BlendMode.lighten` (`pintarSombraMaximo`, `widgets/sombras_cuarto.dart`).
+- **Pared** (`sombra_pared`): la silueta de la pieza (el mismo widget),
+  desplazada (+16, −6)·k, desenfocada sigma 16·k, en el color (90, 60, 35) — OJO,
+  otro color que el de contacto —, al 22 % y recortada por encima de la línea
+  pared-suelo + 4·k.
+
+## La luz de la casa (`luz_casa`) y `luzPorHora`
+
+- **`luz_casa`**: la capa va justo después de `lampara_techo` (encima de todo el
+  cuarto y de Nori, debajo de botones y hoja). Pinta
+  `assets/cuarto/luz_casa.png` (paquete `norday_flutter_core`) en el recorte del
+  cuarto (de 0 a `recorte_cuarto_px[1]`, con el ancho y el desplazamiento del
+  cuarto) con `BlendMode.multiply`. La imagen se resuelve como la máscara (un
+  resolutor que nunca lanza; sin imagen, no se pinta, pero la capa existe).
+  Ignora toques y va en `ExcludeSemantics`. `luzCasaImagen` es el seam de test.
+- **`luzPorHora`** (`false` por defecto): con `false` NO se añaden las capas
+  `tinte` ni `luces` (marketing las ha aparcado); con `true`, como antes (el
+  ejemplo lo usa). El exterior por la hora no cambia.
+
+## Nori a su tamaño: `cajaNori` y `formaNori`
+
+`cajaNori(casillaNori, fase)` da el cuadrado donde se pinta el lienzo de 1024
+de Nori: lado `T = alto de la casilla / ((787 − 132) / 1024)` (como `escena.py`:
+Nori cría llena el alto de su casilla; huevo y adulto, a la misma escala),
+centrado en x y con los pies (el «abajo» visible de su fase: cría 787, huevo
+853, adulto 894) en el borde de abajo de la casilla. `formaNori(casillaNori,
+fase)` da su `FormaPieza` (base y silueta con alfa > 40, medidas el 2-dic) en
+fracciones de la casilla. Fase desconocida: la de cría.
 
 ## Constantes (ajustables con Quim)
 
 - `kPestanaMinimaHoja` = 96 (geometría).
-- `sombraFactorAncho` = 0,8; `sombraAltoRef` = 28 px de referencia (· k);
-  `sombraOpacidad` = 0,22 (`widgets/cuarto_nori.dart`).
+- Las sombras no tienen constantes ajustables: son las fórmulas de la
+  referencia (ver «Sombras»). Antes (T-111) había `sombraFactorAncho`,
+  `sombraAltoRef` y `sombraOpacidad`; ya no existen.
 - Colores y radio de las provisionales, y el cable: privados, en el mismo
   fichero.
 

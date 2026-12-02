@@ -287,6 +287,13 @@ Con el arte del cuarto (2-dic-2026), una entrada puede llevar además:
   son texto no vacío (si no, `null`); `patas` es una lista de `[x, y, ancho]`
   con `x >= 0`, `y >= 0` y `ancho > 0`, y si una sola no vale quedan todas
   fuera (`[]`). Un campo opcional que no vale nunca deja fuera al objeto.
+- **`silueta` y `base` (T-112d2)**: `ObjetoArte.silueta` es un `Rect`
+  (`x0, y0, x1, y1`, con `x1` e `y1` INCLUIDOS: el último píxel dibujado) y
+  `ObjetoArte.base` un `BaseObjeto {xa, xb, yb}`. Son tolerantes: la silueta
+  vale con 4 números finitos y `x0 <= x1`, `y0 <= y1`; la base, con 3 y
+  `xa <= xb`; si no, `null` sin lanzar. `FormaPieza.deObjeto(objeto,
+  casilla.lienzo)` los pasa a fracciones de la casilla (con las patas); sin
+  silueta o sin base no hay forma y, por tanto, esa pieza no lleva sombra.
 
 **Cómo se publican:** `publicar_arte.py --casa CARPETA` (se puede repetir), con
 la carpeta de la tanda de marketing (su `casa.json` y los PNG, en la carpeta o

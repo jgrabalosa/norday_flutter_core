@@ -78,6 +78,7 @@ class _PantallaCuartoState extends State<PantallaCuarto> {
             valueListenable: _reloj,
             builder: (context, automatico, _) => CuartoNori(
               exterior: _forzado ?? automatico,
+              luzPorHora: true,
               provisionales: true,
               casillas: widget.casillas,
               nori: LayoutBuilder(

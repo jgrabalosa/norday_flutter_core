@@ -65,6 +65,7 @@ export 'theme/tono_error.dart';
 // ── Modelos ──────────────────────────────────────────────
 export 'models/usuario.dart';
 export 'models/cuarto_nori.dart';
+export 'models/forma_pieza.dart';
 export 'models/geometria_cuarto.dart';
 
 // ── Widgets ──────────────────────────────────────────────
@@ -80,13 +81,7 @@ export 'widgets/celebracion_nivel.dart';
 export 'widgets/check_circular.dart';
 export 'widgets/cierre_del_dia.dart' hide cambiosCierreDelDia, veloCierreDelDia;
 export 'widgets/ramo_dulce.dart';
-export 'widgets/cuarto_nori.dart'
-    show
-        CuartoNori,
-        ordenCapasCuarto,
-        sombraFactorAncho,
-        sombraAltoRef,
-        sombraOpacidad;
+export 'widgets/cuarto_nori.dart' show CuartoNori, ordenCapasCuarto;
 export 'widgets/depuracion_cuarto.dart' show DepuracionCuarto;
 export 'widgets/hoja_nori.dart';
 export 'widgets/ramo_del_dia.dart';

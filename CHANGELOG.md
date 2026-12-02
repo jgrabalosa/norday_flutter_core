@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Las sombras y la luz del cuarto, como las de marketing (T-112d2)**: sombra de contacto, sobre la pared y bajo las patas del sillón; la luz de la casa; Nori a su tamaño en el cuarto; el cambio de luz por la hora, aparcado (luzPorHora).
+
 - **La pantalla de Nori monta el arte del cuarto (T-112d1b)**: las piezas sin dibujo de reserva, el hueco de la ventana con su cristal y la barra de arriba crema al 60 %, igual en las tres identidades.
 
 - **El cuarto pinta el arte de verdad (T-112d1a)**: la mesilla y el despertador detrás de la cama; sin piezas provisionales fuera del ejemplo (una casilla vacía no pinta nada); pared, suelo y techo al ancho y alineados arriba; el hueco de la ventana con la máscara de su cristal.
