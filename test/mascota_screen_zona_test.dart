@@ -1059,6 +1059,24 @@ void main() {
       expect(find.textContaining('Monstera', findRichText: true), findsWidgets);
     });
 
+    testWidgets('Decorar: el dibujo de cada tarjeta es la tarjeta del objeto, '
+        'y el cuarto sigue con su imagen', (tester) async {
+      aplicarCasaEquipada(const {'cortina': 'OBJETO_CORTINA'});
+      backend.extraInventario.add(
+        enInventario(34, 'OBJETO_MONSTERA', 'planta'),
+      );
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+
+      final enHoja = tester.widgetList<ObjetoCasa>(
+        find.descendant(of: hojaNori, matching: find.byType(ObjetoCasa)),
+      );
+      expect(enHoja, isNotEmpty);
+      expect(enHoja.every((o) => o.tarjeta), isTrue);
+      final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+      expect((cuarto.piezas['cortina'] as ObjetoCasa).tarjeta, isFalse);
+    });
+
     testWidgets('Decorar sin nada: solo sale Alfombra', (tester) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Decorar');

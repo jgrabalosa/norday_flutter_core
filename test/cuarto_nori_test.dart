@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/services.dart' show ByteData, CachingAssetBundle;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -704,6 +705,65 @@ void main() {
         expect(find.byType(ShaderMask), findsNothing);
       });
 
+      testWidgets('con máscara y cajaCristal, el exterior ocupa esa caja de la '
+          'casilla ventana; sin caja, la casilla entera', (tester) async {
+        final img = (await tester.runAsync(imagenMascara))!;
+        addTearDown(img.dispose);
+        final v = GeometriaCuarto.calcular(c, p).casillas['ventana']!;
+        final ext = find.byKey(const ValueKey('exterior_tarde'));
+        const caja = Rect.fromLTRB(0.1, 0.2, 0.9, 0.7);
+
+        await montar(
+          tester,
+          p,
+          CuartoNori(
+            casillas: c,
+            provisionales: true,
+            mascaraCristal: _ProveedorImagen(img),
+            cajaCristal: caja,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        final r = tester.getRect(ext);
+        expect(r.left, closeTo(v.left + 0.1 * v.width, 0.01));
+        expect(r.top, closeTo(v.top + 0.2 * v.height, 0.01));
+        expect(r.right, closeTo(v.left + 0.9 * v.width, 0.01));
+        expect(r.bottom, closeTo(v.top + 0.7 * v.height, 0.01));
+
+        await montar(
+          tester,
+          p,
+          CuartoNori(
+            casillas: c,
+            provisionales: true,
+            mascaraCristal: _ProveedorImagen(img),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(tester.getRect(ext), v);
+      });
+
+      testWidgets('sin máscara, cajaCristal no cuenta: g.exterior', (
+        tester,
+      ) async {
+        final g = GeometriaCuarto.calcular(c, p);
+        await montar(
+          tester,
+          p,
+          CuartoNori(
+            casillas: c,
+            provisionales: true,
+            cajaCristal: const Rect.fromLTRB(0.1, 0.2, 0.9, 0.7),
+          ),
+        );
+        expect(
+          tester.getRect(find.byKey(const ValueKey('exterior_tarde'))),
+          g.exterior,
+        );
+      });
+
       testWidgets('un proveedor que falla no lanza y se queda sin máscara', (
         tester,
       ) async {
@@ -853,19 +913,75 @@ void main() {
       });
     }
 
-    testWidgets('los exteriores provisionales son degradados distintos', (
+    testWidgets('el exterior por defecto es el asset del core de su estado, '
+        'cubriendo y centrado', (tester) async {
+      for (final e in EstadoExterior.values) {
+        await montar(tester, pantalla, cuarto(e));
+        final imagen = tester.widget<Image>(
+          find.descendant(of: exteriorDe(e), matching: find.byType(Image)),
+        );
+        expect(
+          imagen.image,
+          AssetImage(
+            'assets/cuarto/exterior_${e.name}.webp',
+            package: 'norday_flutter_core',
+          ),
+        );
+        expect(imagen.fit, BoxFit.cover);
+        expect(imagen.alignment, Alignment.center);
+        expect(imagen.gaplessPlayback, isTrue);
+      }
+    });
+
+    testWidgets('si el asset falla, el degradado de cada estado (distintos)', (
       tester,
     ) async {
       final colores = <Color>{};
       for (final e in EstadoExterior.values) {
-        await montar(tester, pantalla, cuarto(e));
-        final caja = tester.widget<DecoratedBox>(exteriorDe(e));
+        await montar(
+          tester,
+          pantalla,
+          DefaultAssetBundle(bundle: _BundleRoto(), child: cuarto(e)),
+        );
+        await tester.pump();
+        await tester.pump();
+        final caja = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: exteriorDe(e),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
         final g =
             (caja.decoration as BoxDecoration).gradient! as LinearGradient;
         expect(g.colors.length, 2);
         colores.add(g.colors.first);
       }
-      expect(colores.length, 4);
+      expect(colores.length, 5);
+    });
+
+    testWidgets('piezas[exterior_tarde] manda sobre el asset', (tester) async {
+      await montar(
+        tester,
+        pantalla,
+        cuarto(
+          EstadoExterior.tarde,
+          piezas: {'exterior_tarde': const SizedBox(key: Key('mi_tarde'))},
+        ),
+      );
+      expect(
+        find.descendant(
+          of: exteriorDe(EstadoExterior.tarde),
+          matching: find.byKey(const Key('mi_tarde')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: exteriorDe(EstadoExterior.tarde),
+          matching: find.byType(Image),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets(
@@ -1372,6 +1488,12 @@ class _ProveedorImagen extends ImageProvider<_ProveedorImagen> {
   ) => OneFrameImageStreamCompleter(
     Future.value(ImageInfo(image: imagen.clone())),
   );
+}
+
+/// Un bundle de test que no tiene nada: todo asset falla.
+class _BundleRoto extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) => Future.error('sin asset: $key');
 }
 
 /// Un proveedor de test que siempre falla al decodificar.

@@ -76,6 +76,7 @@ const Map<EstadoExterior, List<Color>> _degradadosExterior = {
   EstadoExterior.tarde: [Color(0xFF7EC3EE), Color(0xFFBDE4F7)],
   EstadoExterior.noche: [Color(0xFF0B1D3F), Color(0xFF1B3260)],
   EstadoExterior.lluvia: [Color(0xFF8593A3), Color(0xFFB5BFCA)],
+  EstadoExterior.nieve: [Color(0xFFDCE6EE), Color(0xFFF4F7FA)],
 };
 
 /// El tinte translúcido que se pone sobre el cuarto (menos botones y hoja).
@@ -89,6 +90,7 @@ const Map<EstadoExterior, Color> _tintes = {
   EstadoExterior.tarde: tinteCuartoTarde,
   EstadoExterior.noche: tinteCuartoNoche,
   EstadoExterior.lluvia: tinteCuartoLluvia,
+  EstadoExterior.nieve: tinteCuartoLluvia,
 };
 
 /// Cuánto brillan las lámparas en cada estado (0 a 1).
@@ -97,6 +99,7 @@ const Map<EstadoExterior, double> _intensidadLuces = {
   EstadoExterior.tarde: 0,
   EstadoExterior.noche: 1,
   EstadoExterior.lluvia: 1,
+  EstadoExterior.nieve: 1,
 };
 
 /// Las casillas que encienden luz.
@@ -266,6 +269,12 @@ class CuartoNori extends StatelessWidget {
   /// el hueco es el rectángulo de `exterior` del JSON. Nunca lanza.
   final ImageProvider? mascaraCristal;
 
+  /// La caja del cristal de la ventana puesta, en FRACCIONES de su lienzo
+  /// (0-1). Con [mascaraCristal] y caja, el exterior va en esa caja dentro del
+  /// rectángulo de la casilla `ventana`; sin caja, llena la casilla entera.
+  /// Sin máscara no se usa.
+  final Rect? cajaCristal;
+
   const CuartoNori({
     super.key,
     required this.casillas,
@@ -282,6 +291,7 @@ class CuartoNori extends StatelessWidget {
     this.altoMinimoHoja = 0,
     this.provisionales = false,
     this.mascaraCristal,
+    this.cajaCristal,
     this.formas = const {},
     this.luzPorHora = false,
     this.luzCasaImagen,
@@ -369,8 +379,18 @@ class CuartoNori extends StatelessWidget {
         final v = g.casillas['ventana'];
         // Con máscara, el exterior llena la casilla ventana (la pared tapa lo
         // que no es cristal); sin ella, solo el hueco rectangular del JSON.
-        final r = (mascara != null && v != null) ? v : g.exterior;
+        Rect? r = (mascara != null && v != null) ? v : g.exterior;
         if (r == null) return null;
+        final caja = cajaCristal;
+        if (mascara != null && v != null && caja != null) {
+          // El exterior solo en la caja del cristal (fracciones del lienzo).
+          r = Rect.fromLTRB(
+            v.left + caja.left * v.width,
+            v.top + caja.top * v.height,
+            v.left + caja.right * v.width,
+            v.top + caja.bottom * v.height,
+          );
+        }
         // El cielo nuevo entra encima del viejo (no se transparenta el hueco).
         return _Fundido(
           estado: exterior,
@@ -653,20 +673,33 @@ class CuartoNori extends StatelessWidget {
     );
   }
 
-  /// El exterior de [e]: la pieza `exterior_<estado>` o el degradado liso.
+  /// El exterior de [e]: la pieza `exterior_<estado>`, el asset del core de ese
+  /// estado (cubriendo la caja, centrado) o, si falla, el degradado liso.
   Widget _piezaExterior(EstadoExterior e) {
     final clave = ValueKey('exterior_${e.name}');
     // `exterior` a secas (T-111a) sirve de pieza para todos los estados.
     final pieza = piezas[clave.value] ?? piezas['exterior'];
     if (pieza != null) return KeyedSubtree(key: clave, child: pieza);
-    return DecoratedBox(
-      key: clave,
+    final degradado = DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: _degradadosExterior[e]!,
         ),
+      ),
+    );
+    return KeyedSubtree(
+      key: clave,
+      child: Image(
+        image: AssetImage(
+          'assets/cuarto/exterior_${e.name}.webp',
+          package: 'norday_flutter_core',
+        ),
+        fit: BoxFit.cover,
+        alignment: Alignment.center,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => degradado,
       ),
     );
   }

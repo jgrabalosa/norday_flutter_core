@@ -24,6 +24,9 @@ class RelojExterior extends ValueNotifier<EstadoExterior>
   /// Si llueve. En esta fase nadie lo dice: siempre `false`.
   final bool lloviendo;
 
+  /// Si nieva. Como [lloviendo]: en esta fase nadie lo dice, siempre `false`.
+  final bool nevando;
+
   Timer? _timer;
   bool _vivo = true;
 
@@ -32,6 +35,7 @@ class RelojExterior extends ValueNotifier<EstadoExterior>
     this.latitud,
     this.longitud,
     this.lloviendo = false,
+    this.nevando = false,
     Duration intervalo = intervaloRelojExterior,
   }) : _ahora = ahora,
        super(
@@ -40,6 +44,7 @@ class RelojExterior extends ValueNotifier<EstadoExterior>
            latitud: latitud,
            longitud: longitud,
            lloviendo: lloviendo,
+           nevando: nevando,
          ),
        ) {
     WidgetsBinding.instance.addObserver(this);
@@ -55,6 +60,7 @@ class RelojExterior extends ValueNotifier<EstadoExterior>
       latitud: latitud,
       longitud: longitud,
       lloviendo: lloviendo,
+      nevando: nevando,
     );
   }
 

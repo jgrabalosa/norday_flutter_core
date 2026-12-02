@@ -1165,6 +1165,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       formas: _formasCuarto(nori),
                       luzPorHora: false,
                       mascaraCristal: _mascaraCristal,
+                      cajaCristal: _cajaCristal(),
                       casillaElegida: elegida,
                       casillasTocables: pestanasDecorar.toSet(),
                       alTocarCasilla: decorando ? _tocarSitioDecorar : null,
@@ -1234,6 +1235,23 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   void _alCambiarManifiesto() {
     if (mounted) setState(() {});
+  }
+
+  /// La caja del cristal de la ventana puesta en fracciones de su lienzo, o
+  /// `null` sin ventana, sin caja en el manifiesto o sin casilla en el JSON.
+  Rect? _cajaCristal() {
+    final codigo = _mapaCasaConPrueba()['ventana'];
+    if (codigo == null) return null;
+    final caja = manifiestoArteNotifier.value.objetos[codigo]?.cristalCaja;
+    final lienzo = _casillas?.casillas['ventana']?.lienzo;
+    if (caja == null || lienzo == null) return null;
+    if (lienzo.width <= 0 || lienzo.height <= 0) return null;
+    return Rect.fromLTRB(
+      caja.left / lienzo.width,
+      caja.top / lienzo.height,
+      caja.right / lienzo.width,
+      caja.bottom / lienzo.height,
+    );
   }
 
   /// Mira la ruta del cristal de la ventana puesta y, si cambió, pide el
@@ -2365,7 +2383,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
               : SizedBox(
                   width: 48,
                   height: 48,
-                  child: ObjetoCasa(codigo: codigo, sitio: casilla),
+                  child: ObjetoCasa(
+                    codigo: codigo,
+                    sitio: casilla,
+                    tarjeta: true,
+                  ),
                 ),
           alQuitar: () => _quitarCasaZona(casilla),
           alPoner: (productoId, codigo) =>

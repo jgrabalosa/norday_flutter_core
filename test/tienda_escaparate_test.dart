@@ -11,6 +11,7 @@ import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
+import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -391,6 +392,45 @@ void main() {
 
       expect(find.text('Temporada y novedades'), findsOneWidget);
       expect(find.text('Nuevo'), findsOneWidget);
+    });
+
+    testWidgets('la franja pinta una pieza de la casa con su tarjeta', (
+      tester,
+    ) async {
+      catalogo = [
+        _producto(
+          2,
+          'FONDO_RARO',
+          'Fondo raro',
+          'cortina',
+          precio: 100,
+          fechaAlta: '2026-12-01',
+        ),
+      ];
+      await montar(tester);
+      final objeto = tester.widget<ObjetoCasa>(
+        find.descendant(
+          of: find.byKey(const ValueKey('franja_2')),
+          matching: find.byType(ObjetoCasa),
+        ),
+      );
+      expect(objeto.tarjeta, isTrue);
+      expect(objeto.codigo, 'FONDO_RARO');
+      expect(objeto.sitio, 'cortina');
+    });
+
+    testWidgets('la pestaña Casa pinta sus piezas con tarjeta; lo demás, no', (
+      tester,
+    ) async {
+      await montar(tester);
+      await irA(tester, 'Casa');
+      final objetos = tester.widgetList<ObjetoCasa>(find.byType(ObjetoCasa));
+      expect(objetos, isNotEmpty);
+      expect(objetos.every((o) => o.tarjeta), isTrue);
+      expect(objetos.map((o) => o.codigo), contains('OBJETO_RARO'));
+
+      await irA(tester, 'Identidades');
+      expect(find.byType(ObjetoCasa), findsNothing);
     });
 
     testWidgets('sin temporada ni novedades, no sale la franja', (

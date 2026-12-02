@@ -65,6 +65,7 @@ class _PantallaCuartoState extends State<PantallaCuarto> {
     EstadoExterior.tarde: 'Tarde',
     EstadoExterior.noche: 'Noche',
     EstadoExterior.lluvia: 'Lluvia',
+    EstadoExterior.nieve: 'Nieve',
   };
 
   @override

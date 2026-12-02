@@ -1,3 +1,5 @@
+import 'dart:ui' show Rect;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
 
@@ -160,6 +162,29 @@ void main() {
         expect(o!.patas, isEmpty, reason: '$malas');
         expect(o.luz, 'objetos/l.webp');
       }
+    });
+
+    test('cristal_caja: se lee con extremos incluidos; mal formada, null', () {
+      ObjetoArte? o(Object? caja) => ManifiestoArte.fromJson({
+        'version': 1,
+        'objetos': {
+          'OBJETO_V': {
+            'sitio': 'ventana',
+            'imagen': 'objetos/v.webp',
+            'cristal_caja': caja,
+          },
+        },
+      }).objetos['OBJETO_V'];
+      expect(
+        o([16, 20, 99, 119])!.cristalCaja,
+        const Rect.fromLTRB(16, 20, 100, 120),
+      );
+      expect(o(null)!.cristalCaja, isNull);
+      expect(o([1, 2, 3])!.cristalCaja, isNull);
+      expect(o([5, 2, 3, 9])!.cristalCaja, isNull);
+      expect(o([1, 9, 3, 2])!.cristalCaja, isNull);
+      expect(o(['a', 0, 1, 1])!.cristalCaja, isNull);
+      expect(o('x')!.cristalCaja, isNull);
     });
 
     test('el sitio «ventana» se acepta', () {

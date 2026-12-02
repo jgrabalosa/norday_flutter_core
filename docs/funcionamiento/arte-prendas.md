@@ -280,6 +280,15 @@ Con el arte del cuarto (2-dic-2026), una entrada puede llevar además:
   `[x0, y0, x1, y1]` en px del lienzo con los extremos incluidos. El exterior
   (`assets/cuarto/exterior_<estado>.webp`, del core) la cubre centrado, como
   `BoxFit.cover`, y la máscara lo recorta.
+- `cristal_caja` en el core (T-112g): `ObjetoArte.cristalCaja`, un `Rect` en px
+  del lienzo (`Rect.fromLTRB(x0, y0, x1 + 1, y1 + 1)`: el JSON lleva los
+  extremos incluidos). Tolerante como los demás: 4 números finitos con
+  `x0 <= x1` y `y0 <= y1`; si no, `null` sin lanzar. `MascotaScreen` se lo pasa
+  a `CuartoNori.cajaCristal` en fracciones del lienzo de la ventana.
+- `ObjetoCasa.tarjeta` (T-112g, por defecto `false`): con `true` pinta la
+  `tarjeta` del objeto (`BoxFit.contain`); si no trae, la imagen de siempre. La
+  usan la hoja de Decorar y la tienda (pestaña Casa y franja) para las piezas
+  cuya categoría es una casilla de `casillasCasa`.
 - `silueta` (`[x0, y0, x1, y1]`, la caja de lo dibujado con alfa > 40) y `base`
   (`[xa, xb, yb]`: de dónde a dónde llega la pieza en sus filas de abajo, y la
   fila de abajo), en px del lienzo, extremos incluidos (T-112d2). Todas las

@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Los exteriores de verdad, la nieve y las tarjetas del cuarto (T-112g)**: lo que se ve por la ventana son los paisajes de marketing (amanecer, tarde, noche, lluvia y nieve), ajustados al cristal de cada ventana; las piezas del cuarto se ven con su tarjeta en Decorar y en la tienda.
+
 - **La habitación básica de serie y el aviso «¡Nori estrena cuarto!» (T-112e)**: al abrir el cuarto, la app consigue sola las 9 piezas básicas (a 0 puntos) y pone las que falten; una vez por cuenta, la hoja de Nori explica el cuarto nuevo.
 
 - **Las sombras y la luz del cuarto, como las de marketing (T-112d2)**: sombra de contacto, sobre la pared y bajo las patas del sillón; la luz de la casa; Nori a su tamaño en el cuarto; el cambio de luz por la hora, aparcado (luzPorHora).

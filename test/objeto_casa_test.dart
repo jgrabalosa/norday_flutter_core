@@ -30,6 +30,11 @@ void main() {
       },
       'OBJETO_BANDERINES': {'sitio': 'cortina', 'imagen': 'objetos/ban.webp'},
       'OBJETO_MALO': {'sitio': 'alfombra', 'imagen': '../x.png'},
+      'OBJETO_CON_TARJETA': {
+        'sitio': 'alfombra',
+        'imagen': 'objetos/ct.webp',
+        'tarjeta': 'objetos/ct_tarjeta.webp',
+      },
     },
   });
 
@@ -62,6 +67,7 @@ void main() {
     required String codigo,
     required String sitio,
     Locale locale = const Locale('es'),
+    bool tarjeta = false,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -77,6 +83,7 @@ void main() {
               sitio: sitio,
               manifiesto: manifiesto,
               imagen: imagen,
+              tarjeta: tarjeta,
             ),
           ),
         ),
@@ -92,6 +99,39 @@ void main() {
       expect(pedidas, ['objetos/cojin_grande.webp']);
       expect(_imagenes, findsOneWidget);
       expect(_dibujos, findsNothing);
+    });
+  });
+
+  group('tarjeta', () {
+    testWidgets('con tarjeta: true y tarjeta en el manifiesto, la tarjeta', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        codigo: 'OBJETO_CON_TARJETA',
+        sitio: 'alfombra',
+        tarjeta: true,
+      );
+      expect(pedidas, ['objetos/ct_tarjeta.webp']);
+      expect(_imagenes, findsOneWidget);
+      final imagen = tester.widget<Image>(_imagenes);
+      expect(imagen.fit, BoxFit.contain);
+    });
+
+    testWidgets('con tarjeta: false, la imagen de siempre', (tester) async {
+      await montar(tester, codigo: 'OBJETO_CON_TARJETA', sitio: 'alfombra');
+      expect(pedidas, ['objetos/ct.webp']);
+    });
+
+    testWidgets('con tarjeta: true y sin tarjeta, la imagen', (tester) async {
+      await montar(
+        tester,
+        codigo: 'OBJETO_COJIN_GRANDE',
+        sitio: 'alfombra',
+        tarjeta: true,
+      );
+      expect(pedidas, ['objetos/cojin_grande.webp']);
+      expect(_imagenes, findsOneWidget);
     });
   });
 

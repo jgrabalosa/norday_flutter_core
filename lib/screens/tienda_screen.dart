@@ -26,6 +26,7 @@ import '../widgets/ayuda_campo.dart';
 import '../widgets/burbuja_contexto.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
+import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/dibujo_comida.dart';
@@ -836,7 +837,17 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// Los avatares se ven, no se describen: si el código está en el catálogo se
   /// pinta el PNG real. Cualquier otra cosa —incluido un avatar que este
   /// cliente aún no conozca— cae al icono de su categoría.
+  ///
+  /// Una pieza de la casa (su categoría es una casilla de `casillasCasa`) se ve
+  /// con su tarjeta, en el mismo hueco del icono.
   Widget _iconoProducto(String categoria, String? codigo, IconData icono) {
+    if (codigo != null && casillasCasa.contains(categoria)) {
+      return SizedBox(
+        width: 24,
+        height: 24,
+        child: ObjetoCasa(codigo: codigo, sitio: categoria, tarjeta: true),
+      );
+    }
     final avatar = categoria == 'Avatar' && codigo != null
         ? catalogoAvatares[codigo]
         : null;

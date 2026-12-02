@@ -32,6 +32,10 @@ class ObjetoCasa extends StatefulWidget {
   /// fichero, igual que siempre. Por defecto `true`.
   final bool conReserva;
 
+  /// Con `true`, pinta la tarjeta del objeto (`ObjetoArte.tarjeta`); si no
+  /// trae tarjeta, la imagen de siempre. Por defecto `false`.
+  final bool tarjeta;
+
   const ObjetoCasa({
     super.key,
     required this.codigo,
@@ -39,6 +43,7 @@ class ObjetoCasa extends StatefulWidget {
     this.manifiesto,
     this.imagen,
     this.conReserva = true,
+    this.tarjeta = false,
   });
 
   @override
@@ -76,7 +81,8 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
       _manifiesto.removeListener(_alCambiar);
       _manifiesto = manifiesto..addListener(_alCambiar);
     }
-    if (anterior.codigo != widget.codigo) {
+    if (anterior.codigo != widget.codigo ||
+        anterior.tarjeta != widget.tarjeta) {
       _ruta = null;
       _fichero = null;
       _pedidas.clear();
@@ -99,7 +105,7 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
   /// Mira el manifiesto y pide el fichero si la ruta cambió o aún no llegó.
   void _actualizar() {
     final objeto = _manifiesto.value.objetos[widget.codigo];
-    final ruta = objeto?.imagen;
+    final ruta = (widget.tarjeta ? objeto?.tarjeta : null) ?? objeto?.imagen;
     if (ruta == null) {
       _ruta = null;
       _fichero = null;

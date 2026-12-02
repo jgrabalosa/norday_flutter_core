@@ -340,12 +340,50 @@ void main() {
     });
   });
 
-  test('los cuatro estados y su orden', () {
+  test('los cinco estados y su orden', () {
     expect(EstadoExterior.values, [
       EstadoExterior.amanecer,
       EstadoExterior.tarde,
       EstadoExterior.noche,
       EstadoExterior.lluvia,
+      EstadoExterior.nieve,
     ]);
+  });
+
+  group('nieve (T-112g)', () {
+    EstadoExterior a(int h, int m, {bool nieva = false, bool llueve = false}) =>
+        estadoExterior(
+          DateTime(2026, 6, 21, h, m),
+          nevando: nieva,
+          lloviendo: llueve,
+        );
+
+    test('de día (también al amanecer), nieve', () {
+      expect(a(12, 0, nieva: true), EstadoExterior.nieve);
+      expect(a(7, 30, nieva: true), EstadoExterior.nieve);
+    });
+
+    test('de noche, noche', () {
+      expect(a(3, 0, nieva: true), EstadoExterior.noche);
+      expect(a(20, 30, nieva: true), EstadoExterior.noche);
+    });
+
+    test('nevando y lloviendo, nieve', () {
+      expect(a(12, 0, nieva: true, llueve: true), EstadoExterior.nieve);
+    });
+
+    test('sin nevar, lo de hoy', () {
+      expect(a(12, 0), EstadoExterior.tarde);
+      expect(a(12, 0, llueve: true), EstadoExterior.lluvia);
+    });
+
+    testWidgets('RelojExterior con nevando', (tester) async {
+      final r = RelojExterior(
+        ahora: () => DateTime(2026, 6, 21, 12),
+        nevando: true,
+      );
+      expect(r.value, EstadoExterior.nieve);
+      r.dispose();
+    });
   });
 }

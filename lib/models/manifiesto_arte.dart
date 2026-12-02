@@ -198,6 +198,11 @@ class ObjetoArte {
   /// siguiente). `null` si falta o no vale.
   final Rect? silueta;
 
+  /// La caja del cristal de la ventana puesta, en px del lienzo de la pieza:
+  /// `[x0, y0, x1, y1]` como un [Rect] con los extremos INCLUIDOS (el último
+  /// píxel del cristal). `null` si falta o no vale.
+  final Rect? cristalCaja;
+
   /// De dónde a dónde llega la pieza en sus filas de abajo y la fila de abajo,
   /// en px del lienzo, extremos incluidos. `null` si falta o no vale.
   final BaseObjeto? base;
@@ -211,6 +216,7 @@ class ObjetoArte {
     this.patas = const [],
     this.silueta,
     this.base,
+    this.cristalCaja,
   });
 
   /// `null` si falta la imagen o el sitio no es una casilla de [casillasCasa]
@@ -243,7 +249,16 @@ class ObjetoArte {
       patas: _patas(json['patas']),
       silueta: _silueta(json['silueta']),
       base: _base(json['base']),
+      cristalCaja: _cristalCaja(json['cristal_caja']),
     );
+  }
+
+  /// `[x0, y0, x1, y1]` con extremos incluidos: `Rect.fromLTRB(x0, y0, x1 + 1,
+  /// y1 + 1)`. 4 números finitos con `x0 <= x1` y `y0 <= y1`.
+  static Rect? _cristalCaja(Object? valor) {
+    final n = _numeros(valor, 4);
+    if (n == null || n[0] > n[2] || n[1] > n[3]) return null;
+    return Rect.fromLTRB(n[0], n[1], n[2] + 1, n[3] + 1);
   }
 
   /// `[x0, y0, x1, y1]`: 4 números finitos con `x0 <= x1` y `y0 <= y1`.

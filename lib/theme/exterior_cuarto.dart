@@ -2,8 +2,9 @@ import 'dart:math' as math;
 
 /// Lo que se ve por la ventana del cuarto de Nori (T-111b).
 ///
-/// `tarde` es el de día. `lluvia` solo sale de día: de noche manda `noche`.
-enum EstadoExterior { amanecer, tarde, noche, lluvia }
+/// `tarde` es el de día. `lluvia` y `nieve` solo salen de día: de noche manda
+/// `noche`. Si nieva y llueve a la vez, `nieve`.
+enum EstadoExterior { amanecer, tarde, noche, lluvia, nieve }
 
 // ── La regla (diseño de marketing, decidido por Quim el 2-dic) ──────────────
 // Todas las horas de la regla, juntas. Se ajustan con Quim.
@@ -119,13 +120,15 @@ const double _zenitOficial = 90.833;
 ///
 /// Con [latitud] y [longitud] (y salida y puesta ese día) manda el sol; sin
 /// ellas, o en latitudes polares, las horas fijas en la hora local del móvil.
-/// Si [lloviendo] y no es de noche, `lluvia`. Función pura que nunca lanza:
+/// Si no es de noche: con [nevando], `nieve`; si no, con [lloviendo], `lluvia`.
+/// Función pura que nunca lanza:
 /// lo que falle, horas fijas.
 EstadoExterior estadoExterior(
   DateTime ahora, {
   double? latitud,
   double? longitud,
   bool lloviendo = false,
+  bool nevando = false,
 }) {
   EstadoExterior base;
   try {
@@ -133,7 +136,9 @@ EstadoExterior estadoExterior(
   } catch (_) {
     base = _estadoHorasFijas(ahora);
   }
-  if (lloviendo && base != EstadoExterior.noche) return EstadoExterior.lluvia;
+  if (base == EstadoExterior.noche) return base;
+  if (nevando) return EstadoExterior.nieve;
+  if (lloviendo) return EstadoExterior.lluvia;
   return base;
 }
 
