@@ -273,8 +273,13 @@ Con el arte del cuarto (2-dic-2026), una entrada puede llevar además:
   ventana (con arco o con barras), no un rectángulo.
 - `patas` (el sillón): `[x, y, ancho]` en px del lienzo, una por pata. Con
   ellas se pinta la sombra `patas` en lugar de la de contacto.
-- `tarjeta` (256 × 256, para la hoja y la tienda) y `luz` (el brillo de noche de
-  las lámparas, del tamaño del lienzo): opcionales; llegarán en otra tanda.
+- `tarjeta` (256 × 256, para la hoja y la tienda): las 22 de la primera tanda
+  llegaron el 2-dic (T-112g). `luz` (el brillo de noche de las lámparas, del
+  tamaño del lienzo): opcional; no va en la versión 1.
+- `cristal_caja` (solo `ventana`, T-112g): la caja de la máscara del cristal,
+  `[x0, y0, x1, y1]` en px del lienzo con los extremos incluidos. El exterior
+  (`assets/cuarto/exterior_<estado>.webp`, del core) la cubre centrado, como
+  `BoxFit.cover`, y la máscara lo recorta.
 - `silueta` (`[x0, y0, x1, y1]`, la caja de lo dibujado con alfa > 40) y `base`
   (`[xa, xb, yb]`: de dónde a dónde llega la pieza en sus filas de abajo, y la
   fila de abajo), en px del lienzo, extremos incluidos (T-112d2). Todas las
@@ -297,7 +302,9 @@ Con el arte del cuarto (2-dic-2026), una entrada puede llevar además:
 
 **Cómo se publican:** `publicar_arte.py --casa CARPETA` (se puede repetir), con
 la carpeta de la tanda de marketing (su `casa.json` y los PNG, en la carpeta o
-en `piezas/`). El código de producto es `OBJETO_<CODIGO>` salvo los de
+en `piezas/`; las tarjetas, en `tarjetas/` o junto a las piezas). Con la
+versión 1 (2-dic): `piezas/` del zip del arte, `tarjetas/` del de las tarjetas
+y el `casa.json` de las tarjetas, que sustituye al del arte. El código de producto es `OBJETO_<CODIGO>` salvo los de
 `CODIGOS_PRODUCTO` (la alfombra básica es `OBJETO_ALFOMBRA_REDONDA`). La
 máscara del cristal la saca el script del propio PNG: lo transparente
 (alfa < 128) encerrado por el marco. Una ventana sin marco cerrado no se

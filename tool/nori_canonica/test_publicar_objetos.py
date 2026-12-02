@@ -104,6 +104,8 @@ class PublicarObjetos(unittest.TestCase):
         esperado = np.zeros_like(alfa)
         esperado[16:lienzo[1] - 16, 16:lienzo[0] - 16] = 255
         np.testing.assert_array_equal(alfa, esperado)
+        # La caja del cristal, con los extremos incluidos (T-112g).
+        self.assertEqual(entrada["cristal_caja"], [16, 16, lienzo[0] - 17, lienzo[1] - 17])
 
     def test_una_ventana_sin_marco_cerrado_no_se_publica(self):
         lienzo = (80, 100)
@@ -128,6 +130,16 @@ class PublicarObjetos(unittest.TestCase):
         entrada = self.manifiesto()["objetos"]["OBJETO_LAMPARA_LEER_BROTE"]
         self.assertRegex(entrada["tarjeta"], r"^objetos/lampara_leer_brote_tarjeta\.")
         self.assertRegex(entrada["luz"], r"^objetos/lampara_leer_brote_luz\.")
+
+    def test_la_tarjeta_se_busca_en_su_carpeta_tarjetas(self):
+        # Como la entrega marketing (T-112g): casa.json, piezas/ y tarjetas/.
+        carpeta = self.casa([self.p("cama_brote", "cama", tarjeta="cama_brote_tarjeta.png")])
+        os.makedirs(os.path.join(carpeta, "tarjetas"))
+        os.replace(os.path.join(carpeta, "piezas", "cama_brote_tarjeta.png"),
+                   os.path.join(carpeta, "tarjetas", "cama_brote_tarjeta.png"))
+        pa.publicar([], self.salida, casas=[carpeta])
+        entrada = self.manifiesto()["objetos"]["OBJETO_CAMA_BROTE"]
+        self.assertRegex(entrada["tarjeta"], r"^objetos/cama_brote_tarjeta\.[0-9a-f]{8}\.webp$")
 
     def test_parte_del_manifiesto_del_servidor_sin_tocar_lo_demas(self):
         previo = os.path.join(self.raiz, "previo.json")

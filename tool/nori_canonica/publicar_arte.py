@@ -25,6 +25,11 @@ las de `CODIGOS_PRODUCTO`) y deja:
     o con barras), no solo un rectángulo.
   - **`patas`** (el sillón): las de `casa.json` (`patas_px`), tal cual: x, y y
     ancho en px del lienzo.
+  - **`cristal_caja`** (solo las ventanas, T-112g): la caja de la máscara del
+    cristal, `[x0, y0, x1, y1]` en px del lienzo con los extremos incluidos.
+    Los exteriores (assets del core) la cubren centrados.
+  - **Las tarjetas** se buscan primero en `tarjetas/` de la carpeta (como las
+    entrega marketing) y si no, junto a las piezas.
   - **`silueta` y `base`** (T-112d2, todas menos pared, suelo y techo): la caja
     de lo dibujado y la base de la pieza, en px del lienzo, para las sombras
     de contacto y de patas (ver `silueta_y_base`).
@@ -366,7 +371,10 @@ def leer_casa(carpeta):
                 continue
             if not isinstance(nombre, str) or os.path.splitext(nombre)[0] != f"{codigo}_{clave}":
                 raise ErrorArte(f"{ruta_json}: {codigo}: «{clave}» tiene que ser {codigo}_{clave}.png: {nombre!r}")
-            imagenes[clave] = os.path.join(carpeta_png, nombre)
+            # Las tarjetas de marketing vienen en su propia carpeta `tarjetas/`
+            # (T-112g); si no está ahí, junto a las piezas.
+            ruta = os.path.join(carpeta, "tarjetas", nombre)
+            imagenes[clave] = ruta if os.path.isfile(ruta) else os.path.join(carpeta_png, nombre)
             comprobar_imagen(imagenes[clave], tamano, f"la {clave}")
         patas = pieza.get("patas_px")
         if patas is not None:
@@ -501,6 +509,10 @@ def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
                 nombre, inf = imagen_a_webp(mascara, f"{pieza}_cristal", carpeta_objetos,
                                             imagenes["imagen"])
                 entrada["cristal"] = f"objetos/{nombre}"
+                # La caja del cristal (px del lienzo, extremos incluidos): el
+                # exterior la cubre centrado, como BoxFit.cover (T-112g).
+                caja = mascara.getchannel("A").getbbox()
+                entrada["cristal_caja"] = [caja[0], caja[1], caja[2] - 1, caja[3] - 1]
                 informe[nombre] = inf
             if patas:
                 entrada["patas"] = patas
