@@ -275,6 +275,12 @@ Con el arte del cuarto (2-dic-2026), una entrada puede llevar además:
   ellas se pinta la sombra `patas` en lugar de la de contacto.
 - `tarjeta` (256 × 256, para la hoja y la tienda) y `luz` (el brillo de noche de
   las lámparas, del tamaño del lienzo): opcionales; llegarán en otra tanda.
+- `silueta` (`[x0, y0, x1, y1]`, la caja de lo dibujado con alfa > 40) y `base`
+  (`[xa, xb, yb]`: de dónde a dónde llega la pieza en sus filas de abajo, y la
+  fila de abajo), en px del lienzo, extremos incluidos (T-112d2). Todas las
+  piezas menos pared, suelo y techo. Son los datos que `sombra_contacto` y
+  `sombra_huella` de `escena.py` sacan de la imagen: así el móvil no tiene que
+  medirla. La referencia está en `docs/referencia/escena_marketing_20261202.py`.
 - El core lo lee desde T-112c en `ObjetoArte` (`cristal`, `tarjeta`, `luz`,
   `patas`, esta con `PataObjeto {x, y, ancho}`). Todos son opcionales y
   `ObjetoArte.fromJson` nunca lanza: `cristal`, `tarjeta` y `luz` solo valen si

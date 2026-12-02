@@ -183,6 +183,28 @@ class PublicarObjetos(unittest.TestCase):
         with self.assertRaisesRegex(pa.ErrorArte, "nada que publicar"):
             pa.publicar([], self.salida)
 
+    def test_silueta_y_base_menos_en_los_fondos(self):
+        # Un rectángulo de 46 × 30 con una «pata» estrecha que baja 30 px más:
+        # la base (las filas a menos de 18 px de la de abajo) es solo la pata.
+        img = np.zeros((100, 60, 4), np.uint8)
+        img[10:40, 7:53] = (150, 110, 70, 255)
+        img[40:70, 20:26] = (150, 110, 70, 255)
+        carpeta = self.casa([self.p("cama_brote", "cama", (60, 100)), self.p("pared_brote", "pared", (60, 40))],
+                            imagenes={"cama_brote.png": Image.fromarray(img, "RGBA")})
+        pa.publicar([], self.salida, casas=[carpeta])
+        objetos = self.manifiesto()["objetos"]
+        self.assertEqual(objetos["OBJETO_CAMA_BROTE"]["silueta"], [7, 10, 52, 69])
+        self.assertEqual(objetos["OBJETO_CAMA_BROTE"]["base"], [20, 25, 69])
+        self.assertNotIn("silueta", objetos["OBJETO_PARED_BROTE"])
+        self.assertNotIn("base", objetos["OBJETO_PARED_BROTE"])
+
+    def test_una_pieza_vacia_no_se_publica(self):
+        vacia = Image.new("RGBA", (60, 40), (0, 0, 0, 0))
+        carpeta = self.casa([self.p("cama_brote", "cama")], imagenes={"cama_brote.png": vacia})
+        with self.assertRaisesRegex(pa.ErrorArte, "vacía"):
+            pa.publicar([], self.salida, casas=[carpeta])
+        self.assertFalse(os.path.exists(os.path.join(self.salida, "arte")))
+
     def test_desde_la_linea_de_comandos(self):
         carpeta = self.casa([self.p("cama_brote", "cama")])
         self.assertEqual(pa.main(["--casa", carpeta, "--salida", self.salida]), 0)

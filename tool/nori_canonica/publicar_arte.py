@@ -25,6 +25,9 @@ las de `CODIGOS_PRODUCTO`) y deja:
     o con barras), no solo un rectángulo.
   - **`patas`** (el sillón): las de `casa.json` (`patas_px`), tal cual: x, y y
     ancho en px del lienzo.
+  - **`silueta` y `base`** (T-112d2, todas menos pared, suelo y techo): la caja
+    de lo dibujado y la base de la pieza, en px del lienzo, para las sombras
+    de contacto y de patas (ver `silueta_y_base`).
   - `luz_casa.png` (`capa_luz`) no se publica: va en los assets del core.
 
   1. Cada PNG pasa a **WebP con el alfa sin pérdida** (`alpha_quality=100`;
@@ -100,6 +103,17 @@ LADO_TARJETA = 256
 # el cristal: el borde suavizado del marco queda dentro del hueco, y el marco,
 # que se pinta encima, lo tapa.
 ALFA_CRISTAL = 128
+
+# La silueta y la base (T-112d2), como `sombra_contacto` de escena.py de
+# marketing: un píxel es de la pieza con alfa > ALFA_SILUETA, y la base son las
+# filas de la silueta a menos de max(BASE_MIN_PX, BASE_FRACCION · alto) de la
+# de más abajo. escena.py mide en px de pantalla (mínimo 6); el lienzo va a
+# 655 px por H y la pantalla a 213,2, así que 6 px de pantalla son unos 18 de
+# lienzo. Los fondos (opacos) no llevan ni silueta ni base.
+ALFA_SILUETA = 40
+BASE_FRACCION = 0.04
+BASE_MIN_PX = 18
+FONDOS = ("pared", "suelo", "techo")
 
 # Si el cristal es más pequeño que esto (fracción del lienzo), algo va mal
 # (una ventana sin marco cerrado, por ejemplo): no se publica.
@@ -269,6 +283,21 @@ def mascara_cristal(rgba, origen):
     mascara = np.zeros((alto, ancho, 4), np.uint8)
     mascara[cristal] = (255, 255, 255, 255)
     return Image.fromarray(mascara, "RGBA")
+
+
+def silueta_y_base(rgba, origen):
+    """La silueta (caja [x0, y0, x1, y1], con x1 e y1 incluidos) y la base
+    ([xa, xb, yb]: de dónde a dónde va la pieza en sus filas de abajo, y la fila
+    de más abajo) en px del lienzo, como `sombra_contacto` de escena.py."""
+    a = np.array(rgba, dtype=np.uint8)[..., 3] > ALFA_SILUETA
+    ys, xs = np.nonzero(a)
+    if ys.size == 0:
+        raise ErrorArte(f"{origen}: la pieza está vacía (nada con alfa > {ALFA_SILUETA})")
+    y0, y1 = int(ys.min()), int(ys.max())
+    filas = ys > y1 - max(BASE_MIN_PX, BASE_FRACCION * (y1 - y0))
+    silueta = [int(xs.min()), y0, int(xs.max()), y1]
+    base = [int(xs[filas].min()), int(xs[filas].max()), y1]
+    return silueta, base
 
 
 def comprobar_imagen(ruta, tamano_esperado, que):
@@ -475,6 +504,10 @@ def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
                 informe[nombre] = inf
             if patas:
                 entrada["patas"] = patas
+            if entrada["sitio"] not in FONDOS:
+                with Image.open(imagenes["imagen"]) as img:
+                    entrada["silueta"], entrada["base"] = silueta_y_base(img.convert("RGBA"),
+                                                                         imagenes["imagen"])
             datos["objetos"][producto] = entrada
 
         if sin_login:
