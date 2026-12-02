@@ -4,7 +4,7 @@ T-111a (fase 1, parte 1) y T-111b (parte 2). El cuarto de marketing: una pieza
 nueva del core que lee las casillas de un JSON y pinta el cuarto con piezas
 provisionales; con T-111b, lo que se ve por la ventana cambia según la hora
 (ver «El exterior y la luz»). **Desde T-111c lo monta `MascotaScreen` en modo
-zona** (`disenoZona: true`), en lugar de `EscenaNori`, con la barra fina, los
+zona** (`disenoZona: true`), con la barra fina, los
 cinco botones y la hoja plegada (ver `casa-nori.md`, «La pantalla»). Sin
 `piezas`: el arte va en otra tarjeta.
 

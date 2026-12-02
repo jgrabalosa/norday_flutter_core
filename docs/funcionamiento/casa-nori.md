@@ -1,15 +1,12 @@
-# La casa de Nori: `EscenaNori`
+# La casa de Nori
 
-T-064 (parte 1). Hoy Nori no vive en ningún sitio: su «terrario» es una franja
-de suelo. La casa es donde vive, y ocupa toda la pantalla de Nori. Esta tarea
-solo añade las piezas; nadie las monta todavía (eso es T-065, detrás del
-interruptor `pantallaNoriZona` de Habits).
+La casa es donde vive Nori. Desde T-111c la pestaña de Nori es el cuarto
+(`CuartoNori`, ver `cuarto-nori.md`) y lo puesto en la casa se guarda por
+**casilla** del cuarto. Este documento cuenta las casillas, Decorar, la hoja
+común y la pantalla.
 
-> **Desde T-111e1 el core usa las casillas del cuarto, no los sitios de
-> abajo.** Todo lo que sigue sobre `EscenaNori`, `MundoCasa`, `zonaCasa`
-> (`Fondo`, `Suelo`, `Izquierda`, `Derecha`, `Arriba`) y los fondos está
-> **obsoleto**: sigue compilando y con sus tests, marcado `@Deprecated`, hasta
-> la tarjeta de limpieza del cuarto. Lo vigente es la sección siguiente.
+Los mundos de cada identidad (isla, piso, cuarto a lápiz) se borraron en T-111g;
+están en el historial de git.
 
 ## Las casillas (T-111e1)
 
@@ -52,94 +49,6 @@ producto es la casilla, en minúscula, igual que los ids de
   pestaña porque sigue a `pestanaInicial`. Un toque sobre una pieza no tocable
   cae en el área de lo que haya detrás (p. ej. la pared).
 
-## Las dos capas
-
-- **El mundo es de la identidad.** Cada identidad pinta la casa a su manera,
-  con el progreso del día dentro (`widgets/mundo_casa.dart`, no se exporta: la
-  puerta es `EscenaNori`, como `FondoIdentidad` con los fondos de pantalla).
-  - Profundidad: cielo de estrellas con la constelación del día dentro (la de
-    `PintorConstelacion` con `progresoDiaNotifier`, quieta y sin la capa de
-    encima) y una isla de cristal donde pisa Nori.
-  - Neotokyo+: un ventanal a la ciudad, cuyas ventanas se encienden con el
-    progreso, y suelo oscuro con rejilla.
-  - Dulce: un cuarto a lápiz (ventana con cortinas, suelo) con `RamoDelDia` en
-    la ventana.
-- **Las cosas son de Nori**: él, su ropa y sus objetos. Van encima y son
-  iguales en las tres identidades. Los pone quien monta la escena (`nori`,
-  `capas`).
-
-Todo son formas pintadas con los tokens de la identidad: ni imágenes ni assets.
-
-## Los fondos son momentos del cielo
-
-`casaEquipadaNotifier['Fondo']` dice qué momento. `momentoDeFondo(codigo)`:
-
-| Código            | Momento     | Profundidad            | Neotokyo+                       | Dulce                          |
-| ----------------- | ----------- | ---------------------- | ------------------------------- | ------------------------------ |
-| `null` (de serie) | Noche       | estrellas              | ciudad de noche                 | noche con estrellas            |
-| `FONDO_ATARDECER` | Atardecer   | bandas violeta→naranja | cielo magenta y naranja         | sol a lápiz, manchas rosa/naranja |
-| `FONDO_LLUVIA`    | Lluvia      | estrellas fugaces      | lluvia cian con reflejos        | nubes y gotas a lápiz          |
-
-Un código que no se conoce se pinta como Noche. Un fondo nuevo es un valor
-más de `MomentoCielo`, su código en `momentoDeFondo` y un `case` en cada mundo.
-
-La **nieve** va encima de cualquier fondo, como en el terrario
-(`manifiestoArteNotifier`, `nieveActiva`): manto quieto en el suelo y copos
-que caen (`CoposCayendo`). Con «reducir movimiento», los copos no se mueven.
-
-## Dónde van las cosas: el área
-
-El mundo llena TODA la pantalla. El suelo, Nori y los sitios se colocan en el
-**área**: la pantalla menos `huecoInferior` (lo que tapan un panel o una hoja;
-se anima con 300 ms, de golpe con «reducir movimiento»). Con la hoja abierta
-todo sube y se sigue viendo. El suelo está en `lineaSuelo` (0,80 del área).
-
-## Los sitios son datos
-
-`theme/casa_nori.dart`:
-
-- `SitioZona(id, caja, apoyo, marcable)`: la `caja` en fracciones del área
-  (`null` = todo el mundo), `apoyo` (`abajo`: de pie; `arriba`: colgado) y si se
-  marca en Decorar.
-- `ZonaNori(id, nombre, sitios)` y `zonaCasa` con **cinco** sitios: `Fondo`,
-  `Suelo` (bajo Nori), `Izquierda` y `Derecha` (de pie, a sus lados) y `Arriba`
-  (colgado, de lado a lado).
-- `sitiosCasa` (los id, en orden), `casaEquipadaNotifier` (sitio → código) y
-  `aplicarCasaEquipada`: igual que las prendas — solo los sitios de
-  `sitiosCasa`, mapa inmodificable y sin avisar si no cambia.
-
-`EscenaNori` recorre `zona.sitios` y no sabe cuáles son: pinta `capas[id]` en
-la caja de cada sitio, y las marcas y el «Probando» salen de los mismos datos.
-
-### Cómo se añade un sitio
-
-1. Una línea `SitioZona(...)` en `zonaCasa` (y su id en el orden que toque).
-2. Su nombre: una clave `casaSitio…` en los tres ARB y un `case` en
-   `nombreSitioCasa` (sin él, se ve el id, nunca vacío).
-
-Nada más: `sitiosCasa`, las marcas, las capas y `aplicarCasaEquipada` lo
-recogen solos. Una **zona** nueva (p. ej. una estantería con huecos, que NO va
-en esta tarea) es otra `ZonaNori` que se pasa en `zona`.
-
-## Marcar sitios y «Probando»
-
-- `marcarSitios`: cada sitio marcable lleva un contorno de puntos con su
-  nombre (el Fondo, una etiqueta arriba a la izquierda). `sitioElegido`: línea
-  continua en el color primario. Tocar llama a `alTocarSitio(id)`.
-- Cada marca es un botón accesible (`Semantics`, con su nombre) de 48 px como
-  mínimo: una caja más pequeña se amplía alrededor de su centro.
-- `sitioProbando`: ese sitio lleva la etiqueta «Probando» (`casaProbando`).
-
-## Tests
-
-`test/escena_nori_test.dart`. El test de exportación solo corre a petición:
-
-```
-NORDAY_CASA_PNG=/ruta/carpeta flutter test test/escena_nori_test.dart --plain-name exporta
-```
-
-Deja 9 PNG (`casa_<identidad>_<fondo>.png`): 3 identidades × 3 fondos.
-
 ## La hoja común: `HojaNori` (T-066)
 
 Comer, Vestir y Decorar se hacen igual: una hoja que sube hasta media pantalla,
@@ -149,8 +58,8 @@ la monta todavía (T-065).
 
 - **No es un `showModalBottomSheet`**: es un panel que se pinta DENTRO de la
   pantalla, en un `Stack`, pegado abajo; la escena de encima se sigue viendo y
-  tocando. `HojaNori.alturaMaxima(alto)` (la mitad) es lo que T-065 pasará como
-  `huecoInferior` de `EscenaNori`. Con más tarjetas, se desplazan dentro.
+  tocando. `HojaNori.alturaMaxima(alto)` (la mitad) es lo que la pantalla usa
+  para subir el cuarto. Con más tarjetas, se desplazan dentro.
 - **Lleva**: asa, título y subtítulo, botón de cerrar (48 px, tooltip
   `comunCerrar`), `cabecera` opcional (Vestir pondrá las fases), pestañas,
   tarjetas en tres columnas, `pie` opcional y `prueba` (la franja).
@@ -195,33 +104,24 @@ test/hoja_nori_test.dart --plain-name exporta` (un PNG por identidad).
 - **El camino**: `Equipamiento.equiparCasa(usuarioId, productoId, codigo, sitio)`
   y `desequiparCasa(usuarioId, productoId, sitio)` son el mismo camino que
   `equiparPrenda`: primero el backend, luego se pinta (`aplicarCasaEquipada`)
-  y se guarda la copia. Un sitio que no está en `sitiosCasa` lanza
-  `ArgumentError` sin llamar al backend. Tras el inventario, lo puesto en los
-  sitios de la casa se publica en `casaEquipadaNotifier`.
+  y se guarda la copia. Una casilla que no está en `casillasCasa` lanza
+  `ArgumentError` sin llamar al backend. Tras el inventario, lo puesto en las
+  casillas de la casa se publica en `casaEquipadaNotifier`.
 - **La copia local**: `casa_equipada_<usuarioId>`, igual que
   `prendas_equipadas_<usuarioId>`. Sin red, se aplica la copia del usuario;
   sin copia o corrupta, la casa queda vacía (la noche de serie).
 - **No se mezcla con la ropa**: prendas y casa tienen cada una su notifier, su
-  copia y su lista de sitios (`sitiosPrenda` y `sitiosCasa`). Una prenda nunca
+  copia y su lista de sitios (`sitiosPrenda` y `casillasCasa`). Una prenda nunca
   va a la casa ni al revés. Ambas usan el mismo `_equipadosPorSitio`: si un
   sitio tiene dos equipadas, gana la de `usuarioProductoId` más alto.
-- **El fondo de prueba**: `EscenaNori(fondoProbando: codigo)` pinta el cielo con
-  ese fondo en lugar del puesto, sin equiparlo. Sin él, manda el puesto.
-- **La pestaña Fondo**: `pestanaFondo(...)` (`widgets/decorar_casa.dart`) es una
-  función pura que devuelve la `PestanaHoja` de `sitioFondo`. Tarjetas: «Noche»
-  (puesta si no hay fondo; tocarla quita el fondo); los fondos del inventario
-  (puesta o tuya; tocar una tuya la pone); y los del catálogo que no tienes y
-  están a la venta hoy (la que se prueba sale `probando`; las demás, `enTienda`
-  con su precio, y tocarlas las prueba). Lo mal formado se salta.
-- Solo piezas nuevas: nadie las monta todavía (T-065).
 
 ## La pantalla (T-065a1, cambiada por T-111c)
 
 `MascotaScreen(disenoZona: true)` es la pantalla de Nori nueva. Con `false`
 (lo normal), sale la de hoy, sin cambios.
 
-**Desde T-111c el modo zona es el cuarto** (`CuartoNori`, ver `cuarto-nori.md`),
-que sustituye a `EscenaNori`. Opción A del encargo: el cuarto solo cambia la
+**Desde T-111c el modo zona es el cuarto** (`CuartoNori`, ver `cuarto-nori.md`).
+Opción A del encargo: el cuarto solo cambia la
 pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
 
 - **Las capas**, de atrás adelante: el cuarto a pantalla completa (con Nori en
@@ -276,56 +176,39 @@ la escena sube hasta `HojaNori.alturaMaxima` y la hoja va pegada abajo. Cerrarla
   `Cuerpo`). «Nada» quita lo puesto en ese sitio. Lo tuyo se pone. Lo de la
   tienda se PRUEBA: Nori lo lleva puesto en la escena, sin comprarlo, y la
   franja compra y pone.
-- **Decorar**: una pestaña por sitio de `zonaCasa`. Los sitios se marcan en la
-  escena; tocar uno cambia la pestaña de la hoja (la hoja la sigue por
-  `pestanaInicial`). Fondo es `pestanaFondo` (T-067b): probar un fondo lo
-  pone en el cielo (`fondoProbando`) sin comprarlo. Los otros cuatro sitios, de
-  momento, solo «Nada» y «Pronto» (los llena T-068).
-- **La prueba**: `_Prueba` (prenda, fondo o comida). Probar no compra. «Dejar»
+- **Decorar**: una pestaña por casilla con algo (ver «Las casillas»). Las
+  casillas se marcan en el cuarto; tocar una cambia la pestaña de la hoja (la
+  hoja la sigue por `pestanaInicial`).
+- **La prueba**: `_Prueba` (prenda, objeto o comida). Probar no compra. «Dejar»
   la quita. «Comprar y poner» compra con `ApiServiceCore.comprarProducto` y, si
-  es una prenda o un fondo, lo pone con `Equipamiento`; luego recarga y celebra
+  es una prenda o un objeto, lo pone con `Equipamiento`; luego recarga y celebra
   los logros. Un 409 avisa y quita la prueba; un 400 (saldo) y otros errores,
   el aviso de siempre.
 - **El catálogo** (`getCatalogoProductos`) se carga con el saldo en el modo zona.
   Si falla, las hojas salen sin lo que se vende.
 - **Iconos provisionales** hasta el arte de marketing: comida `apple`; prendas
-  `crown` (Cabeza) y `shirt` (Cuerpo); fondos `moon`, `sunset`, `cloudRain` y
-  `image` si no se conoce; «Comprar más» `plus`; «Nada» `circleOff`.
+  `crown` (Cabeza) y `shirt` (Cuerpo); «Comprar más» `plus`; «Nada» `circleOff`.
 
-## Los objetos en la escena (T-068b1)
+## Los objetos en el cuarto (T-068b1)
 
-(Obsoleto desde T-111e1: ahora son casillas.) Lo que hay puesto en un sitio
-de la casa (`Suelo`, `Izquierda`, `Derecha`, `Arriba`) se pinta en la escena detrás de Nori. `MascotaScreen._capasCasa`
-convierte `casaEquipadaNotifier` en `EscenaNori.capas`: por cada sitio con un
-código, un `ObjetoCasa(codigo, sitio)`. El fondo no es un objeto y no entra
-(el cielo lo pinta `MundoCasa`). Al cambiar lo puesto, la pantalla se repinta
-(ya escucha `casaEquipadaNotifier`).
-
-- `ObjetoCasa` (`lib/widgets/objeto_casa.dart`) pide la imagen del manifiesto
-  (`objetos[codigo].imagen`) como `NoriVestida` pide las suyas. Sin imagen,
-  sin red o con una ruta mala, pinta el **dibujo de reserva** de su sitio:
-  formas grises neutras, nunca un hueco.
-- Los apoyos los pone `EscenaNori` según el sitio (abajo o arriba); el objeto
-  solo ocupa su caja.
-- Decorar, las hojas y la compra de objetos no cambian en esta parte
-  (T-068b2).
-- Ver `docs/funcionamiento/arte-prendas.md` (apartado `objetos`).
+`ObjetoCasa` (`lib/widgets/objeto_casa.dart`) pide la imagen del manifiesto
+(`objetos[codigo].imagen`) como `NoriVestida` pide las suyas. Sin imagen, sin
+red o con una ruta mala, pinta el **dibujo de reserva** de su casilla: formas
+grises neutras, nunca un hueco. Ver `docs/funcionamiento/arte-prendas.md`
+(apartado `objetos`).
 
 ## Decorar con los objetos (T-068b2)
 
-(Obsoleto desde T-111e1: sin fondos y por casillas, ver arriba.) Decorar tiene una pestaña por sitio de la casa. **Fondo** es `pestanaFondo`
-(sin cambios). **Suelo, Izquierda, Derecha y Arriba** son `pestanaObjetosCasa`
-(`lib/widgets/decorar_casa.dart`), una función pura con el mismo orden de
-tarjetas: «Nada» primero (siempre con estado `nada`; tocarla quita lo puesto si
-hay algo), lo tuyo del sitio (puesto o tuyo) y lo de la tienda con su precio.
-Un objeto de otro sitio nunca sale.
+Cada pestaña de Decorar es `pestanaObjetosCasa`
+(`lib/widgets/decorar_casa.dart`), una función pura: «Nada» primero (siempre con
+estado `nada`; tocarla quita lo puesto si hay algo), lo tuyo de la casilla
+(puesto o tuyo) y lo de la tienda con su precio. Un objeto de otra casilla
+nunca sale.
 
-- Tocar un objeto tuyo lo pone (`Equipamiento.equiparCasa` con su sitio).
-- Tocar uno de la tienda lo **prueba**: la escena lo pinta en su sitio, en
-  lugar del puesto, y la franja compra y pone (`_comprarPrueba`, igual que el
-  fondo). Probar no compra.
-- Lo que se prueba en un sitio de objetos lo marca `sitioProbando` en la
-  escena.
+- Tocar un objeto tuyo lo pone (`Equipamiento.equiparCasa` con su casilla).
+- Tocar uno de la tienda lo **prueba**: el cuarto lo pinta en su casilla, en
+  lugar del puesto, y la franja compra y pone (`_comprarPrueba`). Probar no
+  compra.
 
 ### La alfombra de regalo
 

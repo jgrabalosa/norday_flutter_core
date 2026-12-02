@@ -21,7 +21,6 @@ import 'package:norday_flutter_core/theme/comidas.dart';
 import 'package:norday_flutter_core/theme/estado_comida.dart';
 import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
 import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
-import 'package:norday_flutter_core/widgets/escena_nori.dart';
 import 'package:norday_flutter_core/widgets/particulas_comida.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
 import 'package:norday_flutter_core/widgets/mascota_animada_viva.dart';
@@ -254,7 +253,6 @@ void main() {
       tester,
     ) async {
       await montar(tester, disenoZona: false);
-      expect(find.byType(EscenaNori), findsNothing);
       expect(find.textContaining('Alimentar'), findsOneWidget);
     });
   });
@@ -265,7 +263,6 @@ void main() {
     ) async {
       await montar(tester);
       expect(find.byType(CuartoNori), findsOneWidget);
-      expect(find.byType(EscenaNori), findsNothing);
       expect(find.text('Pepa'), findsOneWidget);
       expect(find.text('Nivel 2'), findsOneWidget);
       expect(find.text('42'), findsOneWidget);
@@ -1532,7 +1529,6 @@ void main() {
           );
           expect(tester.takeException(), isNull);
           expect(find.byType(CuartoNori), findsOneWidget);
-          expect(find.byType(EscenaNori), findsNothing);
         });
       }
     }

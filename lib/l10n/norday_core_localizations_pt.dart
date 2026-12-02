@@ -53,21 +53,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   }
 
   @override
-  String get casaSitioFondo => 'Fundo';
-
-  @override
-  String get casaSitioSuelo => 'Chão';
-
-  @override
-  String get casaSitioIzquierda => 'Esquerda';
-
-  @override
-  String get casaSitioDerecha => 'Direita';
-
-  @override
-  String get casaSitioArriba => 'Em cima';
-
-  @override
   String get casillaAlfombra => 'Tapete';
 
   @override
@@ -108,9 +93,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get casaProbando => 'A experimentar';
-
-  @override
-  String get casaFondoNoche => 'Noite';
 
   @override
   String get prodFondoAtardecer => 'Pôr do sol';
@@ -196,20 +178,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   @override
   String get prodDescObjetoLucesInvierno =>
       'Um fio de luzes para os dias curtos.';
-
-  @override
-  String get casaZonaCasa => 'Casa';
-
-  @override
-  String get casaZonaJardin => 'Jardim';
-
-  @override
-  String get casaPronto => 'Em breve';
-
-  @override
-  String casaSitiosPuestos(int n, int total) {
-    return 'Casa: $n de $total sítios';
-  }
 
   @override
   String get casaComer => 'Comer';

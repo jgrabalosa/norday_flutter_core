@@ -175,36 +175,6 @@ abstract class NordayCoreLocalizations {
   /// **'Te quedarían {n} puntos'**
   String hojaPruebaQuedarian(int n);
 
-  /// Nombre del sitio Fondo de la casa de Nori en Decorar (y los otros cuatro sitios, igual)
-  ///
-  /// In es, this message translates to:
-  /// **'Fondo'**
-  String get casaSitioFondo;
-
-  /// No description provided for @casaSitioSuelo.
-  ///
-  /// In es, this message translates to:
-  /// **'Suelo'**
-  String get casaSitioSuelo;
-
-  /// No description provided for @casaSitioIzquierda.
-  ///
-  /// In es, this message translates to:
-  /// **'Izquierda'**
-  String get casaSitioIzquierda;
-
-  /// No description provided for @casaSitioDerecha.
-  ///
-  /// In es, this message translates to:
-  /// **'Derecha'**
-  String get casaSitioDerecha;
-
-  /// No description provided for @casaSitioArriba.
-  ///
-  /// In es, this message translates to:
-  /// **'Arriba'**
-  String get casaSitioArriba;
-
   /// No description provided for @casillaAlfombra.
   ///
   /// In es, this message translates to:
@@ -288,12 +258,6 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Probando'**
   String get casaProbando;
-
-  /// El fondo de serie de la casa de Nori: la noche. Tarjeta «Noche» de la pestaña Fondo
-  ///
-  /// In es, this message translates to:
-  /// **'Noche'**
-  String get casaFondoNoche;
 
   /// Nombre del producto FONDO_ATARDECER (fondo de la casa)
   ///
@@ -450,30 +414,6 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Una guirnalda de luces para los días cortos.'**
   String get prodDescObjetoLucesInvierno;
-
-  /// Píldora de la zona Casa en la pantalla de Nori (la elegida)
-  ///
-  /// In es, this message translates to:
-  /// **'Casa'**
-  String get casaZonaCasa;
-
-  /// Píldora de la zona Jardín (con candado: aún no está)
-  ///
-  /// In es, this message translates to:
-  /// **'Jardín'**
-  String get casaZonaJardin;
-
-  /// Aviso al tocar una zona que aún no está (el Jardín)
-  ///
-  /// In es, this message translates to:
-  /// **'Pronto'**
-  String get casaPronto;
-
-  /// Cuántos sitios de la casa tienen algo puesto
-  ///
-  /// In es, this message translates to:
-  /// **'Casa: {n} de {total} sitios'**
-  String casaSitiosPuestos(int n, int total);
 
   /// Botón de la pantalla de Nori: dar de comer
   ///

@@ -9,9 +9,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/services/novedades_nori.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
-import 'package:norday_flutter_core/widgets/escena_nori.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
-import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// T-066: la hoja común de Nori y «Nuevo». Además, un test que sólo corre a
@@ -527,11 +525,7 @@ void main() {
           ),
         ],
         clave: clave,
-        fondo: const EscenaNori(
-          nori: NoriVestida(fase: 'ADULTO', estado: 'feliz', tamano: 140),
-          huecoInferior: 320,
-          sitioProbando: 'Suelo',
-        ),
+        fondo: const ColoredBox(color: Color(0xFF1B1B2F)),
       );
       for (var i = 0; i < 5; i++) {
         await tester.runAsync(

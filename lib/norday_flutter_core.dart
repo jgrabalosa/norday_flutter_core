@@ -80,7 +80,6 @@ export 'widgets/celebracion_nivel.dart';
 export 'widgets/check_circular.dart';
 export 'widgets/cierre_del_dia.dart' hide cambiosCierreDelDia, veloCierreDelDia;
 export 'widgets/ramo_dulce.dart';
-export 'widgets/escena_nori.dart';
 export 'widgets/cuarto_nori.dart'
     show
         CuartoNori,

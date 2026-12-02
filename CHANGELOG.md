@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- Fuera la escena vieja de la casa de Nori, los mundos por identidad y los fondos (los sustituye el cuarto).
+
 - **El exterior del cuarto de Nori por la hora (T-111b, fase 1 parte 2)**: lo que se ve por la ventana de `CuartoNori` cambia solo (amanecer, tarde, noche y lluvia) con el tinte del cuarto, el brillo de las lámparas y un fundido de 2 s (de golpe con «reducir movimiento»). Nuevos: `EstadoExterior`, `solDelDia` (salida y puesta del sol, algoritmo de la NOAA, sin red), `estadoExterior` (la regla) y `RelojExterior`; `CuartoNori.exterior`; capas `tinte` y `luces`. Sin ubicación (lo único que hay en esta fase), horas fijas. Aún no lo monta ninguna pantalla. Ver `docs/funcionamiento/cuarto-nori.md`.
 
 - **El esqueleto del cuarto de Nori (T-111a, fase 1 parte 1)**: `CuartoNori` lee las casillas de `assets/cuarto/casillas_nori_v1.json` y pinta el cuarto con piezas provisionales (geometría `GeometriaCuarto`, sombras de contacto, `cuartoEquipadoNotifier` con su copia local, modo depuración) y una app de ejemplo en `example/`. Aún no lo monta ninguna pantalla. Ver `docs/funcionamiento/cuarto-nori.md`.

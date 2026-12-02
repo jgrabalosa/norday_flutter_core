@@ -161,7 +161,6 @@ class _DibujoReserva extends CustomPainter {
 
     switch (sitio) {
       case 'alfombra':
-      case 'Suelo':
         // Una alfombra vista de lado: una elipse ancha y baja.
         final rect = Rect.fromLTWH(
           size.width * 0.02,
@@ -172,7 +171,6 @@ class _DibujoReserva extends CustomPainter {
         canvas.drawOval(rect, relleno);
         canvas.drawOval(rect, trazo);
       case 'planta':
-      case 'Izquierda':
         // Una maceta con un tallo y tres hojas.
         final base = size.height * 0.95;
         final borde = size.height * 0.55;
@@ -212,7 +210,6 @@ class _DibujoReserva extends CustomPainter {
           canvas.drawOval(hoja, trazo);
         }
       case 'lampara_leer':
-      case 'Derecha':
         // Un poste con una pantalla arriba (una lámpara).
         final poste = Rect.fromLTWH(
           size.width * 0.47,
@@ -230,28 +227,6 @@ class _DibujoReserva extends CustomPainter {
           ..close();
         canvas.drawPath(pantalla, relleno);
         canvas.drawPath(pantalla, trazo);
-      case 'Arriba':
-        // Una guirnalda: una línea y cinco triángulos colgando.
-        final linea = Path()
-          ..moveTo(0, size.height * 0.1)
-          ..quadraticBezierTo(
-            size.width * 0.5,
-            size.height * 0.3,
-            size.width,
-            size.height * 0.1,
-          );
-        canvas.drawPath(linea, trazo);
-        for (var i = 0; i < 5; i++) {
-          final x = size.width * (0.1 + i * 0.2);
-          final y = size.height * (0.12 + 0.06 * (i.isEven ? 1 : 0));
-          final banderin = Path()
-            ..moveTo(x - size.width * 0.08, y)
-            ..lineTo(x + size.width * 0.08, y)
-            ..lineTo(x, y + size.height * 0.45)
-            ..close();
-          canvas.drawPath(banderin, i.isEven ? relleno : oscuro);
-          canvas.drawPath(banderin, trazo);
-        }
       default:
         // Cualquier otra casilla: un rectángulo redondeado neutro.
         final caja = RRect.fromRectAndRadius(
