@@ -1,0 +1,294 @@
+{
+ "version": "cuarto v1 (colocación 14, 2-dic-2026: la ventana de Quim, más grande: 1,98 × 2,19 H)",
+ "pantalla_ref": [
+  1080,
+  2340
+ ],
+ "cuarto_px": [
+  1080,
+  1015
+ ],
+ "cuarto_arriba_px": 342,
+ "linea_pared_suelo": 0.7,
+ "H_px_pantalla": 213.2,
+ "escala_entrega": "655 px = 1 H",
+ "recorte_cuarto_px": [
+  0,
+  1520
+ ],
+ "botones_px": [
+  1550,
+  1654
+ ],
+ "hoja_desde_px": 1700,
+ "casillas": {
+  "ventana": {
+   "x": [
+    0.04,
+    0.43
+   ],
+   "y": [
+    -0.04,
+    0.42
+   ],
+   "ancho_H": 1.98,
+   "alto_H": 2.19,
+   "lienzo_px": [
+    1294,
+    1434
+   ],
+   "apoyo": "centro",
+   "angulo": "frente",
+   "cristal_fraccion": [
+    0.199,
+    0.091,
+    0.801,
+    0.883
+   ]
+  },
+  "libreria": {
+   "x": [
+    0.46,
+    0.8
+   ],
+   "y": [
+    0.22,
+    0.715
+   ],
+   "ancho_H": 1.72,
+   "alto_H": 2.36,
+   "lienzo_px": [
+    1128,
+    1544
+   ],
+   "apoyo": "abajo_centro",
+   "angulo": "frente"
+  },
+  "cama": {
+   "x": [
+    0.0,
+    0.25
+   ],
+   "y": [
+    0.5,
+    0.86
+   ],
+   "ancho_H": 1.27,
+   "alto_H": 1.71,
+   "lienzo_px": [
+    830,
+    1123
+   ],
+   "apoyo": "abajo_centro",
+   "angulo": "frente"
+  },
+  "mesilla": {
+   "x": [
+    0.265,
+    0.365
+   ],
+   "y": [
+    0.585,
+    0.715
+   ],
+   "ancho_H": 0.51,
+   "alto_H": 0.62,
+   "lienzo_px": [
+    332,
+    405
+   ],
+   "apoyo": "abajo_centro",
+   "angulo": "frente"
+  },
+  "sillon": {
+   "x": [
+    0.815,
+    1.06
+   ],
+   "y": [
+    0.55,
+    0.85
+   ],
+   "ancho_H": 1.24,
+   "alto_H": 1.43,
+   "lienzo_px": [
+    813,
+    936
+   ],
+   "apoyo": "abajo_centro",
+   "angulo": "girado_al_centro"
+  },
+  "lampara_leer": {
+   "x": [
+    0.775,
+    0.885
+   ],
+   "y": [
+    0.33,
+    0.74
+   ],
+   "ancho_H": 0.56,
+   "alto_H": 1.95,
+   "lienzo_px": [
+    365,
+    1279
+   ],
+   "apoyo": "abajo_centro",
+   "angulo": "frente"
+  },
+  "alfombra": {
+   "x": [
+    0.3,
+    0.7
+   ],
+   "y": [
+    0.955,
+    1.075
+   ],
+   "ancho_H": 2.03,
+   "alto_H": 0.57,
+   "lienzo_px": [
+    1328,
+    374
+   ],
+   "apoyo": "centro",
+   "angulo": "aplastada"
+  },
+  "nori": {
+   "x": [
+    0.35,
+    0.51
+   ],
+   "y": [
+    0.72,
+    0.93
+   ],
+   "ancho_H": 0.81,
+   "alto_H": 1.0,
+   "lienzo_px": [
+    531,
+    655
+   ],
+   "apoyo": "abajo_centro",
+   "angulo": null
+  },
+  "planta": {
+   "x": [
+    0.375,
+    0.455
+   ],
+   "y": [
+    0.5,
+    0.715
+   ],
+   "ancho_H": 0.41,
+   "alto_H": 1.02,
+   "lienzo_px": [
+    266,
+    671
+   ],
+   "apoyo": "abajo_centro",
+   "angulo": "frente"
+  },
+  "despertador": {
+   "x": [
+    0.29,
+    0.34
+   ],
+   "y": [
+    0.515,
+    0.585
+   ],
+   "ancho_H": 0.25,
+   "alto_H": 0.33,
+   "lienzo_px": [
+    166,
+    218
+   ],
+   "apoyo": "abajo_centro",
+   "angulo": "frente"
+  },
+  "lampara_techo": {
+   "x": [
+    0.417,
+    0.583
+   ],
+   "y": [
+    -0.151,
+    -0.072
+   ],
+   "ancho_H": 0.84,
+   "alto_H": 0.38,
+   "lienzo_px": [
+    551,
+    246
+   ],
+   "apoyo": "arriba_centro",
+   "angulo": "frente"
+  },
+  "cortina": {
+   "x": [
+    0.04,
+    0.43
+   ],
+   "y": [
+    -0.04,
+    0.42
+   ],
+   "ancho_H": 1.98,
+   "alto_H": 2.19,
+   "lienzo_px": [
+    1294,
+    1434
+   ],
+   "apoyo": "centro",
+   "angulo": "frente"
+  }
+ },
+ "fondos": {
+  "nota": "px de la pantalla de referencia 1080x2340; se escalan por el ancho (k = ancho/1080). Margen: entregar 1200 de ancho y 15 % más de alto.",
+  "techo": {
+   "px": [
+    0,
+    0,
+    1080,
+    180
+   ],
+   "apoyo": "arriba",
+   "transparente_abajo": true
+  },
+  "pared": {
+   "px": [
+    0,
+    0,
+    1080,
+    1052
+   ],
+   "apoyo": "abajo, en la línea del suelo"
+  },
+  "suelo": {
+   "px": [
+    0,
+    1052,
+    1080,
+    1760
+   ],
+   "apoyo": "arriba, en la línea del suelo"
+  },
+  "exterior": {
+   "dentro_de": "ventana",
+   "cristal_fraccion_del_lienzo": [
+    0.199,
+    0.091,
+    0.801,
+    0.883
+   ],
+   "estados": [
+    "amanecer",
+    "tarde",
+    "noche",
+    "lluvia"
+   ]
+  }
+ }
+}
