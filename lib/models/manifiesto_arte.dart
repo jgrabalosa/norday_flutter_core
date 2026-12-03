@@ -1,3 +1,5 @@
+import 'dart:ui' show Rect;
+
 import '../theme/casa_nori.dart';
 import '../theme/prendas.dart';
 
@@ -172,31 +174,154 @@ class PeriodoLogin {
 /// Un objeto de la casa (T-068b1): dónde va y su imagen. Una sola imagen, sin
 /// fases ni estados.
 class ObjetoArte {
-  /// Uno de los sitios de la casa que no son el fondo, con la forma de
-  /// [sitiosCasa] (`Suelo`, `Izquierda`, `Derecha`, `Arriba`).
+  /// Una casilla de [casillasCasa] (`alfombra`, `planta`, `lampara_leer`...),
+  /// en minúscula.
   final String sitio;
 
   /// Ruta relativa a `<servidor>/arte/`.
   final String imagen;
 
-  const ObjetoArte({required this.sitio, required this.imagen});
+  /// Máscara del hueco de la ventana, ruta relativa a `<servidor>/arte/`.
+  final String? cristal;
 
-  /// `null` si falta la imagen o el sitio no es uno de los de la casa (sin
-  /// contar el fondo). El sitio se compara sin mayúsculas y se guarda con la
-  /// forma de [sitiosCasa].
+  /// La tarjeta del objeto (256 × 256), ruta relativa a `<servidor>/arte/`.
+  final String? tarjeta;
+
+  /// El brillo de noche de las lámparas, ruta relativa a `<servidor>/arte/`.
+  final String? luz;
+
+  /// Dónde apoya cada pata, en px del lienzo de la pieza. Vacía si no hay.
+  final List<PataObjeto> patas;
+
+  /// La caja de lo dibujado (alfa > 40) en px del lienzo: `[x0, y0, x1, y1]`
+  /// como un [Rect], con `x1` e `y1` INCLUIDOS (el último píxel dibujado, no el
+  /// siguiente). `null` si falta o no vale.
+  final Rect? silueta;
+
+  /// La caja del cristal de la ventana puesta, en px del lienzo de la pieza:
+  /// `[x0, y0, x1, y1]` como un [Rect] con los extremos INCLUIDOS (el último
+  /// píxel del cristal). `null` si falta o no vale.
+  final Rect? cristalCaja;
+
+  /// De dónde a dónde llega la pieza en sus filas de abajo y la fila de abajo,
+  /// en px del lienzo, extremos incluidos. `null` si falta o no vale.
+  final BaseObjeto? base;
+
+  const ObjetoArte({
+    required this.sitio,
+    required this.imagen,
+    this.cristal,
+    this.tarjeta,
+    this.luz,
+    this.patas = const [],
+    this.silueta,
+    this.base,
+    this.cristalCaja,
+  });
+
+  /// `null` si falta la imagen o el sitio no es una casilla de [casillasCasa]
+  /// (los cinco sitios viejos, como `Suelo`, también se rechazan tal cual). El sitio se compara sin
+  /// mayúsculas y se guarda en minúscula.
   static ObjetoArte? fromJson(Map<String, dynamic> json) {
     final imagen = json['imagen'];
     final sitioCrudo = json['sitio'];
     if (imagen is! String || imagen.isEmpty) return null;
     if (sitioCrudo is! String) return null;
-    for (final sitio in sitiosCasa) {
-      if (sitio == sitioFondo) continue;
-      if (sitio.toLowerCase() == sitioCrudo.toLowerCase()) {
-        return ObjetoArte(sitio: sitio, imagen: imagen);
-      }
+    // `Suelo` (con mayúscula) es el sitio viejo; `suelo` es una casilla nueva.
+    // Los cinco sitios viejos, tal cual vienen, se rechazan.
+    if (const {
+      'Fondo',
+      'Suelo',
+      'Izquierda',
+      'Derecha',
+      'Arriba',
+    }.contains(sitioCrudo)) {
+      return null;
     }
-    return null;
+    final sitio = sitioCrudo.toLowerCase();
+    if (!casillasCasa.contains(sitio)) return null;
+    return ObjetoArte(
+      sitio: sitio,
+      imagen: imagen,
+      cristal: _ruta(json['cristal']),
+      tarjeta: _ruta(json['tarjeta']),
+      luz: _ruta(json['luz']),
+      patas: _patas(json['patas']),
+      silueta: _silueta(json['silueta']),
+      base: _base(json['base']),
+      cristalCaja: _cristalCaja(json['cristal_caja']),
+    );
   }
+
+  /// `[x0, y0, x1, y1]` con extremos incluidos: `Rect.fromLTRB(x0, y0, x1 + 1,
+  /// y1 + 1)`. 4 números finitos con `x0 <= x1` y `y0 <= y1`.
+  static Rect? _cristalCaja(Object? valor) {
+    final n = _numeros(valor, 4);
+    if (n == null || n[0] > n[2] || n[1] > n[3]) return null;
+    return Rect.fromLTRB(n[0], n[1], n[2] + 1, n[3] + 1);
+  }
+
+  /// `[x0, y0, x1, y1]`: 4 números finitos con `x0 <= x1` y `y0 <= y1`.
+  static Rect? _silueta(Object? valor) {
+    final n = _numeros(valor, 4);
+    if (n == null || n[0] > n[2] || n[1] > n[3]) return null;
+    return Rect.fromLTRB(n[0], n[1], n[2], n[3]);
+  }
+
+  /// `[xa, xb, yb]`: 3 números finitos con `xa <= xb`.
+  static BaseObjeto? _base(Object? valor) {
+    final n = _numeros(valor, 3);
+    if (n == null || n[0] > n[1]) return null;
+    return BaseObjeto(xa: n[0], xb: n[1], yb: n[2]);
+  }
+
+  static List<double>? _numeros(Object? valor, int largo) {
+    if (valor is! List || valor.length != largo) return null;
+    final r = <double>[];
+    for (final e in valor) {
+      if (e is! num || !e.isFinite) return null;
+      r.add(e.toDouble());
+    }
+    return r;
+  }
+
+  /// Solo un texto no vacío; si no, `null`.
+  static String? _ruta(Object? valor) =>
+      valor is String && valor.isNotEmpty ? valor : null;
+
+  /// Lista de `[x, y, ancho]` con x >= 0, y >= 0 y ancho > 0. Si cualquiera no
+  /// vale, ninguna (el objeto entra igual).
+  static List<PataObjeto> _patas(Object? valor) {
+    if (valor is! List) return const [];
+    final patas = <PataObjeto>[];
+    for (final p in valor) {
+      if (p is! List || p.length != 3 || !p.every((e) => e is num)) {
+        return const [];
+      }
+      final x = (p[0] as num).toDouble();
+      final y = (p[1] as num).toDouble();
+      final ancho = (p[2] as num).toDouble();
+      if (!(x >= 0) || !(y >= 0) || !(ancho > 0)) return const [];
+      patas.add(PataObjeto(x: x, y: y, ancho: ancho));
+    }
+    return List.unmodifiable(patas);
+  }
+}
+
+/// Una pata de un mueble: dónde apoya y cuánto mide de ancho, en px del lienzo
+/// de la pieza.
+class PataObjeto {
+  final double x, y, ancho;
+
+  const PataObjeto({required this.x, required this.y, required this.ancho});
+}
+
+/// Dónde apoya una pieza: de [xa] a [xb] en sus filas de abajo y [yb], la fila
+/// de abajo, en px del lienzo (extremos incluidos).
+class BaseObjeto {
+  final double xa, xb, yb;
+
+  const BaseObjeto({required this.xa, required this.xb, required this.yb});
 }
 
 /// Cómo se pinta una prenda.

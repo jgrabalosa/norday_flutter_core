@@ -1,4 +1,4 @@
-"""Publica el arte de las prendas de Nori (Nori vestida, N-13).
+"""Publica el arte de las prendas de Nori (N-13) y de los objetos del cuarto (T-112b).
 
 A partir de las carpetas revisadas de cada prenda (las de `sacar_prenda.py` o
 las de marketing: los PNG `<prenda>_<fase>[_<estado>].png` de 1024 x 1024 y su
@@ -6,6 +6,34 @@ las de marketing: los PNG `<prenda>_<fase>[_<estado>].png` de 1024 x 1024 y su
 
   arte/manifiesto-v1.json
   arte/prendas/<prenda>_<fase>[_<estado>].<huella>.webp
+
+Los objetos del cuarto (`--casa CARPETA`, una o más veces): la carpeta de una
+tanda de marketing, con su `casa.json` y los PNG de cada pieza (en la carpeta
+o en `piezas/`), cada uno del tamaño del lienzo de su casilla. Cada pieza entra
+en el apartado `objetos` por su código de producto (`OBJETO_<CODIGO>`, salvo
+las de `CODIGOS_PRODUCTO`) y deja:
+
+  arte/objetos/<codigo>.<huella>.webp
+  arte/objetos/<codigo>_cristal.<huella>.webp   (solo las ventanas)
+  arte/objetos/<codigo>_tarjeta.<huella>.webp   (si casa.json la trae)
+  arte/objetos/<codigo>_luz.<huella>.webp       (si casa.json la trae)
+
+  - **El cristal de una ventana** es una máscara del tamaño de su lienzo: opaca
+    donde la ventana es transparente y está encerrada por el marco (lo
+    transparente que toca el borde del lienzo es de fuera, no cristal). La app
+    recorta con ella el hueco de la pared: así vale cualquier forma (con arco
+    o con barras), no solo un rectángulo.
+  - **`patas`** (el sillón): las de `casa.json` (`patas_px`), tal cual: x, y y
+    ancho en px del lienzo.
+  - **`cristal_caja`** (solo las ventanas, T-112g): la caja de la máscara del
+    cristal, `[x0, y0, x1, y1]` en px del lienzo con los extremos incluidos.
+    Los exteriores (assets del core) la cubren centrados.
+  - **Las tarjetas** se buscan primero en `tarjetas/` de la carpeta (como las
+    entrega marketing) y si no, junto a las piezas.
+  - **`silueta` y `base`** (T-112d2, todas menos pared, suelo y techo): la caja
+    de lo dibujado y la base de la pieza, en px del lienzo, para las sombras
+    de contacto y de patas (ver `silueta_y_base`).
+  - `luz_casa.png` (`capa_luz`) no se publica: va en los assets del core.
 
   1. Cada PNG pasa a **WebP con el alfa sin pérdida** (`alpha_quality=100`;
      el color, a calidad 90): el borde no se ensucia. Se comprueba al
@@ -29,9 +57,10 @@ las de marketing: los PNG `<prenda>_<fase>[_<estado>].png` de 1024 x 1024 y su
      dos, se deja el que había.
 
 Uso, desde la raíz del paquete (Python 3 con Pillow y NumPy):
-  py tool/nori_canonica/publicar_arte.py CARPETA [CARPETA...] --salida SALIDA
+  py tool/nori_canonica/publicar_arte.py [CARPETA...] [--casa CARPETA ...] --salida SALIDA
       [--manifiesto MANIFIESTO] [--nieve 2026-11-20 2027-01-06 | --sin-nieve]
       [--login 2026-11-24 2027-01-07 gorro_noel [--login ...] | --sin-login]
+(al menos una carpeta de prenda o un --casa)
 
 SALIDA tiene que estar vacía o no existir. Si algo no se puede publicar, no
 queda nada en ella. Sin `--manifiesto` se parte de cero: el manifiesto que se
@@ -61,6 +90,39 @@ VERSION_MANIFIESTO = 1
 
 SITIOS = ("cabeza", "cuerpo")
 CAPAS_OCULTABLES = ("brote",)
+
+# Las casillas del cuarto que pueden tener objetos: las de `casillasCasa` del
+# core (lib/theme/casa_nori.dart) más la ventana (T-112c).
+CASILLAS = ("alfombra", "planta", "lampara_leer", "cama", "mesilla", "despertador",
+            "libreria", "sillon", "lampara_techo", "cortina", "pared", "suelo",
+            "techo", "ventana")
+
+# El código de producto de una pieza es OBJETO_<CODIGO EN MAYÚSCULAS>, salvo
+# estas: la alfombra básica es la alfombra redonda de siempre (el regalo de
+# bienvenida, T-112a).
+CODIGOS_PRODUCTO = {"alfombra_basica": "OBJETO_ALFOMBRA_REDONDA"}
+
+LADO_TARJETA = 256
+
+# Por debajo de este alfa, un píxel de la ventana cuenta como transparente para
+# el cristal: el borde suavizado del marco queda dentro del hueco, y el marco,
+# que se pinta encima, lo tapa.
+ALFA_CRISTAL = 128
+
+# La silueta y la base (T-112d2), como `sombra_contacto` de escena.py de
+# marketing: un píxel es de la pieza con alfa > ALFA_SILUETA, y la base son las
+# filas de la silueta a menos de max(BASE_MIN_PX, BASE_FRACCION · alto) de la
+# de más abajo. escena.py mide en px de pantalla (mínimo 6); el lienzo va a
+# 655 px por H y la pantalla a 213,2, así que 6 px de pantalla son unos 18 de
+# lienzo. Los fondos (opacos) no llevan ni silueta ni base.
+ALFA_SILUETA = 40
+BASE_FRACCION = 0.04
+BASE_MIN_PX = 18
+FONDOS = ("pared", "suelo", "techo")
+
+# Si el cristal es más pequeño que esto (fracción del lienzo), algo va mal
+# (una ventana sin marco cerrado, por ejemplo): no se publica.
+CRISTAL_MINIMO = 0.05
 
 
 class ErrorArte(Exception):
@@ -169,8 +231,15 @@ def a_webp(ruta_png, carpeta_destino):
     tienen (los guardan por su nombre)."""
     with Image.open(ruta_png) as original:
         rgba = original.convert("RGBA")
-    huella = huella_pixeles(rgba)
     base = os.path.splitext(os.path.basename(ruta_png))[0]
+    return imagen_a_webp(rgba, base, carpeta_destino, ruta_png)
+
+
+def imagen_a_webp(rgba, base, carpeta_destino, origen):
+    """Como `a_webp`, con la imagen ya abierta (RGBA): guarda
+    `<base>.<huella>.webp` y devuelve (nombre, informe). [origen] solo sale en
+    los errores."""
+    huella = huella_pixeles(rgba)
     nombre = f"{base}.{huella[:8]}.webp"
     destino = os.path.join(carpeta_destino, nombre)
     rgba.save(destino, "WEBP", quality=CALIDAD_COLOR, alpha_quality=100, method=6)
@@ -180,7 +249,7 @@ def a_webp(ruta_png, carpeta_destino):
     antes = np.array(rgba, dtype=np.int16)
     if not np.array_equal(leida[..., 3], antes[..., 3]):
         os.remove(destino)
-        raise ErrorArte(f"{ruta_png}: el alfa no sale idéntico en el WebP")
+        raise ErrorArte(f"{origen}: el alfa no sale idéntico en el WebP")
     # El color se mide donde se ve (alfa >= 128): en los bordes casi
     # transparentes la diferencia es grande y no se nota.
     opaco = antes[..., 3] >= 128
@@ -192,6 +261,133 @@ def a_webp(ruta_png, carpeta_destino):
         "error_color_p99": int(np.percentile(error, 99)) if error.size else 0,
     }
     return nombre, informe
+
+
+def mascara_cristal(rgba, origen):
+    """La máscara del cristal de una ventana (T-112b): RGBA del tamaño del
+    lienzo, blanca y opaca donde la ventana es transparente (alfa <
+    ALFA_CRISTAL) y está encerrada por el marco; transparente en el resto. Lo
+    transparente que toca el borde del lienzo, o se une a él, es de fuera."""
+    transparente = np.array(rgba, dtype=np.uint8)[..., 3] < ALFA_CRISTAL
+    alto, ancho = transparente.shape
+    fuera = np.zeros_like(transparente)
+    pila = [(y, x) for x in range(ancho) for y in (0, alto - 1) if transparente[y, x]]
+    pila += [(y, x) for y in range(alto) for x in (0, ancho - 1) if transparente[y, x]]
+    for y, x in pila:
+        fuera[y, x] = True
+    while pila:
+        y, x = pila.pop()
+        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= ny < alto and 0 <= nx < ancho and transparente[ny, nx] and not fuera[ny, nx]:
+                fuera[ny, nx] = True
+                pila.append((ny, nx))
+    cristal = transparente & ~fuera
+    if cristal.sum() < CRISTAL_MINIMO * alto * ancho:
+        raise ErrorArte(f"{origen}: no tiene cristal (lo transparente encerrado por el marco es "
+                        f"menos del {CRISTAL_MINIMO:.0%} del lienzo)")
+    mascara = np.zeros((alto, ancho, 4), np.uint8)
+    mascara[cristal] = (255, 255, 255, 255)
+    return Image.fromarray(mascara, "RGBA")
+
+
+def silueta_y_base(rgba, origen):
+    """La silueta (caja [x0, y0, x1, y1], con x1 e y1 incluidos) y la base
+    ([xa, xb, yb]: de dónde a dónde va la pieza en sus filas de abajo, y la fila
+    de más abajo) en px del lienzo, como `sombra_contacto` de escena.py."""
+    a = np.array(rgba, dtype=np.uint8)[..., 3] > ALFA_SILUETA
+    ys, xs = np.nonzero(a)
+    if ys.size == 0:
+        raise ErrorArte(f"{origen}: la pieza está vacía (nada con alfa > {ALFA_SILUETA})")
+    y0, y1 = int(ys.min()), int(ys.max())
+    filas = ys > y1 - max(BASE_MIN_PX, BASE_FRACCION * (y1 - y0))
+    silueta = [int(xs.min()), y0, int(xs.max()), y1]
+    base = [int(xs[filas].min()), int(xs[filas].max()), y1]
+    return silueta, base
+
+
+def comprobar_imagen(ruta, tamano_esperado, que):
+    """Que [ruta] es un PNG en minúsculas, se abre y mide [tamano_esperado]."""
+    nombre = os.path.basename(ruta)
+    if not nombre.endswith(".png") or nombre != nombre.lower():
+        raise ErrorArte(f"{ruta}: {que} tiene que ser un .png en minúsculas")
+    if not os.path.isfile(ruta):
+        raise ErrorArte(f"{ruta}: falta ({que})")
+    try:
+        with Image.open(ruta) as img:
+            img.verify()
+        with Image.open(ruta) as img:
+            tamano = img.size
+    except (OSError, SyntaxError) as e:
+        raise ErrorArte(f"{ruta}: no es un PNG que se pueda leer ({e})") from e
+    if tuple(tamano) != tuple(tamano_esperado):
+        raise ErrorArte(f"{ruta}: {que} mide {tamano[0]} x {tamano[1]}, no "
+                        f"{tamano_esperado[0]} x {tamano_esperado[1]}")
+
+
+def codigo_objeto(codigo):
+    """`cama_brote` → `OBJETO_CAMA_BROTE`; las de CODIGOS_PRODUCTO, la suya."""
+    return CODIGOS_PRODUCTO.get(codigo, f"OBJETO_{codigo.upper()}")
+
+
+def leer_casa(carpeta):
+    """Las piezas de una tanda del cuarto: [(código de producto, entrada sin
+    rutas, {clave: ruta del PNG}, patas o None, es ventana, código de la
+    pieza)], ya comprobadas. Las claves son `imagen`, `tarjeta` y `luz`."""
+    ruta_json = os.path.join(carpeta, "casa.json")
+    if not os.path.isfile(ruta_json):
+        raise ErrorArte(f"{carpeta}: falta casa.json")
+    datos = leer_json(ruta_json)
+    piezas = datos.get("piezas") if isinstance(datos, dict) else None
+    if not isinstance(piezas, list) or not piezas:
+        raise ErrorArte(f"{ruta_json}: no trae «piezas»")
+    carpeta_png = os.path.join(carpeta, "piezas")
+    if not os.path.isdir(carpeta_png):
+        carpeta_png = carpeta
+
+    salida = []
+    for i, pieza in enumerate(piezas):
+        if not isinstance(pieza, dict):
+            raise ErrorArte(f"{ruta_json}: la pieza {i} no es un objeto JSON")
+        codigo = pieza.get("codigo")
+        if not isinstance(codigo, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", codigo):
+            raise ErrorArte(f"{ruta_json}: código de pieza no válido: {codigo!r}")
+        casilla = pieza.get("casilla")
+        if casilla not in CASILLAS:
+            raise ErrorArte(f"{ruta_json}: {codigo}: la casilla tiene que ser una de {CASILLAS}: {casilla!r}")
+        lienzo = pieza.get("lienzo_px")
+        if (not isinstance(lienzo, list) or len(lienzo) != 2
+                or any(isinstance(v, bool) or not isinstance(v, int) or v <= 0 for v in lienzo)):
+            raise ErrorArte(f"{ruta_json}: {codigo}: «lienzo_px» no es [ancho, alto] en px: {lienzo!r}")
+        archivo = pieza.get("archivo")
+        if not isinstance(archivo, str):
+            raise ErrorArte(f"{ruta_json}: {codigo}: falta «archivo»")
+        if os.path.splitext(archivo)[0] != codigo:
+            raise ErrorArte(f"{ruta_json}: {codigo}: el archivo tiene que llamarse {codigo}.png, no {archivo}")
+        imagenes = {"imagen": os.path.join(carpeta_png, archivo)}
+        comprobar_imagen(imagenes["imagen"], lienzo, "la pieza")
+        for clave, tamano in (("tarjeta", (LADO_TARJETA, LADO_TARJETA)), ("luz", lienzo)):
+            nombre = pieza.get(clave)
+            if nombre is None:
+                continue
+            if not isinstance(nombre, str) or os.path.splitext(nombre)[0] != f"{codigo}_{clave}":
+                raise ErrorArte(f"{ruta_json}: {codigo}: «{clave}» tiene que ser {codigo}_{clave}.png: {nombre!r}")
+            # Las tarjetas de marketing vienen en su propia carpeta `tarjetas/`
+            # (T-112g); si no está ahí, junto a las piezas.
+            ruta = os.path.join(carpeta, "tarjetas", nombre)
+            imagenes[clave] = ruta if os.path.isfile(ruta) else os.path.join(carpeta_png, nombre)
+            comprobar_imagen(imagenes[clave], tamano, f"la {clave}")
+        patas = pieza.get("patas_px")
+        if patas is not None:
+            if (not isinstance(patas, list) or not patas or any(
+                    not isinstance(p, list) or len(p) != 3
+                    or any(isinstance(v, bool) or not isinstance(v, int) for v in p)
+                    or not (0 <= p[0] <= lienzo[0] and 0 <= p[1] <= lienzo[1] and p[2] > 0)
+                    for p in patas)):
+                raise ErrorArte(f"{ruta_json}: {codigo}: «patas_px» son [x, y, ancho] dentro del lienzo: {patas!r}")
+            patas = [list(p) for p in patas]
+        salida.append((codigo_objeto(codigo), {"sitio": casilla}, imagenes, patas, casilla == "ventana",
+                       codigo))
+    return salida
 
 
 def fecha(texto):
@@ -241,7 +437,7 @@ def periodos_login(periodos, prendas_manifiesto):
 
 
 def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
-             login=None, sin_login=False):
+             login=None, sin_login=False, casas=None):
     """Hace todo y devuelve el informe por imagen. Si algo falla, lanza
     `ErrorArte` y no deja nada en la salida.
 
@@ -269,13 +465,27 @@ def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
             raise ErrorArte(f"la nieve empieza ({desde}) después de acabar ({hasta})")
         datos["nieve"] = {"desde": desde, "hasta": hasta}
 
+    if manifiesto and not isinstance(datos.get("objetos", {}), dict):
+        raise ErrorArte(f"{manifiesto}: «objetos» no es un mapa")
+
     prendas = [leer_prenda(c) for c in carpetas]
     codigos = [c for c, _, _ in prendas]
     if len(set(codigos)) != len(codigos):
         raise ErrorArte(f"una prenda sale dos veces: {codigos}")
+    objetos = [o for c in (casas or []) for o in leer_casa(c)]
+    codigos_objetos = [o[0] for o in objetos]
+    if len(set(codigos_objetos)) != len(codigos_objetos):
+        raise ErrorArte(f"un objeto sale dos veces: {codigos_objetos}")
+    if not prendas and not objetos:
+        raise ErrorArte("no hay nada que publicar: ni carpetas de prenda ni --casa")
 
     carpeta_prendas = os.path.join(destino, "prendas")
-    os.makedirs(carpeta_prendas, exist_ok=True)
+    carpeta_objetos = os.path.join(destino, "objetos")
+    if prendas:
+        os.makedirs(carpeta_prendas, exist_ok=True)
+    if objetos:
+        os.makedirs(carpeta_objetos, exist_ok=True)
+    os.makedirs(destino, exist_ok=True)
     try:
         informe = {}
         for codigo, entrada, imagenes in prendas:
@@ -285,6 +495,32 @@ def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
                 entrada["imagenes"][clave] = f"prendas/{nombre}"
                 informe[nombre] = inf
             datos["prendas"][f"PRENDA_{codigo.upper()}"] = entrada
+
+        if objetos:
+            datos.setdefault("objetos", {})
+        for producto, entrada, imagenes, patas, es_ventana, pieza in objetos:
+            for clave, ruta in sorted(imagenes.items()):
+                nombre, inf = a_webp(ruta, carpeta_objetos)
+                entrada[clave] = f"objetos/{nombre}"
+                informe[nombre] = inf
+            if es_ventana:
+                with Image.open(imagenes["imagen"]) as img:
+                    mascara = mascara_cristal(img.convert("RGBA"), imagenes["imagen"])
+                nombre, inf = imagen_a_webp(mascara, f"{pieza}_cristal", carpeta_objetos,
+                                            imagenes["imagen"])
+                entrada["cristal"] = f"objetos/{nombre}"
+                # La caja del cristal (px del lienzo, extremos incluidos): el
+                # exterior la cubre centrado, como BoxFit.cover (T-112g).
+                caja = mascara.getchannel("A").getbbox()
+                entrada["cristal_caja"] = [caja[0], caja[1], caja[2] - 1, caja[3] - 1]
+                informe[nombre] = inf
+            if patas:
+                entrada["patas"] = patas
+            if entrada["sitio"] not in FONDOS:
+                with Image.open(imagenes["imagen"]) as img:
+                    entrada["silueta"], entrada["base"] = silueta_y_base(img.convert("RGBA"),
+                                                                         imagenes["imagen"])
+            datos["objetos"][producto] = entrada
 
         if sin_login:
             datos.pop("login", None)
@@ -304,7 +540,9 @@ def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("carpetas", nargs="+", help="carpetas de prenda (con prenda.json)")
+    p.add_argument("carpetas", nargs="*", help="carpetas de prenda (con prenda.json)")
+    p.add_argument("--casa", action="append", metavar="CARPETA",
+                   help="una tanda de objetos del cuarto (con casa.json y sus PNG); se puede repetir")
     p.add_argument("--salida", required=True, help="donde se deja arte/")
     p.add_argument("--manifiesto", help="el manifiesto del que se parte (el del servidor)")
     nieve = p.add_mutually_exclusive_group()
@@ -317,10 +555,10 @@ def main(argv=None):
     args = p.parse_args(argv)
     if not args.manifiesto:
         print("Ojo: sin --manifiesto se parte de cero. El que se suba sustituye al del "
-              "servidor: tiene que llevar todas las prendas.", file=sys.stderr)
+              "servidor: tiene que llevar todas las prendas y todos los objetos.", file=sys.stderr)
     try:
         informe = publicar(args.carpetas, args.salida, args.manifiesto, args.nieve, args.sin_nieve,
-                           args.login, args.sin_login)
+                           args.login, args.sin_login, args.casa)
     except ErrorArte as e:
         print(f"No se publica nada: {e}", file=sys.stderr)
         return 1

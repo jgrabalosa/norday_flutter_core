@@ -53,25 +53,49 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   }
 
   @override
-  String get casaSitioFondo => 'Background';
+  String get casillaAlfombra => 'Rug';
 
   @override
-  String get casaSitioSuelo => 'Floor';
+  String get casillaPlanta => 'Plant';
 
   @override
-  String get casaSitioIzquierda => 'Left';
+  String get casillaLamparaLeer => 'Reading lamp';
 
   @override
-  String get casaSitioDerecha => 'Right';
+  String get casillaCama => 'Bed';
 
   @override
-  String get casaSitioArriba => 'Top';
+  String get casillaMesilla => 'Nightstand';
+
+  @override
+  String get casillaDespertador => 'Alarm clock';
+
+  @override
+  String get casillaLibreria => 'Bookcase';
+
+  @override
+  String get casillaSillon => 'Armchair';
+
+  @override
+  String get casillaLamparaTecho => 'Ceiling lamp';
+
+  @override
+  String get casillaVentana => 'Window';
+
+  @override
+  String get casillaCortina => 'Curtain';
+
+  @override
+  String get casillaPared => 'Wall';
+
+  @override
+  String get casillaSuelo => 'Floor';
+
+  @override
+  String get casillaTecho => 'Ceiling';
 
   @override
   String get casaProbando => 'Trying on';
-
-  @override
-  String get casaFondoNoche => 'Night';
 
   @override
   String get prodFondoAtardecer => 'Sunset';
@@ -159,21 +183,10 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'A string of lights for the short days.';
 
   @override
-  String get casaZonaCasa => 'Home';
-
-  @override
-  String get casaZonaJardin => 'Garden';
-
-  @override
-  String get casaPronto => 'Coming soon';
-
-  @override
-  String casaSitiosPuestos(int n, int total) {
-    return 'Home: $n of $total spots';
-  }
-
-  @override
   String get casaComer => 'Feed';
+
+  @override
+  String get casaCompartir => 'Share';
 
   @override
   String get casaVestir => 'Dress';
@@ -1730,4 +1743,14 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get logroOrigenAmbas => 'Both';
+
+  @override
+  String get cuartoAvisoTitulo => 'Nori has a new room!';
+
+  @override
+  String get cuartoAvisoTexto =>
+      'It has the basics to get started. With Decorate you can change each piece, like the bed or the window, and there\'s new stuff in the shop.';
+
+  @override
+  String get cuartoAvisoBoton => 'Let\'s see!';
 }

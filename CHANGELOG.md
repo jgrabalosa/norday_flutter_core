@@ -7,6 +7,24 @@ está en `git log`.
 
 ### Cambios
 
+- **Los exteriores de verdad, la nieve y las tarjetas del cuarto (T-112g)**: lo que se ve por la ventana son los paisajes de marketing (amanecer, tarde, noche, lluvia y nieve), ajustados al cristal de cada ventana; las piezas del cuarto se ven con su tarjeta en Decorar y en la tienda.
+
+- **La habitación básica de serie y el aviso «¡Nori estrena cuarto!» (T-112e)**: al abrir el cuarto, la app consigue sola las 9 piezas básicas (a 0 puntos) y pone las que falten; una vez por cuenta, la hoja de Nori explica el cuarto nuevo.
+
+- **Las sombras y la luz del cuarto, como las de marketing (T-112d2)**: sombra de contacto, sobre la pared y bajo las patas del sillón; la luz de la casa; Nori a su tamaño en el cuarto; el cambio de luz por la hora, aparcado (luzPorHora).
+
+- **La pantalla de Nori monta el arte del cuarto (T-112d1b)**: las piezas sin dibujo de reserva, el hueco de la ventana con su cristal y la barra de arriba crema al 60 %, igual en las tres identidades.
+
+- **El cuarto pinta el arte de verdad (T-112d1a)**: la mesilla y el despertador detrás de la cama; sin piezas provisionales fuera del ejemplo (una casilla vacía no pinta nada); pared, suelo y techo al ancho y alineados arriba; el hueco de la ventana con la máscara de su cristal.
+
+- **Los datos del cuarto con la primera tanda de arte (T-112c)**: el JSON de marketing del 2-dic (casillas nuevas, sombras por casilla, horizonte), la casilla ventana y los campos cristal, patas, tarjeta y luz de los objetos del manifiesto. Aún no cambia lo que se pinta.
+
+- Fuera la escena vieja de la casa de Nori, los mundos por identidad y los fondos (los sustituye el cuarto).
+
+- **El exterior del cuarto de Nori por la hora (T-111b, fase 1 parte 2)**: lo que se ve por la ventana de `CuartoNori` cambia solo (amanecer, tarde, noche y lluvia) con el tinte del cuarto, el brillo de las lámparas y un fundido de 2 s (de golpe con «reducir movimiento»). Nuevos: `EstadoExterior`, `solDelDia` (salida y puesta del sol, algoritmo de la NOAA, sin red), `estadoExterior` (la regla) y `RelojExterior`; `CuartoNori.exterior`; capas `tinte` y `luces`. Sin ubicación (lo único que hay en esta fase), horas fijas. Aún no lo monta ninguna pantalla. Ver `docs/funcionamiento/cuarto-nori.md`.
+
+- **El esqueleto del cuarto de Nori (T-111a, fase 1 parte 1)**: `CuartoNori` lee las casillas de `assets/cuarto/casillas_nori_v1.json` y pinta el cuarto con piezas provisionales (geometría `GeometriaCuarto`, sombras de contacto, `cuartoEquipadoNotifier` con su copia local, modo depuración) y una app de ejemplo en `example/`. Aún no lo monta ninguna pantalla. Ver `docs/funcionamiento/cuarto-nori.md`.
+
 - **Logros comunes: los textos de los logros de Habits y de Focus en el core, el catálogo entero con `?todos=true` y la etiqueta de origen (T-088)**: la pantalla de Logros enseña a cada logro una etiqueta pequeña («Habits», «Focus» o «Las dos»). `ENFOQUE_TOPE` dice «puntos». Ver `docs/funcionamiento/excepciones-motor-disparadores.md`.
 
 - **Nori con hipo y Nori mimoso (T-080)**: el agua con gas le da hipo (saltitos y burbujas) y la miel de flor lo pone mimoso (balanceo y corazones), durante 10 minutos, en la pantalla de Nori y en la mini Nori. Es un juego: no cambia el ánimo. Con «reducir movimiento», no se mueve.

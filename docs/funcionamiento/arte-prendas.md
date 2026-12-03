@@ -224,13 +224,13 @@ de las prendas, un objeto tiene **una sola imagen**, sin fases ni estados:
 
 ```json
 "objetos": {
-  "OBJETO_COJIN_GRANDE": { "sitio": "Suelo", "imagen": "objetos/cojin_grande.1a2b3c4d.webp" }
+  "OBJETO_COJIN_GRANDE": { "sitio": "alfombra", "imagen": "objetos/cojin_grande.1a2b3c4d.webp" }
 }
 ```
 
-- `sitio`: `Suelo`, `Izquierda`, `Derecha` o `Arriba` (el fondo no es un
-  objeto). Se compara sin mayúsculas y se guarda con esa forma
-  (`sitiosCasa`).
+- `sitio`: una casilla de `casillasCasa` (`alfombra`, `planta`,
+  `lampara_leer`...). Se compara sin mayúsculas y se guarda en minúscula; un
+  sitio viejo (`Suelo`, `Izquierda`...) se rechaza.
 - `imagen`: ruta relativa a `<servidor>/arte/`, con la huella en el nombre,
   como en las prendas.
 - **Tolerancia**: `ManifiestoArte.fromJson` ignora (no entra en el mapa) un
@@ -243,8 +243,82 @@ de las prendas, un objeto tiene **una sola imagen**, sin fases ni estados:
   en el suelo, una maceta con hojas a la izquierda, un poste con pantalla a la
   derecha y una guirnalda arriba. Son los únicos colores fijos del objeto, a
   propósito, hasta que llegue el arte.
+- **`conReserva`** (T-112d1b, por defecto `true`): con `false`, mientras no hay
+  fichero no se pinta el dibujo de reserva, solo un hueco vacío; con fichero,
+  igual. La `Semantics` con el nombre no cambia. Lo usa el cuarto de Nori.
 - Tests: `test/manifiesto_objetos_test.dart` (el apartado) y
   `test/objeto_casa_test.dart` (el widget, el dibujo de reserva y los nombres).
+
+### Los campos del cuarto (T-112b)
+
+Con el arte del cuarto (2-dic-2026), una entrada puede llevar además:
+
+```json
+"OBJETO_VENTANA_BROTE": {
+  "sitio": "ventana",
+  "imagen": "objetos/ventana_brote.d037e7c5.webp",
+  "cristal": "objetos/ventana_brote_cristal.d0f63967.webp"
+},
+"OBJETO_SILLON_BROTE": {
+  "sitio": "sillon",
+  "imagen": "objetos/sillon_brote.cf9b3247.webp",
+  "patas": [[157, 1126, 36], [702, 1262, 87]]
+}
+```
+
+- `imagen`: del tamaño del lienzo de su casilla (`lienzo_px` del JSON del
+  cuarto), transparente y sin sombra. Techo, pared y suelo, opacos.
+- `cristal` (solo `ventana`): una máscara del tamaño del lienzo, opaca donde va
+  el cristal. La pared se recorta con ella: así el hueco tiene la forma de cada
+  ventana (con arco o con barras), no un rectángulo.
+- `patas` (el sillón): `[x, y, ancho]` en px del lienzo, una por pata. Con
+  ellas se pinta la sombra `patas` en lugar de la de contacto.
+- `tarjeta` (256 × 256, para la hoja y la tienda): las 22 de la primera tanda
+  llegaron el 2-dic (T-112g). `luz` (el brillo de noche de las lámparas, del
+  tamaño del lienzo): opcional; no va en la versión 1.
+- `cristal_caja` (solo `ventana`, T-112g): la caja de la máscara del cristal,
+  `[x0, y0, x1, y1]` en px del lienzo con los extremos incluidos. El exterior
+  (`assets/cuarto/exterior_<estado>.webp`, del core) la cubre centrado, como
+  `BoxFit.cover`, y la máscara lo recorta.
+- `cristal_caja` en el core (T-112g): `ObjetoArte.cristalCaja`, un `Rect` en px
+  del lienzo (`Rect.fromLTRB(x0, y0, x1 + 1, y1 + 1)`: el JSON lleva los
+  extremos incluidos). Tolerante como los demás: 4 números finitos con
+  `x0 <= x1` y `y0 <= y1`; si no, `null` sin lanzar. `MascotaScreen` se lo pasa
+  a `CuartoNori.cajaCristal` en fracciones del lienzo de la ventana.
+- `ObjetoCasa.tarjeta` (T-112g, por defecto `false`): con `true` pinta la
+  `tarjeta` del objeto (`BoxFit.contain`); si no trae, la imagen de siempre. La
+  usan la hoja de Decorar y la tienda (pestaña Casa y franja) para las piezas
+  cuya categoría es una casilla de `casillasCasa`.
+- `silueta` (`[x0, y0, x1, y1]`, la caja de lo dibujado con alfa > 40) y `base`
+  (`[xa, xb, yb]`: de dónde a dónde llega la pieza en sus filas de abajo, y la
+  fila de abajo), en px del lienzo, extremos incluidos (T-112d2). Todas las
+  piezas menos pared, suelo y techo. Son los datos que `sombra_contacto` y
+  `sombra_huella` de `escena.py` sacan de la imagen: así el móvil no tiene que
+  medirla. La referencia está en `docs/referencia/escena_marketing_20261202.py`.
+- El core lo lee desde T-112c en `ObjetoArte` (`cristal`, `tarjeta`, `luz`,
+  `patas`, esta con `PataObjeto {x, y, ancho}`). Todos son opcionales y
+  `ObjetoArte.fromJson` nunca lanza: `cristal`, `tarjeta` y `luz` solo valen si
+  son texto no vacío (si no, `null`); `patas` es una lista de `[x, y, ancho]`
+  con `x >= 0`, `y >= 0` y `ancho > 0`, y si una sola no vale quedan todas
+  fuera (`[]`). Un campo opcional que no vale nunca deja fuera al objeto.
+- **`silueta` y `base` (T-112d2)**: `ObjetoArte.silueta` es un `Rect`
+  (`x0, y0, x1, y1`, con `x1` e `y1` INCLUIDOS: el último píxel dibujado) y
+  `ObjetoArte.base` un `BaseObjeto {xa, xb, yb}`. Son tolerantes: la silueta
+  vale con 4 números finitos y `x0 <= x1`, `y0 <= y1`; la base, con 3 y
+  `xa <= xb`; si no, `null` sin lanzar. `FormaPieza.deObjeto(objeto,
+  casilla.lienzo)` los pasa a fracciones de la casilla (con las patas); sin
+  silueta o sin base no hay forma y, por tanto, esa pieza no lleva sombra.
+
+**Cómo se publican:** `publicar_arte.py --casa CARPETA` (se puede repetir), con
+la carpeta de la tanda de marketing (su `casa.json` y los PNG, en la carpeta o
+en `piezas/`; las tarjetas, en `tarjetas/` o junto a las piezas). Con la
+versión 1 (2-dic): `piezas/` del zip del arte, `tarjetas/` del de las tarjetas
+y el `casa.json` de las tarjetas, que sustituye al del arte. El código de producto es `OBJETO_<CODIGO>` salvo los de
+`CODIGOS_PRODUCTO` (la alfombra básica es `OBJETO_ALFOMBRA_REDONDA`). La
+máscara del cristal la saca el script del propio PNG: lo transparente
+(alfa < 128) encerrado por el marco. Una ventana sin marco cerrado no se
+publica. `luz_casa.png` no va al servidor: es un asset del core. Tests:
+`tool/nori_canonica/test_publicar_objetos.py`.
 
 ## Las comidas (`comidas`, T-079a)
 

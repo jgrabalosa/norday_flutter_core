@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -7,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/models/manifiesto_arte.dart';
 import 'package:norday_flutter_core/screens/mascota_screen.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
@@ -20,11 +22,10 @@ import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/theme/comidas.dart';
 import 'package:norday_flutter_core/theme/estado_comida.dart';
 import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
-import 'package:norday_flutter_core/widgets/escena_nori.dart';
+import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
 import 'package:norday_flutter_core/widgets/particulas_comida.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
 import 'package:norday_flutter_core/widgets/mascota_animada_viva.dart';
-import 'package:norday_flutter_core/widgets/mundo_casa.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -102,17 +103,6 @@ class _Backend {
             'categoria': 'Cabeza',
           },
         },
-        {
-          'cantidad': 1,
-          'usuarioProductoId': 210,
-          'equipado': false,
-          'producto': {
-            'productoId': 21,
-            'codigo': 'FONDO_ATARDECER',
-            'nombre': 'Atardecer',
-            'categoria': 'Fondo',
-          },
-        },
         ...extraInventario,
       ]);
     }
@@ -147,15 +137,6 @@ class _Backend {
           'tipo': 'EQUIPABLE',
           'categoria': 'Cuerpo',
           'precio': 30,
-        },
-        {
-          'productoId': 12,
-          'codigo': 'FONDO_LLUVIA',
-          'nombre': 'Lluvia',
-          'descripcion': '',
-          'tipo': 'EQUIPABLE',
-          'categoria': 'Fondo',
-          'precio': 1000,
         },
         ...extraCatalogo,
       ]);
@@ -274,59 +255,231 @@ void main() {
       tester,
     ) async {
       await montar(tester, disenoZona: false);
-      expect(find.byType(EscenaNori), findsNothing);
       expect(find.textContaining('Alimentar'), findsOneWidget);
     });
   });
 
   group('con disenoZona: true', () {
-    testWidgets('escena, barra, panel y los cuatro botones', (tester) async {
-      await montar(tester);
-      expect(find.byType(EscenaNori), findsOneWidget);
-      expect(find.text('Casa'), findsOneWidget);
-      expect(find.text('Jardín'), findsOneWidget);
-      expect(find.text('Pepa'), findsOneWidget);
-      expect(find.text('Casa: 0 de 5 sitios'), findsOneWidget);
-      expect(find.text('Comer'), findsOneWidget);
-      expect(find.text('Vestir'), findsOneWidget);
-      expect(find.text('Decorar'), findsOneWidget);
-      expect(find.text('Tienda'), findsOneWidget);
-    });
-
-    testWidgets('los objetos puestos salen en su sitio, sin el fondo', (
+    testWidgets('el cuarto sí, la escena vieja no; barra sin Casa ni Jardín', (
       tester,
     ) async {
+      await montar(tester);
+      expect(find.byType(CuartoNori), findsOneWidget);
+      expect(find.text('Pepa'), findsOneWidget);
+      expect(find.text('Nivel 2'), findsOneWidget);
+      expect(find.text('42'), findsOneWidget);
+      expect(find.text('Casa'), findsNothing);
+      expect(find.text('Jardín'), findsNothing);
+      expect(find.textContaining('sitios'), findsNothing);
+    });
+
+    testWidgets('los cinco botones por su texto (cuatro sin alCompartir)', (
+      tester,
+    ) async {
+      await montar(tester);
+      for (final texto in ['Comer', 'Vestir', 'Decorar', 'Tienda']) {
+        expect(find.text(texto), findsOneWidget, reason: texto);
+      }
+      expect(find.text('Compartir'), findsNothing);
+    });
+
+    testWidgets('con alCompartir sale Compartir y llama a alCompartir', (
+      tester,
+    ) async {
+      DatosNori? datos;
+      await montar(tester, alCompartir: (d) async => datos = d);
+      expect(find.text('Compartir'), findsOneWidget);
+      await tester.tap(find.text('Compartir'));
+      await tester.pump();
+      expect(datos?.nombre, 'Pepa');
+      expect(datos?.nivel, 2);
+    });
+
+    testWidgets('el ancla del recorrido va en Comer', (tester) async {
+      final ancla = GlobalKey();
+      tester.view.physicalSize = const Size(520, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: MascotaScreen(
+              usuarioId: _usuarioId,
+              embebida: true,
+              disenoZona: true,
+              anclaAlimentar: ancla,
+            ),
+          ),
+        ),
+      );
+      await asentar(tester);
+      expect(find.byKey(ancla), findsOneWidget);
+      expect(
+        find.descendant(of: find.byKey(ancla), matching: find.text('Comer')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('la burbuja de ánimo sale al cargar y se va a los 8 s', (
+      tester,
+    ) async {
+      await montar(tester);
+      expect(find.byType(BurbujaContexto), findsOneWidget);
+      await tester.pump(const Duration(seconds: 9));
+      expect(find.byType(BurbujaContexto), findsNothing);
+    });
+
+    testWidgets('los objetos puestos salen en su casilla', (tester) async {
       aplicarCasaEquipada(const {
-        'Suelo': 'OBJETO_COJIN_GRANDE',
-        'Arriba': 'OBJETO_BANDERINES',
-        'Fondo': 'FONDO_ATARDECER',
+        'alfombra': 'OBJETO_COJIN_GRANDE',
+        'cortina': 'OBJETO_BANDERINES',
       });
       await montar(tester);
-      final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
-      expect(escena.capas.keys, unorderedEquals(['Suelo', 'Arriba']));
+      final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+      expect(cuarto.piezas.keys, unorderedEquals(['alfombra', 'cortina']));
       expect(
-        (escena.capas['Suelo'] as ObjetoCasa).codigo,
+        (cuarto.piezas['alfombra'] as ObjetoCasa).codigo,
         'OBJETO_COJIN_GRANDE',
       );
-      expect((escena.capas['Suelo'] as ObjetoCasa).sitio, 'Suelo');
+      expect((cuarto.piezas['alfombra'] as ObjetoCasa).sitio, 'alfombra');
       expect(
-        (escena.capas['Arriba'] as ObjetoCasa).codigo,
+        (cuarto.piezas['cortina'] as ObjetoCasa).codigo,
         'OBJETO_BANDERINES',
       );
       expect(find.byType(ObjetoCasa), findsNWidgets(2));
     });
 
     testWidgets('al cambiar lo puesto, la escena cambia', (tester) async {
-      aplicarCasaEquipada(const {'Suelo': 'OBJETO_COJIN_GRANDE'});
+      aplicarCasaEquipada(const {'alfombra': 'OBJETO_COJIN_GRANDE'});
       await montar(tester);
-      aplicarCasaEquipada(const {'Izquierda': 'OBJETO_MONSTERA'});
+      aplicarCasaEquipada(const {'planta': 'OBJETO_MONSTERA'});
       await asentar(tester);
-      final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
-      expect(escena.capas.keys, ['Izquierda']);
-      expect(
-        (escena.capas['Izquierda'] as ObjetoCasa).codigo,
-        'OBJETO_MONSTERA',
+      final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+      expect(cuarto.piezas.keys, ['planta']);
+      expect((cuarto.piezas['planta'] as ObjetoCasa).codigo, 'OBJETO_MONSTERA');
+    });
+
+    testWidgets('la barra de arriba lleva el crema fijo al 60 % (T-112d1b)', (
+      tester,
+    ) async {
+      await montar(tester);
+      final caja = tester.widget<DecoratedBox>(
+        find.ancestor(
+          of: find.text('Pepa'),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox &&
+                w.decoration is BoxDecoration &&
+                (w.decoration as BoxDecoration).color == colorBarraCuarto,
+          ),
+        ),
       );
+      expect(
+        (caja.decoration as BoxDecoration).borderRadius,
+        BorderRadius.circular(20),
+      );
+      expect(colorBarraCuarto, const Color(0x99FAF5EE));
+    });
+
+    group('la máscara del cristal (T-112d1b)', () {
+      final manifiestoConCristal = ManifiestoArte.fromJson({
+        'version': 1,
+        'objetos': {
+          'OBJETO_VENTANA_X': {
+            'sitio': 'ventana',
+            'imagen': 'objetos/ventana_x.webp',
+            'cristal': 'objetos/ventana_x_cristal.webp',
+          },
+          'OBJETO_VENTANA_Y': {
+            'sitio': 'ventana',
+            'imagen': 'objetos/ventana_y.webp',
+          },
+        },
+      });
+
+      Future<void> montarConArte(WidgetTester tester) async {
+        // Que la recarga de la pantalla no pise el manifiesto de prueba.
+        servicioManifiesto = () => throw StateError('sin servicio');
+        final carpeta = Directory.systemTemp.createTempSync('cristal_');
+        addTearDown(() => carpeta.deleteSync(recursive: true));
+        tester.view.physicalSize = const Size(520, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('es'),
+            localizationsDelegates:
+                NordayCoreLocalizations.localizationsDelegates,
+            supportedLocales: NordayCoreLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: MascotaScreen(
+                usuarioId: _usuarioId,
+                embebida: true,
+                disenoZona: true,
+                imagenArte: (ruta) async {
+                  final f = File(
+                    '${carpeta.path}/${ruta.replaceAll('/', '_')}',
+                  );
+                  f.writeAsBytesSync(const [0, 1, 2, 3]);
+                  return f;
+                },
+              ),
+            ),
+          ),
+        );
+        await asentar(tester);
+      }
+
+      testWidgets('con «cristal» en la ventana puesta, CuartoNori la recibe', (
+        tester,
+      ) async {
+        aplicarCasaEquipada(const {'ventana': 'OBJETO_VENTANA_X'});
+        await montarConArte(tester);
+        manifiestoArteNotifier.value = manifiestoConCristal;
+        await asentar(tester);
+        final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+        expect(cuarto.mascaraCristal, isA<FileImage>());
+      });
+
+      testWidgets('sin «cristal» (o sin manifiesto), null', (tester) async {
+        aplicarCasaEquipada(const {'ventana': 'OBJETO_VENTANA_Y'});
+        await montarConArte(tester);
+        expect(
+          tester.widget<CuartoNori>(find.byType(CuartoNori)).mascaraCristal,
+          isNull,
+        );
+        manifiestoArteNotifier.value = manifiestoConCristal;
+        await asentar(tester);
+        expect(
+          tester.widget<CuartoNori>(find.byType(CuartoNori)).mascaraCristal,
+          isNull,
+        );
+      });
+
+      testWidgets('al cambiar de ventana, la máscara cambia', (tester) async {
+        aplicarCasaEquipada(const {'ventana': 'OBJETO_VENTANA_X'});
+        await montarConArte(tester);
+        manifiestoArteNotifier.value = manifiestoConCristal;
+        await asentar(tester);
+        aplicarCasaEquipada(const {'ventana': 'OBJETO_VENTANA_Y'});
+        await asentar(tester);
+        expect(
+          tester.widget<CuartoNori>(find.byType(CuartoNori)).mascaraCristal,
+          isNull,
+        );
+      });
     });
 
     testWidgets('el saldo de puntos sale de la barra', (tester) async {
@@ -342,51 +495,6 @@ void main() {
       expect(find.text('42'), findsNothing);
       expect(find.text('Comer'), findsOneWidget);
       expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('el contador de la casa cuenta los sitios puestos', (
-      tester,
-    ) async {
-      await montar(tester);
-      aplicarCasaEquipada(const {'Fondo': 'FONDO_LLUVIA'});
-      await tester.pump();
-      expect(find.text('Casa: 1 de 5 sitios'), findsOneWidget);
-    });
-
-    testWidgets('tocar Jardín enseña «Pronto»', (tester) async {
-      await montar(tester);
-      await tester.tap(find.text('Jardín'));
-      await tester.pump();
-      expect(find.text('Pronto'), findsOneWidget);
-    });
-
-    testWidgets('Comer, Vestir y Decorar están encendidos (abren su hoja)', (
-      tester,
-    ) async {
-      await montar(tester);
-      for (final texto in ['Comer', 'Vestir', 'Decorar']) {
-        final boton = tester.widget<OutlinedButton>(
-          find.ancestor(
-            of: find.text(texto),
-            matching: find.byType(OutlinedButton),
-          ),
-        );
-        expect(boton.onPressed, isNotNull, reason: texto);
-      }
-    });
-
-    testWidgets('el botón de compartir sale en la barra con alCompartir', (
-      tester,
-    ) async {
-      await montar(tester, alCompartir: (_) async {});
-      expect(find.byTooltip('Compartir a Nori'), findsOneWidget);
-    });
-
-    testWidgets('sin alCompartir no sale el botón de compartir', (
-      tester,
-    ) async {
-      await montar(tester);
-      expect(find.byTooltip('Compartir a Nori'), findsNothing);
     });
 
     testWidgets('Nori es la de siempre, con la reacción y el toque', (
@@ -431,18 +539,26 @@ void main() {
     }
 
     for (final boton in ['Comer', 'Vestir', 'Decorar']) {
-      testWidgets('$boton abre su hoja, esconde el panel y la X vuelve', (
-        tester,
-      ) async {
+      testWidgets('$boton abre su hoja, esconde botones y franja y la X '
+          'vuelve', (tester) async {
+        publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 30));
         await entrarEnLaPantalla(tester);
+        expect(find.text('Tienda'), findsOneWidget);
+        expect(find.textContaining('a oscuras'), findsOneWidget);
         await abrir(tester, boton);
         expect(hojaNori, findsOneWidget);
         expect(enLaHoja(boton), findsOneWidget);
-        expect(find.text('Pepa'), findsNothing);
+        expect(find.text('Tienda'), findsNothing);
+        expect(find.textContaining('a oscuras'), findsNothing);
+
+        // Nori se ve por encima de la hoja.
+        final nori = tester.getRect(find.byType(MascotaAnimadaViva));
+        expect(nori.bottom, lessThan(tester.getRect(hojaNori).top));
 
         await cerrar(tester);
         expect(hojaNori, findsNothing);
-        expect(find.text('Pepa'), findsOneWidget);
+        expect(find.text('Tienda'), findsOneWidget);
+        expect(find.textContaining('a oscuras'), findsOneWidget);
       });
     }
 
@@ -868,41 +984,16 @@ void main() {
       );
     });
 
-    testWidgets('Decorar: marca los sitios y tocar Suelo cambia la pestaña, '
+    testWidgets('Decorar: marca los sitios y tocar alfombra cambia la pestaña, '
         'con su «Nada» (ya sin «Pronto»)', (tester) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Decorar');
-      expect(find.byKey(const ValueKey('marca_Suelo')), findsOneWidget);
+      expect(find.byKey(const ValueKey('marca_alfombra')), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('marca_Suelo')));
+      await tester.tap(find.byKey(const ValueKey('casilla_alfombra')));
       await tester.pump(const Duration(milliseconds: 400));
       expect(enLaHoja('Pronto'), findsNothing);
       expect(enLaHoja('Nada'), findsWidgets);
-    });
-
-    testWidgets('Decorar: en Fondo, tocar uno de la tienda lo prueba en el '
-        'cielo sin comprarlo', (tester) async {
-      await entrarEnLaPantalla(tester);
-      await abrir(tester, 'Decorar');
-      await tester.tap(enLaHoja('Lluvia'));
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(
-        tester.widget<MundoCasa>(find.byType(MundoCasa)).momento,
-        MomentoCielo.lluvia,
-      );
-      expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
-    });
-
-    testWidgets('Decorar: en Fondo, tocar uno tuyo lo equipa', (tester) async {
-      await entrarEnLaPantalla(tester);
-      await abrir(tester, 'Decorar');
-      await tester.tap(enLaHoja('Atardecer'));
-      await tester.pump(const Duration(seconds: 1));
-      expect(
-        backend.peticiones,
-        contains('POST /gamificacion/productos/equipar/7/21'),
-      );
     });
 
     /// Un objeto tuyo, en el inventario (la forma que manda el backend).
@@ -936,55 +1027,189 @@ void main() {
       'precio': precio,
     };
 
-    testWidgets('Decorar → Suelo: tocar un objeto tuyo lo pone en Suelo', (
+    testWidgets('Decorar solo enseña las pestañas de las casillas con algo, '
+        'en el orden de casillasCasa', (tester) async {
+      // Puesto (sin estar en el inventario), a la venta y tuyo, en desorden.
+      aplicarCasaEquipada(const {'cortina': 'OBJETO_CORTINA'});
+      backend.extraCatalogo.add(
+        enCatalogo(31, 'OBJETO_LAMPARA', 'lampara_leer', 300),
+      );
+      backend.extraCatalogo.add(enCatalogo(33, 'OBJETO_CAMA', 'cama', 500));
+      backend.extraInventario.add(
+        enInventario(34, 'OBJETO_MONSTERA', 'planta'),
+      );
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+
+      final hoja = tester.widget<HojaNori>(hojaNori);
+      expect(hoja.pestanas.map((p) => p.id), [
+        'planta',
+        'lampara_leer',
+        'cama',
+        'cortina',
+      ]);
+      expect(hoja.pestanas.map((p) => p.nombre), [
+        'Planta',
+        'Lámpara de leer',
+        'Cama',
+        'Cortina',
+      ]);
+      // Empieza en la primera que sale: Planta, con lo tuyo.
+      expect(hoja.pestanaInicial, 'planta');
+      expect(find.textContaining('Monstera', findRichText: true), findsWidgets);
+    });
+
+    testWidgets('Decorar: el dibujo de cada tarjeta es la tarjeta del objeto, '
+        'y el cuarto sigue con su imagen', (tester) async {
+      aplicarCasaEquipada(const {'cortina': 'OBJETO_CORTINA'});
+      backend.extraInventario.add(
+        enInventario(34, 'OBJETO_MONSTERA', 'planta'),
+      );
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+
+      final enHoja = tester.widgetList<ObjetoCasa>(
+        find.descendant(of: hojaNori, matching: find.byType(ObjetoCasa)),
+      );
+      expect(enHoja, isNotEmpty);
+      expect(enHoja.every((o) => o.tarjeta), isTrue);
+      final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+      expect((cuarto.piezas['cortina'] as ObjetoCasa).tarjeta, isFalse);
+    });
+
+    testWidgets('Decorar sin nada: solo sale Alfombra', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+      final hoja = tester.widget<HojaNori>(hojaNori);
+      expect(hoja.pestanas.map((p) => p.id), ['alfombra']);
+      expect(hoja.pestanas.single.nombre, 'Alfombra');
+      expect(hoja.pestanaInicial, 'alfombra');
+    });
+
+    testWidgets('Decorar en alfombra: el borde de abajo de la casilla queda '
+        'por encima de la hoja', (tester) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+      final marca = tester.getRect(
+        find.byKey(const ValueKey('marca_alfombra')),
+      );
+      final arribaDeLaHoja = tester.getTopLeft(hojaNori).dy;
+      expect(marca.bottom, lessThanOrEqualTo(arribaDeLaHoja));
+    });
+
+    testWidgets('tocar la planta en el cuarto cambia la pestaña a Planta', (
       tester,
     ) async {
       backend.extraInventario.add(
-        enInventario(30, 'OBJETO_COJIN_GRANDE', 'Suelo'),
+        enInventario(30, 'OBJETO_COJIN_GRANDE', 'alfombra'),
       );
-      await entrarEnLaPantalla(tester);
-      await abrir(tester, 'Decorar');
-      await tester.tap(find.byKey(const ValueKey('marca_Suelo')));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(enLaHoja('Cojín grande'));
-      await tester.pump(const Duration(seconds: 1));
-
-      expect(
-        backend.peticiones,
-        contains('POST /gamificacion/productos/equipar/7/30'),
-      );
-    });
-
-    testWidgets('Decorar → Derecha: tocar uno de la tienda lo prueba en la '
-        'escena sin comprarlo', (tester) async {
       backend.extraCatalogo.add(
-        enCatalogo(31, 'OBJETO_LAMPARA_PIE', 'Derecha', 300),
+        enCatalogo(31, 'OBJETO_MONSTERA', 'planta', 300),
       );
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Decorar');
-      await tester.tap(find.byKey(const ValueKey('marca_Derecha')));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(enLaHoja('Lámpara de pie'));
+      expect(tester.widget<HojaNori>(hojaNori).pestanaInicial, 'alfombra');
+      expect(find.byKey(const ValueKey('marca_alfombra')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('casilla_planta')));
       await tester.pump(const Duration(milliseconds: 400));
 
-      final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
-      expect(escena.sitioProbando, 'Derecha');
+      expect(tester.widget<HojaNori>(hojaNori).pestanaInicial, 'planta');
+      expect(find.byKey(const ValueKey('marca_planta')), findsOneWidget);
+      expect(find.byKey(const ValueKey('marca_alfombra')), findsNothing);
       expect(
-        (escena.capas['Derecha'] as ObjetoCasa).codigo,
-        'OBJETO_LAMPARA_PIE',
+        find.descendant(
+          of: hojaNori,
+          matching: find.textContaining('Monstera', findRichText: true),
+        ),
+        findsWidgets,
       );
-      expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
     });
 
-    testWidgets('Decorar → Derecha: «Comprar y poner» compra y pone el '
-        'objeto en Derecha', (tester) async {
+    testWidgets('una casilla sin pestaña (cama, sin productos) no se puede '
+        'tocar', (tester) async {
+      backend.extraCatalogo.add(
+        enCatalogo(31, 'OBJETO_MONSTERA', 'planta', 300),
+      );
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+      expect(find.byKey(const ValueKey('casilla_planta')), findsOneWidget);
+      expect(find.byKey(const ValueKey('casilla_cama')), findsNothing);
+    });
+
+    testWidgets('al cerrar Decorar desaparecen la marca y las áreas', (
+      tester,
+    ) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Decorar');
+      expect(find.byKey(const ValueKey('marca_alfombra')), findsOneWidget);
+      expect(find.byKey(const ValueKey('casilla_alfombra')), findsOneWidget);
+
+      await cerrar(tester);
+
+      expect(find.byKey(const ValueKey('marca_alfombra')), findsNothing);
+      expect(find.byKey(const ValueKey('casilla_alfombra')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('capa_casillas_tocables')),
+        findsNothing,
+      );
+    });
+
+    testWidgets(
+      'Decorar → alfombra: tocar un objeto tuyo lo pone en alfombra',
+      (tester) async {
+        backend.extraInventario.add(
+          enInventario(30, 'OBJETO_COJIN_GRANDE', 'alfombra'),
+        );
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Decorar');
+        await tester.tap(find.byKey(const ValueKey('casilla_alfombra')));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(enLaHoja('Cojín grande'));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(
+          backend.peticiones,
+          contains('POST /gamificacion/productos/equipar/7/30'),
+        );
+      },
+    );
+
+    testWidgets(
+      'Decorar → lampara_leer: tocar uno de la tienda lo prueba en la '
+      'escena sin comprarlo',
+      (tester) async {
+        backend.extraCatalogo.add(
+          enCatalogo(31, 'OBJETO_LAMPARA_PIE', 'lampara_leer', 300),
+        );
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Decorar');
+        await tester.tap(find.byKey(const ValueKey('casilla_lampara_leer')));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(enLaHoja('Lámpara de pie'));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+        expect(
+          (cuarto.piezas['lampara_leer'] as ObjetoCasa).codigo,
+          'OBJETO_LAMPARA_PIE',
+        );
+        expect(
+          backend.peticiones.where((p) => p.contains('/comprar/')),
+          isEmpty,
+        );
+      },
+    );
+
+    testWidgets('Decorar → lampara_leer: «Comprar y poner» compra y pone el '
+        'objeto en lampara_leer', (tester) async {
       backend.saldo = 1000;
       backend.extraCatalogo.add(
-        enCatalogo(31, 'OBJETO_LAMPARA_PIE', 'Derecha', 300),
+        enCatalogo(31, 'OBJETO_LAMPARA_PIE', 'lampara_leer', 300),
       );
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Decorar');
-      await tester.tap(find.byKey(const ValueKey('marca_Derecha')));
+      await tester.tap(find.byKey(const ValueKey('casilla_lampara_leer')));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(enLaHoja('Lámpara de pie'));
       await tester.pump(const Duration(milliseconds: 400));
@@ -999,19 +1224,19 @@ void main() {
         backend.peticiones,
         contains('POST /gamificacion/productos/equipar/7/31'),
       );
-      expect(casaEquipadaNotifier.value['Derecha'], 'OBJETO_LAMPARA_PIE');
+      expect(casaEquipadaNotifier.value['lampara_leer'], 'OBJETO_LAMPARA_PIE');
     });
 
-    testWidgets('Decorar → Suelo: «Nada» quita lo puesto en Suelo', (
+    testWidgets('Decorar → alfombra: «Nada» quita lo puesto en alfombra', (
       tester,
     ) async {
-      aplicarCasaEquipada(const {'Suelo': 'OBJETO_COJIN_GRANDE'});
+      aplicarCasaEquipada(const {'alfombra': 'OBJETO_COJIN_GRANDE'});
       backend.extraInventario.add(
-        enInventario(30, 'OBJETO_COJIN_GRANDE', 'Suelo'),
+        enInventario(30, 'OBJETO_COJIN_GRANDE', 'alfombra'),
       );
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Decorar');
-      await tester.tap(find.byKey(const ValueKey('marca_Suelo')));
+      await tester.tap(find.byKey(const ValueKey('casilla_alfombra')));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(enLaHoja('Nada').first);
       await tester.pump(const Duration(seconds: 1));
@@ -1022,121 +1247,286 @@ void main() {
       );
     });
 
-    group('la alfombra de regalo al abrir la casa', () {
-      /// Deja que acaben las cargas y la alfombra (SharedPreferences y la red
+    group('la habitación básica de serie al abrir el cuarto (T-112e)', () {
+      /// Deja que acaben las cargas y las compras (SharedPreferences y la red
       /// falsa van en microtareas).
+      Future<void> esperar(WidgetTester tester) async {
+        for (var i = 0; i < 30; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      const casillasBasicas = [
+        'techo',
+        'pared',
+        'suelo',
+        'ventana',
+        'cortina',
+        'cama',
+        'libreria',
+        'lampara_techo',
+        'alfombra',
+      ];
+
+      /// El id de producto de cada básica: 101 para la primera, 102...
+      int idDe(String casilla) => 101 + casillasBasicas.indexOf(casilla);
+
+      /// Las nueve en el catálogo, a [precio], salvo las de [sin].
+      void catalogo({int precio = 0, Set<String> sin = const {}}) {
+        for (final e in piezasBasicasCuarto.entries) {
+          if (sin.contains(e.key)) continue;
+          backend.extraCatalogo.add({
+            'productoId': idDe(e.key),
+            'codigo': e.value,
+            'nombre': e.value,
+            'categoria': e.key,
+            'precio': precio,
+          });
+        }
+      }
+
+      List<String> compras() => [
+        for (final p in backend.peticiones)
+          if (p.contains('/comprar/')) p,
+      ];
+
+      List<String> equipadas() => [
+        for (final p in backend.peticiones)
+          if (p.contains('/equipar/') && !p.contains('desequipar')) p,
+      ];
+
+      test('la constante: las nueve, en orden, con la alfombra de regalo', () {
+        expect(piezasBasicasCuarto.keys.toList(), casillasBasicas);
+        expect(piezasBasicasCuarto['alfombra'], codigoAlfombraRegalo);
+        expect(piezasBasicasCuarto['cama'], 'OBJETO_CAMA_BASICA');
+      });
+
+      testWidgets('sin nada, compra las 9 en orden, las pone y deja la marca', (
+        tester,
+      ) async {
+        catalogo();
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras(), [
+          for (final c in casillasBasicas)
+            'POST /gamificacion/productos/comprar/7/${idDe(c)}',
+        ]);
+        expect(equipadas().length, 9);
+        for (final e in piezasBasicasCuarto.entries) {
+          expect(casaEquipadaNotifier.value[e.key], e.value, reason: e.key);
+        }
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isTrue);
+      });
+
+      testWidgets('las que ya tiene no se compran (pero se ponen)', (
+        tester,
+      ) async {
+        catalogo();
+        backend.extraInventario.add({
+          'cantidad': 1,
+          'usuarioProductoId': 1500,
+          'equipado': false,
+          'producto': {
+            'productoId': idDe('cama'),
+            'codigo': 'OBJETO_CAMA_BASICA',
+            'nombre': 'cama',
+            'categoria': 'cama',
+          },
+        });
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras().length, 8);
+        expect(
+          compras(),
+          isNot(contains('POST /gamificacion/productos/comprar/7/106')),
+        );
+        expect(casaEquipadaNotifier.value['cama'], 'OBJETO_CAMA_BASICA');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isTrue);
+      });
+
+      testWidgets('una casilla ocupada no se toca', (tester) async {
+        catalogo();
+        aplicarCasaEquipada(const {'cama': 'OBJETO_CAMA_OTRA'});
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras().length, 9);
+        expect(
+          equipadas(),
+          isNot(contains('POST /gamificacion/productos/equipar/7/106')),
+        );
+        expect(equipadas().length, 8);
+        expect(casaEquipadaNotifier.value['cama'], 'OBJETO_CAMA_OTRA');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isTrue);
+      });
+
+      testWidgets(
+        'con una fuera del catálogo, sigue con las demás y sin marca',
+        (tester) async {
+          catalogo(sin: {'ventana'});
+          await montar(tester);
+          await esperar(tester);
+
+          expect(compras().length, 8);
+          expect(
+            compras(),
+            isNot(contains('POST /gamificacion/productos/comprar/7/104')),
+          );
+          final prefs = await SharedPreferences.getInstance();
+          expect(prefs.getBool('cuarto_basicas_7'), isNull);
+        },
+      );
+
+      testWidgets('con precio distinto de 0, no compra ni pone la marca', (
+        tester,
+      ) async {
+        catalogo(precio: 50);
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras(), isEmpty);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isNull);
+      });
+
+      testWidgets('con la marca puesta, no hace ninguna llamada', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({
+          'cuarto_basicas_7': true,
+          'cuarto_aviso_7': true,
+        });
+        catalogo();
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras(), isEmpty);
+        expect(equipadas(), isEmpty);
+      });
+
+      testWidgets('la marca vieja de la alfombra ya no cuenta', (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'casa_alfombra_regalo_7': true,
+        });
+        catalogo();
+        await montar(tester);
+        await esperar(tester);
+
+        expect(compras().length, 9);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('casa_alfombra_regalo_7'), isTrue);
+      });
+
+      testWidgets('si la compra falla, no hay marca ni aviso', (tester) async {
+        backend.estadoAlComprar = 500;
+        catalogo();
+        await montar(tester);
+        await esperar(tester);
+
+        expect(equipadas(), isEmpty);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_basicas_7'), isNull);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(find.text('¡Nori estrena cuarto!'), findsNothing);
+      });
+    });
+
+    group('el aviso «¡Nori estrena cuarto!» (T-112e)', () {
+      const pantalla = Size(520, 1200);
+      const titulo = '¡Nori estrena cuarto!';
+      const boton = '¡A verlo!';
+
       Future<void> esperar(WidgetTester tester) async {
         for (var i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
       }
 
-      testWidgets('sin marca y sin ella, la compra, la pone en Suelo y deja '
-          'la marca', (tester) async {
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'Suelo', 0),
-        );
-        await montar(tester);
+      Future<void> entrar(WidgetTester tester) async {
+        await montar(tester, pantalla: pantalla);
         await esperar(tester);
+      }
 
-        expect(
-          backend.peticiones,
-          contains('POST /gamificacion/productos/comprar/7/32'),
-        );
-        expect(
-          backend.peticiones,
-          contains('POST /gamificacion/productos/equipar/7/32'),
-        );
-        expect(casaEquipadaNotifier.value['Suelo'], 'OBJETO_ALFOMBRA_REDONDA');
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('casa_alfombra_regalo_7'), isTrue);
+      testWidgets('con la marca de básicas y sin la del aviso, sale y tapa los '
+          'botones', (tester) async {
+        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        await entrar(tester);
+
+        expect(find.text(titulo), findsOneWidget);
+        expect(find.textContaining('Ya tiene lo básico'), findsOneWidget);
+        expect(find.text(boton), findsOneWidget);
+        for (final b in ['Comer', 'Vestir', 'Decorar', 'Tienda']) {
+          expect(find.text(b), findsNothing, reason: b);
+        }
+        // El título es un encabezado para el lector de pantalla.
+        final semantica = tester.getSemantics(find.text(titulo));
+        expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);
       });
 
-      testWidgets('con la marca puesta, no compra nada', (tester) async {
+      testWidgets(
+        '«¡A verlo!» lo quita, vuelven los botones y queda la marca',
+        (tester) async {
+          SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+          await entrar(tester);
+          await tester.tap(find.text(boton));
+          await esperar(tester);
+
+          expect(find.text(titulo), findsNothing);
+          for (final b in ['Comer', 'Vestir', 'Decorar', 'Tienda']) {
+            expect(find.text(b), findsOneWidget, reason: b);
+          }
+          final prefs = await SharedPreferences.getInstance();
+          expect(prefs.getBool('cuarto_aviso_7'), isTrue);
+        },
+      );
+
+      testWidgets('con la marca del aviso, no sale', (tester) async {
         SharedPreferences.setMockInitialValues({
-          'casa_alfombra_regalo_7': true,
+          'cuarto_basicas_7': true,
+          'cuarto_aviso_7': true,
         });
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'Suelo', 0),
-        );
-        await montar(tester);
-        await esperar(tester);
+        await entrar(tester);
 
-        expect(
-          backend.peticiones.where((p) => p.contains('/comprar/')),
-          isEmpty,
-        );
+        expect(find.text(titulo), findsNothing);
+        expect(find.text('Comer'), findsOneWidget);
       });
 
-      testWidgets('si el inventario ya la tiene, pone la marca sin comprar', (
+      testWidgets('sin la marca de básicas, no sale', (tester) async {
+        await entrar(tester);
+
+        expect(find.text(titulo), findsNothing);
+        expect(find.text('Comer'), findsOneWidget);
+      });
+
+      testWidgets('con una hoja abierta no se ve, y abrirla no lo marca', (
         tester,
       ) async {
-        backend.extraInventario.add(
-          enInventario(32, 'OBJETO_ALFOMBRA_REDONDA', 'Suelo'),
+        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        peticionHojaNoriNotifier.value = const PeticionHojaNori(
+          hoja: HojaPedida.vestir,
+          sitio: 'Cabeza',
+          codigo: 'PRENDA_GORRO_LANA',
+          productoId: 10,
+          precio: 40,
+          nombre: 'Gorro de lana',
         );
-        await montar(tester);
-        await esperar(tester);
+        await entrar(tester);
 
-        expect(
-          backend.peticiones.where((p) => p.contains('/comprar/')),
-          isEmpty,
-        );
+        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
+        expect(find.text(titulo), findsNothing);
+        expect(find.byKey(const ValueKey('aviso_cuarto')), findsNothing);
         final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('casa_alfombra_regalo_7'), isTrue);
-      });
+        expect(prefs.getBool('cuarto_aviso_7'), isNull);
 
-      testWidgets('si el catálogo no la da a precio 0, no compra ni pone la '
-          'marca', (tester) async {
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'Suelo', 50),
-        );
-        await montar(tester);
-        await esperar(tester);
-
-        expect(
-          backend.peticiones.where((p) => p.contains('/comprar/')),
-          isEmpty,
-        );
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('casa_alfombra_regalo_7'), isNull);
-      });
-
-      testWidgets('si la compra falla, no hay marca ni aviso', (tester) async {
-        backend.estadoAlComprar = 500;
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'Suelo', 0),
-        );
-        await montar(tester);
-        await esperar(tester);
-
-        expect(
-          backend.peticiones,
-          isNot(contains('POST /gamificacion/productos/equipar/7/32')),
-        );
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('casa_alfombra_regalo_7'), isNull);
-        expect(find.byType(SnackBar), findsNothing);
-      });
-
-      testWidgets('con algo ya en Suelo, la compra pero no la pone', (
-        tester,
-      ) async {
-        aplicarCasaEquipada(const {'Suelo': 'OBJETO_COJIN_GRANDE'});
-        backend.extraCatalogo.add(
-          enCatalogo(32, 'OBJETO_ALFOMBRA_REDONDA', 'Suelo', 0),
-        );
-        await montar(tester);
-        await esperar(tester);
-
-        expect(
-          backend.peticiones,
-          contains('POST /gamificacion/productos/comprar/7/32'),
-        );
-        expect(
-          backend.peticiones,
-          isNot(contains('POST /gamificacion/productos/equipar/7/32')),
-        );
-        expect(casaEquipadaNotifier.value['Suelo'], 'OBJETO_COJIN_GRANDE');
+        // Al cerrar la hoja, el aviso sigue pendiente.
+        await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text(titulo), findsOneWidget);
       });
     });
 
@@ -1194,46 +1584,59 @@ void main() {
         );
       });
 
-      testWidgets('un objeto de Suelo: abre Decorar en Suelo con el objeto en '
-          'la escena', (tester) async {
+      testWidgets(
+        'un objeto de alfombra: abre Decorar en alfombra con el objeto en '
+        'la escena',
+        (tester) async {
+          peticionHojaNoriNotifier.value = const PeticionHojaNori(
+            hoja: HojaPedida.decorar,
+            sitio: 'alfombra',
+            codigo: 'OBJETO_COJIN_GRANDE',
+            productoId: 30,
+            precio: 300,
+            nombre: 'Cojín grande',
+          );
+          await montar(tester);
+
+          expect(
+            find.byKey(const ValueKey('hoja_zona_decorar')),
+            findsOneWidget,
+          );
+          final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+          expect(
+            (cuarto.piezas['alfombra'] as ObjetoCasa).codigo,
+            'OBJETO_COJIN_GRANDE',
+          );
+          expect(
+            backend.peticiones.where((p) => p.contains('/comprar/')),
+            isEmpty,
+          );
+        },
+      );
+
+      testWidgets('un objeto de planta: abre Decorar en Planta con la prueba '
+          'puesta', (tester) async {
+        backend.extraCatalogo.add(
+          enCatalogo(31, 'OBJETO_MONSTERA', 'planta', 300),
+        );
+        backend.extraCatalogo.add(enCatalogo(33, 'OBJETO_CAMA', 'cama', 500));
         peticionHojaNoriNotifier.value = const PeticionHojaNori(
           hoja: HojaPedida.decorar,
-          sitio: 'Suelo',
-          codigo: 'OBJETO_COJIN_GRANDE',
-          productoId: 30,
+          sitio: 'planta',
+          codigo: 'OBJETO_MONSTERA',
+          productoId: 31,
           precio: 300,
-          nombre: 'Cojín grande',
+          nombre: 'Monstera',
         );
         await montar(tester);
 
         expect(find.byKey(const ValueKey('hoja_zona_decorar')), findsOneWidget);
-        final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
-        expect(escena.sitioProbando, 'Suelo');
-        expect(
-          (escena.capas['Suelo'] as ObjetoCasa).codigo,
-          'OBJETO_COJIN_GRANDE',
-        );
+        expect(find.text('Comprar y poner'), findsOneWidget);
+        expect(peticionHojaNoriNotifier.value, isNull);
         expect(
           backend.peticiones.where((p) => p.contains('/comprar/')),
           isEmpty,
         );
-      });
-
-      testWidgets('un fondo: abre Decorar y el cielo lo pinta', (tester) async {
-        peticionHojaNoriNotifier.value = const PeticionHojaNori(
-          hoja: HojaPedida.decorar,
-          sitio: 'Fondo',
-          codigo: 'FONDO_LLUVIA',
-          productoId: 12,
-          precio: 1000,
-          nombre: 'Lluvia',
-        );
-        await montar(tester);
-
-        expect(find.byKey(const ValueKey('hoja_zona_decorar')), findsOneWidget);
-        final escena = tester.widget<EscenaNori>(find.byType(EscenaNori));
-        expect(escena.fondoProbando, 'FONDO_LLUVIA');
-        expect(escena.sitioProbando, sitioFondo);
       });
 
       testWidgets('con la pantalla inactiva no la atiende; al activarse, sí', (
@@ -1301,7 +1704,7 @@ void main() {
     }
   });
 
-  group('la tarjeta del momento', () {
+  group('la franja del día en la hoja plegada', () {
     /// Lo que pone la tarjeta en español, en cada identidad.
     const textos = {
       'TEMA_PROFUNDIDAD': (
@@ -1381,35 +1784,16 @@ void main() {
       expect(find.text('Ver mis hábitos'), findsNothing);
     });
 
-    testWidgets(
-      'completa o sin hábitos: solo «Luego», nunca «Ver mis hábitos»',
-      (tester) async {
-        publicarProgresoDia(hechos: 3, total: 3, fecha: DateTime(2026, 11, 30));
-        await montar(tester, alVerHabitos: () {});
-        expect(find.text('Ver mis hábitos'), findsNothing);
-        expect(find.text('Luego'), findsOneWidget);
-      },
-    );
-
-    testWidgets('«Luego» la recoge; vuelve cuando cambia el progreso', (
+    testWidgets('completa o sin hábitos: nunca «Ver mis hábitos»', (
       tester,
     ) async {
-      publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 30));
+      publicarProgresoDia(hechos: 3, total: 3, fecha: DateTime(2026, 11, 30));
       await montar(tester, alVerHabitos: () {});
-      expect(find.textContaining('¡faltan 2!'), findsOneWidget);
+      expect(find.text('Ver mis hábitos'), findsNothing);
 
-      await tester.tap(find.text('Luego'));
+      publicarProgresoDia(hechos: 0, total: 0, fecha: DateTime(2026, 11, 30));
       await tester.pump();
-      expect(find.textContaining('¡faltan 2!'), findsNothing);
-
-      // El mismo valor no la devuelve; uno distinto, sí.
-      publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 30));
-      await tester.pump();
-      expect(find.textContaining('¡faltan 2!'), findsNothing);
-
-      publicarProgresoDia(hechos: 2, total: 3, fecha: DateTime(2026, 11, 30));
-      await tester.pump();
-      expect(find.textContaining('falta una'), findsOneWidget);
+      expect(find.text('Ver mis hábitos'), findsNothing);
     });
   });
 
@@ -1433,7 +1817,7 @@ void main() {
             total: caso.total,
             fecha: DateTime(2026, 11, 30),
           );
-          aplicarCasaEquipada(const {'Fondo': 'FONDO_ATARDECER'});
+          aplicarCasaEquipada(const {'alfombra': 'OBJETO_ALFOMBRA_REDONDA'});
           await montar(
             tester,
             alVerHabitos: () {},
@@ -1441,7 +1825,7 @@ void main() {
             pantalla: const Size(360, 640),
           );
           expect(tester.takeException(), isNull);
-          expect(find.byType(EscenaNori), findsOneWidget);
+          expect(find.byType(CuartoNori), findsOneWidget);
         });
       }
     }

@@ -25,11 +25,16 @@ void main() {
     'version': 1,
     'objetos': {
       'OBJETO_COJIN_GRANDE': {
-        'sitio': 'Suelo',
+        'sitio': 'alfombra',
         'imagen': 'objetos/cojin_grande.webp',
       },
-      'OBJETO_BANDERINES': {'sitio': 'Arriba', 'imagen': 'objetos/ban.webp'},
-      'OBJETO_MALO': {'sitio': 'Suelo', 'imagen': '../x.png'},
+      'OBJETO_BANDERINES': {'sitio': 'cortina', 'imagen': 'objetos/ban.webp'},
+      'OBJETO_MALO': {'sitio': 'alfombra', 'imagen': '../x.png'},
+      'OBJETO_CON_TARJETA': {
+        'sitio': 'alfombra',
+        'imagen': 'objetos/ct.webp',
+        'tarjeta': 'objetos/ct_tarjeta.webp',
+      },
     },
   });
 
@@ -62,6 +67,7 @@ void main() {
     required String codigo,
     required String sitio,
     Locale locale = const Locale('es'),
+    bool tarjeta = false,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -77,6 +83,7 @@ void main() {
               sitio: sitio,
               manifiesto: manifiesto,
               imagen: imagen,
+              tarjeta: tarjeta,
             ),
           ),
         ),
@@ -88,15 +95,54 @@ void main() {
 
   group('con imagen', () {
     testWidgets('pinta la imagen del manifiesto', (tester) async {
-      await montar(tester, codigo: 'OBJETO_COJIN_GRANDE', sitio: 'Suelo');
+      await montar(tester, codigo: 'OBJETO_COJIN_GRANDE', sitio: 'alfombra');
       expect(pedidas, ['objetos/cojin_grande.webp']);
       expect(_imagenes, findsOneWidget);
       expect(_dibujos, findsNothing);
     });
   });
 
+  group('tarjeta', () {
+    testWidgets('con tarjeta: true y tarjeta en el manifiesto, la tarjeta', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        codigo: 'OBJETO_CON_TARJETA',
+        sitio: 'alfombra',
+        tarjeta: true,
+      );
+      expect(pedidas, ['objetos/ct_tarjeta.webp']);
+      expect(_imagenes, findsOneWidget);
+      final imagen = tester.widget<Image>(_imagenes);
+      expect(imagen.fit, BoxFit.contain);
+    });
+
+    testWidgets('con tarjeta: false, la imagen de siempre', (tester) async {
+      await montar(tester, codigo: 'OBJETO_CON_TARJETA', sitio: 'alfombra');
+      expect(pedidas, ['objetos/ct.webp']);
+    });
+
+    testWidgets('con tarjeta: true y sin tarjeta, la imagen', (tester) async {
+      await montar(
+        tester,
+        codigo: 'OBJETO_COJIN_GRANDE',
+        sitio: 'alfombra',
+        tarjeta: true,
+      );
+      expect(pedidas, ['objetos/cojin_grande.webp']);
+      expect(_imagenes, findsOneWidget);
+    });
+  });
+
   group('sin imagen, cae al dibujo de reserva', () {
-    for (final sitio in ['Suelo', 'Izquierda', 'Derecha', 'Arriba']) {
+    for (final sitio in [
+      'alfombra',
+      'planta',
+      'lampara_leer',
+      'cama',
+      'cortina',
+    ]) {
       testWidgets('sin entrada en el manifiesto, en $sitio', (tester) async {
         await montar(tester, codigo: 'OBJETO_NO_EXISTE', sitio: sitio);
         expect(_imagenes, findsNothing);
@@ -117,7 +163,7 @@ void main() {
     testWidgets('con la ruta mala (../x.png), el servicio no da fichero: '
         'dibujo de reserva', (tester) async {
       sinFichero.add('../x.png');
-      await montar(tester, codigo: 'OBJETO_MALO', sitio: 'Suelo');
+      await montar(tester, codigo: 'OBJETO_MALO', sitio: 'alfombra');
       expect(pedidas, ['../x.png']);
       expect(_imagenes, findsNothing);
       expect(_dibujos, findsWidgets);
@@ -125,11 +171,63 @@ void main() {
     });
   });
 
+  group('conReserva: false (T-112d1b)', () {
+    Future<void> montarSinReserva(
+      WidgetTester tester, {
+      required String codigo,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          home: Center(
+            child: SizedBox(
+              width: 200,
+              height: 200,
+              child: ObjetoCasa(
+                codigo: codigo,
+                sitio: 'cama',
+                manifiesto: manifiesto,
+                imagen: imagen,
+                conReserva: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('sin entrada en el manifiesto no pinta el dibujo de reserva', (
+      tester,
+    ) async {
+      await montarSinReserva(tester, codigo: 'OBJETO_NO_EXISTE');
+      expect(_dibujos, findsNothing);
+      expect(_imagenes, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('con el fichero que no llega, tampoco', (tester) async {
+      sinFichero.add('objetos/ban.webp');
+      await montarSinReserva(tester, codigo: 'OBJETO_BANDERINES');
+      expect(_dibujos, findsNothing);
+      expect(_imagenes, findsNothing);
+    });
+
+    testWidgets('con fichero, pinta la imagen', (tester) async {
+      await montarSinReserva(tester, codigo: 'OBJETO_COJIN_GRANDE');
+      expect(_imagenes, findsOneWidget);
+      expect(_dibujos, findsNothing);
+    });
+  });
+
   testWidgets('reconstruir varias veces pide la misma ruta UNA vez', (
     tester,
   ) async {
     sinFichero.add('objetos/ban.webp');
-    await montar(tester, codigo: 'OBJETO_BANDERINES', sitio: 'Arriba');
+    await montar(tester, codigo: 'OBJETO_BANDERINES', sitio: 'cortina');
     for (var i = 0; i < 3; i++) {
       await tester.pumpWidget(
         MaterialApp(
@@ -142,7 +240,7 @@ void main() {
               height: 200,
               child: ObjetoCasa(
                 codigo: 'OBJETO_BANDERINES',
-                sitio: 'Arriba',
+                sitio: 'cortina',
                 manifiesto: manifiesto,
                 imagen: imagen,
               ),

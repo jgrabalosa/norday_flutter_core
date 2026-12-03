@@ -175,47 +175,95 @@ abstract class NordayCoreLocalizations {
   /// **'Te quedarían {n} puntos'**
   String hojaPruebaQuedarian(int n);
 
-  /// Nombre del sitio Fondo de la casa de Nori en Decorar (y los otros cuatro sitios, igual)
+  /// No description provided for @casillaAlfombra.
   ///
   /// In es, this message translates to:
-  /// **'Fondo'**
-  String get casaSitioFondo;
+  /// **'Alfombra'**
+  String get casillaAlfombra;
 
-  /// No description provided for @casaSitioSuelo.
+  /// No description provided for @casillaPlanta.
+  ///
+  /// In es, this message translates to:
+  /// **'Planta'**
+  String get casillaPlanta;
+
+  /// No description provided for @casillaLamparaLeer.
+  ///
+  /// In es, this message translates to:
+  /// **'Lámpara de leer'**
+  String get casillaLamparaLeer;
+
+  /// No description provided for @casillaCama.
+  ///
+  /// In es, this message translates to:
+  /// **'Cama'**
+  String get casillaCama;
+
+  /// No description provided for @casillaMesilla.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesilla'**
+  String get casillaMesilla;
+
+  /// No description provided for @casillaDespertador.
+  ///
+  /// In es, this message translates to:
+  /// **'Despertador'**
+  String get casillaDespertador;
+
+  /// No description provided for @casillaLibreria.
+  ///
+  /// In es, this message translates to:
+  /// **'Librería'**
+  String get casillaLibreria;
+
+  /// No description provided for @casillaSillon.
+  ///
+  /// In es, this message translates to:
+  /// **'Sillón'**
+  String get casillaSillon;
+
+  /// No description provided for @casillaLamparaTecho.
+  ///
+  /// In es, this message translates to:
+  /// **'Lámpara de techo'**
+  String get casillaLamparaTecho;
+
+  /// Nombre de la casilla de la ventana del cuarto de Nori
+  ///
+  /// In es, this message translates to:
+  /// **'Ventana'**
+  String get casillaVentana;
+
+  /// No description provided for @casillaCortina.
+  ///
+  /// In es, this message translates to:
+  /// **'Cortina'**
+  String get casillaCortina;
+
+  /// No description provided for @casillaPared.
+  ///
+  /// In es, this message translates to:
+  /// **'Pared'**
+  String get casillaPared;
+
+  /// No description provided for @casillaSuelo.
   ///
   /// In es, this message translates to:
   /// **'Suelo'**
-  String get casaSitioSuelo;
+  String get casillaSuelo;
 
-  /// No description provided for @casaSitioIzquierda.
+  /// No description provided for @casillaTecho.
   ///
   /// In es, this message translates to:
-  /// **'Izquierda'**
-  String get casaSitioIzquierda;
-
-  /// No description provided for @casaSitioDerecha.
-  ///
-  /// In es, this message translates to:
-  /// **'Derecha'**
-  String get casaSitioDerecha;
-
-  /// No description provided for @casaSitioArriba.
-  ///
-  /// In es, this message translates to:
-  /// **'Arriba'**
-  String get casaSitioArriba;
+  /// **'Techo'**
+  String get casillaTecho;
 
   /// No description provided for @casaProbando.
   ///
   /// In es, this message translates to:
   /// **'Probando'**
   String get casaProbando;
-
-  /// El fondo de serie de la casa de Nori: la noche. Tarjeta «Noche» de la pestaña Fondo
-  ///
-  /// In es, this message translates to:
-  /// **'Noche'**
-  String get casaFondoNoche;
 
   /// Nombre del producto FONDO_ATARDECER (fondo de la casa)
   ///
@@ -373,35 +421,17 @@ abstract class NordayCoreLocalizations {
   /// **'Una guirnalda de luces para los días cortos.'**
   String get prodDescObjetoLucesInvierno;
 
-  /// Píldora de la zona Casa en la pantalla de Nori (la elegida)
-  ///
-  /// In es, this message translates to:
-  /// **'Casa'**
-  String get casaZonaCasa;
-
-  /// Píldora de la zona Jardín (con candado: aún no está)
-  ///
-  /// In es, this message translates to:
-  /// **'Jardín'**
-  String get casaZonaJardin;
-
-  /// Aviso al tocar una zona que aún no está (el Jardín)
-  ///
-  /// In es, this message translates to:
-  /// **'Pronto'**
-  String get casaPronto;
-
-  /// Cuántos sitios de la casa tienen algo puesto
-  ///
-  /// In es, this message translates to:
-  /// **'Casa: {n} de {total} sitios'**
-  String casaSitiosPuestos(int n, int total);
-
   /// Botón de la pantalla de Nori: dar de comer
   ///
   /// In es, this message translates to:
   /// **'Comer'**
   String get casaComer;
+
+  /// Botón de la pantalla de Nori: compartir a Nori
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get casaCompartir;
 
   /// Botón de la pantalla de Nori: vestir a Nori
   ///
@@ -3222,6 +3252,24 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Las dos'**
   String get logroOrigenAmbas;
+
+  /// Título del aviso de la primera vez que Nori estrena su cuarto, en la hoja de Nori
+  ///
+  /// In es, this message translates to:
+  /// **'¡Nori estrena cuarto!'**
+  String get cuartoAvisoTitulo;
+
+  /// Texto del aviso del cuarto nuevo: explica Decorar y la tienda
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tiene lo básico para empezar. Con Decorar puedes cambiar cada pieza, como la cama o la ventana, y en la tienda hay cosas nuevas.'**
+  String get cuartoAvisoTexto;
+
+  /// Botón del aviso del cuarto nuevo: cierra el aviso
+  ///
+  /// In es, this message translates to:
+  /// **'¡A verlo!'**
+  String get cuartoAvisoBoton;
 }
 
 class _NordayCoreLocalizationsDelegate

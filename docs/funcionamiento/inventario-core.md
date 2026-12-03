@@ -64,9 +64,19 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     Nori, con Nori siempre contento; la marca llega por parámetro o por
     `TextosApp`. `DatosNori` (fase, nombre, nivel) es lo que recibe
     `MascotaScreen.alCompartir` (T-063a). Ver `tarjeta-nori.md`;
-  - escena de la casa (1): `EscenaNori` (`widgets/escena_nori.dart`) y los datos
-    de `theme/casa_nori.dart` (`zonaCasa`, `casaEquipadaNotifier`). Aún no la
-    monta ninguna pantalla (T-064; ver `casa-nori.md`);
+  - datos de la casa (1): `theme/casa_nori.dart` (`casillasCasa`,
+    `nombreCasilla`, `casaEquipadaNotifier`, `aplicarCasaEquipada`); ver
+    `casa-nori.md`;
+  - cuarto de Nori (1): `CuartoNori` (`widgets/cuarto_nori.dart`), con
+    `CasillasCuarto` (`models/cuarto_nori.dart`, lee
+    `assets/cuarto/casillas_nori_v1.json`), `GeometriaCuarto`,
+    `cuartoEquipadoNotifier` (`theme/cuarto_nori_estado.dart`) y
+    `DepuracionCuarto`. Lo monta `MascotaScreen` en modo zona (T-111c; ver
+    `cuarto-nori.md`);
+  - el exterior del cuarto (T-111b): `EstadoExterior`, `solDelDia` y
+    `estadoExterior` (`theme/exterior_cuarto.dart`, puras) y `RelojExterior`
+    (`services/reloj_exterior.dart`); ver «El exterior y la luz» en
+    `cuarto-nori.md`;
   - escena de mascota (9): `MascotaAnimadaViva` (con `vestida`, la pinta
     `NoriVestida` dentro de la misma animación; con `reaccion`, un
     `Listenable` cuyo aviso lanza el gesto del toque sin ser un toque: la

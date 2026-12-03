@@ -7,7 +7,7 @@ import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// T-067b: equipar la casa (fondos) con el mismo camino que las prendas.
+/// T-067b: equipar la casa (casillas) con el mismo camino que las prendas.
 
 Future<List<dynamic>> _sinRed(int usuarioId) =>
     Future.error(Exception('sin red'));
@@ -55,29 +55,29 @@ void main() {
 
   group('equipar y desequipar la casa', () {
     test(
-      'equipar un fondo: llama al backend, lo publica y guarda la copia',
+      'equipar un objeto: llama al backend, lo publica y guarda la copia',
       () async {
-        await Equipamiento.equiparCasa(7, 40, 'FONDO_LLUVIA', 'Fondo');
+        await Equipamiento.equiparCasa(7, 40, 'OBJETO_PLANTA_A', 'planta');
 
         expect(llamadas, ['equipar 7 40']);
-        expect(casaEquipadaNotifier.value, {'Fondo': 'FONDO_LLUVIA'});
-        expect(await _copiaCasa(7), {'Fondo': 'FONDO_LLUVIA'});
+        expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_A'});
+        expect(await _copiaCasa(7), {'planta': 'OBJETO_PLANTA_A'});
       },
     );
 
-    test('poner otro fondo lo sustituye', () async {
-      aplicarCasaEquipada({'Fondo': 'FONDO_ATARDECER'});
+    test('poner otro objeto lo sustituye', () async {
+      aplicarCasaEquipada({'planta': 'OBJETO_PLANTA_B'});
 
-      await Equipamiento.equiparCasa(7, 41, 'FONDO_LLUVIA', 'Fondo');
+      await Equipamiento.equiparCasa(7, 41, 'OBJETO_PLANTA_A', 'planta');
 
-      expect(casaEquipadaNotifier.value, {'Fondo': 'FONDO_LLUVIA'});
+      expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_A'});
     });
 
     test('quitarlo deja el mapa vacío y borra la copia', () async {
-      aplicarCasaEquipada({'Fondo': 'FONDO_ATARDECER'});
-      await Equipamiento.equiparCasa(7, 40, 'FONDO_ATARDECER', 'Fondo');
+      aplicarCasaEquipada({'planta': 'OBJETO_PLANTA_B'});
+      await Equipamiento.equiparCasa(7, 40, 'OBJETO_PLANTA_B', 'planta');
 
-      await Equipamiento.desequiparCasa(7, 40, 'Fondo');
+      await Equipamiento.desequiparCasa(7, 40, 'planta');
 
       expect(llamadas.last, 'desequipar 7 40');
       expect(casaEquipadaNotifier.value, isEmpty);
@@ -102,22 +102,22 @@ void main() {
     );
 
     test('si el backend falla al equipar, no cambia nada', () async {
-      aplicarCasaEquipada({'Fondo': 'FONDO_ATARDECER'});
+      aplicarCasaEquipada({'planta': 'OBJETO_PLANTA_B'});
       Equipamiento.equiparEnBackend = (_, _) => Future.error(Exception('500'));
 
       await expectLater(
-        Equipamiento.equiparCasa(7, 41, 'FONDO_LLUVIA', 'Fondo'),
+        Equipamiento.equiparCasa(7, 41, 'OBJETO_PLANTA_A', 'planta'),
         throwsException,
       );
 
-      expect(casaEquipadaNotifier.value, {'Fondo': 'FONDO_ATARDECER'});
+      expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_B'});
     });
 
-    test('equipar un fondo no toca las prendas ni la identidad', () async {
+    test('equipar un objeto no toca las prendas ni la identidad', () async {
       aplicarPrendasEquipadas({'Cabeza': 'PRENDA_GORRO_LANA'});
       aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
 
-      await Equipamiento.equiparCasa(7, 40, 'FONDO_LLUVIA', 'Fondo');
+      await Equipamiento.equiparCasa(7, 40, 'OBJETO_PLANTA_A', 'planta');
 
       expect(prendasEquipadasNotifier.value, {'Cabeza': 'PRENDA_GORRO_LANA'});
       expect(identidadEquipadaNotifier.value.codigo, 'TEMA_NEOTOKYO_PLUS');
@@ -125,20 +125,20 @@ void main() {
   });
 
   group('carga del inventario', () {
-    test('una prenda y un fondo puestos: cada uno en su notifier, sin '
+    test('una prenda y un objeto puestos: cada uno en su notifier, sin '
         'mezclarse', () async {
       Equipamiento.obtenerInventario = (_) async => [
         _item(2, 'PRENDA_GORRO_LANA', 'Cabeza'),
-        _item(3, 'FONDO_LLUVIA', 'Fondo'),
+        _item(3, 'OBJETO_PLANTA_A', 'planta'),
         _item(4, 'TEMA_DULCE', 'Tema'),
       ];
 
       await Equipamiento.cargarDeUsuario(7);
 
       expect(prendasEquipadasNotifier.value, {'Cabeza': 'PRENDA_GORRO_LANA'});
-      expect(casaEquipadaNotifier.value, {'Fondo': 'FONDO_LLUVIA'});
+      expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_A'});
       expect(identidadEquipadaNotifier.value.codigo, 'TEMA_DULCE');
-      expect(await _copiaCasa(7), {'Fondo': 'FONDO_LLUVIA'});
+      expect(await _copiaCasa(7), {'planta': 'OBJETO_PLANTA_A'});
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('prendas_equipadas_7'), isNotNull);
       expect(jsonDecode(prefs.getString('prendas_equipadas_7')!) as Map, {
@@ -146,9 +146,9 @@ void main() {
       });
     });
 
-    test('un fondo sin categoría de casa no se pone', () async {
+    test('un objeto sin categoría de casa no se pone', () async {
       Equipamiento.obtenerInventario = (_) async => [
-        _item(3, 'FONDO_LLUVIA', 'Otra'),
+        _item(3, 'OBJETO_PLANTA_A', 'Otra'),
       ];
 
       await Equipamiento.cargarDeUsuario(7);
@@ -157,16 +157,16 @@ void main() {
     });
 
     test(
-      'dos fondos equipados (datos rotos): gana el de id más alto',
+      'dos objetos equipados (datos rotos): gana el de id más alto',
       () async {
         Equipamiento.obtenerInventario = (_) async => [
-          _item(9, 'FONDO_ATARDECER', 'Fondo'),
-          _item(5, 'FONDO_LLUVIA', 'Fondo'),
+          _item(9, 'OBJETO_PLANTA_B', 'planta'),
+          _item(5, 'OBJETO_PLANTA_A', 'planta'),
         ];
 
         await Equipamiento.cargarDeUsuario(7);
 
-        expect(casaEquipadaNotifier.value, {'Fondo': 'FONDO_ATARDECER'});
+        expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_B'});
       },
     );
   });
@@ -174,32 +174,32 @@ void main() {
   group('sin red', () {
     test('aplica la copia local de la casa', () async {
       SharedPreferences.setMockInitialValues({
-        'casa_equipada_7': jsonEncode({'Fondo': 'FONDO_LLUVIA'}),
+        'casa_equipada_7': jsonEncode({'planta': 'OBJETO_PLANTA_A'}),
       });
       Equipamiento.obtenerInventario = _sinRed;
 
       await Equipamiento.cargarDeUsuarioSiSePuede(7);
 
-      expect(casaEquipadaNotifier.value, {'Fondo': 'FONDO_LLUVIA'});
+      expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_A'});
     });
 
     test('la copia de la casa no se mezcla con la de la ropa', () async {
       SharedPreferences.setMockInitialValues({
-        'casa_equipada_7': jsonEncode({'Fondo': 'FONDO_LLUVIA'}),
+        'casa_equipada_7': jsonEncode({'planta': 'OBJETO_PLANTA_A'}),
         'prendas_equipadas_7': jsonEncode({'Cabeza': 'PRENDA_GORRO_LANA'}),
       });
       Equipamiento.obtenerInventario = _sinRed;
 
       await Equipamiento.cargarDeUsuarioSiSePuede(7);
 
-      expect(casaEquipadaNotifier.value, {'Fondo': 'FONDO_LLUVIA'});
+      expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_A'});
       expect(prendasEquipadasNotifier.value, {'Cabeza': 'PRENDA_GORRO_LANA'});
     });
 
-    test('de la copia de la casa solo valen los sitios de la casa', () async {
+    test('de la copia de la casa solo valen las casillas de la casa', () async {
       SharedPreferences.setMockInitialValues({
         'casa_equipada_7': jsonEncode({
-          'Fondo': 'FONDO_LLUVIA',
+          'planta': 'OBJETO_PLANTA_A',
           'Cabeza': 'PRENDA_GORRO_LANA',
         }),
       });
@@ -207,11 +207,11 @@ void main() {
 
       await Equipamiento.cargarDeUsuarioSiSePuede(7);
 
-      expect(casaEquipadaNotifier.value, {'Fondo': 'FONDO_LLUVIA'});
+      expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_A'});
     });
 
     test('sin copia de la casa, sin red: la casa queda sin nada', () async {
-      aplicarCasaEquipada({'Fondo': 'FONDO_ATARDECER'});
+      aplicarCasaEquipada({'planta': 'OBJETO_PLANTA_B'});
       Equipamiento.obtenerInventario = _sinRed;
 
       await Equipamiento.cargarDeUsuarioSiSePuede(7);
@@ -221,7 +221,7 @@ void main() {
 
     test('una copia de la casa de otro usuario no se aplica', () async {
       SharedPreferences.setMockInitialValues({
-        'casa_equipada_8': jsonEncode({'Fondo': 'FONDO_LLUVIA'}),
+        'casa_equipada_8': jsonEncode({'planta': 'OBJETO_PLANTA_A'}),
       });
       Equipamiento.obtenerInventario = _sinRed;
 

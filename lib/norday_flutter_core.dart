@@ -42,6 +42,19 @@ export 'theme/progreso_dia.dart';
 export 'theme/avatares.dart';
 export 'theme/equipamiento.dart';
 export 'theme/casa_nori.dart';
+export 'theme/cuarto_nori_estado.dart';
+export 'theme/exterior_cuarto.dart'
+    show
+        EstadoExterior,
+        solDelDia,
+        estadoExterior,
+        antelacionAmanecer,
+        duracionAmanecerTrasSalida,
+        retrasoNocheTrasPuesta,
+        minutoFijoAmanecer,
+        minutoFijoTarde,
+        minutoFijoNoche;
+export 'services/reloj_exterior.dart' show RelojExterior;
 export 'theme/prendas.dart';
 export 'theme/comidas.dart';
 export 'theme/estado_comida.dart';
@@ -52,6 +65,9 @@ export 'theme/tono_error.dart';
 
 // ── Modelos ──────────────────────────────────────────────
 export 'models/usuario.dart';
+export 'models/cuarto_nori.dart';
+export 'models/forma_pieza.dart';
+export 'models/geometria_cuarto.dart';
 
 // ── Widgets ──────────────────────────────────────────────
 export 'widgets/anillo_identidad.dart';
@@ -66,7 +82,8 @@ export 'widgets/celebracion_nivel.dart';
 export 'widgets/check_circular.dart';
 export 'widgets/cierre_del_dia.dart' hide cambiosCierreDelDia, veloCierreDelDia;
 export 'widgets/ramo_dulce.dart';
-export 'widgets/escena_nori.dart';
+export 'widgets/cuarto_nori.dart' show CuartoNori, ordenCapasCuarto;
+export 'widgets/depuracion_cuarto.dart' show DepuracionCuarto;
 export 'widgets/guarda_a_nori.dart';
 export 'widgets/hoja_nori.dart';
 export 'widgets/ramo_del_dia.dart';
