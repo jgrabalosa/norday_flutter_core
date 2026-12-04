@@ -386,6 +386,81 @@
       }
     }
   },
+  "logrosNoriPrimero": "Aquí irán tus logros. ¡El primero llega pronto!",
+  "@logrosNoriPrimero": {
+    "description": "Frase de Nori en Logros cuando aún no hay ningún logro conseguido."
+  },
+  "logrosNoriLlevas": "{n, plural, =1{Llevas 1 logro.} other{Llevas {n} logros.}}",
+  "@logrosNoriLlevas": {
+    "description": "Frase de Nori en Logros: cuántos logros lleva el usuario.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosNoriTeFaltan": "{n, plural, =1{¡Te falta 1 para el siguiente!} other{¡Te faltan {n} para el siguiente!}}",
+  "@logrosNoriTeFaltan": {
+    "description": "Frase de Nori en Logros: lo que falta para el siguiente escalón más cercano.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosNoriSigue": "¡Vamos a por más!",
+  "@logrosNoriSigue": {
+    "description": "Frase de Nori en Logros cuando no hay un siguiente escalón que contar."
+  },
+  "logrosSeccionConseguido": "Conseguido",
+  "@logrosSeccionConseguido": {
+    "description": "Título de la sección de logros conseguidos."
+  },
+  "logrosGrupoSemana": "Esta semana",
+  "@logrosGrupoSemana": {
+    "description": "Subtítulo del grupo de logros conseguidos esta semana."
+  },
+  "logrosGrupoMes": "Este mes",
+  "@logrosGrupoMes": {
+    "description": "Subtítulo del grupo de logros conseguidos este mes (sin los de esta semana)."
+  },
+  "logrosGrupoAntes": "Antes",
+  "@logrosGrupoAntes": {
+    "description": "Subtítulo del grupo de logros conseguidos antes de este mes."
+  },
+  "logrosVerAnteriores": "{n, plural, =1{Ver el anterior} other{Ver los {n} anteriores}}",
+  "@logrosVerAnteriores": {
+    "description": "Botón que despliega el grupo «Antes».",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosHoy": "Hoy",
+  "@logrosHoy": {
+    "description": "Fecha de un logro conseguido hoy."
+  },
+  "logrosAyer": "Ayer",
+  "@logrosAyer": {
+    "description": "Fecha de un logro conseguido ayer."
+  },
+  "logrosFechaCategoria": "{fecha} · {categoria}",
+  "@logrosFechaCategoria": {
+    "description": "Línea bajo un logro conseguido: cuándo y de qué categoría.",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      },
+      "categoria": {
+        "type": "String"
+      }
+    }
+  },
+  "logrosSeccionPorConseguir": "Por conseguir",
+  "@logrosSeccionPorConseguir": {
+    "description": "Título de la sección de logros que faltan."
+  },
   "colSeccionAvatares": "Avatares",
   "colSeccionConsumibles": "Consumibles",
   "colSeccionTemas": "Temas",

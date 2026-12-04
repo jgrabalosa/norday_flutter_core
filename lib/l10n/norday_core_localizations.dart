@@ -1387,6 +1387,84 @@ abstract class NordayCoreLocalizations {
   /// **'+{n} pts'**
   String logrosPuntos(int n);
 
+  /// Frase de Nori en Logros cuando aún no hay ningún logro conseguido.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí irán tus logros. ¡El primero llega pronto!'**
+  String get logrosNoriPrimero;
+
+  /// Frase de Nori en Logros: cuántos logros lleva el usuario.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Llevas 1 logro.} other{Llevas {n} logros.}}'**
+  String logrosNoriLlevas(int n);
+
+  /// Frase de Nori en Logros: lo que falta para el siguiente escalón más cercano.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{¡Te falta 1 para el siguiente!} other{¡Te faltan {n} para el siguiente!}}'**
+  String logrosNoriTeFaltan(int n);
+
+  /// Frase de Nori en Logros cuando no hay un siguiente escalón que contar.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Vamos a por más!'**
+  String get logrosNoriSigue;
+
+  /// Título de la sección de logros conseguidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Conseguido'**
+  String get logrosSeccionConseguido;
+
+  /// Subtítulo del grupo de logros conseguidos esta semana.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get logrosGrupoSemana;
+
+  /// Subtítulo del grupo de logros conseguidos este mes (sin los de esta semana).
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get logrosGrupoMes;
+
+  /// Subtítulo del grupo de logros conseguidos antes de este mes.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes'**
+  String get logrosGrupoAntes;
+
+  /// Botón que despliega el grupo «Antes».
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Ver el anterior} other{Ver los {n} anteriores}}'**
+  String logrosVerAnteriores(int n);
+
+  /// Fecha de un logro conseguido hoy.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get logrosHoy;
+
+  /// Fecha de un logro conseguido ayer.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get logrosAyer;
+
+  /// Línea bajo un logro conseguido: cuándo y de qué categoría.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha} · {categoria}'**
+  String logrosFechaCategoria(String fecha, String categoria);
+
+  /// Título de la sección de logros que faltan.
+  ///
+  /// In es, this message translates to:
+  /// **'Por conseguir'**
+  String get logrosSeccionPorConseguir;
+
   /// No description provided for @colSeccionAvatares.
   ///
   /// In es, this message translates to:
