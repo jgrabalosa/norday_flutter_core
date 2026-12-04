@@ -12,8 +12,8 @@ limpiar (comprobadas contra el código el 20-nov-2026, v0.59.1):
   `logroHabitos*` / `logroDescHabitos*` (38 códigos) y `logroEnfoque*` /
   `logroDescEnfoque*` (21 códigos), en es, en y pt, copiados de los `app_*.arb`
   de cada app. Las apps siguen con su `registrarLogrosDeDominio`, pero lo del
-  core manda. La excepción es `ENFOQUE_TOPE`: su descripción dice «puntos»
-  (`points`, `pontos`). Los códigos y sus mapas están en `catalogos_core.dart`.
+  core manda. La excepción es `ENFOQUE_TOPE`: su descripción dice «monedas»
+  (`coins`, `moedas`). Los códigos y sus mapas están en `catalogos_core.dart`.
 
 - La vista previa de la tienda (`preview_identidad_tienda.dart`) pinta
   una pantalla «Hoy» de mentira con dos tarjetas de hábito y la pestaña

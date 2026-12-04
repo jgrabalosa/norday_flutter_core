@@ -235,7 +235,7 @@ void main() {
       ];
       await montar(tester);
       expect(en(1, find.text('Gratis · Hasta el 6 ene')), findsOneWidget);
-      expect(en(2, find.text('200 pts · Hasta el 28 feb')), findsOneWidget);
+      expect(en(2, find.text('200 monedas · Hasta el 28 feb')), findsOneWidget);
     });
 
     testWidgets('la fecha, en el idioma activo', (tester) async {
@@ -280,8 +280,8 @@ void main() {
         _prenda(3, 'PRENDA_BUFANDA', 'Cuerpo', precio: 250, ofertas: []),
       ];
       await montar(tester);
-      expect(en(2, find.text('300 pts')), findsOneWidget);
-      expect(en(3, find.text('250 pts')), findsOneWidget);
+      expect(en(2, find.text('300 monedas')), findsOneWidget);
+      expect(en(3, find.text('250 monedas')), findsOneWidget);
       expect(find.textContaining('Hasta el'), findsNothing);
     });
 
@@ -430,13 +430,13 @@ void main() {
     Finder boton(int id, String texto) =>
         en(id, find.widgetWithText(ElevatedButton, texto));
 
-    testWidgets('con saldo corto: deshabilitado y «Te faltan N puntos»', (
+    testWidgets('con saldo corto: deshabilitado y «Te faltan N monedas»', (
       tester,
     ) async {
       saldo = 40;
       catalogo = [_prenda(1, 'PRENDA_GORRO_LANA', 'Cabeza', precio: 100)];
       await montar(tester);
-      final b = boton(1, 'Te faltan 60 puntos');
+      final b = boton(1, 'Te faltan 60 monedas');
       expect(b, findsOneWidget);
       expect(tester.widget<ElevatedButton>(b).onPressed, isNull);
       expect(en(1, find.text('Comprar')), findsNothing);
@@ -492,7 +492,7 @@ void main() {
         find.text('No se pudo completar la operación. Inténtalo de nuevo.'),
         findsOneWidget,
       );
-      expect(boton(1, 'Te faltan 60 puntos'), findsOneWidget);
+      expect(boton(1, 'Te faltan 60 monedas'), findsOneWidget);
     });
   });
 
@@ -501,8 +501,8 @@ void main() {
       saldo = 2000;
       catalogo = [_temaDulce, _comida];
       await montar(tester);
-      expect(find.text('1000 pts'), findsOneWidget);
-      expect(find.text('20 pts'), findsOneWidget);
+      expect(find.text('1000 monedas'), findsOneWidget);
+      expect(find.text('20 monedas'), findsOneWidget);
 
       await tester.tap(find.text('Comprar').first);
       await tester.pump();

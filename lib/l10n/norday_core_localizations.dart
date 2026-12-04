@@ -154,7 +154,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @hojaPrecio.
   ///
   /// In es, this message translates to:
-  /// **'{n} puntos'**
+  /// **'{n, plural, =1{1 moneda} other{{n} monedas}}'**
   String hojaPrecio(int n);
 
   /// No description provided for @hojaTienes.
@@ -166,13 +166,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @hojaPruebaPrecio.
   ///
   /// In es, this message translates to:
-  /// **'{nombre} · {precio} puntos'**
+  /// **'{nombre} · {precio, plural, =1{1 moneda} other{{precio} monedas}}'**
   String hojaPruebaPrecio(String nombre, int precio);
 
   /// No description provided for @hojaPruebaQuedarian.
   ///
   /// In es, this message translates to:
-  /// **'Te quedarían {n} puntos'**
+  /// **'{n, plural, =1{Te quedaría 1 moneda} other{Te quedarían {n} monedas}}'**
   String hojaPruebaQuedarian(int n);
 
   /// Nombre del sitio Fondo de la casa de Nori en Decorar (y los otros cuatro sitios, igual)
@@ -982,7 +982,7 @@ abstract class NordayCoreLocalizations {
   /// Caída neutra de la primera confirmación de borrado de cuenta. Cada app pone el suyo con TextosApp.eliminarCuenta
   ///
   /// In es, this message translates to:
-  /// **'Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus puntos.\n\nEsta acción no se puede deshacer.'**
+  /// **'Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus monedas.\n\nEsta acción no se puede deshacer.'**
   String get perfilEliminarCuerpo;
 
   /// No description provided for @perfilUltimaConfirmacion.
@@ -1264,8 +1264,14 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @puntos.
   ///
   /// In es, this message translates to:
-  /// **'puntos'**
+  /// **'monedas'**
   String get puntos;
+
+  /// Lo que sube flotando al ganar monedas
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{+1 moneda} other{+{n} monedas}}'**
+  String monedasGanadas(int n);
 
   /// No description provided for @tiendaTitulo.
   ///
@@ -1300,19 +1306,19 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @tiendaPrecio.
   ///
   /// In es, this message translates to:
-  /// **'{n} pts'**
+  /// **'{n, plural, =1{1 moneda} other{{n} monedas}}'**
   String tiendaPrecio(int n);
 
   /// No description provided for @tiendaPrecioConCantidad.
   ///
   /// In es, this message translates to:
-  /// **'{precio} pts · tienes {n}'**
+  /// **'{precio, plural, =1{1 moneda} other{{precio} monedas}} · tienes {n}'**
   String tiendaPrecioConCantidad(int precio, int n);
 
   /// No description provided for @tiendaTeFaltan.
   ///
   /// In es, this message translates to:
-  /// **'Te faltan {n} puntos'**
+  /// **'{n, plural, =1{Te falta 1 moneda} other{Te faltan {n} monedas}}'**
   String tiendaTeFaltan(int n);
 
   /// No description provided for @tiendaError.
@@ -1354,7 +1360,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @logrosPuntos.
   ///
   /// In es, this message translates to:
-  /// **'+{n} pts'**
+  /// **'{n, plural, =1{+1 moneda} other{+{n} monedas}}'**
   String logrosPuntos(int n);
 
   /// No description provided for @colSeccionAvatares.
@@ -1729,7 +1735,7 @@ abstract class NordayCoreLocalizations {
   /// **'Hasta el {fecha}'**
   String tiendaHastaEl(String fecha);
 
-  /// Etiqueta de una prenda sin coste en puntos
+  /// Etiqueta de una prenda sin coste en monedas
   ///
   /// In es, this message translates to:
   /// **'Gratis'**
@@ -2032,13 +2038,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @tiendaAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Gasta aquí tus puntos: comida para Nori, temas, ropa y más.'**
+  /// **'Gasta aquí tus monedas: comida para Nori, temas, ropa y más.'**
   String get tiendaAyuda;
 
   /// No description provided for @tiendaPista.
   ///
   /// In es, this message translates to:
-  /// **'Aquí gastas tus puntos. La comida le da experiencia a Nori.'**
+  /// **'Aquí gastas tus monedas. La comida le da experiencia a Nori.'**
   String get tiendaPista;
 
   /// No description provided for @ayudaSaberMas.
@@ -3034,7 +3040,7 @@ abstract class NordayCoreLocalizations {
   /// Logro de Norday Focus: descripción
   ///
   /// In es, this message translates to:
-  /// **'Llega al tope de puntos de las sesiones en un día'**
+  /// **'Llega al tope de monedas de las sesiones en un día'**
   String get logroDescEnfoqueTope;
 
   /// Logro de Norday Focus: descripción

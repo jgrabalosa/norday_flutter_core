@@ -111,10 +111,10 @@ la monta todavía (T-065).
   dibujo, estado, precio, cantidad, nueva, ocupada, alTocar)`. `EstadoTarjeta`:
   `nada`, `puesta`, `tuya`, `enTienda`, `probando`. La hoja ordena siempre:
   «Nada» (o lo de serie), lo tuyo y lo de la tienda (estable dentro de cada
-  grupo). Textos: «Nada», «En uso», «Lo tienes», «{n} puntos» (o «Gratis»),
+  grupo). Textos: «Nada», «En uso», «Lo tienes», «{n} monedas» (o «Gratis»),
   «Probando» (`casaProbando`) y «Tienes {n}» (`cantidad` > 1).
 - **`FranjaPrueba(nombre, precio, saldo, alDejar, alComprar, comprando)`**:
-  «{nombre} · {precio} puntos», «Te quedarían {saldo − precio} puntos», «Dejar» y
+  «{nombre} · {precio} monedas», «Te quedarían {saldo − precio} monedas», «Dejar» y
   «Comprar y poner». Sin saldo: `tiendaTeFaltan` y «Comprar y poner»
   desactivado. Con `comprando`, el botón va ocupado. La compra es ahí mismo:
   quien monta la hoja llama a `TiendaScreen.comprar` y pone `comprando`.
