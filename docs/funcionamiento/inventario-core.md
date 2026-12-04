@@ -44,6 +44,12 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `faseMascotaNotifier` (la fase elegida de la mascota, nunca `faseReal`:
   la llenan `MiniMascota` y `MascotaScreen` al leerla bien y al elegir otra,
   la escucha `AvatarUsuario` y `ApiServiceCore` la vacía al cerrar sesión),
+  `nombreMascotaNotifier` (el nombre que el usuario le ha puesto, `null` si no
+  tiene —vacío o en blanco cuenta como `null`— o aún no se sabe: lo llena
+  `ApiServiceCore.getMascota` con cada lectura correcta y
+  `actualizarNombreMascota` al cambiarlo, y lo vacía al cerrar sesión; la app
+  lo lee para rotular la pestaña de Nori sin pedir la mascota otra vez) y
+  `nombreMascotaMax` (12, el tope del campo del nombre),
   `tonoError`, `progreso_dia.dart` (cuántos hay, cuántos hechos y cuánto se
   lleva del día con lo hecho a medias, sin decir cuáles: de ahí dibuja el
   fondo), `prendas.dart` (los sitios de las prendas de Nori y lo que lleva

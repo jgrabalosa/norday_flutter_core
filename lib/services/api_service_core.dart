@@ -351,6 +351,7 @@ class ApiServiceCore {
     // `return` de Google y de cualquier `await` que pueda fallar: la cuenta
     // siguiente del mismo móvil no puede ver esta Nori.
     faseMascotaNotifier.value = null;
+    nombreMascotaNotifier.value = null;
     // Lo del widget de Nori también es de esta cuenta. No lanza, y sin
     // `WidgetNori.iniciar` no hace nada.
     await WidgetNori.alCerrarSesion();
@@ -724,6 +725,7 @@ class ApiServiceCore {
     // Único sitio por donde pasan todas las lecturas de la mascota: el widget
     // de Nori se entera aquí. No lanza ni espera.
     WidgetNori.alLeerMascota(data);
+    nombreMascotaNotifier.value = _nombreONulo(data['nombre']);
     return data;
   }
 
@@ -740,6 +742,13 @@ class ApiServiceCore {
       ),
     );
     verificar(response);
+    nombreMascotaNotifier.value = _nombreONulo(nombre);
+  }
+
+  /// Vacío, en blanco o que no es texto cuenta como «sin nombre».
+  static String? _nombreONulo(Object? nombre) {
+    if (nombre is! String || nombre.trim().isEmpty) return null;
+    return nombre;
   }
 
   /// Qué fase de la mascota quiere ver el usuario. Sólo cambia la imagen: el
