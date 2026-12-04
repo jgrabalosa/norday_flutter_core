@@ -1365,6 +1365,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       vestida: true,
                       prendas: _prendasConPrueba,
                       estadoComida: estadoComida,
+                      // De pie en el suelo: solo respira, no flota.
+                      soloRespira: true,
                     ),
                   ),
                   // Las partículas de la comida, sobre Nori (T-079b).

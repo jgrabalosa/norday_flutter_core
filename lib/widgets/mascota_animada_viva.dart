@@ -65,6 +65,11 @@ class MascotaAnimadaViva extends StatefulWidget {
   /// cambia. Es un juego encima: no toca el ánimo ni la cara de Nori.
   final EstadoComida? estadoComida;
 
+  /// Solo la respiración desde los pies, sin vaivén ni balanceo (el cuarto de
+  /// Nori, donde está de pie en el suelo). Las reacciones (el aplastón, la
+  /// comida) siguen igual.
+  final bool soloRespira;
+
   const MascotaAnimadaViva({
     super.key,
     this.fase,
@@ -78,6 +83,7 @@ class MascotaAnimadaViva extends StatefulWidget {
     this.manifiesto,
     this.imagen,
     this.estadoComida,
+    this.soloRespira = false,
   });
 
   @override
@@ -245,7 +251,10 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
   @override
   void didUpdateWidget(covariant MascotaAnimadaViva anterior) {
     super.didUpdateWidget(anterior);
-    if (anterior.estado != widget.estado) _sincronizarBucles();
+    if (anterior.estado != widget.estado ||
+        anterior.soloRespira != widget.soloRespira) {
+      _sincronizarBucles();
+    }
     if (anterior.reaccion != widget.reaccion) {
       _suscribirReaccion(widget.reaccion);
     }
@@ -267,7 +276,9 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
     _balanceo.duration = p.balanceo;
 
     for (final c in [_respiracion, _vaiven, _balanceo]) {
-      if (_animacionesDesactivadas) {
+      final apagado =
+          _animacionesDesactivadas || (widget.soloRespira && c != _respiracion);
+      if (apagado) {
         c.stop();
         c.value = 0.5; // centro del recorrido: reposo exacto
       } else {
@@ -373,8 +384,12 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
       ]),
       builder: (context, child) {
         final escala = 1 + _oscilacion(_respiracion) * p.amplitudEscala;
-        final desplazamientoY = _oscilacion(_vaiven) * p.amplitudY;
-        final giro = _oscilacion(_balanceo) * p.amplitudGiro * math.pi / 180;
+        final desplazamientoY = widget.soloRespira
+            ? 0.0
+            : _oscilacion(_vaiven) * p.amplitudY;
+        final giro = widget.soloRespira
+            ? 0.0
+            : _oscilacion(_balanceo) * p.amplitudGiro * math.pi / 180;
 
         // Estado de comida (T-080): el saltito del hipo y el balanceo de la
         // mimosa. Sin estado, son cero y el dibujo es el de siempre.
