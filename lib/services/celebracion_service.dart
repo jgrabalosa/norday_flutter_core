@@ -24,14 +24,21 @@ class CelebracionService {
     _mostrando = false;
   }
 
+  /// La pone la app que tiene pantalla de Logros (abre `LogrosScreen` con su
+  /// usuario). Con ella, la celebración lleva el enlace «Ver mis logros»; con
+  /// `null`, no sale el enlace.
+  static VoidCallback? alVerLogros;
+
   static Future<void> _procesarCola() async {
     Map<String, String> nombres = {};
     Map<String, String> descripciones = {};
+    Map<String, int?> puntos = {};
     try {
       final catalogo = await ApiServiceCore.getCatalogoLogros();
       for (var l in catalogo) {
         nombres[l['codigo']] = l['nombre'];
         descripciones[l['codigo']] = l['descripcion'] ?? '';
+        puntos[l['codigo']] = l['puntos'] as int?;
       }
       // Silencio a propósito: el nombre y la descripción del logro salen primero
       // de las traducciones del motor y de la app (CatalogosCore.logro). Lo del
@@ -46,7 +53,7 @@ class CelebracionService {
       if (!context.mounted) return;
       SonidoService.reproducir('logro');
 
-      await showGeneralDialog(
+      final verLogros = await showGeneralDialog<bool>(
         context: context,
         barrierDismissible: true,
         barrierLabel: NordayCoreLocalizations.of(context)!.comunCerrar,
@@ -69,6 +76,8 @@ class CelebracionService {
                     codigo: codigo,
                     nombreBackend: nombres[codigo] ?? codigo,
                     descripcionBackend: descripciones[codigo] ?? '',
+                    puntos: puntos[codigo],
+                    conEnlace: alVerLogros != null,
                   ),
                 ),
               ),
@@ -85,6 +94,13 @@ class CelebracionService {
         },
       );
 
+      if (verLogros == true) {
+        // Los demás logros en cola ya se ven en la pantalla de Logros.
+        _cola.clear();
+        alVerLogros?.call();
+        break;
+      }
+
       await Future.delayed(const Duration(milliseconds: 200));
     }
   }
@@ -94,10 +110,14 @@ class _CelebracionDialog extends StatelessWidget {
   final String codigo;
   final String nombreBackend;
   final String descripcionBackend;
+  final int? puntos;
+  final bool conEnlace;
   const _CelebracionDialog({
     required this.codigo,
     required this.nombreBackend,
     required this.descripcionBackend,
+    this.puntos,
+    this.conEnlace = false,
   });
 
   /// Lado de la insignia del trofeo. Manda en el diálogo, como mandaba el
@@ -173,6 +193,22 @@ class _CelebracionDialog extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ],
+              if (puntos != null && puntos! > 0) ...[
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(LucideIcons.coins, size: 18, color: t.points),
+                    const SizedBox(width: 8),
+                    Text(
+                      l.logrosPuntos(puntos!),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: t.pointsText),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
@@ -185,6 +221,11 @@ class _CelebracionDialog extends StatelessWidget {
                 ),
                 child: Text(l.celGenial),
               ),
+              if (conEnlace)
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: Text(l.celVerLogros),
+                ),
             ],
           ),
         ),

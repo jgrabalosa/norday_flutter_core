@@ -40,6 +40,9 @@ Este fichero solo lleva lo que vale en cada sesión. El resto está en `docs/`:
   sección «Nori» de la tienda o `equiparPrenda`**, lee
   `docs/funcionamiento/prendas-de-nori.md` (y `arte-prendas.md` y
   `nori-canonica.md` para el arte).
+- Si tocas **Logros o la celebración de un logro** (`LogrosScreen`,
+  `FuenteLogros`, `CelebracionService`, `alVerLogros`), lee
+  `docs/funcionamiento/logros.md`.
 - Antes de **tocar nombre, símbolo, tipografía, paleta o iconos de marca**, lee
   `docs/funcionamiento/marca.md`.
 - Antes de **subir de versión, taguear o hacer que una app apunte al core**, lee

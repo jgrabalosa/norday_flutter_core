@@ -947,6 +947,9 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get celGenial => 'Awesome!';
 
   @override
+  String get celVerLogros => 'See my achievements';
+
+  @override
   String get selElegirGratis => 'Choose for free';
 
   @override

@@ -1711,6 +1711,12 @@ abstract class NordayCoreLocalizations {
   /// **'¡Genial!'**
   String get celGenial;
 
+  /// Enlace de la celebración de un logro: cierra el diálogo y abre la pantalla de Logros.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mis logros'**
+  String get celVerLogros;
+
   /// No description provided for @selElegirGratis.
   ///
   /// In es, this message translates to:
