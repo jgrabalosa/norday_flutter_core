@@ -508,6 +508,14 @@ void main() {
       expect(nori.permiteToque, isTrue);
       expect(nori.reaccion, isNotNull);
     });
+
+    testWidgets('en el cuarto solo respira (T-117)', (tester) async {
+      await montar(tester);
+      final nori = tester.widget<MascotaAnimadaViva>(
+        find.byType(MascotaAnimadaViva),
+      );
+      expect(nori.soloRespira, isTrue);
+    });
   });
 
   group('las hojas (T-065a2)', () {

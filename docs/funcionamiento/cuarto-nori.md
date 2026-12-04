@@ -459,6 +459,12 @@ referencia por `k` y con el mismo desplazamiento horizontal. Con `bordes`, el
 contorno de cada casilla con su id y su tamaño en H. **Solo hace algo con
 `kDebugMode`**; en release se ignora.
 
+## Cómo se mueve Nori en el cuarto
+
+En el cuarto, Nori solo respira desde los pies (`MascotaAnimadaViva.soloRespira`):
+sin vaivén ni balanceo, para que no flote sobre su sombra. El aplastón y la
+comida siguen igual; en Hoy y en los demás sitios, las tres capas de siempre.
+
 ## La app de ejemplo
 
 `example/` (Android, sin publicar; los textos van literales): el cuarto a

@@ -97,6 +97,93 @@ void main() {
     expect(aplastamiento(tester).abs(), greaterThan(0.01));
   });
 
+  Widget montarSolo({required bool soloRespira, Listenable? reaccion}) =>
+      MaterialApp(
+        home: Center(
+          child: MascotaAnimadaViva(
+            fase: 'CRIA',
+            estado: 'feliz',
+            tamano: 100,
+            reaccion: reaccion,
+            soloRespira: soloRespira,
+          ),
+        ),
+      );
+
+  Transform transformBase(WidgetTester tester) => tester.widget<Transform>(
+    find.byWidgetPredicate(
+      (w) => w is Transform && w.alignment == Alignment.bottomCenter,
+    ),
+  );
+
+  /// (desplazamiento Y, ángulo, escala) en este momento.
+  ({double y, double giro, double escala}) lectura(WidgetTester tester) {
+    // El translate no lleva alignment; el rotate, `Alignment.center`.
+    final todos = tester
+        .widgetList<Transform>(
+          find.descendant(
+            of: find.byType(MascotaAnimadaViva),
+            matching: find.byType(Transform),
+          ),
+        )
+        .toList();
+    final traslacion = todos
+        .firstWhere((t) => t.alignment == null)
+        .transform
+        .getTranslation()
+        .y;
+    final giro = todos
+        .firstWhere((t) => t.alignment == Alignment.center)
+        .transform
+        .entry(1, 0);
+    return (
+      y: traslacion,
+      giro: giro,
+      escala: transformBase(tester).transform.entry(1, 1),
+    );
+  }
+
+  const momentos = [300, 700, 1200];
+
+  testWidgets('soloRespira: sin vaivén ni balanceo, pero respira', (
+    tester,
+  ) async {
+    await tester.pumpWidget(montarSolo(soloRespira: true));
+    final escalas = <double>[];
+    for (final ms in momentos) {
+      await tester.pump(Duration(milliseconds: ms));
+      final l = lectura(tester);
+      expect(l.y, 0);
+      expect(l.giro, 0);
+      escalas.add(l.escala);
+    }
+    expect(escalas.toSet().length, greaterThan(1));
+  });
+
+  testWidgets('sin soloRespira, vaivén y balanceo siguen', (tester) async {
+    await tester.pumpWidget(montarSolo(soloRespira: false));
+    var seMueve = false;
+    for (final ms in momentos) {
+      await tester.pump(Duration(milliseconds: ms));
+      final l = lectura(tester);
+      if (l.y != 0 || l.giro != 0) seMueve = true;
+    }
+    expect(seMueve, isTrue);
+  });
+
+  testWidgets('soloRespira: la reacción sigue aplastándola', (tester) async {
+    final reaccion = ValueNotifier(0);
+    addTearDown(reaccion.dispose);
+    await tester.pumpWidget(montarSolo(soloRespira: true, reaccion: reaccion));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(aplastamiento(tester), moreOrLessEquals(0));
+
+    reaccion.value++;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(aplastamiento(tester).abs(), greaterThan(0.01));
+  });
+
   testWidgets('al desmontarse se da de baja', (tester) async {
     final reaccion = ValueNotifier(0);
     addTearDown(reaccion.dispose);
