@@ -804,6 +804,90 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get logrosSeccionPorConseguir => 'Por conseguir';
 
   @override
+  String get logrosSeccionSeries => 'Tus series';
+
+  @override
+  String get logrosSerieDiasHabito => 'Días con un mismo hábito';
+
+  @override
+  String get logrosSerieRegistros => 'Registros';
+
+  @override
+  String get logrosSerieHabitosActivos => 'Hábitos activos';
+
+  @override
+  String get logrosSerieCategorias => 'Categorías';
+
+  @override
+  String get logrosSerieRitmo => 'Ritmo de un hábito';
+
+  @override
+  String get logrosSerieEnfoqueDias => 'Días con Focus';
+
+  @override
+  String get logrosSerieEnfoqueSeguidos => 'Días seguidos con Focus';
+
+  @override
+  String get logrosSerieEnfoqueHoras => 'Horas de Focus';
+
+  @override
+  String get logrosSerieEnfoqueSesion => 'Sesión más larga (min)';
+
+  @override
+  String get medallaBronce => 'bronce';
+
+  @override
+  String get medallaPlata => 'plata';
+
+  @override
+  String get medallaOro => 'oro';
+
+  @override
+  String get medallaDiamante => 'diamante';
+
+  @override
+  String get medallaConArticuloBronce => 'el bronce';
+
+  @override
+  String get medallaConArticuloPlata => 'la plata';
+
+  @override
+  String get medallaConArticuloOro => 'el oro';
+
+  @override
+  String get medallaConArticuloDiamante => 'el diamante';
+
+  @override
+  String logrosTeFaltanSiguiente(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Te faltan $n para el siguiente',
+      one: 'Te falta 1 para el siguiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logrosTeFaltanMedalla(int n, String medalla) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Te faltan $n para $medalla',
+      one: 'Te falta 1 para $medalla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logrosSiguienteEs(String nombre, String medalla) {
+    return 'Siguiente: $nombre, $medalla';
+  }
+
+  @override
+  String get logrosSerieCompleta => 'Serie completa';
+
+  @override
   String get colSeccionAvatares => 'Avatares';
 
   @override
