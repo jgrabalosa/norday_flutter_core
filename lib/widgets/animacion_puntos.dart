@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/norday_core_localizations.dart';
 import '../theme/app_theme.dart';
 
 /// Widget genérico y exportable: muestra "+X" flotando hacia arriba
@@ -6,22 +7,20 @@ import '../theme/app_theme.dart';
 /// solo recibe una cantidad. Se muestra vía [AnimacionPuntos.mostrar].
 class AnimacionPuntos {
   /// Muestra "+[cantidad]" animado como overlay sobre la pantalla actual.
-  /// [simbolo] permite personalizar el texto (p. ej. "pts", "⭐").
-  static void mostrar(
-    BuildContext context,
-    int cantidad, {
-    String simbolo = 'pts',
-  }) {
+  /// Sin [simbolo], el texto es el de las monedas, traducido («+25 monedas»).
+  /// Con [simbolo] (p. ej. "XP", "⭐") es "+[cantidad] [simbolo]".
+  static void mostrar(BuildContext context, int cantidad, {String? simbolo}) {
     if (cantidad <= 0) return;
 
+    final texto = simbolo == null
+        ? NordayCoreLocalizations.of(context)!.monedasGanadas(cantidad)
+        : '+$cantidad $simbolo';
     final overlay = Overlay.of(context);
     late OverlayEntry entry;
 
     entry = OverlayEntry(
-      builder: (_) => _PuntosFlotantes(
-        texto: '+$cantidad $simbolo',
-        alTerminar: () => entry.remove(),
-      ),
+      builder: (_) =>
+          _PuntosFlotantes(texto: texto, alTerminar: () => entry.remove()),
     );
 
     overlay.insert(entry);
