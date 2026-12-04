@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/l10n/catalogos_core.dart';
 import 'package:norday_flutter_core/models/logros_progreso.dart';
+import 'package:norday_flutter_core/theme/medallas.dart';
 import 'package:norday_flutter_core/screens/logros_screen.dart';
 import 'package:norday_flutter_core/services/fuente_logros.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -152,6 +154,113 @@ void main() {
     await montar(tester, catalogo: catalogo);
     expect(find.text('Logro 10'), findsOneWidget);
     expect(find.text('Logro 11'), findsOneWidget);
+  });
+
+  final progresoEjemplo = [
+    ProgresoSerie.fromJson({
+      'serie': 'DIAS_HABITO',
+      'app': 'habitos',
+      'valor': 42,
+      'medalla': 'ORO',
+      'siguiente': {
+        'codigo': 'RACHA_45',
+        'escalon': 45,
+        'medalla': 'ORO',
+        'faltan': 3,
+      },
+    }),
+    ProgresoSerie.fromJson({
+      'serie': 'RITMO',
+      'app': 'habitos',
+      'valor': 2,
+      'medalla': 'PLATA',
+      'siguiente': {
+        'codigo': 'RITMO_IMPARABLE',
+        'escalon': 3,
+        'medalla': 'ORO',
+        'faltan': null,
+      },
+    }),
+    ProgresoSerie.fromJson({
+      'serie': 'CATEGORIAS',
+      'app': 'habitos',
+      'valor': 2,
+      'medalla': null,
+      'siguiente': {
+        'codigo': 'CATEGORIAS_3',
+        'escalon': 3,
+        'medalla': 'BRONCE',
+        'faltan': 1,
+      },
+    }),
+    ProgresoSerie.fromJson({
+      'serie': 'HABITOS_ACTIVOS',
+      'app': 'habitos',
+      'valor': 6,
+      'medalla': 'PLATA',
+      'siguiente': null,
+    }),
+    ProgresoSerie.fromJson({
+      'serie': 'REGISTROS',
+      'app': 'habitos',
+      'valor': 380,
+      'medalla': 'BRONCE',
+      'siguiente': {
+        'codigo': 'REGISTROS_500',
+        'escalon': 500,
+        'medalla': 'PLATA',
+        'faltan': 120,
+      },
+    }),
+    ProgresoSerie.fromJson({
+      'serie': 'NUEVA_X',
+      'app': 'habitos',
+      'valor': 7,
+      'medalla': null,
+      'siguiente': null,
+    }),
+  ];
+
+  testWidgets('«Tus series»: una fila por serie conocida, con sus textos', (
+    tester,
+  ) async {
+    await montar(tester, progreso: progresoEjemplo);
+    final ctx = tester.element(find.byType(LogrosScreen));
+    final imparable = CatalogosCore.logro(
+      ctx,
+      'RITMO_IMPARABLE',
+      'RITMO_IMPARABLE',
+    );
+
+    expect(find.text('Tus series'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+    expect(find.text('oro'), findsOneWidget);
+    expect(find.text('Te faltan 3 para el siguiente'), findsOneWidget);
+    expect(find.text('Te faltan 120 para la plata'), findsOneWidget);
+    expect(find.text('Siguiente: $imparable, el oro'), findsOneWidget);
+    expect(find.textContaining('Siguiente: '), findsOneWidget);
+    expect(find.text('Serie completa'), findsOneWidget);
+    expect(find.text('Te falta 1 para el bronce'), findsOneWidget);
+    expect(find.text('Días con un mismo hábito'), findsOneWidget);
+    expect(find.text('7'), findsNothing);
+  });
+
+  testWidgets('el círculo de la medalla de oro lleva su color', (tester) async {
+    await montar(tester, progreso: progresoEjemplo);
+    final circulos = tester.widgetList<Container>(find.byType(Container)).where(
+      (c) {
+        final d = c.decoration;
+        return d is BoxDecoration &&
+            d.shape == BoxShape.circle &&
+            d.color == ColoresMedalla.de(Medalla.oro).fondo;
+      },
+    );
+    expect(circulos.length, 1);
+  });
+
+  testWidgets('con progreso null no sale «Tus series»', (tester) async {
+    await montar(tester);
+    expect(find.text('Tus series'), findsNothing);
   });
 
   testWidgets('el chip del saldo enseña el número', (tester) async {

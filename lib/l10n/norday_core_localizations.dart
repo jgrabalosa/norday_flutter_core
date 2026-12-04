@@ -1465,6 +1465,138 @@ abstract class NordayCoreLocalizations {
   /// **'Por conseguir'**
   String get logrosSeccionPorConseguir;
 
+  /// Título de la sección de series de logros, cada una con su medalla.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus series'**
+  String get logrosSeccionSeries;
+
+  /// Nombre de la serie DIAS_HABITO.
+  ///
+  /// In es, this message translates to:
+  /// **'Días con un mismo hábito'**
+  String get logrosSerieDiasHabito;
+
+  /// Nombre de la serie REGISTROS.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros'**
+  String get logrosSerieRegistros;
+
+  /// Nombre de la serie HABITOS_ACTIVOS.
+  ///
+  /// In es, this message translates to:
+  /// **'Hábitos activos'**
+  String get logrosSerieHabitosActivos;
+
+  /// Nombre de la serie CATEGORIAS.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get logrosSerieCategorias;
+
+  /// Nombre de la serie RITMO.
+  ///
+  /// In es, this message translates to:
+  /// **'Ritmo de un hábito'**
+  String get logrosSerieRitmo;
+
+  /// Nombre de la serie ENFOQUE_DIAS.
+  ///
+  /// In es, this message translates to:
+  /// **'Días con Focus'**
+  String get logrosSerieEnfoqueDias;
+
+  /// Nombre de la serie ENFOQUE_SEGUIDOS.
+  ///
+  /// In es, this message translates to:
+  /// **'Días seguidos con Focus'**
+  String get logrosSerieEnfoqueSeguidos;
+
+  /// Nombre de la serie ENFOQUE_HORAS.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas de Focus'**
+  String get logrosSerieEnfoqueHoras;
+
+  /// Nombre de la serie ENFOQUE_SESION.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión más larga (min)'**
+  String get logrosSerieEnfoqueSesion;
+
+  /// Nombre del metal de la medalla de bronce, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'bronce'**
+  String get medallaBronce;
+
+  /// Nombre del metal de la medalla de plata, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'plata'**
+  String get medallaPlata;
+
+  /// Nombre del metal de la medalla de oro, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'oro'**
+  String get medallaOro;
+
+  /// Nombre del metal de la medalla de diamante, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'diamante'**
+  String get medallaDiamante;
+
+  /// El bronce, con artículo, para frases como «Te faltan 3 para el bronce».
+  ///
+  /// In es, this message translates to:
+  /// **'el bronce'**
+  String get medallaConArticuloBronce;
+
+  /// La plata, con artículo, para frases como «Te faltan 3 para la plata».
+  ///
+  /// In es, this message translates to:
+  /// **'la plata'**
+  String get medallaConArticuloPlata;
+
+  /// El oro, con artículo, para frases como «Te faltan 3 para el oro».
+  ///
+  /// In es, this message translates to:
+  /// **'el oro'**
+  String get medallaConArticuloOro;
+
+  /// El diamante, con artículo, para frases como «Te faltan 3 para el diamante».
+  ///
+  /// In es, this message translates to:
+  /// **'el diamante'**
+  String get medallaConArticuloDiamante;
+
+  /// Fila de serie: lo que falta para el siguiente escalón del mismo metal.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Te falta 1 para el siguiente} other{Te faltan {n} para el siguiente}}'**
+  String logrosTeFaltanSiguiente(int n);
+
+  /// Fila de serie: lo que falta para la siguiente medalla, de otro metal.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Te falta 1 para {medalla}} other{Te faltan {n} para {medalla}}}'**
+  String logrosTeFaltanMedalla(int n, String medalla);
+
+  /// Fila de serie que no se cuenta por unidades: el logro que viene y su medalla.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente: {nombre}, {medalla}'**
+  String logrosSiguienteEs(String nombre, String medalla);
+
+  /// Fila de serie sin más escalones.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie completa'**
+  String get logrosSerieCompleta;
+
   /// No description provided for @colSeccionAvatares.
   ///
   /// In es, this message translates to:

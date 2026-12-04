@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/mascota_refresh.dart';
+import '../theme/medallas.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/skeleton.dart';
@@ -218,7 +219,11 @@ class _LogrosScreenState extends State<LogrosScreen> {
       ],
     );
 
-    // Las series (T-123c) irán entre «Conseguido» y «Por conseguir».
+    // Las series que se conocen; una desconocida no sale.
+    final series = [
+      for (final p in _progreso ?? const <ProgresoSerie>[])
+        if (_nombreSerie(l, p.serie) != null) p,
+    ];
     final porConseguir = _catalogo.where((logro) {
       if (_idsConseguidos.contains(logro['logroId'])) return false;
       if (_progreso != null && logro['serie'] != null) return false;
@@ -244,7 +249,10 @@ class _LogrosScreenState extends State<LogrosScreen> {
           else
             grupo(l.logrosGrupoAntes, grupos.antes),
       ],
-      // Aquí irán «Tus series» (T-123c).
+      if (series.isNotEmpty) ...[
+        seccion(l.logrosSeccionSeries),
+        ...series.map((p) => _filaSerie(l, t, p, _nombreSerie(l, p.serie)!)),
+      ],
       if (porConseguir.isNotEmpty) ...[
         seccion(l.logrosSeccionPorConseguir),
         ...porConseguir.map((logro) => _logroCard(l, logro, t)),
@@ -371,6 +379,151 @@ class _LogrosScreenState extends State<LogrosScreen> {
             style: estilos.labelMedium?.copyWith(color: t.pointsText),
           ),
         ],
+      ),
+    );
+  }
+
+  /// El nombre de una serie por su código; null si no se conoce.
+  String? _nombreSerie(NordayCoreLocalizations l, String codigo) =>
+      switch (codigo) {
+        'DIAS_HABITO' => l.logrosSerieDiasHabito,
+        'REGISTROS' => l.logrosSerieRegistros,
+        'HABITOS_ACTIVOS' => l.logrosSerieHabitosActivos,
+        'CATEGORIAS' => l.logrosSerieCategorias,
+        'RITMO' => l.logrosSerieRitmo,
+        'ENFOQUE_DIAS' => l.logrosSerieEnfoqueDias,
+        'ENFOQUE_SEGUIDOS' => l.logrosSerieEnfoqueSeguidos,
+        'ENFOQUE_HORAS' => l.logrosSerieEnfoqueHoras,
+        'ENFOQUE_SESION' => l.logrosSerieEnfoqueSesion,
+        _ => null,
+      };
+
+  String _metal(NordayCoreLocalizations l, Medalla m) => switch (m) {
+    Medalla.bronce => l.medallaBronce,
+    Medalla.plata => l.medallaPlata,
+    Medalla.oro => l.medallaOro,
+    Medalla.diamante => l.medallaDiamante,
+  };
+
+  String _articulo(NordayCoreLocalizations l, Medalla? m) => switch (m) {
+    Medalla.plata => l.medallaConArticuloPlata,
+    Medalla.oro => l.medallaConArticuloOro,
+    Medalla.diamante => l.medallaConArticuloDiamante,
+    Medalla.bronce || null => l.medallaConArticuloBronce,
+  };
+
+  /// La medalla de una serie: un círculo de 44.
+  Widget _medallaSerie(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    ProgresoSerie p,
+  ) {
+    final estilos = Theme.of(context).textTheme;
+    final m = p.medalla;
+    final colores = m == null ? null : ColoresMedalla.de(m);
+    final color = colores?.texto ?? t.textMuted;
+    final Widget contenido = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (p.serie == 'RITMO')
+          Icon(LucideIcons.activity, size: 18, color: color)
+        else
+          Text('${p.valor}', style: estilos.labelLarge?.copyWith(color: color)),
+        if (m != null)
+          Text(_metal(l, m), style: estilos.labelSmall?.copyWith(color: color)),
+      ],
+    );
+
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colores?.fondo ?? t.textMuted.withValues(alpha: 0.08),
+        border: colores == null
+            ? Border.all(color: t.textMuted.withValues(alpha: 0.35))
+            : null,
+      ),
+      child: FittedBox(fit: BoxFit.scaleDown, child: contenido),
+    );
+  }
+
+  /// Una fila de «Tus series»: medalla, nombre, lo que falta y la barra.
+  Widget _filaSerie(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    ProgresoSerie p,
+    String nombre,
+  ) {
+    final estilos = Theme.of(context).textTheme;
+    final sig = p.siguiente;
+    final faltan = sig?.faltan;
+
+    String texto;
+    if (sig == null) {
+      texto = l.logrosSerieCompleta;
+    } else if (faltan != null) {
+      texto = sig.medalla != null && sig.medalla == p.medalla
+          ? l.logrosTeFaltanSiguiente(faltan)
+          : l.logrosTeFaltanMedalla(faltan, _articulo(l, sig.medalla));
+    } else {
+      var nombreSig = sig.codigo;
+      for (final logro in _catalogo) {
+        if (logro is Map && logro['codigo'] == sig.codigo) {
+          nombreSig = '${logro['nombre']}';
+          break;
+        }
+      }
+      texto = l.logrosSiguienteEs(
+        CatalogosCore.logro(context, sig.codigo, nombreSig),
+        _articulo(l, sig.medalla),
+      );
+    }
+
+    return MergeSemantics(
+      child: SuperficieIdentidad(
+        margen: const EdgeInsets.only(bottom: AppSpacing.sm),
+        relleno: const EdgeInsets.all(AppSpacing.ms),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _medallaSerie(l, t, p),
+            const SizedBox(width: AppSpacing.ms),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nombre,
+                    style: estilos.titleSmall?.copyWith(color: t.text),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    texto,
+                    style: estilos.bodySmall?.copyWith(color: t.textMuted),
+                  ),
+                  if (faltan != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppSpacing.xs),
+                      child: LinearProgressIndicator(
+                        minHeight: 6,
+                        value: sig!.escalon > 0
+                            ? (p.valor / sig.escalon).clamp(0.0, 1.0)
+                            : 1.0,
+                        color: ColoresMedalla.barra(
+                          sig.medalla ?? Medalla.bronce,
+                        ),
+                        backgroundColor: t.inactivo,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
