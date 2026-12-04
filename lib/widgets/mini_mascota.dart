@@ -44,6 +44,10 @@ class MiniMascota extends StatefulWidget {
     this.margenDerecho = margenDerechoHoy,
   });
 
+  /// Lado de la caja de Nori, en px (la ilustración ocupa el 90 %).
+  @visibleForTesting
+  static const double tamanoNominal = 112;
+
   /// Ver [margenDerecho]. Antes era 132.
   static const double margenDerechoHoy = 86;
 
@@ -60,15 +64,22 @@ class _MiniMascotaState extends State<MiniMascota> {
   /// valor: el tope de abajo solo entra en juego en pantallas diminutas.
   /// La caja táctil es deliberadamente algo mayor que la ilustración, pero
   /// no tanto como para comerse los hábitos que quedan debajo.
-  static const double _tamanoNominal = 120;
+  ///
+  /// 112 desde T-120a (antes 120): Nori tapaba más hábitos de la cuenta.
+  static const double _tamanoNominal = MiniMascota.tamanoNominal;
 
   /// La burbuja no puede pasar del 40% del alto de pantalla. Es una
   /// salvaguarda, no un tamaño: si se llega a aplicar es que la pantalla es
   /// tan baja que 136px ya tapaban media lista.
   static const double _fraccionMaximaAlto = 0.4;
 
+  /// La caja tampoco puede pasar del 29% del ancho de pantalla (T-122a): en un
+  /// móvil estrecho 112 tapaba demasiado. En 360 dp de ancho son 104,4; en
+  /// 411 el 29% daría 119 y sigue mandando el nominal.
+  static const double _fraccionMaximaAncho = 0.29;
+
   /// La ilustración deja aire alrededor dentro de la caja de la burbuja
-  /// (108 sobre 120). Ese aire ya no es la zona de agarre —ahora agarra la
+  /// (~101 sobre 112). Ese aire ya no es la zona de agarre —ahora agarra la
   /// caja entera, ver el `behavior` de abajo—, sino el sitio por donde se
   /// derrama el halo y el respiro que evita que Nori toque el borde al
   /// rebotar.
@@ -116,8 +127,10 @@ class _MiniMascotaState extends State<MiniMascota> {
   static const double _topAnterior = 0.5;
 
   double get _tamano {
-    final topeAlto = MediaQuery.of(context).size.height * _fraccionMaximaAlto;
-    return min(_tamanoNominal, topeAlto);
+    final pantalla = MediaQuery.of(context).size;
+    final topeAlto = pantalla.height * _fraccionMaximaAlto;
+    final topeAncho = pantalla.width * _fraccionMaximaAncho;
+    return min(_tamanoNominal, min(topeAlto, topeAncho));
   }
 
   /// Convierte una sola vez el `dx`/`dy` guardados con la mitad de abajo y la
