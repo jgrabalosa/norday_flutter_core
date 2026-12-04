@@ -620,6 +620,10 @@
   "valHintNota": "Añade una nota (opcional)",
   "celLogroDesbloqueado": "¡Logro desbloqueado!",
   "celGenial": "¡Genial!",
+  "celVerLogros": "Ver mis logros",
+  "@celVerLogros": {
+    "description": "Enlace de la celebración de un logro: cierra el diálogo y abre la pantalla de Logros."
+  },
   "selElegirGratis": "Elegir gratis",
   "selError": "No se pudo elegir el avatar. Inténtalo de nuevo.",
   "logroDescPrimerosPasos": "Completa tu primer hábito",

@@ -1,0 +1,56 @@
+# Logros y su celebración
+
+Lo que hay que saber antes de tocar `screens/logros_screen.dart`,
+`services/fuente_logros.dart`, `models/logros_progreso.dart`,
+`theme/medallas.dart` o `services/celebracion_service.dart` (T-123a a T-123d).
+
+## La pantalla de Logros
+
+Cuatro partes, de arriba abajo:
+
+1. **El saldo** en la barra superior.
+2. **Nori con su frase** (`logrosNori…`: la primera, cuántos llevas, cuántos
+   faltan para el siguiente).
+3. **Tus series**: una fila por serie, con su medalla, su barra y «te faltan N».
+4. **Conseguido** (agrupado por fecha) y **Por conseguir**.
+
+### De dónde salen los datos: `FuenteLogros`
+
+`FuenteLogros` (`services/fuente_logros.dart`) agrupa cuatro funciones: `saldo`,
+`catalogo`, `conseguidos` y `progreso`. `FuenteLogros.api` es la real; los
+tests pasan una falsa y prueban la pantalla sin red.
+
+**El respaldo con el backend viejo:**
+
+- `catalogo` pide el catálogo por usuario. Si el backend contesta **404**, usa
+  el catálogo de siempre (`getCatalogoLogros`). Cualquier otro error se
+  relanza.
+- `progreso` (las series) ante cualquier `ApiException` devuelve `null`: la
+  pantalla **no enseña la sección de series**. Sin series, la pantalla es la
+  de antes, con el catálogo plano.
+
+### Colores de las medallas
+
+`ColoresMedalla` (`theme/medallas.dart`) son **colores fijos y los mismos en las
+tres identidades**: el oro tiene que leerse como oro en cualquier tema. Por eso
+no salen de `IdentidadPaleta` ni de los tokens.
+
+## La celebración (`CelebracionService`)
+
+El diálogo que sale al conseguir un logro (D-93):
+
+- **Las monedas.** Del catálogo se guarda `puntos` por código. Si es mayor que
+  0, una fila con `LucideIcons.coins` y `logrosPuntos(n)`. Sin catálogo (o sin
+  `puntos`), no hay fila.
+- **«Ver mis logros».** El core no sabe el usuario ni cómo abre cada app sus
+  pantallas: la app pone `CelebracionService.alVerLogros` (un `VoidCallback`,
+  que abre `LogrosScreen` con su usuario). Con `null` no sale el enlace
+  (Focus, de momento; Habits lo pone en T-123e).
+- Al tocar el enlace, el diálogo se cierra devolviendo `true`, **se vacía la
+  cola** (los demás logros ya se ven en Logros) y se llama a `alVerLogros`.
+  «¡Genial!» y tocar fuera siguen igual: pasan al siguiente de la cola.
+
+## Lo que falta
+
+La **copa en la librería del cuarto**, con un puntito hasta que se entra en
+Logros (D-93). No está hecha.

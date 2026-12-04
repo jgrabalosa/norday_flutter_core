@@ -951,6 +951,9 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get celGenial => 'Fantástico!';
 
   @override
+  String get celVerLogros => 'Ver as minhas conquistas';
+
+  @override
   String get selElegirGratis => 'Escolher grátis';
 
   @override
