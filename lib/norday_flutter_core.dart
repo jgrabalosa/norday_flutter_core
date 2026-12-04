@@ -25,6 +25,7 @@ export 'services/sesion_concentracion.dart';
 export 'services/motor_sesion.dart';
 export 'services/widget_nori.dart';
 export 'services/novedades_nori.dart';
+export 'services/fuente_logros.dart';
 
 // ── Textos ───────────────────────────────────────────────
 export 'l10n/norday_core_localizations.dart';
@@ -55,6 +56,7 @@ export 'theme/exterior_cuarto.dart'
         minutoFijoNoche;
 export 'services/reloj_exterior.dart' show RelojExterior;
 export 'theme/prendas.dart';
+export 'theme/medallas.dart';
 export 'theme/comidas.dart';
 export 'theme/estado_comida.dart';
 export 'theme/peticion_hoja_nori.dart';
@@ -64,6 +66,7 @@ export 'theme/tono_error.dart';
 
 // ── Modelos ──────────────────────────────────────────────
 export 'models/usuario.dart';
+export 'models/logros_progreso.dart';
 export 'models/cuarto_nori.dart';
 export 'models/forma_pieza.dart';
 export 'models/geometria_cuarto.dart';
