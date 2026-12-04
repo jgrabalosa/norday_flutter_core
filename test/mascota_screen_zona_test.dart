@@ -547,17 +547,18 @@ void main() {
     }
 
     for (final boton in ['Comer', 'Vestir', 'Decorar']) {
-      testWidgets('$boton abre su hoja, esconde botones y franja y la X '
+      testWidgets('$boton abre su hoja, esconde botones y hoja plegada y la X '
           'vuelve', (tester) async {
+        final plegada = find.byKey(const ValueKey('hoja_plegada'));
         publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 30));
         await entrarEnLaPantalla(tester);
         expect(find.text('Tienda'), findsOneWidget);
-        expect(find.textContaining('a oscuras'), findsOneWidget);
+        expect(plegada, findsOneWidget);
         await abrir(tester, boton);
         expect(hojaNori, findsOneWidget);
         expect(enLaHoja(boton), findsOneWidget);
         expect(find.text('Tienda'), findsNothing);
-        expect(find.textContaining('a oscuras'), findsNothing);
+        expect(plegada, findsNothing);
 
         // Nori se ve por encima de la hoja.
         final nori = tester.getRect(find.byType(MascotaAnimadaViva));
@@ -566,7 +567,7 @@ void main() {
         await cerrar(tester);
         expect(hojaNori, findsNothing);
         expect(find.text('Tienda'), findsOneWidget);
-        expect(find.textContaining('a oscuras'), findsOneWidget);
+        expect(plegada, findsOneWidget);
       });
     }
 
@@ -1463,11 +1464,17 @@ void main() {
       testWidgets('con la marca de básicas y sin la del aviso, sale y tapa los '
           'botones', (tester) async {
         SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 30));
         await entrar(tester);
 
         expect(find.text(titulo), findsOneWidget);
         expect(find.textContaining('Ya tiene lo básico'), findsOneWidget);
         expect(find.text(boton), findsOneWidget);
+        // Sin la franja del día debajo (T-118).
+        expect(find.textContaining('a oscuras'), findsNothing);
+        expect(find.textContaining('apagada'), findsNothing);
+        expect(find.textContaining('jarrón'), findsNothing);
+        expect(find.text('Ver mis hábitos'), findsNothing);
         for (final b in ['Comer', 'Vestir', 'Decorar', 'Tienda']) {
           expect(find.text(b), findsNothing, reason: b);
         }
@@ -1712,97 +1719,54 @@ void main() {
     }
   });
 
-  group('la franja del día en la hoja plegada', () {
-    /// Lo que pone la tarjeta en español, en cada identidad.
-    const textos = {
-      'TEMA_PROFUNDIDAD': (
-        sinEmpezar:
-            'Nori mira el cielo: tu constelación de hoy aún está a oscuras.',
-        completa: '¡Constelación completa! Nori no para de mirarla.',
-        medias1:
-            'Nori ha contado las estrellas de tu constelación: ¡falta una!',
-        mediasN: 'Nori ha contado las estrellas de tu constelación: ¡faltan 2!',
-      ),
-      'TEMA_NEOTOKYO_PLUS': (
-        sinEmpezar: 'Nori espera en la ventana: la ciudad aún está apagada.',
-        completa: '¡Toda la ciudad encendida! Nori está que no cabe en sí.',
-        medias1: 'Nori ha visto encenderse otra ventana. ¡Falta una!',
-        mediasN: 'Nori ha visto encenderse otra ventana. ¡Faltan 2!',
-      ),
-      'TEMA_DULCE': (
-        sinEmpezar: 'Nori ha dejado el jarrón listo para el ramo de hoy.',
-        completa: '¡Ramo completo! Nori lo ha puesto en la ventana.',
-        medias1: 'Nori ha puesto otra flor en el ramo. ¡Falta una!',
-        mediasN: 'Nori ha puesto otra flor en el ramo. ¡Faltan 2!',
-      ),
+  group('la hoja plegada, sin la franja del día (T-118)', () {
+    /// Las frases del momento que la franja pintaba, en cada identidad.
+    const frases = {
+      'TEMA_PROFUNDIDAD': [
+        'Nori mira el cielo: tu constelación de hoy aún está a oscuras.',
+        '¡Constelación completa! Nori no para de mirarla.',
+        'Nori ha contado las estrellas de tu constelación: ¡falta una!',
+        'Nori ha contado las estrellas de tu constelación: ¡faltan 2!',
+      ],
+      'TEMA_NEOTOKYO_PLUS': [
+        'Nori espera en la ventana: la ciudad aún está apagada.',
+        '¡Toda la ciudad encendida! Nori está que no cabe en sí.',
+        'Nori ha visto encenderse otra ventana. ¡Falta una!',
+        'Nori ha visto encenderse otra ventana. ¡Faltan 2!',
+      ],
+      'TEMA_DULCE': [
+        'Nori ha dejado el jarrón listo para el ramo de hoy.',
+        '¡Ramo completo! Nori lo ha puesto en la ventana.',
+        'Nori ha puesto otra flor en el ramo. ¡Falta una!',
+        'Nori ha puesto otra flor en el ramo. ¡Faltan 2!',
+      ],
     };
 
-    for (final e in textos.entries) {
-      final t = e.value;
-      testWidgets('${e.key}: sin empezar, a medias (1 y 2) y completa', (
-        tester,
-      ) async {
-        aplicarIdentidadEquipada(e.key);
-        publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 30));
-        await montar(tester, alVerHabitos: () {});
-        expect(find.text(t.sinEmpezar), findsOneWidget);
-
-        publicarProgresoDia(hechos: 2, total: 3, fecha: DateTime(2026, 11, 30));
-        await tester.pump();
-        expect(find.text(t.medias1), findsOneWidget);
-
-        publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 30));
-        await tester.pump();
-        expect(find.text(t.mediasN), findsOneWidget);
-
-        publicarProgresoDia(hechos: 3, total: 3, fecha: DateTime(2026, 11, 30));
-        await tester.pump();
-        expect(find.text(t.completa), findsOneWidget);
-      });
+    for (final e in frases.entries) {
+      for (final caso in const [(hechos: 0, total: 3), (hechos: 1, total: 3)]) {
+        testWidgets('${e.key} con ${caso.hechos} de ${caso.total}: ni '
+            '«Ver mis hábitos» ni frase, y la hoja sigue', (tester) async {
+          aplicarIdentidadEquipada(e.key);
+          publicarProgresoDia(
+            hechos: caso.hechos,
+            total: caso.total,
+            fecha: DateTime(2026, 11, 30),
+          );
+          await montar(tester, alVerHabitos: () {});
+          expect(find.text('Ver mis hábitos'), findsNothing);
+          for (final frase in e.value) {
+            expect(find.text(frase), findsNothing);
+          }
+          expect(
+            find.text('Hoy no tienes hábitos. Nori descansa contigo.'),
+            findsNothing,
+          );
+          final hoja = find.byKey(const ValueKey('hoja_plegada'));
+          expect(hoja, findsOneWidget);
+          expect(tester.getSize(hoja).height, greaterThan(0));
+        });
+      }
     }
-
-    testWidgets('sin hábitos, su texto', (tester) async {
-      publicarProgresoDia(hechos: 0, total: 0, fecha: DateTime(2026, 11, 30));
-      await montar(tester);
-      expect(
-        find.text('Hoy no tienes hábitos. Nori descansa contigo.'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets(
-      '«Ver mis hábitos» llama a alVerHabitos sin empezar y a medias',
-      (tester) async {
-        var veces = 0;
-        publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 30));
-        await montar(tester, alVerHabitos: () => veces++);
-        await tester.tap(find.text('Ver mis hábitos'));
-        await tester.pump();
-        expect(veces, 1);
-
-        publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 30));
-        await tester.pump();
-        expect(find.text('Ver mis hábitos'), findsOneWidget);
-      },
-    );
-
-    testWidgets('sin alVerHabitos, el botón no sale', (tester) async {
-      publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 30));
-      await montar(tester);
-      expect(find.text('Ver mis hábitos'), findsNothing);
-    });
-
-    testWidgets('completa o sin hábitos: nunca «Ver mis hábitos»', (
-      tester,
-    ) async {
-      publicarProgresoDia(hechos: 3, total: 3, fecha: DateTime(2026, 11, 30));
-      await montar(tester, alVerHabitos: () {});
-      expect(find.text('Ver mis hábitos'), findsNothing);
-
-      publicarProgresoDia(hechos: 0, total: 0, fecha: DateTime(2026, 11, 30));
-      await tester.pump();
-      expect(find.text('Ver mis hábitos'), findsNothing);
-    });
   });
 
   group('en 360 × 640, en las tres identidades', () {

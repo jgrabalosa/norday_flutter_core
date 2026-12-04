@@ -28,13 +28,11 @@ import '../theme/comidas.dart';
 import '../theme/estado_comida.dart';
 import '../theme/exterior_cuarto.dart';
 import '../theme/equipamiento.dart';
-import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/peticion_hoja_nori.dart';
 import '../theme/prendas.dart';
 import '../theme/mascota_assets.dart';
 import '../theme/mascota_refresh.dart';
-import '../theme/progreso_dia.dart';
 import '../widgets/anillo_identidad.dart';
 import '../widgets/animacion_puntos.dart';
 import '../widgets/burbuja_contexto.dart';
@@ -109,8 +107,8 @@ class MascotaScreen extends StatefulWidget {
   /// `false` (lo normal) sale la pantalla de hoy, como siempre.
   final bool disenoZona;
 
-  /// «Ver mis hábitos» de la tarjeta del momento (modo zona). Sin él, el botón
-  /// no sale.
+  /// Sin uso desde T-118, 4-dic: la pantalla de Nori ya no lleva a Hábitos. Se
+  /// quitará cuando Habits deje de pasarlo.
   final VoidCallback? alVerHabitos;
 
   /// Seam para tests: cómo se pide el fichero de una imagen del arte (las
@@ -1659,26 +1657,23 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// La hoja de Nori plegada: llena la zona `hoja` del cuarto, con el asa y la
-  /// franja del día. No se arrastra ni se despliega (eso vendrá).
+  /// La hoja de Nori plegada: llena la zona `hoja` del cuarto, solo con su
+  /// fondo y el asa (T-118: sin la franja del día). No se arrastra ni se
+  /// despliega (eso vendrá).
   Widget _hojaPlegada(BuildContext context, NordayCoreLocalizations l) {
     return _hojaBase(
       context,
-      ClipRect(
-        child: SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          child: _franjaDia(context, l, conBoton: true),
-        ),
-      ),
+      const SizedBox.expand(),
+      key: const ValueKey('hoja_plegada'),
     );
   }
 
   /// El fondo de una hoja de Nori: `surface`, esquinas de arriba de 24 y el asa;
   /// [contenido] llena lo que queda.
-  Widget _hojaBase(BuildContext context, Widget contenido) {
+  Widget _hojaBase(BuildContext context, Widget contenido, {Key? key}) {
     final t = tokens(context);
     return DecoratedBox(
+      key: key,
       decoration: BoxDecoration(
         color: t.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -1700,53 +1695,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// La franja del día: el texto del momento y, con [conBoton], «Ver mis
-  /// hábitos» si quedan hábitos por hacer.
-  Widget _franjaDia(
-    BuildContext context,
-    NordayCoreLocalizations l, {
-    required bool conBoton,
-  }) {
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
-    return ValueListenableBuilder<ProgresoDia>(
-      valueListenable: progresoDiaNotifier,
-      builder: (context, progreso, _) =>
-          ValueListenableBuilder<IdentidadPaleta>(
-            valueListenable: identidadEquipadaNotifier,
-            builder: (context, id, _) {
-              final mostrarVer =
-                  conBoton &&
-                  widget.alVerHabitos != null &&
-                  progreso.total > 0 &&
-                  progreso.hechos < progreso.total;
-              return Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _textoMomento(l, progreso, id.fondo),
-                      style: estilo.bodyLarge?.copyWith(color: t.text),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (mostrarVer) ...[
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: widget.alVerHabitos,
-                      child: Text(l.momentoVerHabitos),
-                    ),
-                  ],
-                ],
-              );
-            },
-          ),
-    );
-  }
-
   /// El aviso «¡Nori estrena cuarto!» (T-112e): con el aspecto de la hoja
-  /// plegada, título, texto y botón a todo el ancho; debajo, la franja del día
-  /// sin «Ver mis hábitos».
+  /// plegada, título, texto y botón a todo el ancho; sin la franja del día
+  /// debajo (T-118).
   Widget _hojaAviso(BuildContext context, NordayCoreLocalizations l) {
     final t = tokens(context);
     final estilo = Theme.of(context).textTheme;
@@ -1774,42 +1725,10 @@ class _MascotaScreenState extends State<MascotaScreen> {
               onPressed: _cerrarAviso,
               child: Text(l.cuartoAvisoBoton),
             ),
-            const SizedBox(height: 16),
-            _franjaDia(context, l, conBoton: false),
           ],
         ),
       ),
     );
-  }
-
-  /// La frase del momento: sin hábitos, o según el día (sin empezar, a medias
-  /// con cuántos faltan, completa), con la voz de cada identidad.
-  String _textoMomento(
-    NordayCoreLocalizations l,
-    ProgresoDia p,
-    FondoIdentidadTipo fondo,
-  ) {
-    if (p.total == 0) return l.momentoSinHabitos;
-    if (p.hechos >= p.total) {
-      return switch (fondo) {
-        FondoIdentidadTipo.cielo => l.momentoCieloCompleta,
-        FondoIdentidadTipo.ciudad => l.momentoCiudadCompleta,
-        FondoIdentidadTipo.acumulacion => l.momentoRamoCompleta,
-      };
-    }
-    if (p.hechos == 0) {
-      return switch (fondo) {
-        FondoIdentidadTipo.cielo => l.momentoCieloSinEmpezar,
-        FondoIdentidadTipo.ciudad => l.momentoCiudadSinEmpezar,
-        FondoIdentidadTipo.acumulacion => l.momentoRamoSinEmpezar,
-      };
-    }
-    final faltan = p.total - p.hechos;
-    return switch (fondo) {
-      FondoIdentidadTipo.cielo => l.momentoCieloMedias(faltan),
-      FondoIdentidadTipo.ciudad => l.momentoCiudadMedias(faltan),
-      FondoIdentidadTipo.acumulacion => l.momentoRamoMedias(faltan),
-    };
   }
 
   /// La tienda, y al volver se recargan los datos y el saldo. Con el escaparate,
