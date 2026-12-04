@@ -948,6 +948,22 @@
   "@logroHabitosRacha100": {
     "description": "Logro de Norday Habits: nombre"
   },
+  "logroHabitosRacha150": "Ciento cincuenta",
+  "@logroHabitosRacha150": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha200": "Doscientas",
+  "@logroHabitosRacha200": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha250": "Doscientas cincuenta",
+  "@logroHabitosRacha250": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha300": "Trescientas",
+  "@logroHabitosRacha300": {
+    "description": "Logro de Norday Habits: nombre"
+  },
   "logroHabitosRacha365": "Leyenda",
   "@logroHabitosRacha365": {
     "description": "Logro de Norday Habits: nombre"
@@ -1098,6 +1114,22 @@
   },
   "logroDescHabitosRacha100": "Completa un mismo hábito 100 veces",
   "@logroDescHabitosRacha100": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha150": "Completa un mismo hábito 150 veces",
+  "@logroDescHabitosRacha150": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha200": "Completa un mismo hábito 200 veces",
+  "@logroDescHabitosRacha200": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha250": "Completa un mismo hábito 250 veces",
+  "@logroDescHabitosRacha250": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha300": "Completa un mismo hábito 300 veces",
+  "@logroDescHabitosRacha300": {
     "description": "Logro de Norday Habits: descripción"
   },
   "logroDescHabitosRacha365": "Completa un mismo hábito 365 veces",
