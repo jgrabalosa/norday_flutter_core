@@ -140,6 +140,48 @@ void main() {
       );
     });
 
+    testWidgets('RACHA_150 y RACHA_300 (T-121d) salen de la tabla en es, en y '
+        'pt', (tester) async {
+      const esperado = {
+        'es': {
+          'RACHA_150': [
+            'Ciento cincuenta',
+            'Completa un mismo hábito 150 veces',
+          ],
+          'RACHA_300': ['Trescientas', 'Completa un mismo hábito 300 veces'],
+        },
+        'en': {
+          'RACHA_150': [
+            'A hundred and fifty',
+            'Complete the same habit 150 times',
+          ],
+          'RACHA_300': ['Three hundred', 'Complete the same habit 300 times'],
+        },
+        'pt': {
+          'RACHA_150': [
+            'Cento e cinquenta',
+            'Completa o mesmo hábito 150 vezes',
+          ],
+          'RACHA_300': ['Trezentas', 'Completa o mesmo hábito 300 vezes'],
+        },
+      };
+      for (final idioma in esperado.keys) {
+        await montar(tester, idioma);
+        for (final e in esperado[idioma]!.entries) {
+          expect(
+            CatalogosCore.logro(contexto, e.key, 'Backend'),
+            e.value[0],
+            reason: '$idioma ${e.key} nombre',
+          );
+          expect(
+            CatalogosCore.logroDescripcion(contexto, e.key, 'Backend'),
+            e.value[1],
+            reason: '$idioma ${e.key} descripción',
+          );
+        }
+      }
+    });
+
     testWidgets('un código desconocido sigue cayendo al nombre del backend', (
       tester,
     ) async {
