@@ -651,7 +651,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           content: TextField(
             controller: controller,
             autofocus: true,
-            maxLength: 30,
+            maxLength: nombreMascotaMax,
             decoration: InputDecoration(hintText: l.mascotaHintNombre),
           ),
           actions: [
