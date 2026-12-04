@@ -138,14 +138,16 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   encogen (`FittedBox`) antes que desbordar. Iconos: `utensils`, `shirt`,
   `sofa`, `shoppingBag`, `share2`.
 - **La hoja plegada** (`_hojaPlegada`): llena la zona `hoja` del cuarto, con el
-  asa y la franja del día: la frase de `progresoDiaNotifier` según la
-  identidad (sin hábitos, sin empezar, a medias con cuántos faltan, completa) y,
-  si hay `alVerHabitos` y el día no está completo, «Ver mis hábitos». No se
-  arrastra ni se despliega (vendrá).
+  asa y nada más (`Key('hoja_plegada')`). Desde T-118 (4-dic-2026) **no lleva
+  la franja del día** (la frase del momento y «Ver mis hábitos»): decidido por
+  Quim, «fuera de la pantalla de Nori lo que lleva a Hábitos, y la frase
+  también, por ahora» (cambia D-89). `alVerHabitos` se queda en
+  `MascotaScreen` sin uso hasta que Habits deje de pasarlo, y los textos
+  `momento*` siguen en el `.arb`. No se arrastra ni se despliega (vendrá).
 - **La burbuja** sobre Nori: la frase de la comida (4 s, también con una hoja
   abierta, porque se come desde ella) o, si no hay, la de ánimo, 8 s cada vez
   que `_cargarDatos` termina con la pantalla activa (con una hoja abierta, no).
-- **Con una hoja abierta**, los botones y la franja desaparecen y el cuarto
+- **Con una hoja abierta**, los botones y la hoja plegada desaparecen y el cuarto
   sube (250 ms, sin animar con «reducir movimiento») lo justo para que el borde
   de abajo de Nori quede 16 px por encima del de arriba de la hoja.
 - **El exterior** lo da un `RelojExterior()` (sin ubicación ni lluvia) que crea
@@ -242,8 +244,8 @@ zona, con la pantalla activa, cuando ya está la marca de las básicas y no la d
 aviso; se mira al acabar `_asegurarBasicas`. Mientras sale, `CuartoNori` recibe
 `botones: null` y `hoja: null` y encima va una hoja con el aspecto de la plegada
 (desde `g.botones.top` hasta abajo): título (header para el lector de pantalla),
-texto y un botón «¡A verlo!» a todo el ancho; debajo, la franja del día sin «Ver
-mis hábitos». «¡A verlo!» pone la marca y lo quita (vuelven los cinco botones y
+texto y un botón «¡A verlo!» a todo el ancho, sin la franja del día debajo
+(T-118). «¡A verlo!» pone la marca y lo quita (vuelven los cinco botones y
 la hoja plegada); si guardar la marca falla, se quita igual. Con una hoja abierta
 (Comer, Vestir, Decorar) el aviso no se ve, y abrirla no lo marca como visto.
 Textos: `cuartoAvisoTitulo`, `cuartoAvisoTexto`, `cuartoAvisoBoton` (es, en, pt).
