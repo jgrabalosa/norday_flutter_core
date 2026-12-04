@@ -84,6 +84,26 @@ void main() {
     await _desmontar(tester);
   });
 
+  testWidgets(
+    'T-122a: en 360×800 la caja de Nori mide 104,4 (29 % del ancho)',
+    (tester) async {
+      await _montar(tester, area: const Size(360, 800));
+
+      final tam = tester.getSize(find.byType(AnimatedScale));
+      expect(tam.width, closeTo(104.4, 0.01));
+      expect(tam.height, closeTo(104.4, 0.01));
+      await _desmontar(tester);
+    },
+  );
+
+  testWidgets('T-122a: en 360×250 manda el alto, 100', (tester) async {
+    // alto 250 * 0.4 = 100; ancho 360 * 0.29 = 104,4.
+    await _montar(tester, area: const Size(360, 250));
+
+    expect(tester.getSize(find.byType(AnimatedScale)), const Size(100, 100));
+    await _desmontar(tester);
+  });
+
   testWidgets('arrastrada hacia arriba llega a la mitad de arriba del área', (
     tester,
   ) async {

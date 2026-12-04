@@ -73,6 +73,11 @@ class _MiniMascotaState extends State<MiniMascota> {
   /// tan baja que 136px ya tapaban media lista.
   static const double _fraccionMaximaAlto = 0.4;
 
+  /// La caja tampoco puede pasar del 29% del ancho de pantalla (T-122a): en un
+  /// móvil estrecho 112 tapaba demasiado. En 360 dp de ancho son 104,4; en
+  /// 411 el 29% daría 119 y sigue mandando el nominal.
+  static const double _fraccionMaximaAncho = 0.29;
+
   /// La ilustración deja aire alrededor dentro de la caja de la burbuja
   /// (~101 sobre 112). Ese aire ya no es la zona de agarre —ahora agarra la
   /// caja entera, ver el `behavior` de abajo—, sino el sitio por donde se
@@ -122,8 +127,10 @@ class _MiniMascotaState extends State<MiniMascota> {
   static const double _topAnterior = 0.5;
 
   double get _tamano {
-    final topeAlto = MediaQuery.of(context).size.height * _fraccionMaximaAlto;
-    return min(_tamanoNominal, topeAlto);
+    final pantalla = MediaQuery.of(context).size;
+    final topeAlto = pantalla.height * _fraccionMaximaAlto;
+    final topeAncho = pantalla.width * _fraccionMaximaAncho;
+    return min(_tamanoNominal, min(topeAlto, topeAncho));
   }
 
   /// Convierte una sola vez el `dx`/`dy` guardados con la mitad de abajo y la
