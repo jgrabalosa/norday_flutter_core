@@ -1347,6 +1347,18 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get logroHabitosRacha100 => 'Mestre da constância';
 
   @override
+  String get logroHabitosRacha150 => 'Cento e cinquenta';
+
+  @override
+  String get logroHabitosRacha200 => 'Duzentas';
+
+  @override
+  String get logroHabitosRacha250 => 'Duzentas e cinquenta';
+
+  @override
+  String get logroHabitosRacha300 => 'Trezentas';
+
+  @override
   String get logroHabitosRacha365 => 'Lenda';
 
   @override
@@ -1462,6 +1474,18 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get logroDescHabitosRacha100 => 'Completa o mesmo hábito 100 vezes';
+
+  @override
+  String get logroDescHabitosRacha150 => 'Completa o mesmo hábito 150 vezes';
+
+  @override
+  String get logroDescHabitosRacha200 => 'Completa o mesmo hábito 200 vezes';
+
+  @override
+  String get logroDescHabitosRacha250 => 'Completa o mesmo hábito 250 vezes';
+
+  @override
+  String get logroDescHabitosRacha300 => 'Completa o mesmo hábito 300 vezes';
 
   @override
   String get logroDescHabitosRacha365 => 'Completa o mesmo hábito 365 vezes';

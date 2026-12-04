@@ -2482,6 +2482,30 @@ abstract class NordayCoreLocalizations {
   /// Logro de Norday Habits: nombre
   ///
   /// In es, this message translates to:
+  /// **'Ciento cincuenta'**
+  String get logroHabitosRacha150;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Doscientas'**
+  String get logroHabitosRacha200;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Doscientas cincuenta'**
+  String get logroHabitosRacha250;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Trescientas'**
+  String get logroHabitosRacha300;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
   /// **'Leyenda'**
   String get logroHabitosRacha365;
 
@@ -2706,6 +2730,30 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Completa un mismo hábito 100 veces'**
   String get logroDescHabitosRacha100;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 150 veces'**
+  String get logroDescHabitosRacha150;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 200 veces'**
+  String get logroDescHabitosRacha200;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 250 veces'**
+  String get logroDescHabitosRacha250;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 300 veces'**
+  String get logroDescHabitosRacha300;
 
   /// Logro de Norday Habits: descripción
   ///
