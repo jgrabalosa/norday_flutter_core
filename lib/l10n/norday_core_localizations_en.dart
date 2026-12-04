@@ -34,7 +34,13 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String hojaPrecio(int n) {
-    return '$n points';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n coins',
+      one: '1 coin',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -44,12 +50,24 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String hojaPruebaPrecio(String nombre, int precio) {
-    return '$nombre · $precio points';
+    String _temp0 = intl.Intl.pluralLogic(
+      precio,
+      locale: localeName,
+      other: '$precio coins',
+      one: '1 coin',
+    );
+    return '$nombre · $_temp0';
   }
 
   @override
   String hojaPruebaQuedarian(int n) {
-    return 'You would have $n points left';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'You would have $n coins left',
+      one: 'You would have 1 coin left',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -528,7 +546,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get perfilEliminarCuerpo =>
-      'Your Norday account and everything it holds in each of its apps will be gone for good: your progress, achievements and points.\n\nThis can\'t be undone.';
+      'Your Norday account and everything it holds in each of its apps will be gone for good: your progress, achievements and coins.\n\nThis can\'t be undone.';
 
   @override
   String get perfilUltimaConfirmacion => 'Last confirmation';
@@ -709,7 +727,18 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get dashCompletados => 'COMPLETED';
 
   @override
-  String get puntos => 'points';
+  String get puntos => 'coins';
+
+  @override
+  String monedasGanadas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '+$n coins',
+      one: '+1 coin',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tiendaTitulo => 'Shop';
@@ -728,17 +757,35 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String tiendaPrecio(int n) {
-    return '$n pts';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n coins',
+      one: '1 coin',
+    );
+    return '$_temp0';
   }
 
   @override
   String tiendaPrecioConCantidad(int precio, int n) {
-    return '$precio pts · you have $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      precio,
+      locale: localeName,
+      other: '$precio coins',
+      one: '1 coin',
+    );
+    return '$_temp0 · you have $n';
   }
 
   @override
   String tiendaTeFaltan(int n) {
-    return 'You need $n more points';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'You need $n more coins',
+      one: 'You need 1 more coin',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -763,7 +810,13 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String logrosPuntos(int n) {
-    return '+$n pts';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '+$n coins',
+      one: '+1 coin',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1161,11 +1214,11 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get tiendaAyuda =>
-      'Spend your points here: food for Nori, themes, clothes and more.';
+      'Spend your coins here: food for Nori, themes, clothes and more.';
 
   @override
   String get tiendaPista =>
-      'You spend your points here. Food gives Nori experience.';
+      'You spend your coins here. Food gives Nori experience.';
 
   @override
   String get ayudaSaberMas => 'Learn more →';
@@ -1726,8 +1779,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'Do 10 sessions in a row without losing any';
 
   @override
-  String get logroDescEnfoqueTope =>
-      'Reach the daily points limit from sessions';
+  String get logroDescEnfoqueTope => 'Reach the daily coin limit from sessions';
 
   @override
   String get logroDescEnfoqueManana => 'Start a session before 8:00';

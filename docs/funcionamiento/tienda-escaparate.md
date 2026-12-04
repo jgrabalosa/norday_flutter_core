@@ -1,5 +1,7 @@
 # La tienda como escaparate (T-069a1)
 
+La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las claves del `.arb` conservan su nombre (`puntos`, `logrosPuntos`…).
+
 `TiendaScreen` tiene dos formas, con `escaparate` (por defecto `false`):
 
 - **La tienda de siempre** (`escaparate: false`): saldo grande arriba y una

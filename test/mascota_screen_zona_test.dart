@@ -600,7 +600,7 @@ void main() {
         find.byKey(const ValueKey('tarjeta_COMIDA_BASICA#comprar')),
       );
       await tester.pump(const Duration(milliseconds: 400));
-      expect(enLaHoja('Bayas del bosque · 5 puntos'), findsOneWidget);
+      expect(enLaHoja('Bayas del bosque · 5 monedas'), findsOneWidget);
       expect(
         backend.peticiones,
         isNot(contains('POST /gamificacion/productos/comprar/7/1')),
@@ -942,7 +942,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(vestidaEnEscena(tester)['Cabeza'], 'PRENDA_GORRO_LANA');
-      expect(enLaHoja('Gorro de lana · 40 puntos'), findsOneWidget);
+      expect(enLaHoja('Gorro de lana · 40 monedas'), findsOneWidget);
       expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
     });
 

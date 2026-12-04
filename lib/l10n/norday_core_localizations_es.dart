@@ -34,7 +34,13 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String hojaPrecio(int n) {
-    return '$n puntos';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n monedas',
+      one: '1 moneda',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -44,12 +50,24 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String hojaPruebaPrecio(String nombre, int precio) {
-    return '$nombre · $precio puntos';
+    String _temp0 = intl.Intl.pluralLogic(
+      precio,
+      locale: localeName,
+      other: '$precio monedas',
+      one: '1 moneda',
+    );
+    return '$nombre · $_temp0';
   }
 
   @override
   String hojaPruebaQuedarian(int n) {
-    return 'Te quedarían $n puntos';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Te quedarían $n monedas',
+      one: 'Te quedaría 1 moneda',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -530,7 +548,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get perfilEliminarCuerpo =>
-      'Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus puntos.\n\nEsta acción no se puede deshacer.';
+      'Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus monedas.\n\nEsta acción no se puede deshacer.';
 
   @override
   String get perfilUltimaConfirmacion => 'Última confirmación';
@@ -714,7 +732,18 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get dashCompletados => 'COMPLETADOS';
 
   @override
-  String get puntos => 'puntos';
+  String get puntos => 'monedas';
+
+  @override
+  String monedasGanadas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '+$n monedas',
+      one: '+1 moneda',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tiendaTitulo => 'Tienda';
@@ -733,17 +762,35 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String tiendaPrecio(int n) {
-    return '$n pts';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n monedas',
+      one: '1 moneda',
+    );
+    return '$_temp0';
   }
 
   @override
   String tiendaPrecioConCantidad(int precio, int n) {
-    return '$precio pts · tienes $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      precio,
+      locale: localeName,
+      other: '$precio monedas',
+      one: '1 moneda',
+    );
+    return '$_temp0 · tienes $n';
   }
 
   @override
   String tiendaTeFaltan(int n) {
-    return 'Te faltan $n puntos';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Te faltan $n monedas',
+      one: 'Te falta 1 moneda',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -769,7 +816,13 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String logrosPuntos(int n) {
-    return '+$n pts';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '+$n monedas',
+      one: '+1 moneda',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1172,11 +1225,11 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get tiendaAyuda =>
-      'Gasta aquí tus puntos: comida para Nori, temas, ropa y más.';
+      'Gasta aquí tus monedas: comida para Nori, temas, ropa y más.';
 
   @override
   String get tiendaPista =>
-      'Aquí gastas tus puntos. La comida le da experiencia a Nori.';
+      'Aquí gastas tus monedas. La comida le da experiencia a Nori.';
 
   @override
   String get ayudaSaberMas => 'Saber más →';
@@ -1743,7 +1796,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get logroDescEnfoqueTope =>
-      'Llega al tope de puntos de las sesiones en un día';
+      'Llega al tope de monedas de las sesiones en un día';
 
   @override
   String get logroDescEnfoqueManana => 'Empieza una sesión antes de las 8:00';

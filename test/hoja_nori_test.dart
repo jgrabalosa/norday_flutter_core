@@ -155,7 +155,7 @@ void main() {
         expect(find.text('Nada'), findsOneWidget);
         expect(find.text('En uso'), findsOneWidget);
         expect(find.text('Lo tienes'), findsOneWidget);
-        expect(find.text('20 puntos'), findsOneWidget);
+        expect(find.text('20 monedas'), findsOneWidget);
       });
 
       testWidgets('tocar llama a alTocar una vez; ocupada, no', (tester) async {
@@ -192,8 +192,8 @@ void main() {
             prueba: franja(precio: 30, saldo: 100, alComprar: () => compras++),
           ),
         ]);
-        expect(find.text('Gorro · 30 puntos'), findsOneWidget);
-        expect(find.text('Te quedarían 70 puntos'), findsOneWidget);
+        expect(find.text('Gorro · 30 monedas'), findsOneWidget);
+        expect(find.text('Te quedarían 70 monedas'), findsOneWidget);
         await tester.tap(find.byKey(botonComprar));
         expect(compras, 1);
 
@@ -202,7 +202,7 @@ void main() {
             prueba: franja(precio: 30, saldo: 10, alComprar: () => compras++),
           ),
         ]);
-        expect(find.text('Te faltan 20 puntos'), findsOneWidget);
+        expect(find.text('Te faltan 20 monedas'), findsOneWidget);
         expect(
           tester.widget<FilledButton>(find.byKey(botonComprar)).onPressed,
           isNull,

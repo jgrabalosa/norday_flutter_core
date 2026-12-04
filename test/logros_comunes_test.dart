@@ -118,25 +118,25 @@ void main() {
       );
     });
 
-    testWidgets('ENFOQUE_TOPE dice «puntos», «points» y «pontos»', (
+    testWidgets('ENFOQUE_TOPE dice «monedas», «coins» y «moedas»', (
       tester,
     ) async {
       await montar(tester, 'es');
       expect(
         CatalogosCore.logroDescripcion(contexto, 'ENFOQUE_TOPE', 'Backend'),
-        'Llega al tope de puntos de las sesiones en un día',
+        'Llega al tope de monedas de las sesiones en un día',
       );
 
       await montar(tester, 'en');
       expect(
         CatalogosCore.logroDescripcion(contexto, 'ENFOQUE_TOPE', 'Backend'),
-        'Reach the daily points limit from sessions',
+        'Reach the daily coin limit from sessions',
       );
 
       await montar(tester, 'pt');
       expect(
         CatalogosCore.logroDescripcion(contexto, 'ENFOQUE_TOPE', 'Backend'),
-        'Chega ao limite diário de pontos das sessões',
+        'Chega ao limite diário de moedas das sessões',
       );
     });
 

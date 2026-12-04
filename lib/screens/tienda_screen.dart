@@ -816,16 +816,20 @@ class _TiendaScreenState extends State<TiendaScreen>
                   ],
                 )
               else
-                _botonAccion(
-                  l,
-                  productoId,
-                  tipo,
-                  poseido,
-                  equipado,
-                  codigo,
-                  categoria,
-                  procesandoEste,
-                  precioHoy,
+                // Flexible: «Te faltan N monedas» es largo; el botón cede en
+                // vez de desbordar la fila.
+                Flexible(
+                  child: _botonAccion(
+                    l,
+                    productoId,
+                    tipo,
+                    poseido,
+                    equipado,
+                    codigo,
+                    categoria,
+                    procesandoEste,
+                    precioHoy,
+                  ),
                 ),
             ],
           ),

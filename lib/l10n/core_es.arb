@@ -10,13 +10,13 @@
   "hojaNuevo": "Nuevo",
   "hojaDejar": "Dejar",
   "hojaComprarPoner": "Comprar y poner",
-  "hojaPrecio": "{n} puntos",
+  "hojaPrecio": "{n, plural, =1{1 moneda} other{{n} monedas}}",
   "@hojaPrecio": {"placeholders": {"n":{"type":"int"}}},
   "hojaTienes": "Tienes {n}",
   "@hojaTienes": {"placeholders": {"n":{"type":"int"}}},
-  "hojaPruebaPrecio": "{nombre} · {precio} puntos",
+  "hojaPruebaPrecio": "{nombre} · {precio, plural, =1{1 moneda} other{{precio} monedas}}",
   "@hojaPruebaPrecio": {"placeholders": {"nombre":{"type":"String"},"precio":{"type":"int"}}},
-  "hojaPruebaQuedarian": "Te quedarían {n} puntos",
+  "hojaPruebaQuedarian": "{n, plural, =1{Te quedaría 1 moneda} other{Te quedarían {n} monedas}}",
   "@hojaPruebaQuedarian": {"placeholders": {"n":{"type":"int"}}},
   "casillaAlfombra": "Alfombra",
   "casillaPlanta": "Planta",
@@ -279,7 +279,7 @@
   "perfilErrorPass": "No se pudo cambiar la contraseña. Revisa los datos e inténtalo de nuevo.",
   "perfilErrorEliminar": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
   "perfilEliminarTitulo": "¿Eliminar tu cuenta?",
-  "perfilEliminarCuerpo": "Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus puntos.\n\nEsta acción no se puede deshacer.",
+  "perfilEliminarCuerpo": "Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus monedas.\n\nEsta acción no se puede deshacer.",
   "@perfilEliminarCuerpo": {
     "description": "Caída neutra de la primera confirmación de borrado de cuenta. Cada app pone el suyo con TextosApp.eliminarCuenta"
   },
@@ -343,13 +343,22 @@
   "navHoy": "Hoy",
   "navColeccion": "Colección",
   "dashCompletados": "COMPLETADOS",
-  "puntos": "puntos",
+  "puntos": "monedas",
+  "monedasGanadas": "{n, plural, =1{+1 moneda} other{+{n} monedas}}",
+  "@monedasGanadas": {
+    "description": "Lo que sube flotando al ganar monedas",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "tiendaTitulo": "Tienda",
   "tiendaCatalogo": "Catálogo",
   "tiendaComprar": "Comprar",
   "tiendaEquipar": "Equipar",
   "tiendaEquipado": "Equipado",
-  "tiendaPrecio": "{n} pts",
+  "tiendaPrecio": "{n, plural, =1{1 moneda} other{{n} monedas}}",
   "@tiendaPrecio": {
     "placeholders": {
       "n": {
@@ -357,7 +366,7 @@
       }
     }
   },
-  "tiendaPrecioConCantidad": "{precio} pts · tienes {n}",
+  "tiendaPrecioConCantidad": "{precio, plural, =1{1 moneda} other{{precio} monedas}} · tienes {n}",
   "@tiendaPrecioConCantidad": {
     "placeholders": {
       "precio": {
@@ -368,7 +377,7 @@
       }
     }
   },
-  "tiendaTeFaltan": "Te faltan {n} puntos",
+  "tiendaTeFaltan": "{n, plural, =1{Te falta 1 moneda} other{Te faltan {n} monedas}}",
   "@tiendaTeFaltan": {
     "placeholders": {
       "n": {
@@ -389,7 +398,7 @@
       }
     }
   },
-  "logrosPuntos": "+{n} pts",
+  "logrosPuntos": "{n, plural, =1{+1 moneda} other{+{n} monedas}}",
   "@logrosPuntos": {
     "placeholders": {
       "n": {
@@ -555,7 +564,7 @@
   },
   "tiendaGratis": "Gratis",
   "@tiendaGratis": {
-    "description": "Etiqueta de una prenda sin coste en puntos"
+    "description": "Etiqueta de una prenda sin coste en monedas"
   },
   "tiendaTuyo": "Tuyo",
   "@tiendaTuyo": {
@@ -645,8 +654,8 @@
   "identidadErrorCatalogo": "No se pudieron cargar las identidades.",
   "reintentar": "Reintentar",
   "tiendaAyudaEtiqueta": "Ayuda sobre la tienda",
-  "tiendaAyuda": "Gasta aquí tus puntos: comida para Nori, temas, ropa y más.",
-  "tiendaPista": "Aquí gastas tus puntos. La comida le da experiencia a Nori.",
+  "tiendaAyuda": "Gasta aquí tus monedas: comida para Nori, temas, ropa y más.",
+  "tiendaPista": "Aquí gastas tus monedas. La comida le da experiencia a Nori.",
   "ayudaSaberMas": "Saber más →",
   "constelacionPolar": "Estrella Polar",
   "constelacionPunteros": "Los Punteros",
@@ -1307,7 +1316,7 @@
   "@logroDescEnfoqueSinRendirse": {
     "description": "Logro de Norday Focus: descripción"
   },
-  "logroDescEnfoqueTope": "Llega al tope de puntos de las sesiones en un día",
+  "logroDescEnfoqueTope": "Llega al tope de monedas de las sesiones en un día",
   "@logroDescEnfoqueTope": {
     "description": "Logro de Norday Focus: descripción"
   },
