@@ -26,6 +26,7 @@ import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
 import 'package:norday_flutter_core/widgets/particulas_comida.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
 import 'package:norday_flutter_core/widgets/mascota_animada_viva.dart';
+import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -268,6 +269,9 @@ void main() {
       expect(find.text('Pepa'), findsOneWidget);
       expect(find.text('Nivel 2'), findsOneWidget);
       expect(find.text('42'), findsOneWidget);
+      final pastilla = tester.widget<PastillaSaldo>(find.byType(PastillaSaldo));
+      expect(pastilla.saldo, 42);
+      expect(pastilla.colores, same(PastillaSaldo.barraCuarto));
       expect(find.text('Casa'), findsNothing);
       expect(find.text('Jardín'), findsNothing);
       expect(find.textContaining('sitios'), findsNothing);

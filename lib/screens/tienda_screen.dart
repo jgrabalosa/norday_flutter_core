@@ -26,6 +26,7 @@ import '../widgets/ayuda_campo.dart';
 import '../widgets/burbuja_contexto.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
+import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
 import '../widgets/superficie_identidad.dart';
@@ -406,21 +407,7 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// El saldo pequeño de la cabecera del escaparate.
   Widget _saldoCabecera(TokensContextuales t) => Padding(
     padding: const EdgeInsets.only(right: 16),
-    child: Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.coins, color: t.points, size: 20),
-          const SizedBox(width: 4),
-          Text(
-            '$_saldo',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(color: t.text),
-          ),
-        ],
-      ),
-    ),
+    child: Center(child: PastillaSaldo(saldo: _saldo)),
   );
 
   /// El escaparate (T-069a1): la pista, la franja «Temporada y novedades» y las

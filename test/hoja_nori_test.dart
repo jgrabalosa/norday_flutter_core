@@ -10,6 +10,7 @@ import 'package:norday_flutter_core/services/novedades_nori.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
+import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// T-066: la hoja común de Nori y «Nuevo». Además, un test que sólo corre a
@@ -194,6 +195,11 @@ void main() {
         ]);
         expect(find.text('Gorro · 30 puntos'), findsOneWidget);
         expect(find.text('Te quedarían 70 puntos'), findsOneWidget);
+        final pastilla = tester.widget<PastillaSaldo>(
+          find.byType(PastillaSaldo),
+        );
+        expect(pastilla.saldo, 100);
+        expect(pastilla.colores, isNull);
         await tester.tap(find.byKey(botonComprar));
         expect(compras, 1);
 
