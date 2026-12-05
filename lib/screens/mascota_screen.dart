@@ -2072,10 +2072,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return nombre is String ? nombre : '';
   }
 
-  /// Dibujos provisionales (iconos) hasta el arte de marketing.
-  Widget _iconoZona(BuildContext context, IconData icono) =>
-      Icon(icono, size: 32, color: tokens(context).text);
-
   /// La hoja abierta, con la franja de prueba si se prueba algo.
   Widget _hojaZona(BuildContext context, NordayCoreLocalizations l) {
     final prueba = _prueba;
@@ -2247,12 +2243,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
     String sitio,
   ) {
     final puesta = prendasEquipadasNotifier.value[sitio];
-    final icono = sitio == 'Cabeza' ? LucideIcons.crown : LucideIcons.shirt;
     final tarjetas = <TarjetaHoja>[
       TarjetaHoja(
         codigo: '',
         nombre: l.hojaNada,
-        dibujo: _iconoZona(context, LucideIcons.circleOff),
+        dibujo: DibujoObjeto(codigo: null, categoria: sitio),
         estado: EstadoTarjeta.nada,
         alTocar: puesta == null ? null : () => _quitarPrendaZona(sitio),
       ),
@@ -2268,7 +2263,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
         TarjetaHoja(
           codigo: codigo,
           nombre: CatalogosCore.producto(context, codigo, _nombreDe(producto)),
-          dibujo: _iconoZona(context, icono),
+          dibujo: DibujoObjeto(codigo: codigo, categoria: sitio),
           estado: esta ? EstadoTarjeta.puesta : EstadoTarjeta.tuya,
           alTocar: esta ? null : () => _equiparPrendaZona(id, codigo, sitio),
         ),
@@ -2290,7 +2285,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
         TarjetaHoja(
           codigo: codigo,
           nombre: nombre,
-          dibujo: _iconoZona(context, icono),
+          dibujo: DibujoObjeto(codigo: codigo, categoria: sitio),
           estado: probando ? EstadoTarjeta.probando : EstadoTarjeta.enTienda,
           precio: probando ? null : precio.precio,
           alTocar: probando
