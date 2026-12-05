@@ -48,6 +48,7 @@ import '../widgets/fondo_identidad.dart';
 import '../widgets/halo_identidad.dart';
 import '../widgets/mascota_animada_viva.dart';
 import '../widgets/nori_vestida.dart';
+import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/tarjeta_nori.dart';
@@ -1510,17 +1511,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 ),
                 if (_saldo != null) ...[
                   const SizedBox(width: 8),
-                  Icon(
-                    LucideIcons.coins,
-                    size: 18,
-                    color: colorTextoSuaveBarraCuarto,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '$_saldo',
-                    style: estilo.titleMedium?.copyWith(
-                      color: colorTextoBarraCuarto,
-                    ),
+                  PastillaSaldo(
+                    saldo: _saldo!,
+                    colores: PastillaSaldo.barraCuarto,
                   ),
                 ],
               ],

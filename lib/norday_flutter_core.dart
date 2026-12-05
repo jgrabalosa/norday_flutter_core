@@ -84,6 +84,7 @@ export 'widgets/ramo_dulce.dart';
 export 'widgets/cuarto_nori.dart' show CuartoNori, ordenCapasCuarto;
 export 'widgets/depuracion_cuarto.dart' show DepuracionCuarto;
 export 'widgets/hoja_nori.dart';
+export 'widgets/objeto/pastilla_saldo.dart';
 export 'widgets/ramo_del_dia.dart';
 export 'widgets/letrero_del_dia.dart';
 export 'widgets/letreros.dart' show nombreLetrero;

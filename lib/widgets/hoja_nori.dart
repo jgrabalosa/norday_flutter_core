@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../models/estado_objeto.dart';
 import '../theme/app_theme.dart';
+import 'objeto/pastilla_saldo.dart';
 import 'superficie_identidad.dart';
 
 /// En qué está una tarjeta de la hoja.
@@ -138,11 +139,19 @@ class FranjaPrueba extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l.hojaPruebaPrecio(nombre, precio),
-            style: estilo.titleMedium,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.hojaPruebaPrecio(nombre, precio),
+                  style: estilo.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              PastillaSaldo(saldo: saldo),
+            ],
           ),
           Text(
             alcanza

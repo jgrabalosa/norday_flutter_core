@@ -56,6 +56,10 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña
     `AvisoActualizacion` en un diálogo, T-061b);
+  - saldo (1): `PastillaSaldo` y `ColoresPastillaSaldo`
+    (`widgets/objeto/pastilla_saldo.dart`, T-127): icono de monedas y cifra
+    en una pastilla con la forma de la identidad; colores de la identidad,
+    o fijos (`barraCuarto`) sobre la barra crema del cuarto; ver `objetos.md`;
   - figura del día (1): `FiguraDelDia`, la figura de la identidad equipada
     quieta y en su estado final (constelación encendida, ramo atado o letrero
     encendido), a un `tamano` dado, sin animación ni red. Es lo que pinta la

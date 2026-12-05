@@ -32,3 +32,22 @@ Con `hasta` (aLaVenta y teFaltan) el texto añade « · hasta el 7 ene».
 - Apariencia: la identidad equipada dice `objetoEquipado`.
 - La Tienda sigue con sus textos de antes hasta el paso 6; las claves viejas
   (`hojaEnUso`, `hojaLoTienes`…) no se han borrado.
+
+# La pastilla del saldo (`PastillaSaldo`)
+
+Decidido en D-95 (4 y 5-dic): el saldo se ve siempre con **una sola pieza**,
+`lib/widgets/objeto/pastilla_saldo.dart`: el icono de monedas y la cifra
+(separador de miles del idioma: «1.240») dentro de una pastilla con la forma de
+la identidad (`formaIdentidad` con `radioSecundario`). Misma forma y mismo icono
+siempre; **el color depende de dónde esté**:
+
+| Dónde | Colores |
+|---|---|
+| Barra del cuarto (crema fija, D-90) | Fijos, los mismos en las tres identidades: `PastillaSaldo.barraCuarto` (fondo ámbar al 16 %, texto `#633806`) |
+| Cabecera de la Tienda (escaparate) y `FranjaPrueba` de las hojas | Los de la identidad (`points` al 14 %, icono `points`, cifra `pointsText`) |
+
+- Sin `colores`, la pastilla usa la identidad; con `colores`, los que se le dan.
+- En `FranjaPrueba` va arriba a la derecha, en la fila de «Gorro · 30 puntos».
+- TalkBack lee `objetoPrecio(saldo)` («1.240 monedas»).
+- Pendiente: la tienda «de siempre» (`escaparate: false`) y la pantalla de
+  Logros siguen con su saldo de antes.
