@@ -83,7 +83,11 @@ class BotonPrecio extends StatelessWidget {
     final activo = alcanza && !comprando && alComprar != null;
     return Semantics(
       button: true,
+      enabled: activo,
       label: etiqueta,
+      // ExcludeSemantics quita la acción del FilledButton: TalkBack la
+      // necesita aquí para poder pulsarlo.
+      onTap: activo ? alComprar : null,
       child: ExcludeSemantics(
         child: FilledButton(
           style: ButtonStyle(

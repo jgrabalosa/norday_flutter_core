@@ -139,6 +139,51 @@ void main() {
         expect(find.bySemanticsLabel(l.objetoTeFaltan(60)), findsOneWidget);
         handle.dispose();
       });
+
+      testWidgets('TalkBack puede pulsarlo si está activo, y no si no', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        var llamadas = 0;
+        await montar(
+          tester,
+          BotonPrecio(precio: 350, saldo: 400, alComprar: () => llamadas++),
+        );
+        final l = loc(tester);
+        final activo = find.bySemanticsLabel(
+          l.objetoComprarPor(l.objetoPrecio(350)),
+        );
+        expect(
+          tester.getSemantics(activo),
+          matchesSemantics(
+            label: l.objetoComprarPor(l.objetoPrecio(350)),
+            isButton: true,
+            hasEnabledState: true,
+            isEnabled: true,
+            hasTapAction: true,
+          ),
+        );
+        tester.semantics.tap(
+          find.semantics.byLabel(l.objetoComprarPor(l.objetoPrecio(350))),
+        );
+        expect(llamadas, 1);
+
+        await montar(
+          tester,
+          BotonPrecio(precio: 350, saldo: 290, alComprar: () => llamadas++),
+        );
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(l.objetoTeFaltan(60))),
+          matchesSemantics(
+            label: l.objetoTeFaltan(60),
+            isButton: true,
+            hasEnabledState: true,
+            isEnabled: false,
+            hasTapAction: false,
+          ),
+        );
+        handle.dispose();
+      });
     });
   }
 }
