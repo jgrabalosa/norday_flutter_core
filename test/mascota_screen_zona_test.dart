@@ -601,7 +601,7 @@ void main() {
         isNot(contains('POST /gamificacion/productos/comprar/7/1')),
       );
 
-      await tester.tap(find.text('Comprar y poner'));
+      await tester.tap(find.byKey(const ValueKey('hoja_comprar')));
       await tester.pump(const Duration(seconds: 1));
       expect(
         backend.peticiones,
@@ -958,7 +958,7 @@ void main() {
       await abrir(tester, 'Vestir');
       await tester.tap(enLaHoja('Gorro de lana'));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Comprar y poner'));
+      await tester.tap(find.byKey(const ValueKey('hoja_comprar')));
       await tester.pump(const Duration(seconds: 1));
 
       expect(
@@ -1217,7 +1217,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(enLaHoja('Lámpara de pie'));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Comprar y poner'));
+      await tester.tap(find.byKey(const ValueKey('hoja_comprar')));
       await tester.pump(const Duration(seconds: 1));
 
       expect(
@@ -1580,7 +1580,7 @@ void main() {
 
         expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
         expect(vestidaEnEscena(tester)['Cabeza'], 'PRENDA_GORRO_LANA');
-        expect(find.text('Comprar y poner'), findsOneWidget);
+        expect(find.byKey(const ValueKey('hoja_comprar')), findsOneWidget);
         expect(peticionHojaNoriNotifier.value, isNull);
         expect(
           backend.peticiones.where((p) => p.contains('/comprar/')),
@@ -1635,7 +1635,7 @@ void main() {
         await montar(tester);
 
         expect(find.byKey(const ValueKey('hoja_zona_decorar')), findsOneWidget);
-        expect(find.text('Comprar y poner'), findsOneWidget);
+        expect(find.byKey(const ValueKey('hoja_comprar')), findsOneWidget);
         expect(peticionHojaNoriNotifier.value, isNull);
         expect(
           backend.peticiones.where((p) => p.contains('/comprar/')),

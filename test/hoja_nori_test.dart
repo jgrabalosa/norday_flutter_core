@@ -116,6 +116,11 @@ void main() {
   );
 
   const botonComprar = ValueKey('hoja_comprar');
+  // La clave está en el BotonPrecio; el FilledButton cuelga de él.
+  final botonRelleno = find.descendant(
+    of: find.byKey(botonComprar),
+    matching: find.byType(FilledButton),
+  );
 
   for (final codigo in codigos) {
     group(codigo, () {
@@ -210,19 +215,20 @@ void main() {
         ]);
         expect(find.text('Te faltan 20 puntos'), findsOneWidget);
         expect(
-          tester.widget<FilledButton>(find.byKey(botonComprar)).onPressed,
-          isNull,
+          find.descendant(
+            of: find.byKey(botonComprar),
+            matching: find.text('Te faltan 20'),
+          ),
+          findsOneWidget,
         );
+        expect(tester.widget<FilledButton>(botonRelleno).onPressed, isNull);
         await tester.tap(find.byKey(botonComprar), warnIfMissed: false);
         expect(compras, 1);
       });
 
       testWidgets('mientras compra, el botón va ocupado', (tester) async {
         await montar(tester, [hoja(prueba: franja(comprando: true))]);
-        expect(
-          tester.widget<FilledButton>(find.byKey(botonComprar)).onPressed,
-          isNull,
-        );
+        expect(tester.widget<FilledButton>(botonRelleno).onPressed, isNull);
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
       });
     });

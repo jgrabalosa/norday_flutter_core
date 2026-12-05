@@ -521,6 +521,9 @@
   "objetoPrecio": "{n, plural, =1{1 moeda} other{{n} moedas}}",
   "objetoGratis": "Grátis",
   "objetoTeFaltan": "{n, plural, =1{Falta 1 moeda} other{Faltam {n} moedas}}",
+  "objetoTeFaltanCorto": "Faltam {n}",
+  "objetoComprarPor": "Comprar por {precio}",
+  "objetoConseguirGratis": "Obter grátis",
   "objetoConFecha": "{texto} · até {fecha}",
   "objetoNada": "Nada"
 }

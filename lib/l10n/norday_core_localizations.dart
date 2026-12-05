@@ -3157,6 +3157,24 @@ abstract class NordayCoreLocalizations {
   /// **'{n, plural, =1{Te falta 1 moneda} other{Te faltan {n} monedas}}'**
   String objetoTeFaltan(int n);
 
+  /// Texto del botón de precio apagado: lo que falta, junto al icono de monedas
+  ///
+  /// In es, this message translates to:
+  /// **'Te faltan {n}'**
+  String objetoTeFaltanCorto(int n);
+
+  /// Lectura del botón de precio para TalkBack, con el precio ya dicho en palabras
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar por {precio}'**
+  String objetoComprarPor(String precio);
+
+  /// Lectura del botón de precio para TalkBack cuando es gratis
+  ///
+  /// In es, this message translates to:
+  /// **'Conseguir gratis'**
+  String get objetoConseguirGratis;
+
   /// El estado de un objeto de temporada, con su fecha límite
   ///
   /// In es, this message translates to:
