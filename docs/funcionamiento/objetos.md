@@ -105,5 +105,5 @@ lado = 48})`, con estas reglas por orden:
 6. Lo demás: el icono de la categoría (Tema, Protección, Avatar, Consumible) o
    `package` si no se conoce.
 
-Vestir (`_iconoZona`) sigue con sus iconos provisionales hasta el paso 5, y la
-Tienda con sus propios dibujos hasta el paso 6.
+Vestir (T-130) usa `DibujoObjeto` (Nori con la prenda puesta; «Nada», su icono);
+la Tienda sigue con sus propios dibujos hasta el paso 6.

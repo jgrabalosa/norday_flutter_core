@@ -26,6 +26,9 @@ import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
 import 'package:norday_flutter_core/widgets/particulas_comida.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
 import 'package:norday_flutter_core/widgets/mascota_animada_viva.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:norday_flutter_core/widgets/nori_vestida.dart';
+import 'package:norday_flutter_core/widgets/objeto/dibujo_objeto.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
@@ -620,6 +623,43 @@ void main() {
         contains('POST /gamificacion/productos/equipar/7/20'),
       );
     });
+
+    testWidgets(
+      'Vestir: las prendas se dibujan con DibujoObjeto y Nori, no con '
+      'el icono de la corona o la camisa (T-130)',
+      (tester) async {
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Vestir');
+        Finder enHoja(Finder f) => find.descendant(of: hojaNori, matching: f);
+        final dibujos = find.descendant(
+          of: hojaNori,
+          matching: find.byType(DibujoObjeto),
+        );
+        expect(dibujos, findsWidgets);
+        expect(
+          find.descendant(of: dibujos, matching: find.byType(NoriVestida)),
+          findsWidgets,
+        );
+        expect(
+          enHoja(
+            find.byWidgetPredicate(
+              (w) =>
+                  w is Icon &&
+                  (w.icon == LucideIcons.crown || w.icon == LucideIcons.shirt),
+            ),
+          ),
+          findsNothing,
+        );
+        // «Nada» conserva su icono.
+        expect(
+          find.descendant(
+            of: dibujos,
+            matching: find.byIcon(LucideIcons.circleOff),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     group('la hoja Comer con las seis comidas (T-079a)', () {
       /// Una comida tuya, en el inventario.
