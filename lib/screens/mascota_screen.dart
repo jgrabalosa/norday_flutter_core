@@ -40,7 +40,6 @@ import '../widgets/animacion_puntos.dart';
 import '../widgets/burbuja_contexto.dart';
 import '../widgets/celebracion_nivel.dart';
 import '../widgets/decorar_casa.dart';
-import '../widgets/dibujo_comida.dart';
 import '../widgets/particulas_comida.dart';
 import '../widgets/cuarto_nori.dart';
 import '../widgets/hoja_nori.dart';
@@ -48,6 +47,7 @@ import '../widgets/fondo_identidad.dart';
 import '../widgets/halo_identidad.dart';
 import '../widgets/mascota_animada_viva.dart';
 import '../widgets/nori_vestida.dart';
+import '../widgets/objeto/dibujo_objeto.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/skeleton.dart';
@@ -2127,7 +2127,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
             codigo,
             producto['nombre'] as String? ?? '',
           ),
-          dibujo: DibujoComida(codigo: codigo),
+          dibujo: DibujoObjeto(codigo: codigo, categoria: categoriaComida),
           estado: EstadoTarjeta.tuya,
           cantidad: (up['cantidad'] ?? 0) as int,
           ocupada: _alimentando,
@@ -2155,7 +2155,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
         TarjetaHoja(
           codigo: '$codigo#comprar',
           nombre: nombre,
-          dibujo: DibujoComida(codigo: codigo),
+          dibujo: DibujoObjeto(codigo: codigo, categoria: categoriaComida),
           estado: EstadoTarjeta.enTienda,
           precio: precio.precio,
           detalle: hasta == null ? null : l.tiendaHastaEl(_fechaCorta(hasta)),
@@ -2371,17 +2371,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
           nombreNada: l.hojaNada,
           nombre: (codigo, nombreBackend) =>
               CatalogosCore.producto(context, codigo, nombreBackend),
-          dibujo: (codigo) => codigo == null
-              ? _iconoZona(context, LucideIcons.circleOff)
-              : SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: ObjetoCasa(
-                    codigo: codigo,
-                    sitio: casilla,
-                    tarjeta: true,
-                  ),
-                ),
+          dibujo: (codigo) =>
+              DibujoObjeto(codigo: codigo, categoria: casilla, lado: 48),
           alQuitar: () => _quitarCasaZona(casilla),
           alPoner: (productoId, codigo) =>
               _equiparCasaZona(productoId, codigo, casilla),

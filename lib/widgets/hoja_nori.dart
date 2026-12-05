@@ -7,6 +7,7 @@ import '../models/estado_objeto.dart';
 import '../theme/app_theme.dart';
 import 'objeto/boton_precio.dart';
 import 'objeto/pastilla_saldo.dart';
+import 'objeto/tarjeta_objeto.dart';
 import 'superficie_identidad.dart';
 
 /// En qué está una tarjeta de la hoja.
@@ -518,7 +519,19 @@ class _HojaNoriState extends State<HojaNori>
         mainAxisExtent: 112,
       ),
       itemCount: tarjetas.length,
-      itemBuilder: (context, i) => _TarjetaVista(tarjeta: tarjetas[i]),
+      itemBuilder: (context, i) {
+        final tarjeta = tarjetas[i];
+        return TarjetaObjeto.compacta(
+          clave: tarjeta.codigo,
+          nombre: tarjeta.nombre,
+          dibujo: tarjeta.dibujo,
+          estado: estadoObjetoDeTarjeta(tarjeta),
+          detalle: tarjeta.detalle,
+          nueva: tarjeta.nueva,
+          ocupada: tarjeta.ocupada,
+          alTocar: tarjeta.alTocar,
+        );
+      },
     );
   }
 }
@@ -556,93 +569,3 @@ String textoEstadoTarjeta(
   TarjetaHoja t,
   String locale,
 ) => estadoObjetoDeTarjeta(t).texto(l, locale);
-
-class _TarjetaVista extends StatelessWidget {
-  final TarjetaHoja tarjeta;
-  const _TarjetaVista({required this.tarjeta});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = NordayCoreLocalizations.of(context)!;
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
-    final objeto = estadoObjetoDeTarjeta(tarjeta);
-    final estado = objeto.texto(l, Localizations.localeOf(context).toString());
-    final destacada = objeto.destacado;
-    final toque = tarjeta.ocupada ? null : tarjeta.alTocar;
-    final etiqueta = [
-      tarjeta.nombre,
-      estado,
-      if (tarjeta.detalle != null) tarjeta.detalle!,
-      if (tarjeta.nueva) l.hojaNuevo,
-    ].join(', ');
-    return Semantics(
-      button: true,
-      enabled: toque != null,
-      selected: destacada,
-      label: etiqueta,
-      onTap: toque,
-      child: ExcludeSemantics(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              SuperficieIdentidad(
-                key: ValueKey('tarjeta_${tarjeta.codigo}'),
-                onTap: toque,
-                relleno: const EdgeInsets.all(6),
-                filo: destacada ? BorderSide(color: t.primary, width: 2) : null,
-                child: Column(
-                  children: [
-                    Expanded(child: Center(child: tarjeta.dibujo)),
-                    Text(
-                      tarjeta.nombre,
-                      style: estilo.labelMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      estado,
-                      style: estilo.labelSmall?.copyWith(
-                        color: objeto.color(t),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (tarjeta.detalle != null)
-                      Text(
-                        tarjeta.detalle!,
-                        style: estilo.labelSmall?.copyWith(color: t.textMuted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-              if (tarjeta.nueva)
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: _Punto(
-                    key: ValueKey('punto_${tarjeta.codigo}'),
-                    color: t.primary,
-                  ),
-                ),
-              if (tarjeta.ocupada)
-                const Positioned.fill(
-                  child: Center(
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
