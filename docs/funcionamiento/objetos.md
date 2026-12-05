@@ -71,3 +71,39 @@ Lleva **solo el precio**, sin verbo.
 - `comprando`: ruedecita de 20 en lugar del contenido, y apagado.
 - `alto`: 40 por defecto; la franja de prueba usa 48.
 - En la franja de prueba que se pone lo dice la propia franja, no el botón.
+
+# La tarjeta de objeto (`TarjetaObjeto`)
+
+`widgets/objeto/tarjeta_objeto.dart` (T-129, D-95). Hoy solo el tamaño
+`TarjetaObjeto.compacta`, el de las hojas del cuarto (`HojaNori` la usa para
+cada `TarjetaHoja`); el de rejilla llegará con la Tienda.
+
+- Recibe `clave`, `nombre`, `dibujo`, `estado` (`EstadoObjeto`), `detalle`,
+  `nueva`, `ocupada` y `alTocar`. Las claves de test son `tarjeta_$clave` (la
+  `SuperficieIdentidad`) y `punto_$clave` (el punto de «nuevo»).
+- El texto y el color del estado salen de `estado.texto(...)` y
+  `estado.color(t)`. TalkBack: «nombre, estado, detalle, Nuevo».
+- `ocupada`: no deja tocar y pinta una ruedecita encima.
+- **Filo.** Equipado: `BorderSide(t.primary, 2)` continuo en la
+  `SuperficieIdentidad`. Probando (`EstadoObjeto.filoDiscontinuo`): la
+  superficie va sin `filo` y encima, en un `IgnorePointer`, un `CustomPaint`
+  (`PintorFiloDiscontinuo`, clave `filo_discontinuo_$clave`) que recorre el
+  contorno de `formaIdentidad(id, radio: radioSecundario)` a trazos de 6 con
+  huecos de 4, en `t.primary` y grosor 2. **Sigue la forma de cada identidad**
+  (redondeada, achaflanada o en píldora).
+
+# El dibujo de un objeto (`DibujoObjeto`)
+
+`widgets/objeto/dibujo_objeto.dart` (T-129). `DibujoObjeto({codigo, categoria,
+lado = 48})`, con estas reglas por orden:
+
+1. `codigo == null` («Nada»): `Icon(circleOff, 32)`.
+2. `categoria` en `casillasCasa`: `ObjetoCasa(tarjeta: true)` en `lado`×`lado`.
+3. `categoria == 'Consumible'` (`categoriaComida`): `DibujoComida`.
+4. `categoria` en `sitiosPrenda`: `NoriVestida(CRIA, feliz)` con solo esa prenda.
+5. `Avatar` con código en `catalogoAvatares`: el PNG en un círculo.
+6. Lo demás: el icono de la categoría (Tema, Protección, Avatar, Consumible) o
+   `package` si no se conoce.
+
+Vestir (`_iconoZona`) sigue con sus iconos provisionales hasta el paso 5, y la
+Tienda con sus propios dibujos hasta el paso 6.

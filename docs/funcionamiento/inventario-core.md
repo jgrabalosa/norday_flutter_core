@@ -63,6 +63,12 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - botón de compra (1): `BotonPrecio` (`widgets/objeto/boton_precio.dart`,
     T-128): solo el precio (monedas y cifra, «Gratis» o «Te faltan N»
     apagado), con `primary` y `tinta` de la identidad; ver `objetos.md`;
+  - tarjeta de objeto (1): `TarjetaObjeto.compacta`
+    (`widgets/objeto/tarjeta_objeto.dart`, T-129): la tarjeta de las hojas del
+    cuarto; «Probando» lleva el filo discontinuo; ver `objetos.md`;
+  - dibujo de objeto (1): `DibujoObjeto` (`widgets/objeto/dibujo_objeto.dart`,
+    T-129): una sola forma de dibujar «Nada», una pieza de la casa, una
+    comida, una prenda, un avatar o el icono de su categoría; ver `objetos.md`;
   - figura del día (1): `FiguraDelDia`, la figura de la identidad equipada
     quieta y en su estado final (constelación encendida, ramo atado o letrero
     encendido), a un `tamano` dado, sin animación ni red. Es lo que pinta la
