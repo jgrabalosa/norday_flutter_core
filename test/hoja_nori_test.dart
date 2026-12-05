@@ -153,9 +153,9 @@ void main() {
         final reales = [...orden]..sort((a, b) => pos(a).compareTo(pos(b)));
         expect(reales, orden);
         expect(find.text('Nada'), findsOneWidget);
-        expect(find.text('En uso'), findsOneWidget);
-        expect(find.text('Lo tienes'), findsOneWidget);
-        expect(find.text('20 puntos'), findsOneWidget);
+        expect(find.text('Equipado'), findsOneWidget);
+        expect(find.text('Tuyo'), findsOneWidget);
+        expect(find.text('20 monedas'), findsOneWidget);
       });
 
       testWidgets('tocar llama a alTocar una vez; ocupada, no', (tester) async {
@@ -340,9 +340,9 @@ void main() {
       ),
     ]);
     expect(
-      tester.getSemantics(find.bySemanticsLabel('N g, En uso')),
+      tester.getSemantics(find.bySemanticsLabel('N g, Equipado')),
       matchesSemantics(
-        label: 'N g, En uso',
+        label: 'N g, Equipado',
         isButton: true,
         hasTapAction: true,
         hasSelectedState: true,

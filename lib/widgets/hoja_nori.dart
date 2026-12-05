@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../l10n/norday_core_localizations.dart';
+import '../models/estado_objeto.dart';
 import '../theme/app_theme.dart';
 import 'superficie_identidad.dart';
 
@@ -532,22 +533,27 @@ class _Punto extends StatelessWidget {
   );
 }
 
+/// El [EstadoObjeto] de una tarjeta de la hoja.
+EstadoObjeto estadoObjetoDeTarjeta(TarjetaHoja t) => switch (t.estado) {
+  EstadoTarjeta.nada => const EstadoObjeto(TipoEstadoObjeto.nada),
+  EstadoTarjeta.puesta => const EstadoObjeto(TipoEstadoObjeto.equipado),
+  EstadoTarjeta.tuya => EstadoObjeto(
+    TipoEstadoObjeto.tuyo,
+    cantidad: t.cantidad,
+  ),
+  EstadoTarjeta.enTienda => EstadoObjeto(
+    TipoEstadoObjeto.aLaVenta,
+    precio: t.precio ?? 0,
+  ),
+  EstadoTarjeta.probando => const EstadoObjeto(TipoEstadoObjeto.probando),
+};
+
 /// El texto de estado de una tarjeta, en el idioma activo.
-String textoEstadoTarjeta(NordayCoreLocalizations l, TarjetaHoja t) {
-  switch (t.estado) {
-    case EstadoTarjeta.nada:
-      return l.hojaNada;
-    case EstadoTarjeta.puesta:
-      return l.hojaEnUso;
-    case EstadoTarjeta.tuya:
-      return t.cantidad > 1 ? l.hojaTienes(t.cantidad) : l.hojaLoTienes;
-    case EstadoTarjeta.enTienda:
-      final precio = t.precio ?? 0;
-      return precio == 0 ? l.tiendaGratis : l.hojaPrecio(precio);
-    case EstadoTarjeta.probando:
-      return l.casaProbando;
-  }
-}
+String textoEstadoTarjeta(
+  NordayCoreLocalizations l,
+  TarjetaHoja t,
+  String locale,
+) => estadoObjetoDeTarjeta(t).texto(l, locale);
 
 class _TarjetaVista extends StatelessWidget {
   final TarjetaHoja tarjeta;
@@ -558,10 +564,9 @@ class _TarjetaVista extends StatelessWidget {
     final l = NordayCoreLocalizations.of(context)!;
     final t = tokens(context);
     final estilo = Theme.of(context).textTheme;
-    final estado = textoEstadoTarjeta(l, tarjeta);
-    final destacada =
-        tarjeta.estado == EstadoTarjeta.puesta ||
-        tarjeta.estado == EstadoTarjeta.probando;
+    final objeto = estadoObjetoDeTarjeta(tarjeta);
+    final estado = objeto.texto(l, Localizations.localeOf(context).toString());
+    final destacada = objeto.destacado;
     final toque = tarjeta.ocupada ? null : tarjeta.alTocar;
     final etiqueta = [
       tarjeta.nombre,
@@ -598,7 +603,7 @@ class _TarjetaVista extends StatelessWidget {
                     Text(
                       estado,
                       style: estilo.labelSmall?.copyWith(
-                        color: destacada ? t.primary : t.textMuted,
+                        color: objeto.color(t),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

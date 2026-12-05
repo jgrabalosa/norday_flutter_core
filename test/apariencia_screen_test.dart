@@ -98,7 +98,7 @@ void main() {
 
   String textoVerMas() => 'Ver más identidades en la tienda';
 
-  testWidgets('enseña las que tienes, no las que no, y «En uso» en la '
+  testWidgets('enseña las que tienes, no las que no, y «Equipado» en la '
       'equipada', (tester) async {
     await montar(tester);
 
@@ -106,11 +106,11 @@ void main() {
     expect(tarjeta(21), findsOneWidget);
     expect(tarjeta(22), findsNothing);
     expect(
-      find.descendant(of: tarjeta(20), matching: find.text('En uso')),
+      find.descendant(of: tarjeta(20), matching: find.text('Equipado')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: tarjeta(21), matching: find.text('En uso')),
+      find.descendant(of: tarjeta(21), matching: find.text('Equipado')),
       findsNothing,
     );
   });
@@ -127,11 +127,11 @@ void main() {
     expect(equipados, [21]);
     expect(identidadEquipadaNotifier.value.codigo, 'TEMA_DULCE');
     expect(
-      find.descendant(of: tarjeta(21), matching: find.text('En uso')),
+      find.descendant(of: tarjeta(21), matching: find.text('Equipado')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: tarjeta(20), matching: find.text('En uso')),
+      find.descendant(of: tarjeta(20), matching: find.text('Equipado')),
       findsNothing,
     );
   });

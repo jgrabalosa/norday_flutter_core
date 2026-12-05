@@ -1686,4 +1686,51 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get cuartoAvisoBoton => '¡A verlo!';
+
+  @override
+  String get objetoEquipado => 'Equipado';
+
+  @override
+  String get objetoProbando => 'Probando';
+
+  @override
+  String get objetoTuyo => 'Tuyo';
+
+  @override
+  String objetoTienes(int n) {
+    return 'Tienes $n';
+  }
+
+  @override
+  String objetoPrecio(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n monedas',
+      one: '1 moneda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get objetoGratis => 'Gratis';
+
+  @override
+  String objetoTeFaltan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Te faltan $n monedas',
+      one: 'Te falta 1 moneda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String objetoConFecha(String texto, String fecha) {
+    return '$texto · hasta el $fecha';
+  }
+
+  @override
+  String get objetoNada => 'Nada';
 }
