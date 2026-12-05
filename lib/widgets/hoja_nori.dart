@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../models/estado_objeto.dart';
 import '../theme/app_theme.dart';
+import 'objeto/boton_precio.dart';
 import 'objeto/pastilla_saldo.dart';
 import 'superficie_identidad.dart';
 
@@ -176,21 +177,13 @@ class FranjaPrueba extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 flex: 2,
-                child: FilledButton(
+                child: BotonPrecio(
                   key: const ValueKey('hoja_comprar'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    backgroundColor: t.primary,
-                    foregroundColor: t.tinta,
-                  ),
-                  onPressed: alcanza && !comprando ? alComprar : null,
-                  child: comprando
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(l.hojaComprarPoner),
+                  precio: precio,
+                  saldo: saldo,
+                  alComprar: alComprar,
+                  comprando: comprando,
+                  alto: 48,
                 ),
               ),
             ],

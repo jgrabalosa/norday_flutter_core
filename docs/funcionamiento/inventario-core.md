@@ -60,6 +60,9 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     (`widgets/objeto/pastilla_saldo.dart`, T-127): icono de monedas y cifra
     en una pastilla con la forma de la identidad; colores de la identidad,
     o fijos (`barraCuarto`) sobre la barra crema del cuarto; ver `objetos.md`;
+  - botón de compra (1): `BotonPrecio` (`widgets/objeto/boton_precio.dart`,
+    T-128): solo el precio (monedas y cifra, «Gratis» o «Te faltan N»
+    apagado), con `primary` y `tinta` de la identidad; ver `objetos.md`;
   - figura del día (1): `FiguraDelDia`, la figura de la identidad equipada
     quieta y en su estado final (constelación encendida, ramo atado o letrero
     encendido), a un `tamano` dado, sin animación ni red. Es lo que pinta la

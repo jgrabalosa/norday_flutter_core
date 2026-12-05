@@ -1722,6 +1722,19 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   }
 
   @override
+  String objetoTeFaltanCorto(int n) {
+    return 'Faltam $n';
+  }
+
+  @override
+  String objetoComprarPor(String precio) {
+    return 'Comprar por $precio';
+  }
+
+  @override
+  String get objetoConseguirGratis => 'Obter grátis';
+
+  @override
   String objetoConFecha(String texto, String fecha) {
     return '$texto · até $fecha';
   }

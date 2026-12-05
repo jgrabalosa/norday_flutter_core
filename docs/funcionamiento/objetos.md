@@ -51,3 +51,23 @@ siempre; **el color depende de dónde esté**:
 - TalkBack lee `objetoPrecio(saldo)` («1.240 monedas»).
 - Pendiente: la tienda «de siempre» (`escaparate: false`) y la pantalla de
   Logros siguen con su saldo de antes.
+
+# El botón de precio (`BotonPrecio`)
+
+Decidido en D-95 (4 y 5-dic): **un solo botón de compra**,
+`lib/widgets/objeto/boton_precio.dart`, que sustituye al «Comprar» de la
+Tienda, al de la vista previa de una identidad, al «Comprar y poner» de
+`FranjaPrueba` y al «Te faltan N» (que era unas veces botón y otras texto).
+Lleva **solo el precio**, sin verbo.
+
+| Estado | Se ve | Botón | TalkBack |
+|---|---|---|---|
+| precio > 0 y `saldo >= precio` | icono de monedas y la cifra («350», «1.240») | activo | `objetoComprarPor(objetoPrecio(precio))` («Comprar por 350 monedas») |
+| precio 0 | «Gratis» (`objetoGratis`) | activo | `objetoConseguirGratis` |
+| precio > saldo | icono y `objetoTeFaltanCorto(falta)` | apagado | `objetoTeFaltan(falta)` (la frase entera) |
+
+- Relleno con `t.primary` y tinta `t.tinta`, con `formaIdentidad` y
+  `radioSecundario`; apagado, con los colores de deshabilitado del tema.
+- `comprando`: ruedecita de 20 en lugar del contenido, y apagado.
+- `alto`: 40 por defecto; la franja de prueba usa 48.
+- En la franja de prueba que se pone lo dice la propia franja, no el botón.
