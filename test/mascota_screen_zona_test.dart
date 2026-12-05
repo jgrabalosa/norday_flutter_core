@@ -26,6 +26,10 @@ import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
 import 'package:norday_flutter_core/widgets/particulas_comida.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
 import 'package:norday_flutter_core/widgets/mascota_animada_viva.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:norday_flutter_core/widgets/nori_vestida.dart';
+import 'package:norday_flutter_core/widgets/objeto/dibujo_objeto.dart';
+import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -268,6 +272,9 @@ void main() {
       expect(find.text('Pepa'), findsOneWidget);
       expect(find.text('Nivel 2'), findsOneWidget);
       expect(find.text('42'), findsOneWidget);
+      final pastilla = tester.widget<PastillaSaldo>(find.byType(PastillaSaldo));
+      expect(pastilla.saldo, 42);
+      expect(pastilla.colores, same(PastillaSaldo.barraCuarto));
       expect(find.text('Casa'), findsNothing);
       expect(find.text('Jardín'), findsNothing);
       expect(find.textContaining('sitios'), findsNothing);
@@ -606,7 +613,7 @@ void main() {
         isNot(contains('POST /gamificacion/productos/comprar/7/1')),
       );
 
-      await tester.tap(find.text('Comprar y poner'));
+      await tester.tap(find.byKey(const ValueKey('hoja_comprar')));
       await tester.pump(const Duration(seconds: 1));
       expect(
         backend.peticiones,
@@ -625,6 +632,43 @@ void main() {
         contains('POST /gamificacion/productos/equipar/7/20'),
       );
     });
+
+    testWidgets(
+      'Vestir: las prendas se dibujan con DibujoObjeto y Nori, no con '
+      'el icono de la corona o la camisa (T-130)',
+      (tester) async {
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Vestir');
+        Finder enHoja(Finder f) => find.descendant(of: hojaNori, matching: f);
+        final dibujos = find.descendant(
+          of: hojaNori,
+          matching: find.byType(DibujoObjeto),
+        );
+        expect(dibujos, findsWidgets);
+        expect(
+          find.descendant(of: dibujos, matching: find.byType(NoriVestida)),
+          findsWidgets,
+        );
+        expect(
+          enHoja(
+            find.byWidgetPredicate(
+              (w) =>
+                  w is Icon &&
+                  (w.icon == LucideIcons.crown || w.icon == LucideIcons.shirt),
+            ),
+          ),
+          findsNothing,
+        );
+        // «Nada» conserva su icono.
+        expect(
+          find.descendant(
+            of: dibujos,
+            matching: find.byIcon(LucideIcons.circleOff),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     group('la hoja Comer con las seis comidas (T-079a)', () {
       /// Una comida tuya, en el inventario.
@@ -963,7 +1007,7 @@ void main() {
       await abrir(tester, 'Vestir');
       await tester.tap(enLaHoja('Gorro de lana'));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Comprar y poner'));
+      await tester.tap(find.byKey(const ValueKey('hoja_comprar')));
       await tester.pump(const Duration(seconds: 1));
 
       expect(
@@ -1222,7 +1266,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(enLaHoja('Lámpara de pie'));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Comprar y poner'));
+      await tester.tap(find.byKey(const ValueKey('hoja_comprar')));
       await tester.pump(const Duration(seconds: 1));
 
       expect(
@@ -1591,7 +1635,7 @@ void main() {
 
         expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
         expect(vestidaEnEscena(tester)['Cabeza'], 'PRENDA_GORRO_LANA');
-        expect(find.text('Comprar y poner'), findsOneWidget);
+        expect(find.byKey(const ValueKey('hoja_comprar')), findsOneWidget);
         expect(peticionHojaNoriNotifier.value, isNull);
         expect(
           backend.peticiones.where((p) => p.contains('/comprar/')),
@@ -1646,7 +1690,7 @@ void main() {
         await montar(tester);
 
         expect(find.byKey(const ValueKey('hoja_zona_decorar')), findsOneWidget);
-        expect(find.text('Comprar y poner'), findsOneWidget);
+        expect(find.byKey(const ValueKey('hoja_comprar')), findsOneWidget);
         expect(peticionHojaNoriNotifier.value, isNull);
         expect(
           backend.peticiones.where((p) => p.contains('/comprar/')),

@@ -1995,4 +1995,64 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get cuartoAvisoBoton => 'Vamos ver!';
+
+  @override
+  String get objetoEquipado => 'Equipado';
+
+  @override
+  String get objetoProbando => 'A experimentar';
+
+  @override
+  String get objetoTuyo => 'Teu';
+
+  @override
+  String objetoTienes(int n) {
+    return 'Tens $n';
+  }
+
+  @override
+  String objetoPrecio(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n moedas',
+      one: '1 moeda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get objetoGratis => 'Grátis';
+
+  @override
+  String objetoTeFaltan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Faltam $n moedas',
+      one: 'Falta 1 moeda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String objetoTeFaltanCorto(int n) {
+    return 'Faltam $n';
+  }
+
+  @override
+  String objetoComprarPor(String precio) {
+    return 'Comprar por $precio';
+  }
+
+  @override
+  String get objetoConseguirGratis => 'Obter grátis';
+
+  @override
+  String objetoConFecha(String texto, String fecha) {
+    return '$texto · até $fecha';
+  }
+
+  @override
+  String get objetoNada => 'Nada';
 }

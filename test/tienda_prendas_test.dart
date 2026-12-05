@@ -16,6 +16,7 @@ import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
+import 'package:norday_flutter_core/widgets/objeto/boton_precio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _prenda(
@@ -288,7 +289,7 @@ void main() {
     testWidgets('comprar una prenda', (tester) async {
       catalogo = [_prenda(2, 'PRENDA_GORRO_LANA', 'Cabeza')];
       await montar(tester);
-      await tester.tap(en(2, find.text('Comprar')));
+      await tester.tap(en(2, find.byType(BotonPrecio)));
       await tester.pump();
       await tester.pump();
       expect(backend, contains('comprar 2'));
@@ -299,7 +300,7 @@ void main() {
       inventario = [_inv(2)];
       await montar(tester);
       expect(en(2, find.text('Tuyo')), findsOneWidget);
-      expect(en(2, find.text('Comprar')), findsNothing);
+      expect(en(2, find.byType(BotonPrecio)), findsNothing);
 
       await tester.tap(en(2, find.text('Equipar')));
       await tester.pump();
@@ -375,7 +376,7 @@ void main() {
       await montar(tester);
       backend.clear();
 
-      await tester.tap(en(1, find.text('Comprar')));
+      await tester.tap(en(1, find.byType(BotonPrecio)));
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
@@ -415,7 +416,7 @@ void main() {
       await montar(tester);
       backend.clear();
 
-      await tester.tap(en(1, find.text('Comprar')));
+      await tester.tap(en(1, find.byType(BotonPrecio)));
       await tester.pump();
       await tester.pump();
       expect(
@@ -427,31 +428,35 @@ void main() {
   });
 
   group('saldo insuficiente', () {
-    Finder boton(int id, String texto) =>
-        en(id, find.widgetWithText(ElevatedButton, texto));
+    Finder boton(int id) => en(id, find.byType(BotonPrecio));
+    FilledButton relleno(WidgetTester tester, int id) => tester.widget(
+      find.descendant(of: boton(id), matching: find.byType(FilledButton)),
+    );
 
-    testWidgets('con saldo corto: deshabilitado y «Te faltan N monedas»', (
-      tester,
-    ) async {
+    testWidgets('con saldo corto: apagado y «Te faltan N»', (tester) async {
       saldo = 40;
       catalogo = [_prenda(1, 'PRENDA_GORRO_LANA', 'Cabeza', precio: 100)];
       await montar(tester);
-      final b = boton(1, 'Te faltan 60 monedas');
-      expect(b, findsOneWidget);
-      expect(tester.widget<ElevatedButton>(b).onPressed, isNull);
-      expect(en(1, find.text('Comprar')), findsNothing);
+      expect(boton(1), findsOneWidget);
+      expect(
+        find.descendant(of: boton(1), matching: find.text('Te faltan 60')),
+        findsOneWidget,
+      );
+      expect(relleno(tester, 1).onPressed, isNull);
     });
 
-    testWidgets('con saldo justo: «Comprar»', (tester) async {
+    testWidgets('con saldo justo: el precio, habilitado', (tester) async {
       saldo = 100;
       catalogo = [_prenda(1, 'PRENDA_GORRO_LANA', 'Cabeza', precio: 100)];
       await montar(tester);
-      final b = boton(1, 'Comprar');
-      expect(b, findsOneWidget);
-      expect(tester.widget<ElevatedButton>(b).onPressed, isNotNull);
+      expect(
+        find.descendant(of: boton(1), matching: find.text('100')),
+        findsOneWidget,
+      );
+      expect(relleno(tester, 1).onPressed, isNotNull);
     });
 
-    testWidgets('gratis hoy con saldo 0: «Comprar» habilitado', (tester) async {
+    testWidgets('gratis hoy con saldo 0: «Gratis» habilitado', (tester) async {
       saldo = 0;
       catalogo = [
         _prenda(
@@ -462,9 +467,11 @@ void main() {
         ),
       ];
       await montar(tester);
-      final b = boton(1, 'Comprar');
-      expect(b, findsOneWidget);
-      expect(tester.widget<ElevatedButton>(b).onPressed, isNotNull);
+      expect(
+        find.descendant(of: boton(1), matching: find.text('Gratis')),
+        findsOneWidget,
+      );
+      expect(relleno(tester, 1).onPressed, isNotNull);
     });
 
     testWidgets('un 400 al comprar recarga la tienda y sigue el error', (
@@ -482,7 +489,7 @@ void main() {
       // El saldo cambia en otro móvil.
       saldo = 40;
 
-      await tester.tap(boton(1, 'Comprar'));
+      await tester.tap(boton(1));
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
@@ -492,7 +499,11 @@ void main() {
         find.text('No se pudo completar la operación. Inténtalo de nuevo.'),
         findsOneWidget,
       );
-      expect(boton(1, 'Te faltan 60 monedas'), findsOneWidget);
+      expect(
+        find.descendant(of: boton(1), matching: find.text('Te faltan 60')),
+        findsOneWidget,
+      );
+      expect(relleno(tester, 1).onPressed, isNull);
     });
   });
 
@@ -504,7 +515,7 @@ void main() {
       expect(find.text('1000 monedas'), findsOneWidget);
       expect(find.text('20 monedas'), findsOneWidget);
 
-      await tester.tap(find.text('Comprar').first);
+      await tester.tap(find.byType(BotonPrecio).first);
       await tester.pump();
       await tester.pump();
       expect(backend, contains('comprar 21'));

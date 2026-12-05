@@ -10,6 +10,7 @@ import 'package:norday_flutter_core/services/novedades_nori.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
+import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// T-066: la hoja común de Nori y «Nuevo». Además, un test que sólo corre a
@@ -115,6 +116,11 @@ void main() {
   );
 
   const botonComprar = ValueKey('hoja_comprar');
+  // La clave está en el BotonPrecio; el FilledButton cuelga de él.
+  final botonRelleno = find.descendant(
+    of: find.byKey(botonComprar),
+    matching: find.byType(FilledButton),
+  );
 
   for (final codigo in codigos) {
     group(codigo, () {
@@ -153,8 +159,8 @@ void main() {
         final reales = [...orden]..sort((a, b) => pos(a).compareTo(pos(b)));
         expect(reales, orden);
         expect(find.text('Nada'), findsOneWidget);
-        expect(find.text('En uso'), findsOneWidget);
-        expect(find.text('Lo tienes'), findsOneWidget);
+        expect(find.text('Equipado'), findsOneWidget);
+        expect(find.text('Tuyo'), findsOneWidget);
         expect(find.text('20 monedas'), findsOneWidget);
       });
 
@@ -194,6 +200,11 @@ void main() {
         ]);
         expect(find.text('Gorro · 30 monedas'), findsOneWidget);
         expect(find.text('Te quedarían 70 monedas'), findsOneWidget);
+        final pastilla = tester.widget<PastillaSaldo>(
+          find.byType(PastillaSaldo),
+        );
+        expect(pastilla.saldo, 100);
+        expect(pastilla.colores, isNull);
         await tester.tap(find.byKey(botonComprar));
         expect(compras, 1);
 
@@ -204,19 +215,20 @@ void main() {
         ]);
         expect(find.text('Te faltan 20 monedas'), findsOneWidget);
         expect(
-          tester.widget<FilledButton>(find.byKey(botonComprar)).onPressed,
-          isNull,
+          find.descendant(
+            of: find.byKey(botonComprar),
+            matching: find.text('Te faltan 20'),
+          ),
+          findsOneWidget,
         );
+        expect(tester.widget<FilledButton>(botonRelleno).onPressed, isNull);
         await tester.tap(find.byKey(botonComprar), warnIfMissed: false);
         expect(compras, 1);
       });
 
       testWidgets('mientras compra, el botón va ocupado', (tester) async {
         await montar(tester, [hoja(prueba: franja(comprando: true))]);
-        expect(
-          tester.widget<FilledButton>(find.byKey(botonComprar)).onPressed,
-          isNull,
-        );
+        expect(tester.widget<FilledButton>(botonRelleno).onPressed, isNull);
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
       });
     });
@@ -340,9 +352,9 @@ void main() {
       ),
     ]);
     expect(
-      tester.getSemantics(find.bySemanticsLabel('N g, En uso')),
+      tester.getSemantics(find.bySemanticsLabel('N g, Equipado')),
       matchesSemantics(
-        label: 'N g, En uso',
+        label: 'N g, Equipado',
         isButton: true,
         hasTapAction: true,
         hasSelectedState: true,

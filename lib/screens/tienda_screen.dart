@@ -26,6 +26,8 @@ import '../widgets/ayuda_campo.dart';
 import '../widgets/burbuja_contexto.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
+import '../widgets/objeto/boton_precio.dart';
+import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
 import '../widgets/superficie_identidad.dart';
@@ -406,21 +408,7 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// El saldo pequeño de la cabecera del escaparate.
   Widget _saldoCabecera(TokensContextuales t) => Padding(
     padding: const EdgeInsets.only(right: 16),
-    child: Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.coins, color: t.points, size: 20),
-          const SizedBox(width: 4),
-          Text(
-            '$_saldo',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(color: t.text),
-          ),
-        ],
-      ),
-    ),
+    child: Center(child: PastillaSaldo(saldo: _saldo)),
   );
 
   /// El escaparate (T-069a1): la pista, la franja «Temporada y novedades» y las
@@ -887,7 +875,6 @@ class _TiendaScreenState extends State<TiendaScreen>
     final poseido = info != null;
     final equipado = info?['equipado'] == true;
     final precio = _precioHoy(producto as Map)?.precio ?? 0;
-    final faltan = !poseido && precio > 0 ? precio - _saldo : 0;
 
     showModalBottomSheet(
       context: context,
@@ -922,25 +909,22 @@ class _TiendaScreenState extends State<TiendaScreen>
                   if (!equipado) ...[
                     const SizedBox(width: 12),
                     Expanded(
-                      child: ElevatedButton(
-                        onPressed: faltan > 0
-                            ? null
-                            : () {
+                      child: poseido
+                          ? ElevatedButton(
+                              onPressed: () {
                                 Navigator.pop(hoja);
-                                if (poseido) {
-                                  _equipar(productoId, codigo, categoria);
-                                } else {
-                                  _comprar(productoId);
-                                }
+                                _equipar(productoId, codigo, categoria);
                               },
-                        child: Text(
-                          poseido
-                              ? l.tiendaEquipar
-                              : faltan > 0
-                              ? l.tiendaTeFaltan(faltan)
-                              : l.tiendaComprar,
-                        ),
-                      ),
+                              child: Text(l.tiendaEquipar),
+                            )
+                          : BotonPrecio(
+                              precio: precio,
+                              saldo: _saldo,
+                              alComprar: () {
+                                Navigator.pop(hoja);
+                                _comprar(productoId);
+                              },
+                            ),
                     ),
                   ],
                 ],
@@ -1013,19 +997,12 @@ class _TiendaScreenState extends State<TiendaScreen>
     return _botonComprar(l, productoId, precio);
   }
 
-  /// «Comprar», o, si hoy no es gratis y el saldo no llega, un botón
-  /// deshabilitado con lo que falta.
+  /// El botón de precio: solo el precio; apagado, con lo que falta.
   Widget _botonComprar(NordayCoreLocalizations l, int productoId, int precio) {
-    final faltan = precio > 0 ? precio - _saldo : 0;
-    if (faltan > 0) {
-      return ElevatedButton(
-        onPressed: null,
-        child: Text(l.tiendaTeFaltan(faltan)),
-      );
-    }
-    return ElevatedButton(
-      onPressed: () => _comprar(productoId),
-      child: Text(l.tiendaComprar),
+    return BotonPrecio(
+      precio: precio,
+      saldo: _saldo,
+      alComprar: () => _comprar(productoId),
     );
   }
 

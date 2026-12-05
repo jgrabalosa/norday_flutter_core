@@ -11,6 +11,7 @@ import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
+import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -305,6 +306,9 @@ void main() {
       await montar(tester);
 
       expect(find.text('500'), findsOneWidget);
+      final pastilla = tester.widget<PastillaSaldo>(find.byType(PastillaSaldo));
+      expect(pastilla.saldo, 500);
+      expect(pastilla.colores, isNull);
       expect(find.text('Catálogo'), findsNothing);
       expect(find.text('Nori'), findsOneWidget);
       expect(find.text('Casa'), findsOneWidget);

@@ -592,5 +592,17 @@
   "logroOrigenAmbas": "Both",
   "cuartoAvisoTitulo": "Nori has a new room!",
   "cuartoAvisoTexto": "It has the basics to get started. With Decorate you can change each piece, like the bed or the window, and there's new stuff in the shop.",
-  "cuartoAvisoBoton": "Let's see!"
+  "cuartoAvisoBoton": "Let's see!",
+  "objetoEquipado": "Equipped",
+  "objetoProbando": "Trying on",
+  "objetoTuyo": "Yours",
+  "objetoTienes": "You have {n}",
+  "objetoPrecio": "{n, plural, =1{1 coin} other{{n} coins}}",
+  "objetoGratis": "Free",
+  "objetoTeFaltan": "{n, plural, =1{1 more coin needed} other{{n} more coins needed}}",
+  "objetoTeFaltanCorto": "{n} more",
+  "objetoComprarPor": "Buy for {precio}",
+  "objetoConseguirGratis": "Get it free",
+  "objetoConFecha": "{texto} · until {fecha}",
+  "objetoNada": "None"
 }

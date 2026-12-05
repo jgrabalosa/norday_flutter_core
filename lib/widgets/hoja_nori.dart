@@ -3,7 +3,11 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../l10n/norday_core_localizations.dart';
+import '../models/estado_objeto.dart';
 import '../theme/app_theme.dart';
+import 'objeto/boton_precio.dart';
+import 'objeto/pastilla_saldo.dart';
+import 'objeto/tarjeta_objeto.dart';
 import 'superficie_identidad.dart';
 
 /// En qué está una tarjeta de la hoja.
@@ -137,11 +141,19 @@ class FranjaPrueba extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l.hojaPruebaPrecio(nombre, precio),
-            style: estilo.titleMedium,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.hojaPruebaPrecio(nombre, precio),
+                  style: estilo.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              PastillaSaldo(saldo: saldo),
+            ],
           ),
           Text(
             alcanza
@@ -166,21 +178,13 @@ class FranjaPrueba extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 flex: 2,
-                child: FilledButton(
+                child: BotonPrecio(
                   key: const ValueKey('hoja_comprar'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    backgroundColor: t.primary,
-                    foregroundColor: t.tinta,
-                  ),
-                  onPressed: alcanza && !comprando ? alComprar : null,
-                  child: comprando
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(l.hojaComprarPoner),
+                  precio: precio,
+                  saldo: saldo,
+                  alComprar: alComprar,
+                  comprando: comprando,
+                  alto: 48,
                 ),
               ),
             ],
@@ -515,7 +519,19 @@ class _HojaNoriState extends State<HojaNori>
         mainAxisExtent: 112,
       ),
       itemCount: tarjetas.length,
-      itemBuilder: (context, i) => _TarjetaVista(tarjeta: tarjetas[i]),
+      itemBuilder: (context, i) {
+        final tarjeta = tarjetas[i];
+        return TarjetaObjeto.compacta(
+          clave: tarjeta.codigo,
+          nombre: tarjeta.nombre,
+          dibujo: tarjeta.dibujo,
+          estado: estadoObjetoDeTarjeta(tarjeta),
+          detalle: tarjeta.detalle,
+          nueva: tarjeta.nueva,
+          ocupada: tarjeta.ocupada,
+          alTocar: tarjeta.alTocar,
+        );
+      },
     );
   }
 }
@@ -532,110 +548,24 @@ class _Punto extends StatelessWidget {
   );
 }
 
+/// El [EstadoObjeto] de una tarjeta de la hoja.
+EstadoObjeto estadoObjetoDeTarjeta(TarjetaHoja t) => switch (t.estado) {
+  EstadoTarjeta.nada => const EstadoObjeto(TipoEstadoObjeto.nada),
+  EstadoTarjeta.puesta => const EstadoObjeto(TipoEstadoObjeto.equipado),
+  EstadoTarjeta.tuya => EstadoObjeto(
+    TipoEstadoObjeto.tuyo,
+    cantidad: t.cantidad,
+  ),
+  EstadoTarjeta.enTienda => EstadoObjeto(
+    TipoEstadoObjeto.aLaVenta,
+    precio: t.precio ?? 0,
+  ),
+  EstadoTarjeta.probando => const EstadoObjeto(TipoEstadoObjeto.probando),
+};
+
 /// El texto de estado de una tarjeta, en el idioma activo.
-String textoEstadoTarjeta(NordayCoreLocalizations l, TarjetaHoja t) {
-  switch (t.estado) {
-    case EstadoTarjeta.nada:
-      return l.hojaNada;
-    case EstadoTarjeta.puesta:
-      return l.hojaEnUso;
-    case EstadoTarjeta.tuya:
-      return t.cantidad > 1 ? l.hojaTienes(t.cantidad) : l.hojaLoTienes;
-    case EstadoTarjeta.enTienda:
-      final precio = t.precio ?? 0;
-      return precio == 0 ? l.tiendaGratis : l.hojaPrecio(precio);
-    case EstadoTarjeta.probando:
-      return l.casaProbando;
-  }
-}
-
-class _TarjetaVista extends StatelessWidget {
-  final TarjetaHoja tarjeta;
-  const _TarjetaVista({required this.tarjeta});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = NordayCoreLocalizations.of(context)!;
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
-    final estado = textoEstadoTarjeta(l, tarjeta);
-    final destacada =
-        tarjeta.estado == EstadoTarjeta.puesta ||
-        tarjeta.estado == EstadoTarjeta.probando;
-    final toque = tarjeta.ocupada ? null : tarjeta.alTocar;
-    final etiqueta = [
-      tarjeta.nombre,
-      estado,
-      if (tarjeta.detalle != null) tarjeta.detalle!,
-      if (tarjeta.nueva) l.hojaNuevo,
-    ].join(', ');
-    return Semantics(
-      button: true,
-      enabled: toque != null,
-      selected: destacada,
-      label: etiqueta,
-      onTap: toque,
-      child: ExcludeSemantics(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              SuperficieIdentidad(
-                key: ValueKey('tarjeta_${tarjeta.codigo}'),
-                onTap: toque,
-                relleno: const EdgeInsets.all(6),
-                filo: destacada ? BorderSide(color: t.primary, width: 2) : null,
-                child: Column(
-                  children: [
-                    Expanded(child: Center(child: tarjeta.dibujo)),
-                    Text(
-                      tarjeta.nombre,
-                      style: estilo.labelMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      estado,
-                      style: estilo.labelSmall?.copyWith(
-                        color: destacada ? t.primary : t.textMuted,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (tarjeta.detalle != null)
-                      Text(
-                        tarjeta.detalle!,
-                        style: estilo.labelSmall?.copyWith(color: t.textMuted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-              if (tarjeta.nueva)
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: _Punto(
-                    key: ValueKey('punto_${tarjeta.codigo}'),
-                    color: t.primary,
-                  ),
-                ),
-              if (tarjeta.ocupada)
-                const Positioned.fill(
-                  child: Center(
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
+String textoEstadoTarjeta(
+  NordayCoreLocalizations l,
+  TarjetaHoja t,
+  String locale,
+) => estadoObjetoDeTarjeta(t).texto(l, locale);
