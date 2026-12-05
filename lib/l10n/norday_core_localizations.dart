@@ -1459,6 +1459,216 @@ abstract class NordayCoreLocalizations {
   /// **'{n, plural, =1{+1 moneda} other{+{n} monedas}}'**
   String logrosPuntos(int n);
 
+  /// Frase de Nori en Logros cuando aún no hay ningún logro conseguido.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí irán tus logros. ¡El primero llega pronto!'**
+  String get logrosNoriPrimero;
+
+  /// Frase de Nori en Logros: cuántos logros lleva el usuario.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Llevas 1 logro.} other{Llevas {n} logros.}}'**
+  String logrosNoriLlevas(int n);
+
+  /// Frase de Nori en Logros: lo que falta para el siguiente escalón más cercano.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{¡Te falta 1 para el siguiente!} other{¡Te faltan {n} para el siguiente!}}'**
+  String logrosNoriTeFaltan(int n);
+
+  /// Frase de Nori en Logros cuando no hay un siguiente escalón que contar.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Vamos a por más!'**
+  String get logrosNoriSigue;
+
+  /// Título de la sección de logros conseguidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Conseguido'**
+  String get logrosSeccionConseguido;
+
+  /// Subtítulo del grupo de logros conseguidos esta semana.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get logrosGrupoSemana;
+
+  /// Subtítulo del grupo de logros conseguidos este mes (sin los de esta semana).
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get logrosGrupoMes;
+
+  /// Subtítulo del grupo de logros conseguidos antes de este mes.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes'**
+  String get logrosGrupoAntes;
+
+  /// Botón que despliega el grupo «Antes».
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Ver el anterior} other{Ver los {n} anteriores}}'**
+  String logrosVerAnteriores(int n);
+
+  /// Fecha de un logro conseguido hoy.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get logrosHoy;
+
+  /// Fecha de un logro conseguido ayer.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get logrosAyer;
+
+  /// Línea bajo un logro conseguido: cuándo y de qué categoría.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha} · {categoria}'**
+  String logrosFechaCategoria(String fecha, String categoria);
+
+  /// Título de la sección de logros que faltan.
+  ///
+  /// In es, this message translates to:
+  /// **'Por conseguir'**
+  String get logrosSeccionPorConseguir;
+
+  /// Título de la sección de series de logros, cada una con su medalla.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus series'**
+  String get logrosSeccionSeries;
+
+  /// Nombre de la serie DIAS_HABITO.
+  ///
+  /// In es, this message translates to:
+  /// **'Días con un mismo hábito'**
+  String get logrosSerieDiasHabito;
+
+  /// Nombre de la serie REGISTROS.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros'**
+  String get logrosSerieRegistros;
+
+  /// Nombre de la serie HABITOS_ACTIVOS.
+  ///
+  /// In es, this message translates to:
+  /// **'Hábitos activos'**
+  String get logrosSerieHabitosActivos;
+
+  /// Nombre de la serie CATEGORIAS.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get logrosSerieCategorias;
+
+  /// Nombre de la serie RITMO.
+  ///
+  /// In es, this message translates to:
+  /// **'Ritmo de un hábito'**
+  String get logrosSerieRitmo;
+
+  /// Nombre de la serie ENFOQUE_DIAS.
+  ///
+  /// In es, this message translates to:
+  /// **'Días con Focus'**
+  String get logrosSerieEnfoqueDias;
+
+  /// Nombre de la serie ENFOQUE_SEGUIDOS.
+  ///
+  /// In es, this message translates to:
+  /// **'Días seguidos con Focus'**
+  String get logrosSerieEnfoqueSeguidos;
+
+  /// Nombre de la serie ENFOQUE_HORAS.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas de Focus'**
+  String get logrosSerieEnfoqueHoras;
+
+  /// Nombre de la serie ENFOQUE_SESION.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión más larga (min)'**
+  String get logrosSerieEnfoqueSesion;
+
+  /// Nombre del metal de la medalla de bronce, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'bronce'**
+  String get medallaBronce;
+
+  /// Nombre del metal de la medalla de plata, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'plata'**
+  String get medallaPlata;
+
+  /// Nombre del metal de la medalla de oro, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'oro'**
+  String get medallaOro;
+
+  /// Nombre del metal de la medalla de diamante, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'diamante'**
+  String get medallaDiamante;
+
+  /// El bronce, con artículo, para frases como «Te faltan 3 para el bronce».
+  ///
+  /// In es, this message translates to:
+  /// **'el bronce'**
+  String get medallaConArticuloBronce;
+
+  /// La plata, con artículo, para frases como «Te faltan 3 para la plata».
+  ///
+  /// In es, this message translates to:
+  /// **'la plata'**
+  String get medallaConArticuloPlata;
+
+  /// El oro, con artículo, para frases como «Te faltan 3 para el oro».
+  ///
+  /// In es, this message translates to:
+  /// **'el oro'**
+  String get medallaConArticuloOro;
+
+  /// El diamante, con artículo, para frases como «Te faltan 3 para el diamante».
+  ///
+  /// In es, this message translates to:
+  /// **'el diamante'**
+  String get medallaConArticuloDiamante;
+
+  /// Fila de serie: lo que falta para el siguiente escalón del mismo metal.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Te falta 1 para el siguiente} other{Te faltan {n} para el siguiente}}'**
+  String logrosTeFaltanSiguiente(int n);
+
+  /// Fila de serie: lo que falta para la siguiente medalla, de otro metal.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Te falta 1 para {medalla}} other{Te faltan {n} para {medalla}}}'**
+  String logrosTeFaltanMedalla(int n, String medalla);
+
+  /// Fila de serie que no se cuenta por unidades: el logro que viene y su medalla.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente: {nombre}, {medalla}'**
+  String logrosSiguienteEs(String nombre, String medalla);
+
+  /// Fila de serie sin más escalones.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie completa'**
+  String get logrosSerieCompleta;
+
   /// No description provided for @colSeccionAvatares.
   ///
   /// In es, this message translates to:
@@ -1572,6 +1782,12 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'¡Genial!'**
   String get celGenial;
+
+  /// Enlace de la celebración de un logro: cierra el diálogo y abre la pantalla de Logros.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mis logros'**
+  String get celVerLogros;
 
   /// No description provided for @selElegirGratis.
   ///

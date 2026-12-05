@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/logros_progreso.dart';
 import '../models/usuario.dart';
 import '../theme/mascota_refresh.dart';
 import '../version_core.dart';
@@ -553,6 +554,37 @@ class ApiServiceCore {
     );
     verificar(response);
     return parsear(() => jsonDecode(response.body) as List<dynamic>);
+  }
+
+  /// El catálogo de logros de un usuario: compartidos y de las apps que usa,
+  /// cada logro con `serie`, `escalon` y `medalla`. Un backend viejo da 404.
+  static Future<List<dynamic>> getCatalogoLogrosUsuario(int usuarioId) async {
+    final headers = {...await getHeaders(), ..._cabeceraApp};
+    final response = await enviar(
+      () => cliente.get(
+        Uri.parse('$baseUrl/gamificacion/logros/catalogo/usuario/$usuarioId'),
+        headers: headers,
+      ),
+    );
+    verificar(response);
+    return parsear(() => jsonDecode(response.body) as List<dynamic>);
+  }
+
+  /// El progreso del usuario, una entrada por serie. Un backend viejo da 404.
+  static Future<List<ProgresoSerie>> getProgresoLogros(int usuarioId) async {
+    final headers = await getHeaders();
+    final response = await enviar(
+      () => cliente.get(
+        Uri.parse('$baseUrl/gamificacion/logros/progreso/$usuarioId'),
+        headers: headers,
+      ),
+    );
+    verificar(response);
+    return parsear(
+      () => (jsonDecode(response.body) as List<dynamic>)
+          .map((e) => ProgresoSerie.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
   }
 
   // ── Tienda ─────────────────────────────────────────────

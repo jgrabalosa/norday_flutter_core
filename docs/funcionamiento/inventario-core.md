@@ -57,6 +57,10 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
 - `models/` — `usuario.dart`, `manifiesto_arte.dart` y `precio_tienda.dart`
   (`precioEnTienda`: el precio de hoy de un producto según sus `ofertas`, y
   `esPrenda`).
+- Logros (T-123): `models/logros_progreso.dart` (series, medallas y progreso),
+  `services/fuente_logros.dart` (`FuenteLogros`: de dónde saca la pantalla sus
+  datos, con respaldo para el backend viejo) y `theme/medallas.dart`
+  (`ColoresMedalla`, colores fijos); ver `docs/funcionamiento/logros.md`.
 - `widgets/` — 48 ficheros:
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña

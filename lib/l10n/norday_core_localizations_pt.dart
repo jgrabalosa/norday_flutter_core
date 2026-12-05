@@ -824,6 +824,156 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   }
 
   @override
+  String get logrosNoriPrimero =>
+      'Aqui vão ficar as tuas conquistas. A primeira está quase!';
+
+  @override
+  String logrosNoriLlevas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Já tens $n conquistas.',
+      one: 'Já tens 1 conquista.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logrosNoriTeFaltan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Faltam $n para a próxima!',
+      one: 'Falta 1 para a próxima!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logrosNoriSigue => 'Vamos por mais!';
+
+  @override
+  String get logrosSeccionConseguido => 'Conquistado';
+
+  @override
+  String get logrosGrupoSemana => 'Esta semana';
+
+  @override
+  String get logrosGrupoMes => 'Este mês';
+
+  @override
+  String get logrosGrupoAntes => 'Antes';
+
+  @override
+  String logrosVerAnteriores(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ver as $n anteriores',
+      one: 'Ver a anterior',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logrosHoy => 'Hoje';
+
+  @override
+  String get logrosAyer => 'Ontem';
+
+  @override
+  String logrosFechaCategoria(String fecha, String categoria) {
+    return '$fecha · $categoria';
+  }
+
+  @override
+  String get logrosSeccionPorConseguir => 'Por conquistar';
+
+  @override
+  String get logrosSeccionSeries => 'As tuas séries';
+
+  @override
+  String get logrosSerieDiasHabito => 'Dias com um mesmo hábito';
+
+  @override
+  String get logrosSerieRegistros => 'Registos';
+
+  @override
+  String get logrosSerieHabitosActivos => 'Hábitos ativos';
+
+  @override
+  String get logrosSerieCategorias => 'Categorias';
+
+  @override
+  String get logrosSerieRitmo => 'Ritmo de um hábito';
+
+  @override
+  String get logrosSerieEnfoqueDias => 'Dias com Focus';
+
+  @override
+  String get logrosSerieEnfoqueSeguidos => 'Dias seguidos com Focus';
+
+  @override
+  String get logrosSerieEnfoqueHoras => 'Horas de Focus';
+
+  @override
+  String get logrosSerieEnfoqueSesion => 'Sessão mais longa (min)';
+
+  @override
+  String get medallaBronce => 'bronze';
+
+  @override
+  String get medallaPlata => 'prata';
+
+  @override
+  String get medallaOro => 'ouro';
+
+  @override
+  String get medallaDiamante => 'diamante';
+
+  @override
+  String get medallaConArticuloBronce => 'o bronze';
+
+  @override
+  String get medallaConArticuloPlata => 'a prata';
+
+  @override
+  String get medallaConArticuloOro => 'o ouro';
+
+  @override
+  String get medallaConArticuloDiamante => 'o diamante';
+
+  @override
+  String logrosTeFaltanSiguiente(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Faltam $n para o próximo',
+      one: 'Falta 1 para o próximo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logrosTeFaltanMedalla(int n, String medalla) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Faltam $n para $medalla',
+      one: 'Falta 1 para $medalla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logrosSiguienteEs(String nombre, String medalla) {
+    return 'Próximo: $nombre, $medalla';
+  }
+
+  @override
+  String get logrosSerieCompleta => 'Série completa';
+
+  @override
   String get colSeccionAvatares => 'Avatares';
 
   @override
@@ -887,6 +1037,9 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get celGenial => 'Fantástico!';
+
+  @override
+  String get celVerLogros => 'Ver as minhas conquistas';
 
   @override
   String get selElegirGratis => 'Escolher grátis';

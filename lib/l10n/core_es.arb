@@ -406,6 +406,190 @@
       }
     }
   },
+  "logrosNoriPrimero": "Aquí irán tus logros. ¡El primero llega pronto!",
+  "@logrosNoriPrimero": {
+    "description": "Frase de Nori en Logros cuando aún no hay ningún logro conseguido."
+  },
+  "logrosNoriLlevas": "{n, plural, =1{Llevas 1 logro.} other{Llevas {n} logros.}}",
+  "@logrosNoriLlevas": {
+    "description": "Frase de Nori en Logros: cuántos logros lleva el usuario.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosNoriTeFaltan": "{n, plural, =1{¡Te falta 1 para el siguiente!} other{¡Te faltan {n} para el siguiente!}}",
+  "@logrosNoriTeFaltan": {
+    "description": "Frase de Nori en Logros: lo que falta para el siguiente escalón más cercano.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosNoriSigue": "¡Vamos a por más!",
+  "@logrosNoriSigue": {
+    "description": "Frase de Nori en Logros cuando no hay un siguiente escalón que contar."
+  },
+  "logrosSeccionConseguido": "Conseguido",
+  "@logrosSeccionConseguido": {
+    "description": "Título de la sección de logros conseguidos."
+  },
+  "logrosGrupoSemana": "Esta semana",
+  "@logrosGrupoSemana": {
+    "description": "Subtítulo del grupo de logros conseguidos esta semana."
+  },
+  "logrosGrupoMes": "Este mes",
+  "@logrosGrupoMes": {
+    "description": "Subtítulo del grupo de logros conseguidos este mes (sin los de esta semana)."
+  },
+  "logrosGrupoAntes": "Antes",
+  "@logrosGrupoAntes": {
+    "description": "Subtítulo del grupo de logros conseguidos antes de este mes."
+  },
+  "logrosVerAnteriores": "{n, plural, =1{Ver el anterior} other{Ver los {n} anteriores}}",
+  "@logrosVerAnteriores": {
+    "description": "Botón que despliega el grupo «Antes».",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosHoy": "Hoy",
+  "@logrosHoy": {
+    "description": "Fecha de un logro conseguido hoy."
+  },
+  "logrosAyer": "Ayer",
+  "@logrosAyer": {
+    "description": "Fecha de un logro conseguido ayer."
+  },
+  "logrosFechaCategoria": "{fecha} · {categoria}",
+  "@logrosFechaCategoria": {
+    "description": "Línea bajo un logro conseguido: cuándo y de qué categoría.",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      },
+      "categoria": {
+        "type": "String"
+      }
+    }
+  },
+  "logrosSeccionPorConseguir": "Por conseguir",
+  "@logrosSeccionPorConseguir": {
+    "description": "Título de la sección de logros que faltan."
+  },
+  "logrosSeccionSeries": "Tus series",
+  "@logrosSeccionSeries": {
+    "description": "Título de la sección de series de logros, cada una con su medalla."
+  },
+  "logrosSerieDiasHabito": "Días con un mismo hábito",
+  "@logrosSerieDiasHabito": {
+    "description": "Nombre de la serie DIAS_HABITO."
+  },
+  "logrosSerieRegistros": "Registros",
+  "@logrosSerieRegistros": {
+    "description": "Nombre de la serie REGISTROS."
+  },
+  "logrosSerieHabitosActivos": "Hábitos activos",
+  "@logrosSerieHabitosActivos": {
+    "description": "Nombre de la serie HABITOS_ACTIVOS."
+  },
+  "logrosSerieCategorias": "Categorías",
+  "@logrosSerieCategorias": {
+    "description": "Nombre de la serie CATEGORIAS."
+  },
+  "logrosSerieRitmo": "Ritmo de un hábito",
+  "@logrosSerieRitmo": {
+    "description": "Nombre de la serie RITMO."
+  },
+  "logrosSerieEnfoqueDias": "Días con Focus",
+  "@logrosSerieEnfoqueDias": {
+    "description": "Nombre de la serie ENFOQUE_DIAS."
+  },
+  "logrosSerieEnfoqueSeguidos": "Días seguidos con Focus",
+  "@logrosSerieEnfoqueSeguidos": {
+    "description": "Nombre de la serie ENFOQUE_SEGUIDOS."
+  },
+  "logrosSerieEnfoqueHoras": "Horas de Focus",
+  "@logrosSerieEnfoqueHoras": {
+    "description": "Nombre de la serie ENFOQUE_HORAS."
+  },
+  "logrosSerieEnfoqueSesion": "Sesión más larga (min)",
+  "@logrosSerieEnfoqueSesion": {
+    "description": "Nombre de la serie ENFOQUE_SESION."
+  },
+  "medallaBronce": "bronce",
+  "@medallaBronce": {
+    "description": "Nombre del metal de la medalla de bronce, bajo el número."
+  },
+  "medallaPlata": "plata",
+  "@medallaPlata": {
+    "description": "Nombre del metal de la medalla de plata, bajo el número."
+  },
+  "medallaOro": "oro",
+  "@medallaOro": {
+    "description": "Nombre del metal de la medalla de oro, bajo el número."
+  },
+  "medallaDiamante": "diamante",
+  "@medallaDiamante": {
+    "description": "Nombre del metal de la medalla de diamante, bajo el número."
+  },
+  "medallaConArticuloBronce": "el bronce",
+  "@medallaConArticuloBronce": {
+    "description": "El bronce, con artículo, para frases como «Te faltan 3 para el bronce»."
+  },
+  "medallaConArticuloPlata": "la plata",
+  "@medallaConArticuloPlata": {
+    "description": "La plata, con artículo, para frases como «Te faltan 3 para la plata»."
+  },
+  "medallaConArticuloOro": "el oro",
+  "@medallaConArticuloOro": {
+    "description": "El oro, con artículo, para frases como «Te faltan 3 para el oro»."
+  },
+  "medallaConArticuloDiamante": "el diamante",
+  "@medallaConArticuloDiamante": {
+    "description": "El diamante, con artículo, para frases como «Te faltan 3 para el diamante»."
+  },
+  "logrosTeFaltanSiguiente": "{n, plural, =1{Te falta 1 para el siguiente} other{Te faltan {n} para el siguiente}}",
+  "@logrosTeFaltanSiguiente": {
+    "description": "Fila de serie: lo que falta para el siguiente escalón del mismo metal.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosTeFaltanMedalla": "{n, plural, =1{Te falta 1 para {medalla}} other{Te faltan {n} para {medalla}}}",
+  "@logrosTeFaltanMedalla": {
+    "description": "Fila de serie: lo que falta para la siguiente medalla, de otro metal.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "medalla": {
+        "type": "String"
+      }
+    }
+  },
+  "logrosSiguienteEs": "Siguiente: {nombre}, {medalla}",
+  "@logrosSiguienteEs": {
+    "description": "Fila de serie que no se cuenta por unidades: el logro que viene y su medalla.",
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      },
+      "medalla": {
+        "type": "String"
+      }
+    }
+  },
+  "logrosSerieCompleta": "Serie completa",
+  "@logrosSerieCompleta": {
+    "description": "Fila de serie sin más escalones."
+  },
   "colSeccionAvatares": "Avatares",
   "colSeccionConsumibles": "Consumibles",
   "colSeccionTemas": "Temas",
@@ -456,6 +640,10 @@
   "valHintNota": "Añade una nota (opcional)",
   "celLogroDesbloqueado": "¡Logro desbloqueado!",
   "celGenial": "¡Genial!",
+  "celVerLogros": "Ver mis logros",
+  "@celVerLogros": {
+    "description": "Enlace de la celebración de un logro: cierra el diálogo y abre la pantalla de Logros."
+  },
   "selElegirGratis": "Elegir gratis",
   "selError": "No se pudo elegir el avatar. Inténtalo de nuevo.",
   "logroDescPrimerosPasos": "Completa tu primer hábito",
