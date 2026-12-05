@@ -88,6 +88,20 @@ DateTime? fechaConseguido(dynamic logroUsuario) {
   return DateTime.tryParse(texto);
 }
 
+/// Días naturales de [desde] a [hasta] (0 = el mismo día, 1 = ayer…), por su
+/// fecha local. Se cuenta en UTC a propósito: entre dos medianoches locales
+/// puede haber 23 o 25 horas por el cambio de hora, y `inDays` con 23 horas
+/// daría 0 en vez de 1.
+int diasNaturales(DateTime desde, DateTime hasta) {
+  final d = desde.toLocal();
+  final h = hasta.toLocal();
+  return DateTime.utc(
+    h.year,
+    h.month,
+    h.day,
+  ).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
+}
+
 class GruposConseguidos {
   final List<dynamic> semana;
   final List<dynamic> mes;

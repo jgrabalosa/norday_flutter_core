@@ -224,9 +224,13 @@ class _LogrosScreenState extends State<LogrosScreen> {
       for (final p in _progreso ?? const <ProgresoSerie>[])
         if (_nombreSerie(l, p.serie) != null) p,
     ];
+    // Fuera de «Por conseguir» solo los de una serie que sale en «Tus series»:
+    // los de una serie desconocida (un backend más nuevo que la app) se quedan
+    // aquí, para que no desaparezcan de la pantalla.
+    final seriesEnPantalla = {for (final p in series) p.serie};
     final porConseguir = _catalogo.where((logro) {
       if (_idsConseguidos.contains(logro['logroId'])) return false;
-      if (_progreso != null && logro['serie'] != null) return false;
+      if (seriesEnPantalla.contains(logro['serie'])) return false;
       return true;
     }).toList();
 
@@ -307,7 +311,7 @@ class _LogrosScreenState extends State<LogrosScreen> {
     final locale = Localizations.localeOf(context).toString();
     final hoy = DateTime(ahora.year, ahora.month, ahora.day);
     final dia = DateTime(f.year, f.month, f.day);
-    final dias = hoy.difference(dia).inDays;
+    final dias = diasNaturales(f, ahora);
     if (dias == 0) return l.logrosHoy;
     if (dias == 1) return l.logrosAyer;
     final lunes = DateTime(hoy.year, hoy.month, hoy.day - (hoy.weekday - 1));

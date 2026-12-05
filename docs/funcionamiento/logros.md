@@ -6,13 +6,20 @@ Lo que hay que saber antes de tocar `screens/logros_screen.dart`,
 
 ## La pantalla de Logros
 
-Cuatro partes, de arriba abajo:
+De arriba abajo (la maqueta C, D-93):
 
 1. **El saldo** en la barra superior.
 2. **Nori con su frase** (`logrosNori…`: la primera, cuántos llevas, cuántos
    faltan para el siguiente).
-3. **Tus series**: una fila por serie, con su medalla, su barra y «te faltan N».
-4. **Conseguido** (agrupado por fecha) y **Por conseguir**.
+3. **Conseguido**, agrupado por fecha («Esta semana», «Este mes» y «Antes»,
+   plegado si hay algo reciente).
+4. **Tus series**: una fila por serie conocida, con su medalla, su barra y «te
+   faltan N».
+5. **Por conseguir**. Sin los logros de las series que salen en «Tus series»;
+   los de una serie que la app no conoce se quedan aquí.
+
+Las fechas («Hoy», «Ayer»…) se cuentan con `diasNaturales`, que no se
+equivoca el día del cambio de hora.
 
 ### De dónde salen los datos: `FuenteLogros`
 

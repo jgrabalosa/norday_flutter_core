@@ -141,9 +141,23 @@ void main() {
   testWidgets('con progreso, un no conseguido con serie no sale', (
     tester,
   ) async {
-    final catalogo = [logro(10, serie: 'RACHA'), logro(11)];
-    await montar(tester, catalogo: catalogo, progreso: [serie('RACHA', 5)]);
+    final catalogo = [logro(10, serie: 'DIAS_HABITO'), logro(11)];
+    await montar(
+      tester,
+      catalogo: catalogo,
+      progreso: [serie('DIAS_HABITO', 5)],
+    );
     expect(find.text('Logro 10'), findsNothing);
+    expect(find.text('Logro 11'), findsOneWidget);
+  });
+
+  testWidgets('el de una serie que la app no conoce sigue en «Por conseguir»', (
+    tester,
+  ) async {
+    final catalogo = [logro(10, serie: 'NUEVA_X'), logro(11)];
+    await montar(tester, catalogo: catalogo, progreso: [serie('NUEVA_X', 5)]);
+    expect(find.text('Tus series'), findsNothing);
+    expect(find.text('Logro 10'), findsOneWidget);
     expect(find.text('Logro 11'), findsOneWidget);
   });
 
@@ -265,6 +279,7 @@ void main() {
 
   testWidgets('el chip del saldo enseña el número', (tester) async {
     await montar(tester, saldo: 245);
-    expect(find.text('245 pts'), findsOneWidget);
+    final l = lookupNordayCoreLocalizations(const Locale('es'));
+    expect(find.text(l.tiendaPrecio(245)), findsOneWidget);
   });
 }

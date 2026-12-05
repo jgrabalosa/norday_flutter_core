@@ -107,4 +107,21 @@ void main() {
       expect(_ids(g.antes), ['a2', 'a1', 'sin']);
     });
   });
+
+  group('diasNaturales', () {
+    test('mismo día, ayer y hace una semana', () {
+      final ahora = DateTime(2026, 12, 17, 12);
+      expect(diasNaturales(DateTime(2026, 12, 17, 0, 1), ahora), 0);
+      expect(diasNaturales(DateTime(2026, 12, 16, 23, 59), ahora), 1);
+      expect(diasNaturales(DateTime(2026, 12, 10, 9), ahora), 7);
+    });
+
+    // Con la hora de España (y cualquier zona con cambio de hora), entre las
+    // dos medianoches de estos días hay 23 y 25 horas.
+    test('el día después de los cambios de hora, ayer sigue siendo 1', () {
+      expect(diasNaturales(DateTime(2027, 3, 28), DateTime(2027, 3, 29)), 1);
+      expect(diasNaturales(DateTime(2027, 3, 28), DateTime(2027, 3, 30)), 2);
+      expect(diasNaturales(DateTime(2026, 10, 25), DateTime(2026, 10, 26)), 1);
+    });
+  });
 }
