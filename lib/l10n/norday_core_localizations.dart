@@ -3114,6 +3114,60 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'¡A verlo!'**
   String get cuartoAvisoBoton;
+
+  /// Estado de un objeto: lo que está puesto
+  ///
+  /// In es, this message translates to:
+  /// **'Equipado'**
+  String get objetoEquipado;
+
+  /// Estado de un objeto: lo que se prueba sin tenerlo
+  ///
+  /// In es, this message translates to:
+  /// **'Probando'**
+  String get objetoProbando;
+
+  /// Estado de un objeto: lo que tienes sin ponerlo
+  ///
+  /// In es, this message translates to:
+  /// **'Tuyo'**
+  String get objetoTuyo;
+
+  /// Estado de un objeto del que tienes varios
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes {n}'**
+  String objetoTienes(int n);
+
+  /// Estado de un objeto a la venta: el precio
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 moneda} other{{n} monedas}}'**
+  String objetoPrecio(int n);
+
+  /// Estado de un objeto a la venta sin precio
+  ///
+  /// In es, this message translates to:
+  /// **'Gratis'**
+  String get objetoGratis;
+
+  /// Estado de un objeto que no llega el saldo
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Te falta 1 moneda} other{Te faltan {n} monedas}}'**
+  String objetoTeFaltan(int n);
+
+  /// El estado de un objeto de temporada, con su fecha límite
+  ///
+  /// In es, this message translates to:
+  /// **'{texto} · hasta el {fecha}'**
+  String objetoConFecha(String texto, String fecha);
+
+  /// Estado de la tarjeta que quita lo que hay en el sitio
+  ///
+  /// In es, this message translates to:
+  /// **'Nada'**
+  String get objetoNada;
 }
 
 class _NordayCoreLocalizationsDelegate

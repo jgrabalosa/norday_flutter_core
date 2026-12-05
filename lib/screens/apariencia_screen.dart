@@ -256,7 +256,7 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
               ),
               if (equipada)
                 Text(
-                  l.hojaEnUso,
+                  l.objetoEquipado,
                   style: texto.labelMedium?.copyWith(color: t.successText),
                 ),
               if (ocupada)

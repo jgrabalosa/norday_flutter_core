@@ -50,7 +50,8 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   puesto, ver «Equipamiento») y `catalogoAvatares` (retirado, ver abajo).
 - `models/` — `usuario.dart`, `manifiesto_arte.dart` y `precio_tienda.dart`
   (`precioEnTienda`: el precio de hoy de un producto según sus `ofertas`, y
-  `esPrenda`).
+  `esPrenda`) y `estado_objeto.dart` (`EstadoObjeto`: el estado de un objeto,
+  con su texto y su color; ver `objetos.md`).
 - `widgets/` — 48 ficheros:
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña
