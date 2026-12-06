@@ -85,6 +85,7 @@ export 'widgets/celebracion_nivel.dart';
 export 'widgets/check_circular.dart';
 export 'widgets/cierre_del_dia.dart' hide cambiosCierreDelDia, veloCierreDelDia;
 export 'widgets/ramo_dulce.dart';
+export 'widgets/cuarto_en_pequeno.dart' show CuartoEnPequeno;
 export 'widgets/cuarto_nori.dart' show CuartoNori, ordenCapasCuarto;
 export 'widgets/depuracion_cuarto.dart' show DepuracionCuarto;
 export 'widgets/guarda_a_nori.dart';

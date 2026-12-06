@@ -97,6 +97,11 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     `cuartoEquipadoNotifier` (`theme/cuarto_nori_estado.dart`) y
     `DepuracionCuarto`. Lo monta `MascotaScreen` en modo zona (T-111c; ver
     `cuarto-nori.md`);
+  - el cuarto en pequeño (1): `CuartoEnPequeno` (`widgets/cuarto_en_pequeno.dart`,
+    T-132b), para la ficha de la Tienda (D-98); el mismo fichero tiene
+    `piezasDelCuarto`, `formasDelCuarto`, `rutaCristalDelCuarto` y
+    `cajaCristalDelCuarto`, que comparte con `MascotaScreen`. Ver «El cuarto
+    en pequeño» en `cuarto-nori.md`;
   - el exterior del cuarto (T-111b): `EstadoExterior`, `solDelDia` y
     `estadoExterior` (`theme/exterior_cuarto.dart`, puras) y `RelojExterior`
     (`services/reloj_exterior.dart`); ver «El exterior y la luz» en

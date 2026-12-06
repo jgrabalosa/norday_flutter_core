@@ -215,6 +215,10 @@ capa `casillas_tocables` ni entra en el árbol):
   es el de `g.fondos`).
 - `nombreCasilla` (`String Function(String)?`): el nombre de la etiqueta y de
   Semantics; sin él, el id.
+- `casillaProbando` (`String?`, T-132b): la casilla con una pieza a prueba que
+  aún no es tuya. Su rectángulo lleva el filo discontinuo de «Probando»
+  (`PintorFiloDiscontinuo`, radio 12, `tokens.primary`), sin etiqueta ni
+  toques. Clave: `ValueKey('probando_<id>')`. Va en la misma capa que la marca.
 
 La marca y las áreas van en la capa `casillas_tocables`, entre `luces` y
 `botones`: encima de piezas, tinte y luces, debajo de botones y hoja. La marca
@@ -491,3 +495,25 @@ pantallas (`cuarto_1080x2340.png`, `cuarto_1080x1920.png`,
 ```
 NORDAY_CUARTO_PNG=/ruta/carpeta flutter test test/cuarto_nori_test.dart --plain-name exporta
 ```
+
+## El cuarto en pequeño: `CuartoEnPequeno` (T-132b, D-98)
+
+`widgets/cuarto_en_pequeno.dart`. Lo usa la ficha de la Tienda para enseñar
+una pieza de la casa en tu cuarto antes de comprarla.
+
+- Recibe `casa` (lo puesto con la pieza a prueba ya encima) y
+  `casillaProbando`. Lee las casillas (`CasillasCuarto.cargar`) y pide la
+  máscara del cristal de la ventana como `MascotaScreen`.
+- Pinta `CuartoNori` con la geometría de la pantalla de referencia a su ancho
+  (`anchoMaximo`, 320 por defecto; alto = ancho · 2340 / 1080) y lo recorta
+  por debajo de lo más bajo del cuarto (la alfombra) más `24·k`, con radio 12.
+  Sin botones, sin hoja, sin toques y siempre de día (`EstadoExterior.tarde`).
+- Nori va quieta: `NoriVestida` con `prendasEquipadasNotifier`, en `cajaNori`,
+  en la fase de `faseMascotaNotifier` (cría si no se sabe), con su
+  `formaNori` para la sombra.
+- **Las piezas, las formas y el cristal salen de las mismas funciones que usa
+  `MascotaScreen`** (`piezasDelCuarto`, `formasDelCuarto`,
+  `rutaCristalDelCuarto`, `cajaCristalDelCuarto`): un cambio en cómo se monta
+  el cuarto vale para los dos.
+- Seams de test: `cargarCasillas` e `imagen`. Tests:
+  `test/cuarto_en_pequeno_test.dart`.

@@ -39,6 +39,7 @@ import '../widgets/burbuja_contexto.dart';
 import '../widgets/celebracion_nivel.dart';
 import '../widgets/decorar_casa.dart';
 import '../widgets/particulas_comida.dart';
+import '../widgets/cuarto_en_pequeno.dart';
 import '../widgets/cuarto_nori.dart';
 import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
@@ -1238,28 +1239,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   /// La caja del cristal de la ventana puesta en fracciones de su lienzo, o
   /// `null` sin ventana, sin caja en el manifiesto o sin casilla en el JSON.
-  Rect? _cajaCristal() {
-    final codigo = _mapaCasaConPrueba()['ventana'];
-    if (codigo == null) return null;
-    final caja = manifiestoArteNotifier.value.objetos[codigo]?.cristalCaja;
-    final lienzo = _casillas?.casillas['ventana']?.lienzo;
-    if (caja == null || lienzo == null) return null;
-    if (lienzo.width <= 0 || lienzo.height <= 0) return null;
-    return Rect.fromLTRB(
-      caja.left / lienzo.width,
-      caja.top / lienzo.height,
-      caja.right / lienzo.width,
-      caja.bottom / lienzo.height,
-    );
-  }
+  Rect? _cajaCristal() => cajaCristalDelCuarto(_mapaCasaConPrueba(), _casillas);
 
   /// Mira la ruta del cristal de la ventana puesta y, si cambió, pide el
   /// fichero (sin esperar). Nunca lanza.
   void _sincronizarCristal() {
-    final codigo = _mapaCasaConPrueba()['ventana'];
-    final ruta = codigo == null
-        ? null
-        : manifiestoArteNotifier.value.objetos[codigo]?.cristal;
+    final ruta = rutaCristalDelCuarto(_mapaCasaConPrueba());
     if (ruta == _rutaCristal) return;
     _rutaCristal = ruta;
     _mascaraCristal = null;
@@ -1281,54 +1266,19 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// sin dibujo de reserva. Pared, suelo y techo van en una caja del tamaño de
   /// su fondo (`CuartoNori` los mete en un `FittedBox`); si el fondo no está en
   /// el JSON, esa pieza no entra.
-  Map<String, Widget> _piezasCuarto() {
-    final mapa = _mapaCasaConPrueba();
-    final casillas = _casillas;
-    final piezas = <String, Widget>{};
-    for (final c in casillasCasa) {
-      final codigo = mapa[c];
-      if (codigo == null) continue;
-      final pieza = ObjetoCasa(
-        codigo: codigo,
-        sitio: c,
-        conReserva: false,
-        imagen: widget.imagenArte,
-      );
-      final fondo = casillas?.fondos[c];
-      if (fondo != null) {
-        final px = fondo.px;
-        if (px == null) continue;
-        piezas[c] = SizedBox.fromSize(size: px.size, child: pieza);
-      } else if (c == 'pared' || c == 'suelo' || c == 'techo') {
-        continue;
-      } else {
-        piezas[c] = pieza;
-      }
-    }
-    return piezas;
-  }
+  Map<String, Widget> _piezasCuarto() => piezasDelCuarto(
+    _mapaCasaConPrueba(),
+    _casillas,
+    imagen: widget.imagenArte,
+  );
 
   /// La forma de cada pieza puesta (silueta, base y patas del manifiesto,
   /// entre el lienzo de su casilla) y la de Nori en [rectNori]. Una pieza a la
   /// que le falte la silueta o la base no lleva forma: sin sombra.
-  Map<String, FormaPieza> _formasCuarto(Rect rectNori) {
-    final casillas = _casillas;
-    final formas = <String, FormaPieza>{};
-    if (casillas != null) {
-      final mapa = _mapaCasaConPrueba();
-      final objetos = manifiestoArteNotifier.value.objetos;
-      for (final c in casillasCasa) {
-        final codigo = mapa[c];
-        final objeto = codigo == null ? null : objetos[codigo];
-        final casilla = casillas.casillas[c];
-        if (objeto == null || casilla == null) continue;
-        final forma = FormaPieza.deObjeto(objeto, casilla.lienzo);
-        if (forma != null) formas[c] = forma;
-      }
-    }
-    formas['nori'] = formaNori(rectNori, _fase);
-    return formas;
-  }
+  Map<String, FormaPieza> _formasCuarto(Rect rectNori) => {
+    ...formasDelCuarto(_mapaCasaConPrueba(), _casillas),
+    'nori': formaNori(rectNori, _fase),
+  };
 
   /// Nori en su casilla del cuarto: la mascota viva con el estado de la comida
   /// y las partículas, en un cuadrado de lado T con los pies en el borde de

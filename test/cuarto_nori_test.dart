@@ -1362,6 +1362,21 @@ void main() {
       expect(deco.borderRadius, BorderRadius.circular(12));
     });
 
+    testWidgets('la casilla a prueba lleva el filo discontinuo, sin etiqueta '
+        'ni marca (D-98)', (tester) async {
+      await montar(tester, p, CuartoNori(casillas: c, casillaProbando: 'cama'));
+      final g = GeometriaCuarto.calcular(c, p);
+      final filo = find.byKey(const ValueKey('probando_cama'));
+      expect(filo, findsOneWidget);
+      expect(tester.getRect(filo), g.casillas['cama']);
+      expect(
+        tester.widget<CustomPaint>(filo).painter,
+        isA<PintorFiloDiscontinuo>(),
+      );
+      expect(find.byKey(const ValueKey('marca_cama')), findsNothing);
+      expect(find.text('cama'), findsNothing);
+    });
+
     testWidgets('sin nombreCasilla, la etiqueta es el id', (tester) async {
       await montar(
         tester,

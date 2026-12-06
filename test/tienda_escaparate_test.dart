@@ -7,10 +7,12 @@ import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/arte_prendas_service.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
+import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
+import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
@@ -297,6 +299,34 @@ void main() {
         find.descendant(of: ficha(6), matching: find.text('Tienes 2')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('la ficha de una pieza de la casa enseña tu cuarto con ella a '
+        'prueba; puesta, sin el filo de prueba', (tester) async {
+      catalogo = [
+        _producto(3, 'OBJETO_RARO', 'Objeto raro', 'alfombra', precio: 200),
+      ];
+      aplicarCasaEquipada(const {'cama': 'OBJETO_CAMA'});
+      addTearDown(() => aplicarCasaEquipada(const {}));
+      await montar(tester);
+      await irA(tester, 'Casa');
+      await abrirFicha(tester, 3);
+
+      var cuarto = tester.widget<CuartoEnPequeno>(
+        find.descendant(of: ficha(3), matching: find.byType(CuartoEnPequeno)),
+      );
+      expect(cuarto.casa, {'cama': 'OBJETO_CAMA', 'alfombra': 'OBJETO_RARO'});
+      expect(cuarto.casillaProbando, 'alfombra');
+
+      Navigator.of(tester.element(ficha(3))).pop();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      aplicarCasaEquipada(const {'alfombra': 'OBJETO_RARO'});
+      await abrirFicha(tester, 3);
+      cuarto = tester.widget<CuartoEnPequeno>(
+        find.descendant(of: ficha(3), matching: find.byType(CuartoEnPequeno)),
+      );
+      expect(cuarto.casillaProbando, isNull);
     });
 
     testWidgets('lo de casa que ya es tuyo: «Tuyo», sin botón de compra', (

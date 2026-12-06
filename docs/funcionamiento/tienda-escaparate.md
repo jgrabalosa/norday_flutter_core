@@ -33,9 +33,11 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
   - **La ficha** (`_FichaTienda`, una hoja desde abajo): el nombre, la colección
     (y la casilla en la casa), el saldo con `PastillaSaldo`, la vista, el estado,
     la descripción y **una sola acción: `BotonPrecio`** (sin «Probar»: la ficha
-    ya lo enseña). La vista: una identidad, su `MaquetaPreviewIdentidad`; una
-    prenda, Nori llevándola con lo demás que lleva; lo demás, su dibujo en
-    grande. **Tras comprar, la ficha sigue abierta** y pasa a «Tuyo» con el
+    ya lo enseña). La vista: una identidad, su `MaquetaPreviewIdentidad`; **una
+    pieza de la casa, tu cuarto en pequeño (`CuartoEnPequeno`) con lo que
+    llevas y esa pieza en su casilla, con el filo discontinuo de «Probando»
+    si aún no la llevas puesta**; una prenda, Nori llevándola con lo demás que
+    lleva; lo demás, su dibujo en grande. **Tras comprar, la ficha sigue abierta** y pasa a «Tuyo» con el
     saldo nuevo (escucha `_cambios`, que avisa tras recargar); lo tuyo, «Seguir
     mirando», que la cierra. Lo consumible conserva el botón.
 

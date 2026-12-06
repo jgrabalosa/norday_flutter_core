@@ -12,6 +12,7 @@ import '../models/geometria_cuarto.dart';
 import '../theme/app_theme.dart';
 import '../theme/exterior_cuarto.dart';
 import 'depuracion_cuarto.dart';
+import 'objeto/tarjeta_objeto.dart' show PintorFiloDiscontinuo;
 import 'sombras_cuarto.dart';
 
 /// Las capas del cuarto, de atrás adelante. Es el ÚNICO sitio donde está el
@@ -234,6 +235,12 @@ class CuartoNori extends StatelessWidget {
   /// (`ValueKey('marca_<id>')`) y una etiqueta con su nombre. `null`: nada.
   final String? casillaElegida;
 
+  /// La casilla (o fondo) con una pieza a prueba que aún no es tuya (la ficha
+  /// de la Tienda, D-98): su rectángulo lleva el filo discontinuo de
+  /// «Probando» (`ValueKey('probando_<id>')`), sin etiqueta ni toques. `null`:
+  /// nada.
+  final String? casillaProbando;
+
   /// Las casillas que se pueden tocar: sobre cada una va un área transparente
   /// (`ValueKey('casilla_<id>')`) que llama a [alTocarCasilla]. Si dos se
   /// pisan, gana la de delante (la que va después en [ordenCapasCuarto]).
@@ -284,6 +291,7 @@ class CuartoNori extends StatelessWidget {
     this.hoja,
     this.exterior = EstadoExterior.tarde,
     this.casillaElegida,
+    this.casillaProbando,
     this.casillasTocables = const {},
     this.alTocarCasilla,
     this.nombreCasilla,
@@ -630,6 +638,8 @@ class CuartoNori extends StatelessWidget {
   Widget? _casillasTocables(BuildContext context, GeometriaCuarto g) {
     final elegida = casillaElegida;
     final rectElegida = elegida == null ? null : _rectDe(g, elegida);
+    final probando = casillaProbando;
+    final rectProbando = probando == null ? null : _rectDe(g, probando);
     final areas = <Widget>[];
     for (final id in ordenCapasCuarto) {
       if (!casillasTocables.contains(id)) continue;
@@ -651,12 +661,31 @@ class CuartoNori extends StatelessWidget {
         ),
       );
     }
-    if (rectElegida == null && areas.isEmpty) return null;
+    if (rectElegida == null && rectProbando == null && areas.isEmpty) {
+      return null;
+    }
     return Stack(
       fit: StackFit.expand,
       clipBehavior: Clip.none,
       children: [
         ...areas,
+        if (rectProbando != null)
+          Positioned.fromRect(
+            rect: rectProbando,
+            child: ExcludeSemantics(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  key: ValueKey('probando_$probando'),
+                  painter: PintorFiloDiscontinuo(
+                    forma: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(_marcaRadio),
+                    ),
+                    color: tokens(context).primary,
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (rectElegida != null)
           Positioned.fromRect(
             rect: rectElegida,

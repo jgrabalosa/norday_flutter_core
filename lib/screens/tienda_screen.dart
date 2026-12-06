@@ -25,6 +25,7 @@ import '../theme/peticion_hoja_nori.dart';
 import '../theme/prendas.dart';
 import '../widgets/ayuda_campo.dart';
 import '../widgets/burbuja_contexto.dart';
+import '../widgets/cuarto_en_pequeno.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/boton_precio.dart';
@@ -803,13 +804,23 @@ class _TiendaScreenState extends State<TiendaScreen>
     return partes.isEmpty ? null : partes.join(' · ');
   }
 
-  /// Lo que enseña la ficha: una identidad, su vista previa; una prenda, Nori
-  /// llevándola con lo demás que lleva; lo demás, su dibujo en grande.
+  /// Lo que enseña la ficha: una identidad, su vista previa; una pieza de la
+  /// casa, tu cuarto en pequeño con ella puesta; una prenda, Nori llevándola
+  /// con lo demás que lleva; lo demás, su dibujo en grande.
   Widget _vistaFicha(Map producto) {
     final codigo = producto['codigo'] as String?;
     final categoria = producto['categoria'] as String;
     final identidad = codigo != null ? catalogoIdentidades[codigo] : null;
     if (identidad != null) return MaquetaPreviewIdentidad(identidad: identidad);
+    if (codigo != null && casillasCasa.contains(categoria)) {
+      // Tu cuarto con esta pieza en su casilla; si aún no la llevas, con el
+      // filo discontinuo de «Probando».
+      final casa = casaEquipadaNotifier.value;
+      return CuartoEnPequeno(
+        casa: {...casa, categoria: codigo},
+        casillaProbando: casa[categoria] == codigo ? null : categoria,
+      );
+    }
     if (codigo != null && sitiosPrenda.contains(categoria)) {
       return _NoriConPrenda(sitio: categoria, codigo: codigo);
     }
