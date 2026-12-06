@@ -13,6 +13,7 @@ import '../theme/mascota_refresh.dart';
 import '../theme/medallas.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
+import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/superficie_identidad.dart';
 
@@ -119,7 +120,7 @@ class _LogrosScreenState extends State<LogrosScreen> {
           if (!_loading)
             Padding(
               padding: const EdgeInsets.only(right: 12),
-              child: Center(child: _chipSaldo(l, id, t)),
+              child: Center(child: PastillaSaldo(saldo: _saldo)),
             ),
         ],
         // Transparente para que la nebulosa verde —centrada contra el borde
@@ -149,37 +150,6 @@ class _LogrosScreenState extends State<LogrosScreen> {
                       children: _contenido(l, id, t),
                     ),
                   ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// El saldo en pequeño, en la barra de arriba.
-  Widget _chipSaldo(
-    NordayCoreLocalizations l,
-    IdentidadPaleta id,
-    TokensContextuales t,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: ShapeDecoration(
-        color: t.points.withValues(alpha: 0.14),
-        shape: formaIdentidad(id, radio: id.radioSecundario),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.coins, size: 16, color: t.points),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            l.tiendaPrecio(_saldo),
-            style: Theme.of(
-              context,
-            ).textTheme.labelMedium?.copyWith(color: t.pointsText),
           ),
         ],
       ),

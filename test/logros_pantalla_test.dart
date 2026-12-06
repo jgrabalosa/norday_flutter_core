@@ -7,6 +7,7 @@ import 'package:norday_flutter_core/models/logros_progreso.dart';
 import 'package:norday_flutter_core/theme/medallas.dart';
 import 'package:norday_flutter_core/screens/logros_screen.dart';
 import 'package:norday_flutter_core/services/fuente_logros.dart';
+import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// T-123b: la pantalla de Logros con la forma nueva (saldo en la barra, Nori y
@@ -277,9 +278,9 @@ void main() {
     expect(find.text('Tus series'), findsNothing);
   });
 
-  testWidgets('el chip del saldo enseña el número', (tester) async {
-    await montar(tester, saldo: 245);
-    final l = lookupNordayCoreLocalizations(const Locale('es'));
-    expect(find.text(l.tiendaPrecio(245)), findsOneWidget);
+  testWidgets('el saldo sale con PastillaSaldo', (tester) async {
+    await montar(tester, saldo: 1240);
+    expect(find.byType(PastillaSaldo), findsOneWidget);
+    expect(find.text('1.240'), findsOneWidget);
   });
 }
