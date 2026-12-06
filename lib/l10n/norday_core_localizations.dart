@@ -82,8 +82,7 @@ abstract class NordayCoreLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -2005,6 +2004,18 @@ abstract class NordayCoreLocalizations {
   /// **'Navidad'**
   String get coleccionNavidad;
 
+  /// Nombre de la colección CASA: las piezas básicas del cuarto, las del primer día
+  ///
+  /// In es, this message translates to:
+  /// **'Básica'**
+  String get coleccionBasica;
+
+  /// Nombre de la colección BROTE de piezas del cuarto
+  ///
+  /// In es, this message translates to:
+  /// **'Brote'**
+  String get coleccionBrote;
+
   /// Sitio de las prendas de Nori: la cabeza
   ///
   /// In es, this message translates to:
@@ -2130,6 +2141,42 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Aquí no hay nada a la venta ahora mismo.'**
   String get tiendaPestanaVacia;
+
+  /// Cuántas piezas de una colección tiene el usuario, junto al nombre de la colección en la Tienda
+  ///
+  /// In es, this message translates to:
+  /// **'{tuyas} de {total} tuyas'**
+  String tiendaColeccionTuyas(int tuyas, int total);
+
+  /// Junto al nombre de una colección cuando el usuario ya tiene todas sus piezas («Básica · tuya entera»)
+  ///
+  /// In es, this message translates to:
+  /// **'tuya entera'**
+  String get tiendaColeccionEntera;
+
+  /// Botón que despliega una colección plegada de la Tienda (la Básica)
+  ///
+  /// In es, this message translates to:
+  /// **'Ver las {n}'**
+  String tiendaVerTodas(int n);
+
+  /// Ficha del filtro por casilla de la pestaña Casa de la Tienda que enseña todas las casillas
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get tiendaFiltroTodas;
+
+  /// Botón de la ficha de la Tienda tras comprar algo: lleva al cuarto de Nori con ello puesto
+  ///
+  /// In es, this message translates to:
+  /// **'Ponérmelo ahora'**
+  String get tiendaPonermeloAhora;
+
+  /// Botón de la ficha de la Tienda que la cierra y vuelve a la Tienda
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir mirando'**
+  String get tiendaSeguirMirando;
 
   /// No description provided for @logroCatInicio.
   ///

@@ -1163,6 +1163,12 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get coleccionNavidad => 'Natal';
 
   @override
+  String get coleccionBasica => 'Básica';
+
+  @override
+  String get coleccionBrote => 'Rebento';
+
+  @override
   String get mascotaSitioCabeza => 'Cabeça';
 
   @override
@@ -1230,6 +1236,28 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get tiendaPestanaVacia => 'Aqui não há nada à venda neste momento.';
+
+  @override
+  String tiendaColeccionTuyas(int tuyas, int total) {
+    return '$tuyas de $total tuas';
+  }
+
+  @override
+  String get tiendaColeccionEntera => 'toda tua';
+
+  @override
+  String tiendaVerTodas(int n) {
+    return 'Ver as $n';
+  }
+
+  @override
+  String get tiendaFiltroTodas => 'Todas';
+
+  @override
+  String get tiendaPonermeloAhora => 'Pôr agora';
+
+  @override
+  String get tiendaSeguirMirando => 'Continuar a ver';
 
   @override
   String get logroCatInicio => 'Início';

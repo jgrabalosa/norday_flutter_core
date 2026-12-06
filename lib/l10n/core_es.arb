@@ -710,6 +710,10 @@
   "@coleccionNavidad": {
     "description": "Nombre de la colección NAVIDAD_2026"
   },
+  "coleccionBasica": "Básica",
+  "@coleccionBasica": {"description": "Nombre de la colección CASA: las piezas básicas del cuarto, las del primer día"},
+  "coleccionBrote": "Brote",
+  "@coleccionBrote": {"description": "Nombre de la colección BROTE de piezas del cuarto"},
   "mascotaSitioCabeza": "Cabeza",
   "@mascotaSitioCabeza": {
     "description": "Sitio de las prendas de Nori: la cabeza"
@@ -783,6 +787,29 @@
   "@tiendaNuevo": {"description": "Etiqueta de una novedad en la franja del escaparate"},
   "tiendaPestanaVacia": "Aquí no hay nada a la venta ahora mismo.",
   "@tiendaPestanaVacia": {"description": "Texto de una pestaña del escaparate sin nada a la venta"},
+  "tiendaColeccionTuyas": "{tuyas} de {total} tuyas",
+  "@tiendaColeccionTuyas": {
+    "description": "Cuántas piezas de una colección tiene el usuario, junto al nombre de la colección en la Tienda",
+    "placeholders": {
+      "tuyas": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "tiendaColeccionEntera": "tuya entera",
+  "@tiendaColeccionEntera": {"description": "Junto al nombre de una colección cuando el usuario ya tiene todas sus piezas («Básica · tuya entera»)"},
+  "tiendaVerTodas": "Ver las {n}",
+  "@tiendaVerTodas": {
+    "description": "Botón que despliega una colección plegada de la Tienda (la Básica)",
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "tiendaFiltroTodas": "Todas",
+  "@tiendaFiltroTodas": {"description": "Ficha del filtro por casilla de la pestaña Casa de la Tienda que enseña todas las casillas"},
+  "tiendaPonermeloAhora": "Ponérmelo ahora",
+  "@tiendaPonermeloAhora": {"description": "Botón de la ficha de la Tienda tras comprar algo: lleva al cuarto de Nori con ello puesto"},
+  "tiendaSeguirMirando": "Seguir mirando",
+  "@tiendaSeguirMirando": {"description": "Botón de la ficha de la Tienda que la cierra y vuelve a la Tienda"},
   "@tiendaProbar": {
     "description": "Botón para ver una prenda puesta en Nori antes de comprarla"
   },

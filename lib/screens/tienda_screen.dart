@@ -8,6 +8,7 @@ import '../l10n/catalogos_core.dart';
 import '../l10n/mensajes_error.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/escaparate_tienda.dart';
+import '../models/estado_objeto.dart';
 import '../models/precio_tienda.dart';
 import '../services/api_error.dart';
 import '../services/analytics_service.dart';
@@ -27,7 +28,9 @@ import '../widgets/burbuja_contexto.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/boton_precio.dart';
+import '../widgets/objeto/dibujo_objeto.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
+import '../widgets/objeto/tarjeta_objeto.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
 import '../widgets/superficie_identidad.dart';
@@ -124,11 +127,24 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// recargas tras comprar o equipar no vuelven a preguntar.
   bool _pistaDecidida = false;
 
+  /// La casilla elegida en el filtro de la pestaña Casa; `null`, todas.
+  String? _filtroCasilla;
+
+  /// La colección básica de la casa, plegada al final de la pestaña Casa
+  /// (D-98), ya se ha desplegado.
+  bool _basicaAbierta = false;
+
+  /// Avisa a la ficha abierta de que algo cambió (saldo, inventario o una
+  /// compra en curso): la hoja no se reconstruye con el `setState` de la
+  /// pantalla.
+  final ValueNotifier<int> _cambios = ValueNotifier(0);
+
   @override
   void dispose() {
     for (final n in _soloPrenda.values) {
       n.dispose();
     }
+    _cambios.dispose();
     _pestanas?.dispose();
     super.dispose();
   }
@@ -186,6 +202,7 @@ class _TiendaScreenState extends State<TiendaScreen>
         _inventario = mapaInventario;
         _loading = false;
       });
+      _cambios.value++;
       await _decidirPista();
     } catch (e) {
       if (!mounted) return;
@@ -215,6 +232,7 @@ class _TiendaScreenState extends State<TiendaScreen>
 
   Future<void> _comprar(int productoId) async {
     setState(() => _procesando = productoId);
+    _cambios.value++;
     List<String> logros = const [];
     try {
       logros = await TiendaScreen.comprar(widget.usuarioId, productoId);
@@ -242,7 +260,10 @@ class _TiendaScreenState extends State<TiendaScreen>
     } catch (e) {
       _mostrarError(e);
     } finally {
-      if (mounted) setState(() => _procesando = null);
+      if (mounted) {
+        setState(() => _procesando = null);
+        _cambios.value++;
+      }
     }
     // Después de recargar, para que al cerrar el diálogo la tienda ya muestre
     // el producto como poseído. Y fuera del try: si falla la recarga, la
@@ -470,9 +491,9 @@ class _TiendaScreenState extends State<TiendaScreen>
         if (p is Map && pestanaDe(p) == pestana && _precioHoy(p) != null) p,
     ];
     final List<Widget> contenido = switch (pestana) {
-      PestanaTienda.nori => _seccionNori(l, t, conTitulo: false),
+      PestanaTienda.nori => _contenidoNori(t, productos),
       PestanaTienda.casa => _contenidoCasa(l, t, productos),
-      _ => [for (final p in productos) _productoCard(l, p, t)],
+      _ => productos.isEmpty ? const [] : [_rejilla(productos)],
     };
     return RefreshIndicator(
       onRefresh: _cargarDatos,
@@ -496,29 +517,305 @@ class _TiendaScreenState extends State<TiendaScreen>
     );
   }
 
-  /// La pestaña Casa: los objetos agrupados por casilla en el orden de
-  /// `casillasCasa`, con el nombre de la casilla de subtítulo. Solo salen las
-  /// casillas con productos.
+  /// El código de la colección básica de la casa: las piezas del primer día.
+  static const coleccionBasica = 'CASA';
+
+  /// Los productos por colección, en el orden en que llegan; los que no tienen
+  /// colección, con la clave `null`.
+  Map<String?, List<Map>> _porColeccion(List<Map> productos) {
+    final grupos = <String?, List<Map>>{};
+    for (final p in productos) {
+      final c = p['coleccion'];
+      grupos.putIfAbsent(c is String ? c : null, () => []).add(p);
+    }
+    return grupos;
+  }
+
+  /// El título de un grupo de la rejilla.
+  Widget _tituloGrupo(TokensContextuales t, String texto, {Key? key}) =>
+      Padding(
+        key: key,
+        padding: const EdgeInsets.only(top: 8, bottom: 8),
+        child: Text(
+          texto,
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(color: t.textMuted),
+        ),
+      );
+
+  /// La pestaña Nori (D-98): las prendas en rejilla, por colección en el orden
+  /// del catálogo y las que no tienen colección al final. Una colección que
+  /// este cliente no sabe nombrar va sin título, nunca con el código crudo.
+  List<Widget> _contenidoNori(TokensContextuales t, List<Map> productos) {
+    final grupos = _porColeccion(productos);
+    final sinColeccion = grupos.remove(null);
+    return [
+      for (final MapEntry(key: codigo, value: lista) in grupos.entries) ...[
+        if (CatalogosCore.coleccion(context, codigo, '') case final nombre
+            when nombre.isNotEmpty)
+          _tituloGrupo(t, nombre),
+        _rejilla(lista),
+      ],
+      if (sinColeccion != null) ...[
+        const SizedBox(height: 8),
+        _rejilla(sinColeccion),
+      ],
+    ];
+  }
+
+  /// La pestaña Casa (D-98): arriba, el filtro por casilla (solo las casillas
+  /// con algo); debajo, una rejilla por colección con «N de M tuyas» o «tuya
+  /// entera», las que no tienen colección después y la básica plegada al
+  /// final («Ver las N»).
   List<Widget> _contenidoCasa(
     NordayCoreLocalizations l,
     TokensContextuales t,
     List<Map> productos,
   ) {
-    final texto = Theme.of(context).textTheme;
-    return [
+    if (productos.isEmpty) return const [];
+    final casillas = [
       for (final sitio in casillasCasa)
-        if (productos.any((p) => p['categoria'] == sitio)) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 8),
-            child: Text(
-              nombreCasilla(l, sitio),
-              style: texto.titleSmall?.copyWith(color: t.textMuted),
-            ),
-          ),
-          for (final p in productos)
-            if (p['categoria'] == sitio) _productoCard(l, p, t),
-        ],
+        if (productos.any((p) => p['categoria'] == sitio)) sitio,
     ];
+    final filtro = casillas.contains(_filtroCasilla) ? _filtroCasilla : null;
+    bool pasa(Map p) => filtro == null || p['categoria'] == filtro;
+    final grupos = _porColeccion(productos);
+    final basica = grupos.remove(coleccionBasica);
+    final sinColeccion = grupos.remove(null);
+    return [
+      if (casillas.length > 1) _filtroCasillas(l, casillas, filtro),
+      for (final MapEntry(key: codigo, value: lista) in grupos.entries)
+        ..._grupoCasa(l, t, codigo, lista, pasa),
+      if (sinColeccion != null) ..._grupoCasa(l, t, null, sinColeccion, pasa),
+      if (basica != null)
+        ..._grupoCasa(l, t, coleccionBasica, basica, pasa, plegable: true),
+    ];
+  }
+
+  /// Las fichas del filtro por casilla: «Todas» y una por casilla con algo.
+  Widget _filtroCasillas(
+    NordayCoreLocalizations l,
+    List<String> casillas,
+    String? filtro,
+  ) {
+    return SingleChildScrollView(
+      key: const ValueKey('tienda_filtro_casillas'),
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          for (final sitio in <String?>[null, ...casillas])
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: ChoiceChip(
+                key: ValueKey('tienda_filtro_${sitio ?? 'todas'}'),
+                label: Text(
+                  sitio == null ? l.tiendaFiltroTodas : nombreCasilla(l, sitio),
+                ),
+                selected: filtro == sitio,
+                onSelected: (_) => setState(() => _filtroCasilla = sitio),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Una colección de la pestaña Casa: su título con lo que ya es tuyo (sobre
+  /// la colección entera, no solo lo filtrado) y su rejilla con lo que pasa
+  /// el filtro. Sin nada que pase el filtro, no sale. [plegable]: plegada
+  /// hasta tocar «Ver las N».
+  List<Widget> _grupoCasa(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    String? codigo,
+    List<Map> lista,
+    bool Function(Map) pasa, {
+    bool plegable = false,
+  }) {
+    final visibles = [
+      for (final p in lista)
+        if (pasa(p)) p,
+    ];
+    if (visibles.isEmpty) return const [];
+    final tuyas = lista
+        .where((p) => _inventario.containsKey(p['productoId']))
+        .length;
+    final nombre = codigo == null
+        ? ''
+        : CatalogosCore.coleccion(context, codigo, '');
+    final cuenta = tuyas == lista.length
+        ? l.tiendaColeccionEntera
+        : l.tiendaColeccionTuyas(tuyas, lista.length);
+    return [
+      if (nombre.isNotEmpty)
+        _tituloGrupo(
+          t,
+          '$nombre · $cuenta',
+          key: ValueKey('tienda_coleccion_$codigo'),
+        ),
+      if (plegable && !_basicaAbierta)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            key: ValueKey('tienda_ver_$codigo'),
+            onPressed: () => setState(() => _basicaAbierta = true),
+            child: Text(l.tiendaVerTodas(visibles.length)),
+          ),
+        )
+      else
+        _rejilla(visibles),
+    ];
+  }
+
+  /// La rejilla de 3 columnas del escaparate (D-98), con las mismas tarjetas
+  /// que las hojas del cuarto. Va dentro de la lista de la pestaña: no
+  /// desplaza por su cuenta.
+  Widget _rejilla(List<Map> productos) => GridView.builder(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    padding: const EdgeInsets.only(bottom: 8),
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 3,
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      mainAxisExtent: 112,
+    ),
+    itemCount: productos.length,
+    itemBuilder: (_, i) => _tarjetaRejilla(productos[i]),
+  );
+
+  bool _esConsumible(Map producto) => producto['tipo'] == 'CONSUMIBLE';
+
+  /// El estado de un producto en el escaparate. Lo consumible nunca es
+  /// «Tuyo»: se puede volver a comprar (cuántos tienes va en el detalle).
+  EstadoObjeto _estadoDe(Map producto) {
+    final info = _inventario[producto['productoId']];
+    final precio = _precioHoy(producto)!;
+    final consumible = _esConsumible(producto);
+    return EstadoObjeto.de(
+      precio: precio.precio,
+      saldo: _saldo,
+      tuyo: !consumible && info != null,
+      equipado: !consumible && info?['equipado'] == true,
+      hasta: precio.hasta,
+    );
+  }
+
+  /// «Tienes N» de lo consumible que ya tienes; `null` en lo demás.
+  String? _detalleDe(NordayCoreLocalizations l, Map producto) {
+    if (!_esConsumible(producto)) return null;
+    final cantidad = _inventario[producto['productoId']]?['cantidad'];
+    return cantidad is int && cantidad > 0 ? l.objetoTienes(cantidad) : null;
+  }
+
+  String _nombreDe(Map producto) => CatalogosCore.producto(
+    context,
+    producto['codigo'] as String?,
+    producto['nombre'] as String? ?? '',
+  );
+
+  /// Una tarjeta de la rejilla: no compra; al tocarla, la ficha.
+  Widget _tarjetaRejilla(Map producto) {
+    final l = NordayCoreLocalizations.of(context)!;
+    final productoId = producto['productoId'] as int;
+    return TarjetaObjeto.compacta(
+      key: ValueKey('tienda_objeto_$productoId'),
+      clave: 'tienda_$productoId',
+      nombre: _nombreDe(producto),
+      dibujo: DibujoObjeto(
+        codigo: producto['codigo'] as String?,
+        categoria: producto['categoria'] as String,
+      ),
+      estado: _estadoDe(producto),
+      detalle: _detalleDe(l, producto),
+      ocupada: _procesando == productoId,
+      alTocar: () => _abrirFicha(producto),
+    );
+  }
+
+  /// La ficha de un producto (D-98): una hoja desde abajo con su vista, su
+  /// estado y una sola acción, `BotonPrecio` (sin «Probar»: la ficha ya lo
+  /// enseña). Sigue abierta tras comprar y pasa a «Tuyo» con el saldo nuevo;
+  /// «Seguir mirando» la cierra.
+  void _abrirFicha(Map producto) {
+    final productoId = producto['productoId'] as int;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (hoja) => ValueListenableBuilder<int>(
+        valueListenable: _cambios,
+        builder: (context, _, _) {
+          // Tras recargar, el producto es otro objeto: se busca de nuevo.
+          final actual = _catalogo.firstWhere(
+            (p) => p is Map && p['productoId'] == productoId,
+            orElse: () => producto,
+          );
+          return _FichaTienda(
+            key: ValueKey('tienda_ficha_$productoId'),
+            clave: 'tienda_ficha_$productoId',
+            nombre: _nombreDe(actual as Map),
+            subtitulo: _subtituloFicha(actual),
+            descripcion: CatalogosCore.productoDescripcion(
+              context,
+              actual['codigo'],
+              actual['descripcion'],
+            ),
+            vista: _vistaFicha(actual),
+            estado: _estadoDe(actual),
+            detalle: _detalleDe(NordayCoreLocalizations.of(context)!, actual),
+            saldo: _saldo,
+            comprando: _procesando == productoId,
+            alComprar: _sePuedeComprar(actual)
+                ? () => _comprar(productoId)
+                : null,
+            precio: _precioHoy(actual)?.precio ?? 0,
+            alSeguirMirando: () => Navigator.pop(hoja),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Se compra lo que no es tuyo y lo consumible.
+  bool _sePuedeComprar(Map producto) =>
+      _esConsumible(producto) ||
+      !_inventario.containsKey(producto['productoId']);
+
+  /// Debajo del nombre: la colección y, en la casa, la casilla.
+  String? _subtituloFicha(Map producto) {
+    final l = NordayCoreLocalizations.of(context)!;
+    final coleccion = CatalogosCore.coleccion(
+      context,
+      producto['coleccion'] as String?,
+      '',
+    );
+    final categoria = producto['categoria'] as String;
+    final casilla = casillasCasa.contains(categoria)
+        ? nombreCasilla(l, categoria)
+        : '';
+    final partes = [
+      if (coleccion.isNotEmpty) coleccion,
+      if (casilla.isNotEmpty) casilla,
+    ];
+    return partes.isEmpty ? null : partes.join(' · ');
+  }
+
+  /// Lo que enseña la ficha: una identidad, su vista previa; una prenda, Nori
+  /// llevándola con lo demás que lleva; lo demás, su dibujo en grande.
+  Widget _vistaFicha(Map producto) {
+    final codigo = producto['codigo'] as String?;
+    final categoria = producto['categoria'] as String;
+    final identidad = codigo != null ? catalogoIdentidades[codigo] : null;
+    if (identidad != null) return MaquetaPreviewIdentidad(identidad: identidad);
+    if (codigo != null && sitiosPrenda.contains(categoria)) {
+      return _NoriConPrenda(sitio: categoria, codigo: codigo);
+    }
+    return Center(
+      child: DibujoObjeto(codigo: codigo, categoria: categoria, lado: 120),
+    );
   }
 
   /// La franja «Temporada y novedades»: una fila con scroll de tarjetas
@@ -1264,6 +1561,165 @@ class _HojaProbarState extends State<_HojaProbar> {
               onPressed: () => Navigator.pop(context),
               child: Text(l.comunCerrar),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nori, en la ficha de una prenda: con lo que ya lleva y esta prenda en su
+/// sitio. Fijo mientras la ficha está abierta.
+class _NoriConPrenda extends StatefulWidget {
+  final String sitio;
+  final String codigo;
+
+  const _NoriConPrenda({required this.sitio, required this.codigo});
+
+  @override
+  State<_NoriConPrenda> createState() => _NoriConPrendaState();
+}
+
+class _NoriConPrendaState extends State<_NoriConPrenda> {
+  late final ValueNotifier<Map<String, String>> _puesta = ValueNotifier(
+    Map.unmodifiable({
+      ...prendasEquipadasNotifier.value,
+      widget.sitio: widget.codigo,
+    }),
+  );
+
+  @override
+  void dispose() {
+    _puesta.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lado = (MediaQuery.sizeOf(context).width * 0.5).clamp(120.0, 240.0);
+    return Center(
+      child: SizedBox(
+        width: lado,
+        height: lado,
+        child: NoriVestida(
+          fase: 'CRIA',
+          estado: 'feliz',
+          tamano: lado,
+          prendas: _puesta,
+        ),
+      ),
+    );
+  }
+}
+
+/// La ficha de un producto del escaparate (D-98): el nombre y la colección,
+/// el saldo, la vista, el estado y la descripción. Mientras se puede comprar,
+/// solo `BotonPrecio`; lo tuyo, «Seguir mirando».
+class _FichaTienda extends StatelessWidget {
+  final String clave;
+  final String nombre;
+  final String? subtitulo;
+  final String descripcion;
+  final Widget vista;
+  final EstadoObjeto estado;
+  final String? detalle;
+  final int saldo;
+  final int precio;
+  final bool comprando;
+
+  /// `null`: ya es tuyo y no se vuelve a comprar.
+  final VoidCallback? alComprar;
+  final VoidCallback alSeguirMirando;
+
+  const _FichaTienda({
+    super.key,
+    required this.clave,
+    required this.nombre,
+    required this.subtitulo,
+    required this.descripcion,
+    required this.vista,
+    required this.estado,
+    required this.detalle,
+    required this.saldo,
+    required this.precio,
+    required this.comprando,
+    required this.alComprar,
+    required this.alSeguirMirando,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = NordayCoreLocalizations.of(context)!;
+    final t = tokens(context);
+    final texto = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toString();
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nombre,
+                        style: texto.headlineSmall?.copyWith(color: t.text),
+                      ),
+                      if (subtitulo != null)
+                        Text(
+                          subtitulo!,
+                          style: texto.labelMedium?.copyWith(
+                            color: t.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                PastillaSaldo(saldo: saldo),
+              ],
+            ),
+            const SizedBox(height: 16),
+            vista,
+            const SizedBox(height: 12),
+            Text(
+              estado.texto(l, locale),
+              key: ValueKey('${clave}_estado'),
+              style: texto.titleSmall?.copyWith(color: estado.color(t)),
+            ),
+            if (detalle != null)
+              Text(
+                detalle!,
+                style: texto.labelMedium?.copyWith(color: t.textMuted),
+              ),
+            if (descripcion.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                descripcion,
+                style: texto.bodyMedium?.copyWith(color: t.textMuted),
+              ),
+            ],
+            const SizedBox(height: 16),
+            if (alComprar != null)
+              BotonPrecio(
+                key: ValueKey('${clave}_comprar'),
+                precio: precio,
+                saldo: saldo,
+                comprando: comprando,
+                alto: 48,
+                alComprar: alComprar,
+              )
+            else
+              TextButton(
+                key: ValueKey('${clave}_seguir'),
+                onPressed: alSeguirMirando,
+                child: Text(l.tiendaSeguirMirando),
+              ),
           ],
         ),
       ),

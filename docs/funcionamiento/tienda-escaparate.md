@@ -15,10 +15,29 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
     de tarjetas pequeñas. Primero la temporada (la colección cuya oferta vigente
     acaba antes, con «Hasta el…») y luego las novedades, con «Nuevo». Tocar una
     tarjeta cambia a su pestaña; la compra se hace en la pestaña.
-  - **Cuatro pestañas**: Nori (las prendas por colección), Casa (fondos, luego
-    objetos por sitio), Identidades (temas y avatares) y Comida y pausas (lo
-    demás). Una pestaña sin nada a la venta enseña un texto corto. Lo que es de
-    la casa y ya es tuyo dice «Tuyo» (se pone desde Decorar).
+  - **Cuatro pestañas, en rejilla** (D-98, T-132): una rejilla de 3 columnas
+    de `TarjetaObjeto` (las mismas tarjetas que las hojas del cuarto, de 112 de
+    alto) con su dibujo (`DibujoObjeto`) y su estado (`EstadoObjeto`). **Las
+    tarjetas no compran: al tocarlas, la ficha.** Nori agrupa las prendas por
+    colección; Identidades (temas y avatares) y Comida y pausas (lo demás), una
+    rejilla sin grupos. Lo consumible nunca es «Tuyo» (se vuelve a comprar) y
+    lleva «Tienes N» de detalle. Una pestaña sin nada a la venta enseña un texto
+    corto.
+  - **La pestaña Casa, por colección con el filtro por casilla:** arriba, una
+    ficha «Todas» y una por casilla con algo (solo con dos o más casillas);
+    debajo, cada colección con su título y lo tuyo («Brote · 1 de 13 tuyas»,
+    «Básica · tuya entera»; la cuenta es de la colección entera, no de lo
+    filtrado), lo que no tiene colección después y **la básica (`CASA`) plegada
+    al final** con «Ver las N». Una colección sin nada que pase el filtro no
+    sale.
+  - **La ficha** (`_FichaTienda`, una hoja desde abajo): el nombre, la colección
+    (y la casilla en la casa), el saldo con `PastillaSaldo`, la vista, el estado,
+    la descripción y **una sola acción: `BotonPrecio`** (sin «Probar»: la ficha
+    ya lo enseña). La vista: una identidad, su `MaquetaPreviewIdentidad`; una
+    prenda, Nori llevándola con lo demás que lleva; lo demás, su dibujo en
+    grande. **Tras comprar, la ficha sigue abierta** y pasa a «Tuyo» con el
+    saldo nuevo (escucha `_cambios`, que avisa tras recargar); lo tuyo, «Seguir
+    mirando», que la cierra. Lo consumible conserva el botón.
 
 ## La regla, pura (`lib/models/escaparate_tienda.dart`)
 
@@ -42,21 +61,13 @@ reciente entre las que valen hoy). `escaparate_tienda.dart` la repite porque
 Tests: `test/escaparate_tienda_test.dart` (la regla) y
 `test/tienda_escaparate_test.dart` (la pantalla).
 
-## «Probar» lleva a la pantalla de Nori (T-069a2)
+## «Probar» ya no sale en el escaparate (D-98)
 
-En el escaparate, con `alIrANori` (lo pasa quien abre la tienda; la pantalla
-de Nori del modo zona lo pasa), «Probar» de lo que **no** es tuyo no abre una
-hoja aparte: pone una petición y vuelve a la pantalla de Nori.
-
-- Una prenda que no es tuya: `PeticionHojaNori(hoja: vestir, sitio: <categoría>)`.
-- Un fondo o un objeto que no es tuyo: gana un «Probar» junto a su botón de
-  comprar, con `hoja: decorar`. Lo que ya es tuyo, como antes: la prenda con
-  su «Probar» de hoy; lo de casa, «Tuyo» y sin «Probar».
-- La petición vive en `peticionHojaNoriNotifier` (`lib/theme/peticion_hoja_nori.dart`).
-  Solo hay una a la vez. Nunca compra: la franja de la pantalla de Nori sí.
-- Sin escaparate o sin `alIrANori`, todo como antes (`_HojaProbar` para las
-  prendas; lo de casa sin «Probar»).
-- El botón Tienda del panel de la pantalla de Nori (modo zona) abre el
-  escaparate con `alIrANori` = volver (`pop`).
+Desde T-132 el escaparate no tiene «Probar»: la ficha enseña cómo queda.
+`alIrANori` sigue ahí (lo pasa la pantalla de Nori del modo zona: el botón
+Tienda abre el escaparate con `alIrANori` = volver con `pop`). La petición
+`peticionHojaNoriNotifier` (`lib/theme/peticion_hoja_nori.dart`) la sigue
+atendiendo la pantalla de Nori; desde la tienda ya no se pone. La tienda de
+siempre (sin escaparate) no cambia: `_HojaProbar` para las prendas.
 
 Cómo lo atiende la pantalla de Nori: en `docs/funcionamiento/casa-nori.md`.

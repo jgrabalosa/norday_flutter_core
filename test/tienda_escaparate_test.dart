@@ -11,6 +11,7 @@ import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
+import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:http/http.dart' as http;
@@ -199,103 +200,226 @@ void main() {
     });
   });
 
-  group('«Probar» desde el escaparate (T-069a2)', () {
-    testWidgets(
-      'una prenda que no es tuya: pone la petición (vestir) y vuelve, '
-      'sin comprar',
-      (tester) async {
-        var vueltas = 0;
-        await montar(tester, alIrANori: () => vueltas++);
+  group('la ficha (D-98)', () {
+    Future<void> abrirFicha(WidgetTester tester, int productoId) async {
+      await tester.tap(find.byKey(ValueKey('tarjeta_tienda_$productoId')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
 
-        await tester.tap(find.text('Probar'));
-        await tester.pump(const Duration(milliseconds: 400));
+    Finder ficha(int productoId) =>
+        find.byKey(ValueKey('tienda_ficha_$productoId'));
 
-        final p = peticionHojaNoriNotifier.value!;
-        expect(p.hoja, HojaPedida.vestir);
-        expect(p.sitio, 'Cabeza');
-        expect(p.codigo, 'PRENDA_RARA');
-        expect(p.productoId, 1);
-        expect(p.precio, 300);
-        expect(p.nombre, 'Prenda rara');
-        expect(vueltas, 1);
-        expect(comprados, isEmpty);
-      },
-    );
+    testWidgets('la tarjeta no compra: abre la ficha, con el botón de precio '
+        'y sin «Probar»', (tester) async {
+      await montar(tester, alIrANori: () {});
+      expect(find.text('Probar'), findsNothing);
 
-    testWidgets(
-      'un objeto de cortina que no es tuyo: «Probar» pone la petición (decorar)',
-      (tester) async {
-        catalogo = [
-          _producto(2, 'FONDO_RARO', 'Fondo raro', 'cortina', precio: 100),
-        ];
-        var vueltas = 0;
-        await montar(tester, alIrANori: () => vueltas++);
-        await irA(tester, 'Casa');
+      await abrirFicha(tester, 1);
 
-        await tester.tap(find.text('Probar'));
-        await tester.pump(const Duration(milliseconds: 400));
+      expect(comprados, isEmpty);
+      expect(ficha(1), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('tienda_ficha_1_comprar')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('tienda_ficha_1_seguir')), findsNothing);
+      expect(find.text('Probar'), findsNothing);
+      expect(peticionHojaNoriNotifier.value, isNull);
+    });
 
-        final p = peticionHojaNoriNotifier.value!;
-        expect(p.hoja, HojaPedida.decorar);
-        expect(p.sitio, 'cortina');
-        expect(p.codigo, 'FONDO_RARO');
-        expect(vueltas, 1);
-        expect(comprados, isEmpty);
-      },
-    );
+    testWidgets('la ficha de una prenda enseña a Nori llevándola', (
+      tester,
+    ) async {
+      await montar(tester);
+      await abrirFicha(tester, 1);
 
-    testWidgets('un objeto que no es tuyo: «Probar» pone la petición (decorar '
-        'en su sitio)', (tester) async {
-      catalogo = [
-        _producto(3, 'OBJETO_RARO', 'Objeto raro', 'alfombra', precio: 200),
-      ];
-      var vueltas = 0;
-      await montar(tester, alIrANori: () => vueltas++);
-      await irA(tester, 'Casa');
+      expect(
+        find.descendant(of: ficha(1), matching: find.byType(NoriVestida)),
+        findsOneWidget,
+      );
+    });
 
-      await tester.tap(find.text('Probar'));
+    testWidgets('comprar desde la ficha: sigue abierta, pasa a «Tuyo» con el '
+        'saldo nuevo, y «Seguir mirando» la cierra', (tester) async {
+      TiendaScreen.comprar = (u, p) async {
+        comprados.add(p);
+        saldo -= 300;
+        inventario = [_inv(p)];
+        return const [];
+      };
+      await montar(tester);
+      await abrirFicha(tester, 1);
+
+      await tester.tap(find.byKey(const ValueKey('tienda_ficha_1_comprar')));
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
-      final p = peticionHojaNoriNotifier.value!;
-      expect(p.hoja, HojaPedida.decorar);
-      expect(p.sitio, 'alfombra');
-      expect(p.codigo, 'OBJETO_RARO');
-      expect(vueltas, 1);
+      expect(comprados, [1]);
+      expect(
+        find.descendant(of: ficha(1), matching: find.text('Tuyo')),
+        findsOneWidget,
+      );
+      final pastilla = tester.widget<PastillaSaldo>(
+        find.descendant(of: ficha(1), matching: find.byType(PastillaSaldo)),
+      );
+      expect(pastilla.saldo, 200);
+      expect(
+        find.byKey(const ValueKey('tienda_ficha_1_comprar')),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('tienda_ficha_1_seguir')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(ficha(1), findsNothing);
     });
 
-    testWidgets(
-      'sin alIrANori, la prenda abre la hoja de hoy y no pone petición',
-      (tester) async {
-        await montar(tester);
-
-        await tester.tap(find.text('Probar'));
-        await tester.pump(const Duration(milliseconds: 400));
-
-        expect(peticionHojaNoriNotifier.value, isNull);
-        expect(find.text('Prenda rara'), findsWidgets);
-      },
-    );
-
-    testWidgets('sin alIrANori, lo de casa no tiene «Probar»', (tester) async {
-      catalogo = [
-        _producto(2, 'FONDO_RARO', 'Fondo raro', 'cortina', precio: 100),
+    testWidgets('lo consumible se vuelve a comprar: «Tienes N» y el botón de '
+        'precio en la ficha', (tester) async {
+      inventario = [
+        {
+          'producto': {'productoId': 6},
+          'cantidad': 2,
+          'equipado': false,
+        },
       ];
-      await montar(tester);
-      await irA(tester, 'Casa');
+      await montar(tester, pestanaInicial: PestanaTienda.comida);
+      expect(find.text('Tienes 2'), findsOneWidget);
 
-      expect(find.text('Probar'), findsNothing);
+      await abrirFicha(tester, 6);
+
+      expect(
+        find.byKey(const ValueKey('tienda_ficha_6_comprar')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: ficha(6), matching: find.text('Tienes 2')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('lo de casa que ya es tuyo no tiene «Probar»', (tester) async {
+    testWidgets('lo de casa que ya es tuyo: «Tuyo», sin botón de compra', (
+      tester,
+    ) async {
       catalogo = [
         _producto(2, 'FONDO_RARO', 'Fondo raro', 'cortina', precio: 100),
       ];
       inventario = [_inv(2)];
       await montar(tester, alIrANori: () {});
       await irA(tester, 'Casa');
-
       expect(find.text('Tuyo'), findsOneWidget);
-      expect(find.text('Probar'), findsNothing);
+
+      await abrirFicha(tester, 2);
+
+      expect(
+        find.byKey(const ValueKey('tienda_ficha_2_comprar')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('tienda_ficha_2_seguir')),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('la pestaña Casa por colección (D-98)', () {
+    setUp(() {
+      catalogo = [
+        _producto(
+          10,
+          'CAMA_B',
+          'Cama básica',
+          'cama',
+          precio: 0,
+          coleccion: 'CASA',
+        ),
+        _producto(
+          11,
+          'ALF_B',
+          'Alfombra básica',
+          'alfombra',
+          precio: 0,
+          coleccion: 'CASA',
+        ),
+        _producto(
+          20,
+          'CAMA_BR',
+          'Cama brote',
+          'cama',
+          precio: 600,
+          coleccion: 'BROTE',
+        ),
+        _producto(
+          21,
+          'ALF_BR',
+          'Alfombra brote',
+          'alfombra',
+          precio: 300,
+          coleccion: 'BROTE',
+        ),
+        _producto(
+          22,
+          'SILLON_BR',
+          'Sillón brote',
+          'sillon',
+          precio: 700,
+          coleccion: 'BROTE',
+        ),
+      ];
+      inventario = [_inv(10), _inv(11), _inv(21)];
+    });
+
+    testWidgets('Brote con «N de M tuyas» y la Básica plegada al final, «tuya '
+        'entera» y «Ver las N»', (tester) async {
+      await montar(tester);
+      await irA(tester, 'Casa');
+
+      expect(find.text('Brote · 1 de 3 tuyas'), findsOneWidget);
+      expect(find.text('Básica · tuya entera'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Básica · tuya entera')).dy,
+        greaterThan(tester.getTopLeft(find.text('Brote · 1 de 3 tuyas')).dy),
+      );
+      expect(find.text('Cama brote'), findsOneWidget);
+      expect(find.text('Cama básica'), findsNothing);
+
+      await tester.tap(find.text('Ver las 2'));
+      await tester.pump();
+
+      expect(find.text('Cama básica'), findsOneWidget);
+      expect(find.text('Alfombra básica'), findsOneWidget);
+      expect(find.text('Ver las 2'), findsNothing);
+    });
+
+    testWidgets('el filtro, solo con las casillas que tienen algo, deja una '
+        'casilla y no cambia la cuenta de la colección', (tester) async {
+      await montar(tester);
+      await irA(tester, 'Casa');
+
+      expect(find.byKey(const ValueKey('tienda_filtro_todas')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tienda_filtro_cama')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('tienda_filtro_alfombra')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('tienda_filtro_sillon')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('tienda_filtro_lampara_techo')),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('tienda_filtro_cama')));
+      await tester.pump();
+
+      expect(find.text('Cama brote'), findsOneWidget);
+      expect(find.text('Alfombra brote'), findsNothing);
+      expect(find.text('Sillón brote'), findsNothing);
+      expect(find.text('Brote · 1 de 3 tuyas'), findsOneWidget);
+      expect(find.text('Ver las 1'), findsOneWidget);
     });
   });
 

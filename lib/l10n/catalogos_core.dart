@@ -100,6 +100,8 @@ class CatalogosCore {
     return {
       'INVIERNO_2026': l.coleccionInvierno,
       'NAVIDAD_2026': l.coleccionNavidad,
+      'CASA': l.coleccionBasica,
+      'BROTE': l.coleccionBrote,
     };
   }
 
