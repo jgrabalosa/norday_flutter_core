@@ -38,8 +38,13 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
     llevas y esa pieza en su casilla, con el filo discontinuo de «Probando»
     si aún no la llevas puesta**; una prenda, Nori llevándola con lo demás que
     lleva; lo demás, su dibujo en grande. **Tras comprar, la ficha sigue abierta** y pasa a «Tuyo» con el
-    saldo nuevo (escucha `_cambios`, que avisa tras recargar); lo tuyo, «Seguir
-    mirando», que la cierra. Lo consumible conserva el botón.
+    saldo nuevo (escucha `_cambios`, que avisa tras recargar). **Lo tuyo sin
+    poner, «Ponérmelo ahora»** (T-132c): lo pone (`_equipar`, que ya sabe poner
+    también lo de la casa con `Equipamiento.equiparCasa`), cierra la ficha y,
+    si es de la casa o una prenda, llama a `alIrANori` (vuelve al cuarto, donde
+    ya se ve puesto); una identidad o un avatar se quedan en la tienda, ya
+    puestos. Si falla, la ficha sigue abierta con el error. Lo tuyo,
+    «Seguir mirando», que la cierra. Lo consumible conserva el botón.
 
 ## La regla, pura (`lib/models/escaparate_tienda.dart`)
 

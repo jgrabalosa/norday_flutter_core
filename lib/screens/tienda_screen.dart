@@ -272,13 +272,17 @@ class _TiendaScreenState extends State<TiendaScreen>
     if (mounted) await CelebracionService.mostrar(logros);
   }
 
-  Future<void> _equipar(
+  /// Pone [productoId]. Devuelve si el backend lo aceptó (un fallo ya se ha
+  /// dicho en pantalla).
+  Future<bool> _equipar(
     int productoId,
     String? codigo,
     String categoria,
   ) async {
     setState(() => _procesando = productoId);
+    _cambios.value++;
     List<String> logros = const [];
+    var puesto = false;
     try {
       if (categoria == 'Tema') {
         logros = await Equipamiento.equiparTema(
@@ -295,16 +299,46 @@ class _TiendaScreenState extends State<TiendaScreen>
           codigo,
           categoria,
         );
+      } else if (casillasCasa.contains(categoria) && codigo != null) {
+        logros = await Equipamiento.equiparCasa(
+          widget.usuarioId,
+          productoId,
+          codigo,
+          categoria,
+        );
       }
+      puesto = true;
       await _cargarDatos();
     } catch (e) {
       _mostrarError(e);
     } finally {
-      if (mounted) setState(() => _procesando = null);
+      if (mounted) {
+        setState(() => _procesando = null);
+        _cambios.value++;
+      }
     }
     // Fuera del try y tras recargar, igual que en _comprar: si falla la
     // recarga, el equipado sí ocurrió y su logro se celebra igual.
     if (mounted) await CelebracionService.mostrar(logros);
+    return puesto;
+  }
+
+  /// «Ponérmelo ahora» (D-98): lo pone, cierra la ficha y, si es de la casa o
+  /// una prenda y quien abrió la tienda sabe volver a Nori (`alIrANori`), lleva
+  /// al cuarto, donde ya se ve puesto. Una identidad o un avatar se quedan en
+  /// la tienda, ya puestos.
+  Future<void> _ponermeloAhora(BuildContext hoja, Map producto) async {
+    final categoria = producto['categoria'] as String;
+    final puesto = await _equipar(
+      producto['productoId'] as int,
+      producto['codigo'] as String?,
+      categoria,
+    );
+    if (!puesto || !mounted) return;
+    if (hoja.mounted) Navigator.pop(hoja);
+    final alCuarto =
+        casillasCasa.contains(categoria) || sitiosPrenda.contains(categoria);
+    if (alCuarto) widget.alIrANori?.call();
   }
 
   void _avisar(String texto) {
@@ -772,12 +806,22 @@ class _TiendaScreenState extends State<TiendaScreen>
             alComprar: _sePuedeComprar(actual)
                 ? () => _comprar(productoId)
                 : null,
+            alPonermelo: _sePuedePoner(actual)
+                ? () => _ponermeloAhora(hoja, actual)
+                : null,
             precio: _precioHoy(actual)?.precio ?? 0,
             alSeguirMirando: () => Navigator.pop(hoja),
           );
         },
       ),
     );
+  }
+
+  /// «Ponérmelo ahora»: lo tuyo que no es consumible y no llevas puesto.
+  bool _sePuedePoner(Map producto) {
+    if (_esConsumible(producto)) return false;
+    final info = _inventario[producto['productoId']];
+    return info != null && info['equipado'] != true;
   }
 
   /// Se compra lo que no es tuyo y lo consumible.
@@ -1625,7 +1669,8 @@ class _NoriConPrendaState extends State<_NoriConPrenda> {
 
 /// La ficha de un producto del escaparate (D-98): el nombre y la colección,
 /// el saldo, la vista, el estado y la descripción. Mientras se puede comprar,
-/// solo `BotonPrecio`; lo tuyo, «Seguir mirando».
+/// solo `BotonPrecio`; lo tuyo sin poner, «Ponérmelo ahora» y «Seguir
+/// mirando»; lo puesto, solo «Seguir mirando».
 class _FichaTienda extends StatelessWidget {
   final String clave;
   final String nombre;
@@ -1640,6 +1685,10 @@ class _FichaTienda extends StatelessWidget {
 
   /// `null`: ya es tuyo y no se vuelve a comprar.
   final VoidCallback? alComprar;
+
+  /// «Ponérmelo ahora»; `null` si no hay nada que poner (no es tuyo, ya está
+  /// puesto o es consumible).
+  final VoidCallback? alPonermelo;
   final VoidCallback alSeguirMirando;
 
   const _FichaTienda({
@@ -1655,6 +1704,7 @@ class _FichaTienda extends StatelessWidget {
     required this.precio,
     required this.comprando,
     required this.alComprar,
+    required this.alPonermelo,
     required this.alSeguirMirando,
   });
 
@@ -1725,12 +1775,28 @@ class _FichaTienda extends StatelessWidget {
                 alto: 48,
                 alComprar: alComprar,
               )
-            else
+            else ...[
+              if (alPonermelo != null)
+                FilledButton(
+                  key: ValueKey('${clave}_ponermelo'),
+                  onPressed: comprando ? null : alPonermelo,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: comprando
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l.tiendaPonermeloAhora),
+                ),
               TextButton(
                 key: ValueKey('${clave}_seguir'),
                 onPressed: alSeguirMirando,
                 child: Text(l.tiendaSeguirMirando),
               ),
+            ],
           ],
         ),
       ),

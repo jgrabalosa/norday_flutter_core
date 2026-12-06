@@ -329,6 +329,105 @@ void main() {
       expect(cuarto.casillaProbando, isNull);
     });
 
+    testWidgets('tras comprar una prenda, «Ponérmelo ahora» la pone, cierra '
+        'la ficha y vuelve al cuarto', (tester) async {
+      final puestos = <int>[];
+      TiendaScreen.comprar = (u, p) async {
+        comprados.add(p);
+        inventario = [_inv(p)];
+        return const [];
+      };
+      Equipamiento.equiparEnBackend = (u, p) async {
+        puestos.add(p);
+        inventario = [
+          {
+            'producto': {'productoId': p},
+            'cantidad': 1,
+            'equipado': true,
+          },
+        ];
+        return const [];
+      };
+      var vueltas = 0;
+      await montar(tester, alIrANori: () => vueltas++);
+      await abrirFicha(tester, 1);
+      await tester.tap(find.byKey(const ValueKey('tienda_ficha_1_comprar')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(
+        find.byKey(const ValueKey('tienda_ficha_1_seguir')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('tienda_ficha_1_ponermelo')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(puestos, [1]);
+      expect(prendasEquipadasNotifier.value, {'Cabeza': 'PRENDA_RARA'});
+      expect(ficha(1), findsNothing);
+      expect(vueltas, 1);
+    });
+
+    testWidgets('una pieza de la casa tuya sin poner: «Ponérmelo ahora» la '
+        'pone en su casilla y vuelve al cuarto', (tester) async {
+      catalogo = [
+        _producto(3, 'OBJETO_RARO', 'Objeto raro', 'alfombra', precio: 200),
+      ];
+      inventario = [_inv(3)];
+      final puestos = <int>[];
+      Equipamiento.equiparEnBackend = (u, p) async {
+        puestos.add(p);
+        return const [];
+      };
+      addTearDown(() => aplicarCasaEquipada(const {}));
+      var vueltas = 0;
+      await montar(tester, alIrANori: () => vueltas++);
+      await irA(tester, 'Casa');
+      await abrirFicha(tester, 3);
+
+      await tester.tap(find.byKey(const ValueKey('tienda_ficha_3_ponermelo')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(puestos, [3]);
+      expect(casaEquipadaNotifier.value['alfombra'], 'OBJETO_RARO');
+      expect(ficha(3), findsNothing);
+      expect(vueltas, 1);
+    });
+
+    testWidgets('lo puesto no tiene «Ponérmelo ahora»; si falla al poner, la '
+        'ficha sigue y no vuelve al cuarto', (tester) async {
+      inventario = [
+        {
+          'producto': {'productoId': 1},
+          'cantidad': 1,
+          'equipado': true,
+        },
+        _inv(5),
+      ];
+      Equipamiento.equiparEnBackend = (u, p) async =>
+          throw Exception('sin red');
+      var vueltas = 0;
+      await montar(tester, alIrANori: () => vueltas++);
+      await abrirFicha(tester, 1);
+      expect(
+        find.byKey(const ValueKey('tienda_ficha_1_ponermelo')),
+        findsNothing,
+      );
+      Navigator.of(tester.element(ficha(1))).pop();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      await irA(tester, 'Identidades');
+      await abrirFicha(tester, 5);
+      await tester.tap(find.byKey(const ValueKey('tienda_ficha_5_ponermelo')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(ficha(5), findsOneWidget);
+      expect(vueltas, 0);
+    });
+
     testWidgets('lo de casa que ya es tuyo: «Tuyo», sin botón de compra', (
       tester,
     ) async {
