@@ -32,6 +32,8 @@ import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/objeto/dibujo_objeto.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
+import 'package:norday_flutter_core/widgets/lapiz.dart';
+import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -323,6 +325,83 @@ void main() {
         }
       },
     );
+
+    for (final e in {
+      'TEMA_PROFUNDIDAD': 'glass',
+      'TEMA_NEOTOKYO_PLUS': 'chamfer',
+      'TEMA_DULCE': 'pill',
+    }.entries) {
+      testWidgets(
+        'la hoja plegada y los botones siguen la forma de ${e.key} (T-146)',
+        (tester) async {
+          aplicarIdentidadEquipada(e.key);
+          await montar(tester, alCompartir: (d) async {});
+          final contexto = tester.element(find.byType(MascotaScreen));
+          final id = identidad(contexto);
+
+          void compruebaForma(ShapeBorder forma, String que) {
+            switch (e.value) {
+              case 'chamfer':
+                expect(forma, isA<BordeChaflan>(), reason: que);
+                expect((forma as BordeChaflan).chaflan, id.chaflan);
+              case 'pill':
+                expect(forma, isA<BordeLapiz>(), reason: que);
+              default:
+                expect(forma, isA<RoundedRectangleBorder>(), reason: que);
+            }
+          }
+
+          // La hoja plegada: la superficie de la identidad, como la abierta.
+          final plegada = find.byKey(const ValueKey('hoja_plegada'));
+          expect(plegada, findsOneWidget);
+          expect(tester.widget(plegada), isA<SuperficieIdentidad>());
+          final caja = tester.widget<Container>(
+            find
+                .descendant(of: plegada, matching: find.byType(Container))
+                .first,
+          );
+          final forma = (caja.decoration! as ShapeDecoration).shape;
+          compruebaForma(forma, 'hoja plegada');
+          if (e.value == 'glass') {
+            expect(
+              (forma as RoundedRectangleBorder).borderRadius,
+              BorderRadius.circular(id.radioHero),
+            );
+          }
+
+          // Los cinco botones.
+          for (final texto in [
+            'Comer',
+            'Vestir',
+            'Decorar',
+            'Tienda',
+            'Compartir',
+          ]) {
+            final material = tester.widget<Material>(
+              find
+                  .descendant(
+                    of: find
+                        .ancestor(
+                          of: find.text(texto),
+                          matching: find.byType(Column),
+                        )
+                        .first,
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            );
+            compruebaForma(material.shape!, texto);
+            expect(material.shape, isNot(isA<CircleBorder>()), reason: texto);
+            if (e.value == 'glass') {
+              expect(
+                (material.shape! as RoundedRectangleBorder).borderRadius,
+                BorderRadius.circular(id.radioSecundario),
+              );
+            }
+          }
+        },
+      );
+    }
 
     testWidgets('con alCompartir sale Compartir y llama a alCompartir', (
       tester,

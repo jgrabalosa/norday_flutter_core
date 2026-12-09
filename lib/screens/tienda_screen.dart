@@ -34,6 +34,7 @@ import '../widgets/objeto/dibujo_objeto.dart';
 import '../widgets/objeto/icono_moneda.dart';
 import '../widgets/objeto/insignia_tienda.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
+import '../widgets/objeto/pestanas_objeto.dart';
 import '../widgets/objeto/tarjeta_objeto.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
@@ -488,17 +489,35 @@ class _TiendaScreenState extends State<TiendaScreen>
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: _franja(l, t, franja),
           ),
-        TabBar(
-          controller: pestanas,
-          isScrollable: true,
-          labelColor: t.text,
-          unselectedLabelColor: t.textMuted,
-          tabs: [
-            Tab(text: l.tiendaPestanaNori),
-            Tab(text: l.tiendaPestanaCasa),
-            Tab(text: l.tiendaPestanaIdentidades),
-            Tab(text: l.tiendaPestanaComida),
-          ],
+        // La elegida sigue al controlador (también al deslizar el
+        // `TabBarView`); tocar una llama a `animateTo`.
+        AnimatedBuilder(
+          animation: pestanas,
+          builder: (context, _) => PestanasObjeto(
+            prefijoClave: 'tienda_',
+            pestanas: [
+              PestanaObjeto(
+                id: PestanaTienda.nori.name,
+                nombre: l.tiendaPestanaNori,
+              ),
+              PestanaObjeto(
+                id: PestanaTienda.casa.name,
+                nombre: l.tiendaPestanaCasa,
+              ),
+              PestanaObjeto(
+                id: PestanaTienda.identidades.name,
+                nombre: l.tiendaPestanaIdentidades,
+              ),
+              PestanaObjeto(
+                id: PestanaTienda.comida.name,
+                nombre: l.tiendaPestanaComida,
+              ),
+            ],
+            elegida: PestanaTienda.values[pestanas.index].name,
+            alElegir: (id) => pestanas.animateTo(
+              PestanaTienda.values.indexWhere((p) => p.name == id),
+            ),
+          ),
         ),
         Expanded(
           child: TabBarView(

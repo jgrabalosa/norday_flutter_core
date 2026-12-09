@@ -31,6 +31,22 @@ Una pantalla de referencia de **1080 × 2340** (vertical):
 ni la hoja (Motor vs Disparadores): los pone quien lo monta. `nori` es lo que se
 pone en la casilla «nori» (llena su rectángulo; el ejemplo lo alinea abajo).
 
+## La hoja y los botones siguen la identidad (T-146)
+
+- **La hoja plegada** (`_hojaBase` de `MascotaScreen`, que también usa el aviso
+  «¡Nori estrena cuarto!») es una `SuperficieIdentidad` protagonista, la misma
+  que la hoja abierta (`HojaNori`): Profundidad, radio `radioHero` (24);
+  Neotokyo+, achaflanada con su filo; Dulce, con el borde a lápiz. No hay un
+  `BorderRadius` fijo: si cambia una, cambia la otra.
+- **Los cinco botones** (`_botonCuarto`) tienen la forma de
+  `formaIdentidad(…, radio: radioSecundario)`, en el `Material` y en el
+  `InkWell`. Borde `textMuted` al 0,3 en Profundidad y Dulce; en Neotokyo+, el
+  filo de neón (`filoNeotokyo`, el mismo de `SuperficieIdentidad`). Tamaño 56.
+- **Las pestañas** de la hoja y las del escaparate de la Tienda son la misma
+  pieza, `PestanasObjeto`. En la Tienda se conservan el `TabController` y el
+  `TabBarView`: la elegida sigue al controlador y tocar una llama a `animateTo`.
+- No cambian la barra crema de arriba, sus colores fijos ni el arte.
+
 ## El JSON: la fuente de verdad de las medidas
 
 `assets/cuarto/casillas_nori_v1.json` (declarado en el `pubspec.yaml`, se lee con

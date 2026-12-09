@@ -114,6 +114,19 @@ const double _filoFijo = 0.70;
 const double _filoEncendido = 1.0;
 const double _filoGrosor = 1.2;
 
+/// El filo de neón de Neotokyo+, el mismo para la superficie y para los
+/// botones que lo piden.
+BorderSide filoNeotokyo(TokensContextuales t, {bool encendido = false}) =>
+    BorderSide(
+      // 0.70 y no menos: el filo es lo que dibuja la tarjeta. A 0.55
+      // daba 2.37; a 0.70, 3.23 sobre el fondo y 3.18 sobre `surface`
+      // (WCAG 1.4.11).
+      color: t.primary.withValues(
+        alpha: encendido ? _filoEncendido : _filoFijo,
+      ),
+      width: _filoGrosor,
+    );
+
 /// Una superficie —tarjeta, panel, fila de lista— en el lenguaje de la
 /// identidad equipada.
 ///
@@ -198,14 +211,9 @@ class SuperficieIdentidad extends StatelessWidget {
           protagonista
               ? BorderSide(color: Colors.white.withValues(alpha: 0.08))
               : BorderSide.none,
-        FormaIdentidad.chamfer => BorderSide(
-          // 0.70 y no menos: el filo es lo que dibuja la tarjeta. A 0.55
-          // daba 2.37; a 0.70, 3.23 sobre el fondo y 3.18 sobre `surface`
-          // (WCAG 1.4.11).
-          color: t.primary.withValues(
-            alpha: filoNeon == FiloNeon.encendido ? _filoEncendido : _filoFijo,
-          ),
-          width: _filoGrosor,
+        FormaIdentidad.chamfer => filoNeotokyo(
+          t,
+          encendido: filoNeon == FiloNeon.encendido,
         ),
         // El filo de Dulce es el trazo a lápiz: el rosa de trazo, no el de
         // relleno, que no llega a 3.0 sobre el fondo.
