@@ -14,47 +14,26 @@ class ElipseSombra {
   const ElipseSombra(this.rect, this.intensidad, this.sigma);
 }
 
-/// Pinta [elipses] juntándolas con el MÁXIMO (como `ImageChops.lighter` de
-/// `escena.py`), no una encima de otra: en una capa aparte, un fondo negro
-/// opaco y cada elipse en gris con su desenfoque y `BlendMode.lighten`; al
-/// cerrar la capa, un filtro de color deja el color en [color] y pone como
-/// alfa el canal rojo.
-void pintarSombraMaximo(
-  Canvas canvas,
-  Color color,
-  List<ElipseSombra> elipses,
-) {
-  Rect? caja;
-  for (final e in elipses) {
-    final r = e.rect.inflate(3 * e.sigma + 1);
-    caja = caja == null ? r : caja.expandToInclude(r);
-  }
-  if (caja == null) return;
-  final r = (color.r * 255).round().toDouble();
-  final g = (color.g * 255).round().toDouble();
-  final b = (color.b * 255).round().toDouble();
-  canvas.saveLayer(
-    caja,
-    Paint()
-      ..colorFilter = ColorFilter.matrix(<double>[
-        0, 0, 0, 0, r, //
-        0, 0, 0, 0, g, //
-        0, 0, 0, 0, b, //
-        1, 0, 0, 0, 0, //
-      ]),
-  );
-  canvas.drawRect(caja, Paint()..color = const Color(0xFF000000));
+/// Pinta [elipses] en [color], cada una con su intensidad como alfa y su
+/// desenfoque, una encima de otra (modo normal).
+///
+/// Antes se juntaban con el MÁXIMO (como `ImageChops.lighter` de `escena.py`):
+/// una capa con filtro de color, un fondo negro y cada elipse en gris con
+/// `BlendMode.lighten`. Con Impeller no salía nada (probado en el móvil el
+/// 9-dic: con Skia sí), porque `lighten` es una mezcla avanzada. Así se pinta
+/// igual con los dos motores y sin capa aparte; donde se pisan dos elipses, la
+/// sombra queda algo más oscura que con el máximo (T-152).
+void pintarSombras(Canvas canvas, Color color, List<ElipseSombra> elipses) {
   for (final e in elipses) {
     final v = e.intensidad.clamp(0, 255);
+    if (v == 0) continue;
     canvas.drawOval(
       e.rect,
       Paint()
-        ..color = Color.fromARGB(255, v, v, v)
-        ..blendMode = BlendMode.lighten
+        ..color = color.withAlpha(v)
         ..maskFilter = ui.MaskFilter.blur(BlurStyle.normal, e.sigma),
     );
   }
-  canvas.restore();
 }
 
 /// `sombra_contacto` de `escena.py`: un núcleo oscuro y apretado bajo el apoyo
@@ -91,7 +70,7 @@ class PintorSombraContacto extends CustomPainter {
     // El suelo se ve más aplastado cuanto más cerca del horizonte.
     final aplast = ((yb / k - horizontePx) / 1600).clamp(0.10, 0.35).toDouble();
     final dx = w * 0.18;
-    pintarSombraMaximo(canvas, color, [
+    pintarSombras(canvas, color, [
       ElipseSombra(
         Rect.fromLTRB(
           cx - w * 0.55,
@@ -169,7 +148,7 @@ class PintorSombraPatas extends CustomPainter {
     final cx = (minX + maxX) / 2;
     final cy = mediaY - 0.04 * h;
     final sx = math.max(maxX - minX, 0.3 * pw) * 0.62;
-    pintarSombraMaximo(canvas, color, [
+    pintarSombras(canvas, color, [
       ElipseSombra(
         Rect.fromLTRB(
           cx - sx * 0.9,

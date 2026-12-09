@@ -182,7 +182,7 @@ void main() {
     });
 
     testWidgets(
-      'píxeles: el contacto es más oscuro en (cx, yb) que lejos y no pasa del núcleo',
+      'píxeles: el contacto es más oscuro en (cx, yb) que lejos y no pasa de las dos juntas',
       (tester) async {
         final k = GlobalKey();
         await tester.pumpWidget(
@@ -225,12 +225,44 @@ void main() {
         final lejos = rojo(20, 20);
         expect(lejos, 255);
         expect(centro, lessThan(lejos - 40));
-        // Al máximo, no sumadas: el centro solo llega a la intensidad del
-        // núcleo (110/255 de 70 sobre blanco = 175). Sumadas, bajaría a 124.
-        const nucleo = 255 - (255 - 70) * 110 / 255;
-        expect(centro, greaterThanOrEqualTo(nucleo.floor() - 2));
+        // Una encima de otra (T-152): como mucho, las dos elipses enteras
+        // sobre blanco (110/255 y 70/255 de 70: 147); nunca más oscuro.
+        const juntas =
+            255 - (255 - 70) * (1 - (1 - 110 / 255) * (1 - 70 / 255));
+        expect(centro, greaterThanOrEqualTo(juntas.floor() - 2));
       },
     );
+  });
+
+  group('pintarSombras (T-152: que salgan con Impeller)', () {
+    test('una elipse por cada una, sin capa aparte ni lighten', () {
+      final espia = _CanvasEspia();
+      pintarSombras(espia, const Color(0xFF462D19), const [
+        ElipseSombra(Rect.fromLTWH(0, 0, 100, 20), 110, 6),
+        ElipseSombra(Rect.fromLTWH(10, 0, 120, 30), 70, 9),
+      ]);
+      expect(espia.nombres, ['drawOval', 'drawOval']);
+      final pinturas = [
+        for (final l in espia.llamadas) l.positionalArguments[1] as Paint,
+      ];
+      expect(pinturas.map((p) => p.blendMode), everyElement(BlendMode.srcOver));
+      expect(pinturas.map((p) => (p.color.a * 255).round()), [110, 70]);
+      for (final p in pinturas) {
+        expect(p.color.withAlpha(255), const Color(0xFF462D19));
+        expect(p.maskFilter, isNotNull);
+      }
+    });
+
+    test('intensidad 0: no pinta; más de 255: se queda en 255', () {
+      final espia = _CanvasEspia();
+      pintarSombras(espia, const Color(0xFF000000), const [
+        ElipseSombra(Rect.fromLTWH(0, 0, 10, 10), 0, 3),
+        ElipseSombra(Rect.fromLTWH(0, 0, 10, 10), 400, 3),
+      ]);
+      expect(espia.nombres, ['drawOval']);
+      final p = espia.llamadas.single.positionalArguments[1] as Paint;
+      expect((p.color.a * 255).round(), 255);
+    });
   });
 
   group('el cable', () {
@@ -556,4 +588,19 @@ class _ProveedorRoto extends ImageProvider<_ProveedorRoto> {
     _ProveedorRoto key,
     ImageDecoderCallback decode,
   ) => OneFrameImageStreamCompleter(Future<ImageInfo>.error('no decodifica'));
+}
+
+/// Un Canvas que solo apunta lo que le piden.
+class _CanvasEspia implements Canvas {
+  final llamadas = <Invocation>[];
+  List<String> get nombres => [
+    for (final l in llamadas)
+      l.memberName.toString().replaceAll('Symbol("', '').replaceAll('")', ''),
+  ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    llamadas.add(invocation);
+    return null;
+  }
 }
