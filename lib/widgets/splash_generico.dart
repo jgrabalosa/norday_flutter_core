@@ -12,6 +12,11 @@ import 'wordmark_identidad.dart';
 /// ([NoriMarca]): la pantalla tenía la espera bien resuelta pero no se movía
 /// nada en ella. La espera no ha cambiado — sigue siendo exactamente
 /// [duracionMinima].
+///
+/// Con [rutaMarca], la imagen de marca va abajo, como la `branding` de
+/// `flutter_native_splash`, para que la pantalla de carga y la del sistema se
+/// vean igual al pasar de una a otra. El símbolo sigue en el centro de la
+/// pantalla: la marca no lo empuja.
 class SplashGenerico<T> extends StatefulWidget {
   /// Símbolo propio de la app, si lo tiene y prefiere ése. Sin él —el caso
   /// normal— manda Nori, que además es lo único de las dos pantallas de
@@ -31,6 +36,23 @@ class SplashGenerico<T> extends StatefulWidget {
   /// Tamaño de fuente del wordmark en dp, acompañando a [anchoImagen].
   final double tamanoWordmark;
 
+  /// Imagen de marca abajo, centrada (T-145). Asset de la APP, como
+  /// [rutaImagen]: va sin `package:`. Sin ella, la pantalla es la de siempre.
+  final String? rutaMarca;
+
+  /// Ancho y alto de la marca en dp. Por defecto, la caja en la que Android
+  /// 12+ pinta la `windowSplashScreenBrandingImage` (200 × 80 dp,
+  /// `starting_surface_brand_image_width/height` de AOSP).
+  final double anchoMarca;
+  final double altoMarca;
+
+  /// Distancia en dp del borde de abajo de la pantalla al de la marca. Por
+  /// defecto, los 60 dp que deja Android 12+ (`layout_marginBottom` de la
+  /// marca en `splash_screen_view.xml` de AOSP). No sale de `AppSpacing`: es
+  /// del sistema, y la app la repite en `branding_bottom_padding` para
+  /// Android 7-11.
+  final double margenInferiorMarca;
+
   const SplashGenerico({
     super.key,
     this.rutaImagen,
@@ -41,6 +63,10 @@ class SplashGenerico<T> extends StatefulWidget {
     this.wordmark,
     this.anchoImagen = 180,
     this.tamanoWordmark = 26,
+    this.rutaMarca,
+    this.anchoMarca = 200,
+    this.altoMarca = 80,
+    this.margenInferiorMarca = 60,
   });
 
   @override
@@ -68,31 +94,56 @@ class _SplashGenericoState<T> extends State<SplashGenerico<T>> {
   @override
   Widget build(BuildContext context) {
     final ruta = widget.rutaImagen;
+    final marca = widget.rutaMarca;
+
+    final centro = Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (ruta != null)
+            Image.asset(ruta, width: widget.anchoImagen)
+          else
+            NoriMarca(tamano: widget.anchoImagen),
+          if (widget.wordmark != null) ...[
+            const SizedBox(height: 20),
+            WordmarkIdentidad(
+              texto: widget.wordmark!,
+              tamano: widget.tamanoWordmark,
+              // El fondo lo elige la app y es de marca (Azul Noche), así que
+              // el wordmark va en blanco y no en el color de la identidad:
+              // aquí manda el contraste contra ese fondo, no la paleta.
+              color: Colors.white,
+            ),
+          ],
+        ],
+      ),
+    );
 
     return Scaffold(
       backgroundColor: widget.colorFondo,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (ruta != null)
-              Image.asset(ruta, width: widget.anchoImagen)
-            else
-              NoriMarca(tamano: widget.anchoImagen),
-            if (widget.wordmark != null) ...[
-              const SizedBox(height: 20),
-              WordmarkIdentidad(
-                texto: widget.wordmark!,
-                tamano: widget.tamanoWordmark,
-                // El fondo lo elige la app y es de marca (Azul Noche), así que
-                // el wordmark va en blanco y no en el color de la identidad:
-                // aquí manda el contraste contra ese fondo, no la paleta.
-                color: Colors.white,
-              ),
-            ],
-          ],
-        ),
-      ),
+      body: marca == null
+          ? centro
+          // En un Stack, la marca no ocupa sitio en la columna: el símbolo
+          // queda en el centro de la pantalla, como en la del sistema.
+          : Stack(
+              fit: StackFit.expand,
+              children: [
+                centro,
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: widget.margenInferiorMarca,
+                  child: Center(
+                    child: Image.asset(
+                      marca,
+                      width: widget.anchoMarca,
+                      height: widget.altoMarca,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

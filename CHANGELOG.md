@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **`SplashGenerico` con la marca abajo (T-145)**: `rutaMarca` (asset de la app, sin `package:`), `anchoMarca` y `altoMarca` (200 × 80 dp) y `margenInferiorMarca` (60 dp), como la marca de la pantalla de arranque de Android 12+, para que la pantalla de carga se vea igual que la del sistema. El símbolo sigue en el centro. Sin `rutaMarca`, nada cambia.
+
 - **Fuera `alVerHabitos` de `MascotaScreen` (T-142)**: sin uso desde T-118; las apps dejan de pasarlo. No cambia nada para el usuario.
 
 - **Los exteriores de verdad, la nieve y las tarjetas del cuarto (T-112g)**: lo que se ve por la ventana son los paisajes de marketing (amanecer, tarde, noche, lluvia y nieve), ajustados al cristal de cada ventana; las piezas del cuarto se ven con su tarjeta en Decorar y en la tienda.
