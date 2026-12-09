@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **`publicar_arte.py --comidas` (T-134)**: publica el arte de las 6 comidas de marketing (la carpeta `para-la-app/`, RGBA de 512 × 512) en `arte/comidas/` y en el apartado `comidas` del manifiesto, sin tocar lo demás. Solo la herramienta: la app no cambia. Ver `docs/funcionamiento/arte-prendas.md`.
+
 - **El recetario de Nori, sobre el cuarto (T-108b con T-133)**: en la hoja Comer, «El recetario de Nori · N de M» abre el libro con lo que Nori ha probado (su recuerdo, cuándo y cuántas veces) y lo que falta en silueta con su pista; la primera vez que come algo, la tarjetita «¡Nuevo en el recetario!» cuelga bajo la barra del cuarto, por encima de la hoja, unos 4 s, y al tocarla abre el libro. Eventos `recetario_nueva` y `recetario_abierto`. Con el arte del manifiesto, la silueta es la imagen teñida de `textMuted`. Ver `docs/funcionamiento/recetario.md`.
 
 - **La tienda y el cuarto con el arte de marketing del 9-dic (T-138 a T-141)**: la moneda, la pausa y «Nada» (T-138), los iconos de los cinco botones del cuarto (T-139), el dibujo de la pestaña vacía y las insignias «Nuevo» y «Temporada» con los colores de cada identidad (`InsigniaTienda`, T-140) y las cabeceras de las colecciones Básica, Brote y de temporada (`CabeceraColeccion`; la de temporada, hasta el 7-ene-2027, T-141). Los PNG, en `assets/tienda/`.

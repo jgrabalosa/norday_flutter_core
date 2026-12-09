@@ -337,3 +337,30 @@ objeto, una sola imagen:
 - `DibujoComida` (`lib/widgets/dibujo_comida.dart`) pinta la imagen si llega, y
   si no el icono de la comida (`iconoComida` en `lib/theme/comidas.dart`). Pide la
   imagen una sola vez. Lo usan la hoja Comer, la tienda y Colección.
+- **En silueta** (`silueta: true`, el recetario, T-108b): la imagen se pinta
+  teñida de `textMuted` (`ColorFiltered` con `BlendMode.srcIn`); sin imagen, el
+  icono en `textMuted`.
+
+### Cómo se publican (`--comidas`, T-134)
+
+Con `publicar_arte.py` (ver «Cómo se publica»), en el PC, desde la raíz del
+core, como las prendas y los objetos:
+
+```
+py tool/nori_canonica/publicar_arte.py --comidas <entrega>\para-la-app --manifiesto <el del servidor> --salida <carpeta vacía>
+```
+
+- **Solo la carpeta `para-la-app/`** de la entrega de marketing; **`taller/`
+  nunca** (son sus originales y sus scripts).
+- **Las huellas, antes, a mano:** el SHA-256 de cada PNG contra su
+  `huellas.txt` (en PowerShell, `Get-FileHash`; en Linux, `sha256sum -c`). El
+  script no las mira: ignora todo lo que no sea `.png`.
+- Tienen que estar **exactamente los seis** de `COMIDAS` (`agua_fresca`,
+  `bayas` → `COMIDA_BASICA`, `chocolate`, `turron`, `agua_gas` y `miel`), en
+  **RGBA de 512 × 512**; si sobra uno, falta otro o uno no cumple, no se publica
+  nada.
+- Cada PNG pasa tal cual a `arte/comidas/<nombre>.<huella>.webp` (el alfa sin
+  pérdida y comprobado; la huella, de los píxeles: el mismo dibujo da el mismo
+  nombre en staging y en producción) y entra en `comidas` por su código, **sin
+  tocar las demás comidas ni el resto del manifiesto** (con `--manifiesto`).
+- Tests: `tool/nori_canonica/test_publicar_comidas.py`.
