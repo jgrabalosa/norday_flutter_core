@@ -1414,6 +1414,82 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get ayudaSaberMas => 'Saber mais →';
 
   @override
+  String get logroRecetario3 => 'Paladar curioso';
+
+  @override
+  String get logroDescRecetario3 => 'Experimenta 3 comidas diferentes';
+
+  @override
+  String get logroRecetarioCompleto => 'Livro de receitas completo';
+
+  @override
+  String get logroDescRecetarioCompleto =>
+      'Experimenta todas as comidas do Nori';
+
+  @override
+  String get recuerdoComidaAguaFresca => 'A água fresca sabe a manhã de chuva.';
+
+  @override
+  String get recuerdoComidaBasica =>
+      'As bagas do bosque sabem a passeio longo.';
+
+  @override
+  String get recuerdoComidaChocolate =>
+      'O chocolate quente sabe a manta e janela embaciada.';
+
+  @override
+  String get recuerdoComidaTurron => 'O torrão sabe a mesa cheia e risadas.';
+
+  @override
+  String get recuerdoComidaAguaGas =>
+      'A água com gás faz cócegas por dentro. Hic!';
+
+  @override
+  String get recuerdoComidaMiel =>
+      'O mel de flor sabe a tarde de sol no jardim.';
+
+  @override
+  String get recetarioTitulo => 'O livro de receitas do Nori';
+
+  @override
+  String recetarioProgreso(int n, int total) {
+    return '$n de $total';
+  }
+
+  @override
+  String recetarioEntrada(int n, int total) {
+    return 'O livro de receitas do Nori · $n de $total';
+  }
+
+  @override
+  String recetarioProbo(String fecha) {
+    return 'O Nori provou a $fecha';
+  }
+
+  @override
+  String recetarioVeces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'O Nori já a comeu $n vezes',
+      one: 'O Nori já a comeu 1 vez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recetarioSinProbar => '???';
+
+  @override
+  String get recetarioPistaTienda => 'Na loja';
+
+  @override
+  String get recetarioPistaTemporada => 'Volta na sua época';
+
+  @override
+  String get recetarioNuevo => 'Novo no livro de receitas!';
+
+  @override
   String get constelacionPolar => 'Estrela Polar';
 
   @override

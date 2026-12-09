@@ -737,8 +737,30 @@ class ApiServiceCore {
         // el campo no se anima XP, que es preferible a anunciar una cifra
         // inventada.
         'xpGanada': data['xpGanada'] ?? 0,
+        // La primera vez que el usuario come esa comida (T-108b). Un servidor
+        // anterior no lo manda: entonces es `false`.
+        'primeraVez': data['primeraVez'] == true,
       };
     });
+  }
+
+  /// El recetario de Nori (T-108b): una entrada por comida, en el orden del
+  /// catálogo. Con sesión y la cabecera `X-Norday-Core`, como el catálogo.
+  static Future<List<Map<String, dynamic>>> getRecetario(int usuarioId) async {
+    final headers = {...await getHeaders(), ..._cabeceraApp, ..._cabeceraCore};
+    final response = await enviar(
+      () => cliente.get(
+        Uri.parse('$baseUrl/gamificacion/recetario/$usuarioId'),
+        headers: headers,
+      ),
+    );
+    verificar(response);
+    return parsear(
+      () => [
+        for (final e in jsonDecode(response.body) as List<dynamic>)
+          Map<String, dynamic>.from(e as Map),
+      ],
+    );
   }
 
   // ── Mascota ────────────────────────────────────────────

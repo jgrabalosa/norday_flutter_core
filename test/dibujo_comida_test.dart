@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
+import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/comidas.dart';
 import 'package:norday_flutter_core/widgets/dibujo_comida.dart';
 
@@ -66,7 +67,11 @@ void main() {
       return f;
     }
 
-    Future<void> montar(WidgetTester tester, String codigo) async {
+    Future<void> montar(
+      WidgetTester tester,
+      String codigo, {
+      bool silueta = false,
+    }) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Center(
@@ -75,6 +80,7 @@ void main() {
               tamano: 40,
               manifiesto: manifiesto,
               imagen: imagen,
+              silueta: silueta,
             ),
           ),
         ),
@@ -114,6 +120,43 @@ void main() {
       await montar(tester, 'COMIDA_MIEL');
       await montar(tester, 'COMIDA_MIEL');
       expect(pedidas, ['comidas/miel.webp']);
+    });
+    // T-133: la silueta del recetario con el arte de verdad (T-135 lo sube).
+    Finder filtro() => find.descendant(
+      of: find.byType(DibujoComida),
+      matching: find.byType(ColorFiltered),
+    );
+
+    testWidgets('en silueta y con imagen, la imagen va teñida de textMuted '
+        '(srcIn)', (tester) async {
+      await montar(tester, 'COMIDA_MIEL', silueta: true);
+      expect(filtro(), findsOneWidget);
+      final f = tester.widget<ColorFiltered>(filtro());
+      final t = tokens(tester.element(find.byType(DibujoComida)));
+      expect(f.colorFilter, ColorFilter.mode(t.textMuted, BlendMode.srcIn));
+      expect(
+        find.descendant(of: filtro(), matching: find.byType(Image)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sin silueta, la imagen va sin filtro', (tester) async {
+      await montar(tester, 'COMIDA_MIEL');
+      expect(filtro(), findsNothing);
+    });
+
+    testWidgets('en silueta y sin imagen, el icono en textMuted y sin '
+        'filtro', (tester) async {
+      await montar(tester, 'COMIDA_BASICA', silueta: true);
+      expect(filtro(), findsNothing);
+      final icono = tester.widget<Icon>(
+        find.descendant(
+          of: find.byType(DibujoComida),
+          matching: find.byType(Icon),
+        ),
+      );
+      final t = tokens(tester.element(find.byType(DibujoComida)));
+      expect(icono.color, t.textMuted);
     });
   });
 }

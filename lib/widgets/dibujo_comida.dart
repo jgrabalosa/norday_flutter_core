@@ -21,6 +21,10 @@ class DibujoComida extends StatefulWidget {
   /// Lado del dibujo, en puntos.
   final double tamano;
 
+  /// En silueta (T-108b): de un solo color apagado, sin detalle. Para lo que
+  /// aún no se ha probado en el recetario.
+  final bool silueta;
+
   final ValueListenable<ManifiestoArte>? manifiesto;
   final Future<File?> Function(String ruta)? imagen;
 
@@ -28,6 +32,7 @@ class DibujoComida extends StatefulWidget {
     super.key,
     required this.codigo,
     this.tamano = 32,
+    this.silueta = false,
     this.manifiesto,
     this.imagen,
   });
@@ -119,7 +124,8 @@ class _DibujoComidaState extends State<DibujoComida> {
   Widget build(BuildContext context) {
     final fichero = _fichero;
     final tamano = widget.tamano;
-    return SizedBox(
+    final silueta = widget.silueta;
+    final dibujo = SizedBox(
       width: tamano,
       height: tamano,
       child: fichero != null
@@ -127,8 +133,15 @@ class _DibujoComidaState extends State<DibujoComida> {
           : Icon(
               iconoComida(widget.codigo),
               size: tamano,
-              color: tokens(context).text,
+              color: silueta ? tokens(context).textMuted : tokens(context).text,
             ),
+    );
+    // En silueta, la imagen del manifiesto se pinta de un solo color apagado,
+    // sin detalle (el icono ya lo va).
+    if (!silueta || fichero == null) return dibujo;
+    return ColorFiltered(
+      colorFilter: ColorFilter.mode(tokens(context).textMuted, BlendMode.srcIn),
+      child: dibujo,
     );
   }
 }
