@@ -1,4 +1,4 @@
-"""Publica el arte de las prendas de Nori (N-13) y de los objetos del cuarto (T-112b).
+"""Publica el arte de las prendas de Nori (N-13), de los objetos del cuarto (T-112b) y de las comidas (T-134).
 
 A partir de las carpetas revisadas de cada prenda (las de `sacar_prenda.py` o
 las de marketing: los PNG `<prenda>_<fase>[_<estado>].png` de 1024 x 1024 y su
@@ -35,6 +35,14 @@ las de `CODIGOS_PRODUCTO`) y deja:
     de contacto y de patas (ver `silueta_y_base`).
   - `luz_casa.png` (`capa_luz`) no se publica: va en los assets del core.
 
+Las comidas (`--comidas CARPETA`, una vez, T-134): la carpeta `para-la-app/`
+de la entrega de marketing (nunca `taller/`), con los seis PNG de `COMIDAS`
+(RGBA de 512 x 512; las huellas de `huellas.txt` se comprueban antes, a mano;
+lo que no sea `.png` se ignora). Cada una entra en el apartado `comidas` por su
+código de producto, sin tocar las demás, y deja:
+
+  arte/comidas/<nombre>.<huella>.webp
+
   1. Cada PNG pasa a **WebP con el alfa sin pérdida** (`alpha_quality=100`;
      el color, a calidad 90): el borde no se ensucia. Se comprueba al
      descodificarlo: el alfa tiene que salir idéntico, o no se publica.
@@ -57,10 +65,11 @@ las de `CODIGOS_PRODUCTO`) y deja:
      dos, se deja el que había.
 
 Uso, desde la raíz del paquete (Python 3 con Pillow y NumPy):
-  py tool/nori_canonica/publicar_arte.py [CARPETA...] [--casa CARPETA ...] --salida SALIDA
+  py tool/nori_canonica/publicar_arte.py [CARPETA...] [--casa CARPETA ...]
+      [--comidas CARPETA] --salida SALIDA
       [--manifiesto MANIFIESTO] [--nieve 2026-11-20 2027-01-06 | --sin-nieve]
       [--login 2026-11-24 2027-01-07 gorro_noel [--login ...] | --sin-login]
-(al menos una carpeta de prenda o un --casa)
+(al menos una carpeta de prenda, un --casa o --comidas)
 
 SALIDA tiene que estar vacía o no existir. Si algo no se puede publicar, no
 queda nada en ella. Sin `--manifiesto` se parte de cero: el manifiesto que se
@@ -123,6 +132,19 @@ FONDOS = ("pared", "suelo", "techo")
 # Si el cristal es más pequeño que esto (fracción del lienzo), algo va mal
 # (una ventana sin marco cerrado, por ejemplo): no se publica.
 CRISTAL_MINIMO = 0.05
+
+
+# Las comidas (T-134): el fichero de la entrega de marketing y su código de
+# producto. Los PNG, RGBA de LADO_COMIDA x LADO_COMIDA (el pedido del 9-dic).
+COMIDAS = {
+    "agua_fresca.png": "COMIDA_AGUA_FRESCA",
+    "bayas.png": "COMIDA_BASICA",
+    "chocolate.png": "COMIDA_CHOCOLATE",
+    "turron.png": "COMIDA_TURRON",
+    "agua_gas.png": "COMIDA_AGUA_GAS",
+    "miel.png": "COMIDA_MIEL",
+}
+LADO_COMIDA = 512
 
 
 class ErrorArte(Exception):
@@ -390,6 +412,32 @@ def leer_casa(carpeta):
     return salida
 
 
+def leer_comidas(carpeta):
+    """Los PNG de [carpeta] (la `para-la-app/` de la entrega de marketing):
+    exactamente los de `COMIDAS`, RGBA de LADO_COMIDA x LADO_COMIDA. Lo que no
+    es `.png` (`huellas.txt`) se ignora. Devuelve [(código, ruta)]."""
+    if not os.path.isdir(carpeta):
+        raise ErrorArte(f"{carpeta}: no es una carpeta (--comidas)")
+    pngs = sorted(n for n in os.listdir(carpeta) if n.lower().endswith(".png"))
+    sobran = [n for n in pngs if n not in COMIDAS]
+    if sobran:
+        raise ErrorArte(f"{carpeta}: no son comidas conocidas: {sobran} "
+                        f"(se esperan {sorted(COMIDAS)})")
+    faltan = sorted(set(COMIDAS) - set(pngs))
+    if faltan:
+        raise ErrorArte(f"{carpeta}: faltan comidas: {faltan}")
+    comidas = []
+    for nombre in sorted(COMIDAS):
+        ruta = os.path.join(carpeta, nombre)
+        comprobar_imagen(ruta, (LADO_COMIDA, LADO_COMIDA), "la comida")
+        with Image.open(ruta) as img:
+            modo = img.mode
+        if modo != "RGBA":
+            raise ErrorArte(f"{ruta}: es {modo}, no RGBA (la comida necesita el alfa)")
+        comidas.append((COMIDAS[nombre], ruta))
+    return comidas
+
+
 def fecha(texto):
     try:
         return datetime.date.fromisoformat(texto).isoformat()
@@ -437,7 +485,7 @@ def periodos_login(periodos, prendas_manifiesto):
 
 
 def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
-             login=None, sin_login=False, casas=None):
+             login=None, sin_login=False, casas=None, comidas=None):
     """Hace todo y devuelve el informe por imagen. Si algo falla, lanza
     `ErrorArte` y no deja nada en la salida.
 
@@ -467,6 +515,8 @@ def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
 
     if manifiesto and not isinstance(datos.get("objetos", {}), dict):
         raise ErrorArte(f"{manifiesto}: «objetos» no es un mapa")
+    if manifiesto and not isinstance(datos.get("comidas", {}), dict):
+        raise ErrorArte(f"{manifiesto}: «comidas» no es un mapa")
 
     prendas = [leer_prenda(c) for c in carpetas]
     codigos = [c for c, _, _ in prendas]
@@ -476,8 +526,9 @@ def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
     codigos_objetos = [o[0] for o in objetos]
     if len(set(codigos_objetos)) != len(codigos_objetos):
         raise ErrorArte(f"un objeto sale dos veces: {codigos_objetos}")
-    if not prendas and not objetos:
-        raise ErrorArte("no hay nada que publicar: ni carpetas de prenda ni --casa")
+    lista_comidas = leer_comidas(comidas) if comidas else []
+    if not prendas and not objetos and not lista_comidas:
+        raise ErrorArte("no hay nada que publicar: ni carpetas de prenda, ni --casa, ni --comidas")
 
     carpeta_prendas = os.path.join(destino, "prendas")
     carpeta_objetos = os.path.join(destino, "objetos")
@@ -485,6 +536,9 @@ def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
         os.makedirs(carpeta_prendas, exist_ok=True)
     if objetos:
         os.makedirs(carpeta_objetos, exist_ok=True)
+    carpeta_comidas = os.path.join(destino, "comidas")
+    if lista_comidas:
+        os.makedirs(carpeta_comidas, exist_ok=True)
     os.makedirs(destino, exist_ok=True)
     try:
         informe = {}
@@ -522,6 +576,14 @@ def publicar(carpetas, salida, manifiesto=None, nieve=None, sin_nieve=False,
                                                                          imagenes["imagen"])
             datos["objetos"][producto] = entrada
 
+        if lista_comidas:
+            datos.setdefault("comidas", {})
+        for producto, ruta in lista_comidas:
+            # Tal cual: sin escalar ni tocar los píxeles (el pedido del 9-dic).
+            nombre, inf = a_webp(ruta, carpeta_comidas)
+            datos["comidas"][producto] = {"imagen": f"comidas/{nombre}"}
+            informe[nombre] = inf
+
         if sin_login:
             datos.pop("login", None)
         elif login:
@@ -543,6 +605,8 @@ def main(argv=None):
     p.add_argument("carpetas", nargs="*", help="carpetas de prenda (con prenda.json)")
     p.add_argument("--casa", action="append", metavar="CARPETA",
                    help="una tanda de objetos del cuarto (con casa.json y sus PNG); se puede repetir")
+    p.add_argument("--comidas", metavar="CARPETA",
+                   help="la carpeta para-la-app/ de las comidas de marketing (los seis PNG)")
     p.add_argument("--salida", required=True, help="donde se deja arte/")
     p.add_argument("--manifiesto", help="el manifiesto del que se parte (el del servidor)")
     nieve = p.add_mutually_exclusive_group()
@@ -555,10 +619,10 @@ def main(argv=None):
     args = p.parse_args(argv)
     if not args.manifiesto:
         print("Ojo: sin --manifiesto se parte de cero. El que se suba sustituye al del "
-              "servidor: tiene que llevar todas las prendas y todos los objetos.", file=sys.stderr)
+              "servidor: tiene que llevar todas las prendas, los objetos y las comidas.", file=sys.stderr)
     try:
         informe = publicar(args.carpetas, args.salida, args.manifiesto, args.nieve, args.sin_nieve,
-                           args.login, args.sin_login, args.casa)
+                           args.login, args.sin_login, args.casa, args.comidas)
     except ErrorArte as e:
         print(f"No se publica nada: {e}", file=sys.stderr)
         return 1
