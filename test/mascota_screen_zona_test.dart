@@ -13,6 +13,7 @@ import 'package:norday_flutter_core/screens/mascota_screen.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
+import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
 import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
@@ -287,6 +288,41 @@ void main() {
       }
       expect(find.text('Compartir'), findsNothing);
     });
+
+    testWidgets(
+      'los cinco botones llevan su PNG, teñido con el texto (T-139)',
+      (tester) async {
+        await montar(tester, alCompartir: (d) async {});
+        final color = tokens(tester.element(find.byType(MascotaScreen))).text;
+        const botones = {
+          'Comer': 'boton_comer',
+          'Vestir': 'boton_vestir',
+          'Decorar': 'boton_decorar',
+          'Tienda': 'boton_tienda',
+          'Compartir': 'boton_compartir',
+        };
+        for (final e in botones.entries) {
+          final boton = find.ancestor(
+            of: find.text(e.key),
+            matching: find.byType(Column),
+          );
+          final imagen = tester.widget<Image>(
+            find
+                .descendant(of: boton.first, matching: find.byType(Image))
+                .first,
+          );
+          final proveedor = imagen.image as AssetImage;
+          expect(
+            proveedor.assetName,
+            'assets/tienda/${e.value}.png',
+            reason: e.key,
+          );
+          expect(proveedor.package, 'norday_flutter_core', reason: e.key);
+          expect(imagen.color, color, reason: e.key);
+          expect(imagen.colorBlendMode, BlendMode.srcIn, reason: e.key);
+        }
+      },
+    );
 
     testWidgets('con alCompartir sale Compartir y llama a alCompartir', (
       tester,

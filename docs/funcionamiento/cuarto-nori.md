@@ -8,6 +8,14 @@ zona** (`disenoZona: true`), con la barra fina, los
 cinco botones y la hoja plegada (ver `casa-nori.md`, «La pantalla»). Sin
 `piezas`: el arte va en otra tarjeta.
 
+**Los iconos de los botones (T-139):** Comer, Vestir, Decorar, Tienda y
+Compartir ya no son Lucide sino el arte de marketing
+(`assets/tienda/boton_comer|vestir|decorar|tienda|compartir.png`, 144 px,
+blanco puro). Se pintan con `Image.asset(..., package: 'norday_flutter_core',
+width: 26, height: 26, color: t.text, colorBlendMode: BlendMode.srcIn)`, es
+decir, teñidos con el color de texto de la identidad. `_botonCuarto` recibe la
+ruta del PNG, no un `IconData`.
+
 ## Qué es
 
 Una pantalla de referencia de **1080 × 2340** (vertical):
