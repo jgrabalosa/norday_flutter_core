@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../widgets/celebracion_nivel.dart';
+import '../widgets/objeto/icono_moneda.dart';
 import '../widgets/superficie_identidad.dart';
 import 'api_service_core.dart';
 import 'sonido_service.dart';
@@ -198,7 +199,7 @@ class _CelebracionDialog extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(LucideIcons.coins, size: 18, color: t.points),
+                    const IconoMoneda(lado: 18),
                     const SizedBox(width: 8),
                     Text(
                       l.logrosPuntos(puntos!),

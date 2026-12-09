@@ -27,12 +27,37 @@ void main() {
     );
   }
 
-  testWidgets('sin código («Nada»): el icono circleOff', (tester) async {
+  testWidgets('sin código («Nada»): nada.png teñido con el texto', (
+    tester,
+  ) async {
     await montar(tester, const DibujoObjeto(categoria: 'cama'));
-    final icono = tester.widget<Icon>(find.byType(Icon));
-    expect(icono.icon, LucideIcons.circleOff);
-    expect(icono.size, 32);
+    final imagen = tester.widget<Image>(find.byType(Image));
+    expect((imagen.image as AssetImage).assetName, 'assets/tienda/nada.png');
+    expect(imagen.width, 32);
+    expect(imagen.height, 32);
+    expect(imagen.colorBlendMode, BlendMode.srcIn);
+    expect(imagen.color, tokens(tester.element(find.byType(Image))).text);
+    expect(find.byType(Icon), findsNothing);
     expect(find.byType(ObjetoCasa), findsNothing);
+  });
+
+  testWidgets('categoría Protección (la pausa): pausa.png al lado', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      const DibujoObjeto(
+        codigo: 'PAUSA_HABITO',
+        categoria: 'Protección',
+        lado: 40,
+      ),
+    );
+    final imagen = tester.widget<Image>(find.byType(Image));
+    expect((imagen.image as AssetImage).assetName, 'assets/tienda/pausa.png');
+    expect(imagen.width, 40);
+    expect(imagen.height, 40);
+    expect(imagen.color, isNull);
+    expect(find.byType(Icon), findsNothing);
   });
 
   testWidgets('una casilla de la casa: ObjetoCasa con tarjeta', (tester) async {

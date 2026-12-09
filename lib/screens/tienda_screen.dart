@@ -30,6 +30,7 @@ import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/boton_precio.dart';
 import '../widgets/objeto/dibujo_objeto.dart';
+import '../widgets/objeto/icono_moneda.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/objeto/tarjeta_objeto.dart';
 import '../widgets/objeto_casa.dart';
@@ -409,11 +410,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                           relleno: const EdgeInsets.all(20),
                           child: Column(
                             children: [
-                              Icon(
-                                LucideIcons.coins,
-                                color: t.points,
-                                size: 40,
-                              ),
+                              const IconoMoneda(lado: 40),
                               const SizedBox(height: 8),
                               Text(
                                 '$_saldo',
@@ -1195,6 +1192,16 @@ class _TiendaScreenState extends State<TiendaScreen>
     final avatar = categoria == 'Avatar' && codigo != null
         ? catalogoAvatares[codigo]
         : null;
+    if (categoria == 'Protección') {
+      return Image.asset(
+        'assets/tienda/pausa.png',
+        package: 'norday_flutter_core',
+        width: 24,
+        height: 24,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+      );
+    }
     if (avatar == null) {
       return Icon(icono, size: 24, color: tokens(context).text);
     }

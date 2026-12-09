@@ -78,3 +78,8 @@ atendiendo la pantalla de Nori; desde la tienda ya no se pone. La tienda de
 siempre (sin escaparate) no cambia: `_HojaProbar` para las prendas.
 
 Cómo lo atiende la pantalla de Nori: en `docs/funcionamiento/casa-nori.md`.
+
+**Arte de la tienda:** la moneda (`IconoMoneda`, `moneda.png`, a todo color), la
+pausa (`pausa.png`, por categoría `Protección`) y «Nada» (`nada.png`, teñido con
+el texto) salen de `assets/tienda/`, dibujados por marketing (9-dic), en lugar
+de los iconos de Lucide.
