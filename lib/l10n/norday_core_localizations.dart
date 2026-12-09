@@ -2137,6 +2137,12 @@ abstract class NordayCoreLocalizations {
   /// **'Nuevo'**
   String get tiendaNuevo;
 
+  /// Insignia de un producto de la temporada en la franja del escaparate
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada'**
+  String get tiendaInsigniaTemporada;
+
   /// Texto de una pestaña del escaparate sin nada a la venta
   ///
   /// In es, this message translates to:

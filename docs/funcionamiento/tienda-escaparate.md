@@ -83,3 +83,15 @@ Cómo lo atiende la pantalla de Nori: en `docs/funcionamiento/casa-nori.md`.
 pausa (`pausa.png`, por categoría `Protección`) y «Nada» (`nada.png`, teñido con
 el texto) salen de `assets/tienda/`, dibujados por marketing (9-dic), en lugar
 de los iconos de Lucide.
+
+**Pestaña vacía (T-140):** sin nada a la venta, `tienda_vacia.png` (Nori con su
+cesta) a 160 de alto, centrada y con `excludeFromSemantics: true`, y debajo el
+texto `tiendaPestanaVacia` (el que lee TalkBack).
+
+**Insignias (T-140):** `InsigniaTienda` (`lib/widgets/objeto/insignia_tienda.dart`)
+con `TipoInsigniaTienda.nuevo` o `.temporada`: píldora, `labelMedium` en negrita,
+sin borde, relleno 8 × 2. Los colores salen de `IdentidadPaleta`
+(`insigniaNuevoFondo/Texto`, `insigniaTemporadaFondo/Texto`, obligatorios en las
+tres identidades; contraste ≥ 5,8:1). En la franja, «Temporada»
+(`tiendaInsigniaTemporada`) en las tarjetas de `franja.deTemporada` y «Nuevo» en
+las novedades; si fuera las dos cosas, solo «Temporada».

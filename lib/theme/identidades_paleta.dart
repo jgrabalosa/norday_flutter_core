@@ -10,6 +10,10 @@ import 'identidad_paleta.dart';
 /// completo a las siete paletas antiguas, que sólo se diferenciaban en color.
 const Map<String, IdentidadPaleta> catalogoIdentidades = {
   'TEMA_PROFUNDIDAD': IdentidadPaleta(
+    insigniaNuevoFondo: Color(0xFF27C76F),
+    insigniaNuevoTexto: Color(0xFF04342C),
+    insigniaTemporadaFondo: Color(0xFFFFB020),
+    insigniaTemporadaTexto: Color(0xFF3A2300),
     codigo: 'TEMA_PROFUNDIDAD',
     nombre: 'Profundidad',
     // Definidos en app_theme.dart porque son también el arranque de
@@ -27,6 +31,10 @@ const Map<String, IdentidadPaleta> catalogoIdentidades = {
   ),
 
   'TEMA_NEOTOKYO_PLUS': IdentidadPaleta(
+    insigniaNuevoFondo: Color(0xFFFF2E88),
+    insigniaNuevoTexto: Color(0xFF12000A),
+    insigniaTemporadaFondo: Color(0xFF00E5FF),
+    insigniaTemporadaTexto: Color(0xFF00141A),
     codigo: 'TEMA_NEOTOKYO_PLUS',
     nombre: 'Neotokyo+',
     tokens: TokensContextuales(
@@ -70,6 +78,10 @@ const Map<String, IdentidadPaleta> catalogoIdentidades = {
   ),
 
   'TEMA_DULCE': IdentidadPaleta(
+    insigniaNuevoFondo: Color(0xFFB01E5A),
+    insigniaNuevoTexto: Color(0xFFFFFFFF),
+    insigniaTemporadaFondo: Color(0xFFBB2E1A),
+    insigniaTemporadaTexto: Color(0xFFFFFFFF),
     codigo: 'TEMA_DULCE',
     nombre: 'Dulce',
     tokens: TokensContextuales(

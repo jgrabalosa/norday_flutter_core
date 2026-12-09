@@ -159,7 +159,19 @@ class IdentidadPaleta {
   /// Quien no lo declare se queda en `Curves.easeOutCubic`.
   final Curve curvaTransicion;
 
+  /// Colores de la insignia «Nuevo» de la tienda (marketing, contraste ≥ 5,8:1).
+  final Color insigniaNuevoFondo;
+  final Color insigniaNuevoTexto;
+
+  /// Colores de la insignia «Temporada» de la tienda.
+  final Color insigniaTemporadaFondo;
+  final Color insigniaTemporadaTexto;
+
   const IdentidadPaleta({
+    required this.insigniaNuevoFondo,
+    required this.insigniaNuevoTexto,
+    required this.insigniaTemporadaFondo,
+    required this.insigniaTemporadaTexto,
     required this.codigo,
     required this.nombre,
     required this.tokens,

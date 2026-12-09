@@ -31,6 +31,7 @@ import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/boton_precio.dart';
 import '../widgets/objeto/dibujo_objeto.dart';
 import '../widgets/objeto/icono_moneda.dart';
+import '../widgets/objeto/insignia_tienda.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/objeto/tarjeta_objeto.dart';
 import '../widgets/objeto_casa.dart';
@@ -535,12 +536,23 @@ class _TiendaScreenState extends State<TiendaScreen>
             ? [
                 Padding(
                   padding: const EdgeInsets.only(top: 24),
-                  child: Text(
-                    l.tiendaPestanaVacia,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
+                  child: Column(
+                    children: [
+                      Image.asset(
+                        'assets/tienda/tienda_vacia.png',
+                        package: 'norday_flutter_core',
+                        height: 160,
+                        excludeFromSemantics: true,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        l.tiendaPestanaVacia,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
+                      ),
+                    ],
                   ),
                 ),
               ]
@@ -915,6 +927,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                 t,
                 tarjetas[i],
                 nueva: franja.novedades.contains(tarjetas[i]),
+                deTemporada: franja.deTemporada.contains(tarjetas[i]),
               ),
             ),
           ),
@@ -930,6 +943,7 @@ class _TiendaScreenState extends State<TiendaScreen>
     TokensContextuales t,
     Map producto, {
     required bool nueva,
+    bool deTemporada = false,
   }) {
     final productoId = producto['productoId'] as int;
     final codigo = producto['codigo'] as String?;
@@ -975,12 +989,21 @@ class _TiendaScreenState extends State<TiendaScreen>
             Row(
               children: [
                 dibujo,
-                const Spacer(),
-                if (nueva)
-                  Text(
-                    l.tiendaNuevo,
-                    style: texto.labelMedium?.copyWith(color: t.successText),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: (deTemporada || nueva)
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: InsigniaTienda(
+                              tipo: deTemporada
+                                  ? TipoInsigniaTienda.temporada
+                                  : TipoInsigniaTienda.nuevo,
+                            ),
+                          )
+                        : null,
                   ),
+                ),
               ],
             ),
             const SizedBox(height: 8),

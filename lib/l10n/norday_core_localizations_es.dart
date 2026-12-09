@@ -1240,6 +1240,9 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get tiendaNuevo => 'Nuevo';
 
   @override
+  String get tiendaInsigniaTemporada => 'Temporada';
+
+  @override
   String get tiendaPestanaVacia => 'Aquí no hay nada a la venta ahora mismo.';
 
   @override
