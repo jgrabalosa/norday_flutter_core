@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Las sombras del cuarto salen también con Impeller (T-152)**: cada elipse se pinta directamente en su color, con su alfa y su desenfoque, sin capa aparte ni `BlendMode.lighten` (con Impeller no salía nada). `pintarSombraMaximo` pasa a llamarse `pintarSombras`; donde se pisan dos elipses, la sombra queda algo más oscura que con el máximo.
+
 - **Las sombras y la luz del cuarto, como las de marketing (T-112d2)**: sombra de contacto, sobre la pared y bajo las patas del sillón; la luz de la casa; Nori a su tamaño en el cuarto; el cambio de luz por la hora, aparcado (luzPorHora).
 
 - **La pantalla de Nori monta el arte del cuarto (T-112d1b)**: las piezas sin dibujo de reserva, el hueco de la ventana con su cristal y la barra de arriba crema al 60 %, igual en las tres identidades.

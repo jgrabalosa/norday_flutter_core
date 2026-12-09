@@ -354,11 +354,13 @@ son sigma = el radio de PIL, por `k`. No inventamos ningún número.
   elipse `(cx − 0,9sx, cy − 0,1h, cx + 1,15sx, cy + 0,04h)`, intensidad 150,
   desenfoque `max(8, 0,1sx)`. Cada pata: `r = max(ancho·0,9, 0,055·pw)`, elipse
   `(x − r, y − 0,32r, x + 1,3r, y + 0,3r)`, intensidad 170, desenfoque 3.
-- **El máximo, no la suma**: las dos capas de contacto (y huella + patas) se
-  juntan como `ImageChops.lighter`: `saveLayer` con un filtro de color que deja
-  el color en `sombras.color` (70, 45, 25) y pone como alfa el canal rojo;
-  dentro, un fondo negro opaco y cada elipse en gris con su `MaskFilter.blur` y
-  `BlendMode.lighten` (`pintarSombraMaximo`, `widgets/sombras_cuarto.dart`).
+- **Una encima de otra, no el máximo (T-152, 9-dic)**: cada elipse se pinta
+  directamente en el color `sombras.color` (70, 45, 25), con su intensidad como
+  alfa y su `MaskFilter.blur`, en modo normal y sin capa aparte (`pintarSombras`,
+  `widgets/sombras_cuarto.dart`). Antes se juntaban con el máximo, como
+  `ImageChops.lighter` (una capa con filtro de color y `BlendMode.lighten`), pero
+  con Impeller no salía nada: `lighten` es una mezcla avanzada. Donde se pisan
+  dos elipses, la sombra queda algo más oscura que en `escena.py`.
 - **Pared** (`sombra_pared`): la silueta de la pieza (el mismo widget),
   desplazada (+16, −6)·k, desenfocada sigma 16·k, en el color (90, 60, 35) — OJO,
   otro color que el de contacto —, al 22 % y recortada por encima de la línea
