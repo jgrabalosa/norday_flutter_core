@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/norday_core_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/identidades_paleta.dart';
 import '../superficie_identidad.dart';
+import 'icono_moneda.dart';
 
 /// Los colores fijos de una [PastillaSaldo] que no sigue a la identidad.
 @immutable
@@ -41,7 +41,6 @@ class PastillaSaldo extends StatelessWidget {
     final id = identidad(context);
     final locale = Localizations.localeOf(context).toString();
     final fondo = colores?.fondo ?? t.points.withValues(alpha: 0.14);
-    final colorIcono = colores?.texto ?? t.points;
     final colorCifra = colores?.texto ?? t.pointsText;
     return Semantics(
       label: l.objetoPrecio(saldo),
@@ -58,7 +57,7 @@ class PastillaSaldo extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.coins, size: 16, color: colorIcono),
+              const IconoMoneda(),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 NumberFormat.decimalPattern(locale).format(saldo),

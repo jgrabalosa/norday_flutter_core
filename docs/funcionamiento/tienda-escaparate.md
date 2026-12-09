@@ -78,3 +78,41 @@ atendiendo la pantalla de Nori; desde la tienda ya no se pone. La tienda de
 siempre (sin escaparate) no cambia: `_HojaProbar` para las prendas.
 
 Cómo lo atiende la pantalla de Nori: en `docs/funcionamiento/casa-nori.md`.
+
+**Arte de la tienda:** la moneda (`IconoMoneda`, `moneda.png`, a todo color), la
+pausa (`pausa.png`, por categoría `Protección`) y «Nada» (`nada.png`, teñido con
+el texto) salen de `assets/tienda/`, dibujados por marketing (9-dic), en lugar
+de los iconos de Lucide.
+
+**Pestaña vacía (T-140):** sin nada a la venta, `tienda_vacia.png` (Nori con su
+cesta) a 160 de alto, centrada y con `excludeFromSemantics: true`, y debajo el
+texto `tiendaPestanaVacia` (el que lee TalkBack).
+
+**Cabeceras de colección (T-141):** `CabeceraColeccion`
+(`lib/widgets/objeto/cabecera_coleccion.dart`, exportado; imagen, nombre, línea).
+La imagen de marketing (`coleccion_basica.png`, `coleccion_brote.png`,
+`coleccion_temporada.png`, 1080 × 360, 3:1) a todo el ancho, con las esquinas de
+`formaIdentidad` (`ShapeBorderClipper`) y `excludeFromSemantics`. En el 39 %
+izquierdo (la zona lisa), el nombre (`titleLarge` en negrita, `#3A2A1F`) y debajo
+la línea (`bodySmall`, `#6E5A4B`): colores fijos, los mismos en las tres
+identidades (en las oscuras queda una tarjeta clara, a propósito). Con letra
+grande el texto parte líneas y, si no cabe a lo alto, se encoge (`FittedBox`).
+TalkBack lee «nombre. línea».
+- **Casa:** Brote («N de M tuyas») y Básica («Tuya entera», o «Tuya entera ·
+  Ver las N» plegada; tocar la cabecera la despliega; la clave
+  `tienda_coleccion_<código>` va en la cabecera). Una
+  colección sin imagen (otro código) conserva el título de texto de siempre.
+- **Temporada:** `coleccion_temporada.png` encima de la franja, con el título
+  «Temporada y novedades» y la línea «colección · Hasta el…» (la franja no los
+  repite), solo si la franja trae una temporada y hoy es ≤
+  `TiendaScreen.cabeceraTemporadaHasta` (**7-ene-2027 incluido**; es de Navidad).
+  Después, la franja sigue como antes, sin cabecera. Usa `TiendaScreen.ahora`.
+- La tienda de siempre (`escaparate: false`) no cambia.
+
+**Insignias (T-140):** `InsigniaTienda` (`lib/widgets/objeto/insignia_tienda.dart`)
+con `TipoInsigniaTienda.nuevo` o `.temporada`: píldora, `labelMedium` en negrita,
+sin borde, relleno 8 × 2. Los colores salen de `IdentidadPaleta`
+(`insigniaNuevoFondo/Texto`, `insigniaTemporadaFondo/Texto`, obligatorios en las
+tres identidades; contraste ≥ 5,8:1). En la franja, «Temporada»
+(`tiendaInsigniaTemporada`) en las tarjetas de `franja.deTemporada` y «Nuevo» en
+las novedades; si fuera las dos cosas, solo «Temporada».

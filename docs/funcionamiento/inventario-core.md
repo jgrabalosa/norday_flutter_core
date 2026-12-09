@@ -70,6 +70,12 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     (`widgets/objeto/pastilla_saldo.dart`, T-127): icono de monedas y cifra
     en una pastilla con la forma de la identidad; colores de la identidad,
     o fijos (`barraCuarto`) sobre la barra crema del cuarto; ver `objetos.md`;
+  - pestañas (1): `PestanasObjeto` y `PestanaObjeto`
+    (`widgets/objeto/pestanas_objeto.dart`, T-146): las pestañas de las hojas
+    del cuarto y del escaparate de la Tienda (elegida en `primary` y negrita,
+    punto de «nuevo», mínimo 48 × 48, desplazables); claves
+    `<prefijoClave>pestana_<id>` y `<prefijoClave>punto_<id>` (`hoja_` en
+    `HojaNori`, `tienda_` en la Tienda);
   - botón de compra (1): `BotonPrecio` (`widgets/objeto/boton_precio.dart`,
     T-128): solo el precio (monedas y cifra, «Gratis» o «Te faltan N»
     apagado), con `primary` y `tinta` de la identidad; ver `objetos.md`;

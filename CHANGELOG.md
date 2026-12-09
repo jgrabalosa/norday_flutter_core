@@ -7,6 +7,10 @@ está en `git log`.
 
 ### Cambios
 
+- **La tienda y el cuarto con el arte de marketing del 9-dic (T-138 a T-141)**: la moneda, la pausa y «Nada» (T-138), los iconos de los cinco botones del cuarto (T-139), el dibujo de la pestaña vacía y las insignias «Nuevo» y «Temporada» con los colores de cada identidad (`InsigniaTienda`, T-140) y las cabeceras de las colecciones Básica, Brote y de temporada (`CabeceraColeccion`; la de temporada, hasta el 7-ene-2027, T-141). Los PNG, en `assets/tienda/`.
+
+- **El cuarto con la forma de la identidad (T-146, paso 9 de la tienda)**: la hoja plegada tiene la misma forma que la abierta, los cinco botones toman la forma de la identidad (en Neotokyo+, con su filo de neón: `filoNeotokyo`) y las pestañas de la Tienda son las de las hojas del cuarto (`PestanasObjeto`, pieza nueva).
+
 - **Las otras seis Nori, a todo color (T-144)** (pedido de marketing, 8-dic): la cría sonriente y la exultante y los 4 adultos dejan de ser de paleta (256 colores); con las 6 del 18-nov, ya van las 12. El alfa es el mismo de antes. Su canónica y `geometria.json`, regeneradas con `separar_brote.py`, así que Nori con prendas también sale a todo color: la geometría del adulto se mueve 1-2 px (lo alto de la cabeza del sonriente y el exultante, de y=272 a 271; el anclaje del brote del dormido, de (513, 275) a (512, 273), y el del triste, de y=274 a 273); la de la cría no cambia.
 
 - **`SplashGenerico` con la marca abajo (T-145)**: `rutaMarca` (asset de la app, sin `package:`), `anchoMarca` y `altoMarca` (200 × 80 dp) y `margenInferiorMarca` (60 dp), como la marca de la pantalla de arranque de Android 12+, para que la pantalla de carga se vea igual que la del sistema. El símbolo sigue en el centro. Sin `rutaMarca`, nada cambia.

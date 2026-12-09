@@ -28,6 +28,7 @@ import '../theme/comidas.dart';
 import '../theme/estado_comida.dart';
 import '../theme/exterior_cuarto.dart';
 import '../theme/equipamiento.dart';
+import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/peticion_hoja_nori.dart';
 import '../theme/prendas.dart';
@@ -1507,33 +1508,33 @@ class _MascotaScreenState extends State<MascotaScreen> {
       children: [
         _botonCuarto(
           context,
-          LucideIcons.utensils,
+          'assets/tienda/boton_comer.png',
           l.casaComer,
           () => _abrirHoja(_Hoja.comer),
           clave: widget.anclaAlimentar,
         ),
         _botonCuarto(
           context,
-          LucideIcons.shirt,
+          'assets/tienda/boton_vestir.png',
           l.casaVestir,
           () => _abrirHoja(_Hoja.vestir),
         ),
         _botonCuarto(
           context,
-          LucideIcons.sofa,
+          'assets/tienda/boton_decorar.png',
           l.casaDecorar,
           () => _abrirHoja(_Hoja.decorar),
         ),
         _botonCuarto(
           context,
-          LucideIcons.shoppingBag,
+          'assets/tienda/boton_tienda.png',
           l.tiendaTitulo,
           _abrirTiendaZona,
         ),
         if (widget.alCompartir != null)
           _botonCuarto(
             context,
-            LucideIcons.share2,
+            'assets/tienda/boton_compartir.png',
             l.casaCompartir,
             _compartiendo ? null : _compartir,
           ),
@@ -1545,12 +1546,22 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// la zona de los botones.
   Widget _botonCuarto(
     BuildContext context,
-    IconData icono,
+    String ruta,
     String texto,
     VoidCallback? alPulsar, {
     Key? clave,
   }) {
     final t = tokens(context);
+    final id = identidad(context);
+    // La misma forma en el `Material` y en la tinta. El borde de hoy, salvo en
+    // Neotokyo+, que lleva el filo de neón como el resto de sus botones.
+    final forma = formaIdentidad(
+      id,
+      radio: id.radioSecundario,
+      lado: id.forma == FormaIdentidad.chamfer
+          ? filoNeotokyo(t)
+          : BorderSide(color: t.textMuted.withValues(alpha: 0.3)),
+    );
     return Semantics(
       key: clave,
       button: true,
@@ -1567,16 +1578,24 @@ class _MascotaScreenState extends State<MascotaScreen> {
             children: [
               Material(
                 color: t.surface,
-                shape: CircleBorder(
-                  side: BorderSide(color: t.textMuted.withValues(alpha: 0.3)),
-                ),
+                shape: forma,
                 child: InkWell(
-                  customBorder: const CircleBorder(),
+                  customBorder: forma,
                   onTap: alPulsar,
                   child: SizedBox(
                     width: 56,
                     height: 56,
-                    child: Icon(icono, size: 26, color: t.text),
+                    child: Center(
+                      child: Image.asset(
+                        ruta,
+                        package: 'norday_flutter_core',
+                        width: 26,
+                        height: 26,
+                        color: t.text,
+                        colorBlendMode: BlendMode.srcIn,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1606,16 +1625,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// El fondo de una hoja de Nori: `surface`, esquinas de arriba de 24 y el asa;
-  /// [contenido] llena lo que queda.
+  /// El fondo de una hoja de Nori: la `SuperficieIdentidad` protagonista, la
+  /// misma que la hoja abierta (`HojaNori`), y el asa; [contenido] llena lo que
+  /// queda.
   Widget _hojaBase(BuildContext context, Widget contenido, {Key? key}) {
     final t = tokens(context);
-    return DecoratedBox(
+    return SuperficieIdentidad(
       key: key,
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      protagonista: true,
+      margen: EdgeInsets.zero,
+      relleno: EdgeInsets.zero,
       child: Column(
         children: [
           Container(

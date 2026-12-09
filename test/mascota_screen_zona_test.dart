@@ -13,6 +13,7 @@ import 'package:norday_flutter_core/screens/mascota_screen.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
+import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
 import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
@@ -31,6 +32,8 @@ import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/objeto/dibujo_objeto.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
+import 'package:norday_flutter_core/widgets/lapiz.dart';
+import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -287,6 +290,118 @@ void main() {
       }
       expect(find.text('Compartir'), findsNothing);
     });
+
+    testWidgets(
+      'los cinco botones llevan su PNG, teñido con el texto (T-139)',
+      (tester) async {
+        await montar(tester, alCompartir: (d) async {});
+        final color = tokens(tester.element(find.byType(MascotaScreen))).text;
+        const botones = {
+          'Comer': 'boton_comer',
+          'Vestir': 'boton_vestir',
+          'Decorar': 'boton_decorar',
+          'Tienda': 'boton_tienda',
+          'Compartir': 'boton_compartir',
+        };
+        for (final e in botones.entries) {
+          final boton = find.ancestor(
+            of: find.text(e.key),
+            matching: find.byType(Column),
+          );
+          final imagen = tester.widget<Image>(
+            find
+                .descendant(of: boton.first, matching: find.byType(Image))
+                .first,
+          );
+          final proveedor = imagen.image as AssetImage;
+          expect(
+            proveedor.assetName,
+            'assets/tienda/${e.value}.png',
+            reason: e.key,
+          );
+          expect(proveedor.package, 'norday_flutter_core', reason: e.key);
+          expect(imagen.color, color, reason: e.key);
+          expect(imagen.colorBlendMode, BlendMode.srcIn, reason: e.key);
+        }
+      },
+    );
+
+    for (final e in {
+      'TEMA_PROFUNDIDAD': 'glass',
+      'TEMA_NEOTOKYO_PLUS': 'chamfer',
+      'TEMA_DULCE': 'pill',
+    }.entries) {
+      testWidgets(
+        'la hoja plegada y los botones siguen la forma de ${e.key} (T-146)',
+        (tester) async {
+          aplicarIdentidadEquipada(e.key);
+          await montar(tester, alCompartir: (d) async {});
+          final contexto = tester.element(find.byType(MascotaScreen));
+          final id = identidad(contexto);
+
+          void compruebaForma(ShapeBorder forma, String que) {
+            switch (e.value) {
+              case 'chamfer':
+                expect(forma, isA<BordeChaflan>(), reason: que);
+                expect((forma as BordeChaflan).chaflan, id.chaflan);
+              case 'pill':
+                expect(forma, isA<BordeLapiz>(), reason: que);
+              default:
+                expect(forma, isA<RoundedRectangleBorder>(), reason: que);
+            }
+          }
+
+          // La hoja plegada: la superficie de la identidad, como la abierta.
+          final plegada = find.byKey(const ValueKey('hoja_plegada'));
+          expect(plegada, findsOneWidget);
+          expect(tester.widget(plegada), isA<SuperficieIdentidad>());
+          final caja = tester.widget<Container>(
+            find
+                .descendant(of: plegada, matching: find.byType(Container))
+                .first,
+          );
+          final forma = (caja.decoration! as ShapeDecoration).shape;
+          compruebaForma(forma, 'hoja plegada');
+          if (e.value == 'glass') {
+            expect(
+              (forma as RoundedRectangleBorder).borderRadius,
+              BorderRadius.circular(id.radioHero),
+            );
+          }
+
+          // Los cinco botones.
+          for (final texto in [
+            'Comer',
+            'Vestir',
+            'Decorar',
+            'Tienda',
+            'Compartir',
+          ]) {
+            final material = tester.widget<Material>(
+              find
+                  .descendant(
+                    of: find
+                        .ancestor(
+                          of: find.text(texto),
+                          matching: find.byType(Column),
+                        )
+                        .first,
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            );
+            compruebaForma(material.shape!, texto);
+            expect(material.shape, isNot(isA<CircleBorder>()), reason: texto);
+            if (e.value == 'glass') {
+              expect(
+                (material.shape! as RoundedRectangleBorder).borderRadius,
+                BorderRadius.circular(id.radioSecundario),
+              );
+            }
+          }
+        },
+      );
+    }
 
     testWidgets('con alCompartir sale Compartir y llama a alCompartir', (
       tester,
@@ -661,7 +776,12 @@ void main() {
         expect(
           find.descendant(
             of: dibujos,
-            matching: find.byIcon(LucideIcons.circleOff),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is Image &&
+                  w.image is AssetImage &&
+                  (w.image as AssetImage).assetName == 'assets/tienda/nada.png',
+            ),
           ),
           findsOneWidget,
         );

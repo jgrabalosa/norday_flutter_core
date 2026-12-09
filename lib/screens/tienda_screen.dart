@@ -29,8 +29,12 @@ import '../widgets/cuarto_en_pequeno.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/boton_precio.dart';
+import '../widgets/objeto/cabecera_coleccion.dart';
 import '../widgets/objeto/dibujo_objeto.dart';
+import '../widgets/objeto/icono_moneda.dart';
+import '../widgets/objeto/insignia_tienda.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
+import '../widgets/objeto/pestanas_objeto.dart';
 import '../widgets/objeto/tarjeta_objeto.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
@@ -409,11 +413,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                           relleno: const EdgeInsets.all(20),
                           child: Column(
                             children: [
-                              Icon(
-                                LucideIcons.coins,
-                                color: t.points,
-                                size: 40,
-                              ),
+                              const IconoMoneda(lado: 40),
                               const SizedBox(height: 8),
                               Text(
                                 '$_saldo',
@@ -489,17 +489,35 @@ class _TiendaScreenState extends State<TiendaScreen>
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: _franja(l, t, franja),
           ),
-        TabBar(
-          controller: pestanas,
-          isScrollable: true,
-          labelColor: t.text,
-          unselectedLabelColor: t.textMuted,
-          tabs: [
-            Tab(text: l.tiendaPestanaNori),
-            Tab(text: l.tiendaPestanaCasa),
-            Tab(text: l.tiendaPestanaIdentidades),
-            Tab(text: l.tiendaPestanaComida),
-          ],
+        // La elegida sigue al controlador (también al deslizar el
+        // `TabBarView`); tocar una llama a `animateTo`.
+        AnimatedBuilder(
+          animation: pestanas,
+          builder: (context, _) => PestanasObjeto(
+            prefijoClave: 'tienda_',
+            pestanas: [
+              PestanaObjeto(
+                id: PestanaTienda.nori.name,
+                nombre: l.tiendaPestanaNori,
+              ),
+              PestanaObjeto(
+                id: PestanaTienda.casa.name,
+                nombre: l.tiendaPestanaCasa,
+              ),
+              PestanaObjeto(
+                id: PestanaTienda.identidades.name,
+                nombre: l.tiendaPestanaIdentidades,
+              ),
+              PestanaObjeto(
+                id: PestanaTienda.comida.name,
+                nombre: l.tiendaPestanaComida,
+              ),
+            ],
+            elegida: PestanaTienda.values[pestanas.index].name,
+            alElegir: (id) => pestanas.animateTo(
+              PestanaTienda.values.indexWhere((p) => p.name == id),
+            ),
+          ),
         ),
         Expanded(
           child: TabBarView(
@@ -538,12 +556,23 @@ class _TiendaScreenState extends State<TiendaScreen>
             ? [
                 Padding(
                   padding: const EdgeInsets.only(top: 24),
-                  child: Text(
-                    l.tiendaPestanaVacia,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
+                  child: Column(
+                    children: [
+                      Image.asset(
+                        'assets/tienda/tienda_vacia.png',
+                        package: 'norday_flutter_core',
+                        height: 160,
+                        excludeFromSemantics: true,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        l.tiendaPestanaVacia,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
+                      ),
+                    ],
                   ),
                 ),
               ]
@@ -683,14 +712,41 @@ class _TiendaScreenState extends State<TiendaScreen>
     final cuenta = tuyas == lista.length
         ? l.tiendaColeccionEntera
         : l.tiendaColeccionTuyas(tuyas, lista.length);
+    final plegada = plegable && !_basicaAbierta;
+    final imagen = switch (codigo) {
+      coleccionBasica => 'coleccion_basica.png',
+      'BROTE' => 'coleccion_brote.png',
+      _ => null,
+    };
+    final lineaCuenta = cuenta.isEmpty
+        ? cuenta
+        : cuenta[0].toUpperCase() + cuenta.substring(1);
     return [
-      if (nombre.isNotEmpty)
+      if (nombre.isNotEmpty && imagen != null)
+        Padding(
+          padding: const EdgeInsets.only(
+            top: AppSpacing.sm,
+            bottom: AppSpacing.sm,
+          ),
+          child: CabeceraColeccion(
+            key: ValueKey('tienda_coleccion_$codigo'),
+            imagen: imagen,
+            nombre: nombre,
+            linea: plegada
+                ? '$lineaCuenta · ${l.tiendaVerTodas(visibles.length)}'
+                : lineaCuenta,
+            alTocar: plegada
+                ? () => setState(() => _basicaAbierta = true)
+                : null,
+          ),
+        )
+      else if (nombre.isNotEmpty)
         _tituloGrupo(
           t,
           '$nombre · $cuenta',
           key: ValueKey('tienda_coleccion_$codigo'),
         ),
-      if (plegable && !_basicaAbierta)
+      if (plegada && !(nombre.isNotEmpty && imagen != null))
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton(
@@ -699,7 +755,7 @@ class _TiendaScreenState extends State<TiendaScreen>
             child: Text(l.tiendaVerTodas(visibles.length)),
           ),
         )
-      else
+      else if (!plegada)
         _rejilla(visibles),
     ];
   }
@@ -886,27 +942,31 @@ class _TiendaScreenState extends State<TiendaScreen>
         ? ''
         : CatalogosCore.coleccion(context, franja.coleccion, '');
     final hasta = franja.hasta;
-    return SuperficieIdentidad(
+    final subtitulo = [
+      if (coleccion.isNotEmpty) coleccion,
+      if (hasta != null) l.tiendaHastaEl(_fechaCorta(hasta)),
+    ].join(' · ');
+    final conCabecera = franja.coleccion != null && _cabeceraTemporadaVigente();
+    final franjaWidget = SuperficieIdentidad(
       key: const ValueKey('escaparate_franja'),
       relleno: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l.tiendaTemporadaNovedades,
-            style: texto.titleMedium?.copyWith(color: t.text),
-          ),
-          if (coleccion.isNotEmpty || hasta != null) ...[
+          // Con cabecera, el título y la línea ya van en ella.
+          if (!conCabecera)
+            Text(
+              l.tiendaTemporadaNovedades,
+              style: texto.titleMedium?.copyWith(color: t.text),
+            ),
+          if (!conCabecera && subtitulo.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              [
-                if (coleccion.isNotEmpty) coleccion,
-                if (hasta != null) l.tiendaHastaEl(_fechaCorta(hasta)),
-              ].join(' · '),
+              subtitulo,
               style: texto.labelMedium?.copyWith(color: t.textMuted),
             ),
           ],
-          const SizedBox(height: 12),
+          if (!conCabecera) const SizedBox(height: 12),
           SizedBox(
             height: 168,
             child: ListView.separated(
@@ -918,12 +978,41 @@ class _TiendaScreenState extends State<TiendaScreen>
                 t,
                 tarjetas[i],
                 nueva: franja.novedades.contains(tarjetas[i]),
+                deTemporada: franja.deTemporada.contains(tarjetas[i]),
               ),
             ),
           ),
         ],
       ),
     );
+    if (!conCabecera) return franjaWidget;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CabeceraColeccion(
+          key: const ValueKey('escaparate_cabecera_temporada'),
+          imagen: 'coleccion_temporada.png',
+          nombre: l.tiendaTemporadaNovedades,
+          linea: subtitulo,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        franjaWidget,
+      ],
+    );
+  }
+
+  /// El último día (incluido) en que se enseña la cabecera de temporada: el
+  /// 7-ene-2027. Es de Navidad (árbol y regalos); después, la franja sigue
+  /// como siempre, sin cabecera.
+  static final DateTime cabeceraTemporadaHasta = DateTime(2027, 1, 7);
+
+  bool _cabeceraTemporadaVigente() {
+    final hoy = TiendaScreen.ahora();
+    return !DateTime(
+      hoy.year,
+      hoy.month,
+      hoy.day,
+    ).isAfter(cabeceraTemporadaHasta);
   }
 
   /// Una tarjeta pequeña de la franja: su dibujo, el nombre, «Nuevo» si es una
@@ -933,6 +1022,7 @@ class _TiendaScreenState extends State<TiendaScreen>
     TokensContextuales t,
     Map producto, {
     required bool nueva,
+    bool deTemporada = false,
   }) {
     final productoId = producto['productoId'] as int;
     final codigo = producto['codigo'] as String?;
@@ -978,12 +1068,21 @@ class _TiendaScreenState extends State<TiendaScreen>
             Row(
               children: [
                 dibujo,
-                const Spacer(),
-                if (nueva)
-                  Text(
-                    l.tiendaNuevo,
-                    style: texto.labelMedium?.copyWith(color: t.successText),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: (deTemporada || nueva)
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: InsigniaTienda(
+                              tipo: deTemporada
+                                  ? TipoInsigniaTienda.temporada
+                                  : TipoInsigniaTienda.nuevo,
+                            ),
+                          )
+                        : null,
                   ),
+                ),
               ],
             ),
             const SizedBox(height: 8),
@@ -1195,6 +1294,16 @@ class _TiendaScreenState extends State<TiendaScreen>
     final avatar = categoria == 'Avatar' && codigo != null
         ? catalogoAvatares[codigo]
         : null;
+    if (categoria == 'Protección') {
+      return Image.asset(
+        'assets/tienda/pausa.png',
+        package: 'norday_flutter_core',
+        width: 24,
+        height: 24,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+      );
+    }
     if (avatar == null) {
       return Icon(icono, size: 24, color: tokens(context).text);
     }
