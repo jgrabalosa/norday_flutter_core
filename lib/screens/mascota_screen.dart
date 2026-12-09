@@ -109,10 +109,6 @@ class MascotaScreen extends StatefulWidget {
   /// `false` (lo normal) sale la pantalla de hoy, como siempre.
   final bool disenoZona;
 
-  /// Sin uso desde T-118, 4-dic: la pantalla de Nori ya no lleva a Hábitos. Se
-  /// quitará cuando Habits deje de pasarlo.
-  final VoidCallback? alVerHabitos;
-
   /// Seam para tests: cómo se pide el fichero de una imagen del arte (las
   /// piezas del cuarto y la máscara del cristal). Si es null,
   /// `ArtePrendasService().imagen`.
@@ -128,7 +124,6 @@ class MascotaScreen extends StatefulWidget {
     this.ayudaXp,
     this.alCompartir,
     this.disenoZona = false,
-    this.alVerHabitos,
     this.imagenArte,
   });
 

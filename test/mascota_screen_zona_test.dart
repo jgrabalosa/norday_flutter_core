@@ -223,7 +223,6 @@ void main() {
   Future<void> montar(
     WidgetTester tester, {
     bool disenoZona = true,
-    VoidCallback? alVerHabitos,
     Future<void> Function(DatosNori)? alCompartir,
     String idioma = 'es',
     Size pantalla = const Size(520, 900),
@@ -245,7 +244,6 @@ void main() {
             usuarioId: _usuarioId,
             embebida: true,
             disenoZona: disenoZona,
-            alVerHabitos: alVerHabitos,
             alCompartir: alCompartir,
           ),
         ),
@@ -1796,7 +1794,7 @@ void main() {
             total: caso.total,
             fecha: DateTime(2026, 11, 30),
           );
-          await montar(tester, alVerHabitos: () {});
+          await montar(tester);
           expect(find.text('Ver mis hábitos'), findsNothing);
           for (final frase in e.value) {
             expect(find.text(frase), findsNothing);
@@ -1836,7 +1834,6 @@ void main() {
           aplicarCasaEquipada(const {'alfombra': 'OBJETO_ALFOMBRA_REDONDA'});
           await montar(
             tester,
-            alVerHabitos: () {},
             alCompartir: (_) async {},
             pantalla: const Size(360, 640),
           );

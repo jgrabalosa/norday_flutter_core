@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Fuera `alVerHabitos` de `MascotaScreen` (T-142)**: sin uso desde T-118; las apps dejan de pasarlo. No cambia nada para el usuario.
+
 - **Los exteriores de verdad, la nieve y las tarjetas del cuarto (T-112g)**: lo que se ve por la ventana son los paisajes de marketing (amanecer, tarde, noche, lluvia y nieve), ajustados al cristal de cada ventana; las piezas del cuarto se ven con su tarjeta en Decorar y en la tienda.
 
 - **La habitación básica de serie y el aviso «¡Nori estrena cuarto!» (T-112e)**: al abrir el cuarto, la app consigue sola las 9 piezas básicas (a 0 puntos) y pone las que falten; una vez por cuenta, la hoja de Nori explica el cuarto nuevo.

@@ -141,9 +141,9 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   asa y nada más (`Key('hoja_plegada')`). Desde T-118 (4-dic-2026) **no lleva
   la franja del día** (la frase del momento y «Ver mis hábitos»): decidido por
   Quim, «fuera de la pantalla de Nori lo que lleva a Hábitos, y la frase
-  también, por ahora» (cambia D-89). `alVerHabitos` se queda en
-  `MascotaScreen` sin uso hasta que Habits deje de pasarlo, y los textos
-  `momento*` siguen en el `.arb`. No se arrastra ni se despliega (vendrá).
+  también, por ahora» (cambia D-89). `alVerHabitos` salió de
+  `MascotaScreen` en T-142 (9-dic-2026); los textos `momento*` siguen en el
+  `.arb`. No se arrastra ni se despliega (vendrá).
 - **La burbuja** sobre Nori: la frase de la comida (4 s, también con una hoja
   abierta, porque se come desde ella) o, si no hay, la de ánimo, 8 s cada vez
   que `_cargarDatos` termina con la pantalla activa (con una hoja abierta, no).
