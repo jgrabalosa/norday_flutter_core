@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
+import 'objeto/icono_moneda.dart';
 import 'superficie_identidad.dart';
 
 /// Chip con el nombre de una identidad de paleta, escrito con SU propio
@@ -138,7 +139,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
                     ),
                     _pastilla(
                       id: id,
-                      icono: LucideIcons.coins,
+                      icono: const IconoMoneda(lado: 16),
                       texto: '120',
                       color: p.points,
                     ),
@@ -361,7 +362,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
   /// color que el contenido, igual que en la app de verdad.
   Widget _pastilla({
     required IdentidadPaleta id,
-    required IconData icono,
+    required Widget icono,
     required String texto,
     required Color color,
   }) => Container(
@@ -373,7 +374,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icono, size: 13, color: color),
+        icono,
         const SizedBox(width: 4),
         Text(
           texto,

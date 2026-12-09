@@ -92,6 +92,7 @@ export 'widgets/guarda_a_nori.dart';
 export 'widgets/hoja_nori.dart';
 export 'widgets/objeto/boton_precio.dart';
 export 'widgets/objeto/dibujo_objeto.dart';
+export 'widgets/objeto/icono_moneda.dart';
 export 'widgets/objeto/pastilla_saldo.dart';
 export 'widgets/objeto/tarjeta_objeto.dart';
 export 'widgets/ramo_del_dia.dart';

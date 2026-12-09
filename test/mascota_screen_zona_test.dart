@@ -661,7 +661,12 @@ void main() {
         expect(
           find.descendant(
             of: dibujos,
-            matching: find.byIcon(LucideIcons.circleOff),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is Image &&
+                  w.image is AssetImage &&
+                  (w.image as AssetImage).assetName == 'assets/tienda/nada.png',
+            ),
           ),
           findsOneWidget,
         );

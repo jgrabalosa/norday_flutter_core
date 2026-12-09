@@ -10,7 +10,6 @@ import 'package:norday_flutter_core/models/cuarto_nori.dart';
 import 'package:norday_flutter_core/services/arte_prendas_service.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
-import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';

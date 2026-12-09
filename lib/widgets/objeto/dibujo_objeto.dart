@@ -16,7 +16,6 @@ const String categoriaComida = 'Consumible';
 /// la Tienda).
 const Map<String, IconData> _iconosCategoria = {
   'Tema': LucideIcons.palette,
-  'Protección': LucideIcons.shield,
   'Avatar': LucideIcons.userRound,
   categoriaComida: LucideIcons.apple,
 };
@@ -29,7 +28,8 @@ const IconData _iconoCategoriaDesconocida = LucideIcons.package;
 /// categoría. Las reglas salen de lo que hacían las hojas del cuarto y la
 /// Tienda, por este orden:
 ///
-/// 1. [codigo] nulo («Nada»): `circleOff`.
+/// 1. [codigo] nulo («Nada»): `nada.png` teñido con el texto.
+///    La categoría `Protección` (la pausa): `pausa.png`.
 /// 2. Una casilla de [casillasCasa]: [ObjetoCasa] con `tarjeta: true`.
 /// 3. [categoriaComida]: [DibujoComida].
 /// 4. Una prenda ([sitiosPrenda]): [NoriVestida] con solo esa prenda.
@@ -82,7 +82,26 @@ class _DibujoObjetoState extends State<DibujoObjeto> {
     final categoria = widget.categoria;
     final lado = widget.lado;
     if (codigo == null) {
-      return Icon(LucideIcons.circleOff, size: 32, color: t.text);
+      return Image.asset(
+        'assets/tienda/nada.png',
+        package: 'norday_flutter_core',
+        width: 32,
+        height: 32,
+        color: t.text,
+        colorBlendMode: BlendMode.srcIn,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+      );
+    }
+    if (categoria == 'Protección') {
+      return Image.asset(
+        'assets/tienda/pausa.png',
+        package: 'norday_flutter_core',
+        width: lado,
+        height: lado,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+      );
     }
     if (casillasCasa.contains(categoria)) {
       return SizedBox(

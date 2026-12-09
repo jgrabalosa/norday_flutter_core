@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
@@ -46,7 +45,15 @@ void main() {
           BotonPrecio(precio: 350, saldo: 400, alComprar: () => llamadas++),
         );
         expect(find.text('350'), findsOneWidget);
-        expect(find.byIcon(LucideIcons.coins), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Image &&
+                w.image is AssetImage &&
+                (w.image as AssetImage).assetName == 'assets/tienda/moneda.png',
+          ),
+          findsOneWidget,
+        );
         await tester.tap(find.byType(FilledButton));
         expect(llamadas, 1);
       });

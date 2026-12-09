@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/norday_core_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/identidades_paleta.dart';
 import '../superficie_identidad.dart';
+import 'icono_moneda.dart';
 
 /// El botón de compra, uno solo para toda la app: lleva únicamente el precio
 /// (icono de monedas y cifra), sin verbo. Tres estados: con saldo, gratis, y
@@ -64,7 +64,14 @@ class BotonPrecio extends StatelessWidget {
       contenido = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(LucideIcons.coins, size: 16),
+          // Apagado: con la misma opacidad que el resto del botón (la del
+          // color de deshabilitado que da el tema).
+          Builder(
+            builder: (context) => Opacity(
+              opacity: alcanza ? 1 : (IconTheme.of(context).color?.a ?? 1),
+              child: const IconoMoneda(),
+            ),
+          ),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(
