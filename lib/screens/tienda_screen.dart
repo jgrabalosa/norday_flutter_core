@@ -29,6 +29,7 @@ import '../widgets/cuarto_en_pequeno.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/boton_precio.dart';
+import '../widgets/objeto/cabecera_coleccion.dart';
 import '../widgets/objeto/dibujo_objeto.dart';
 import '../widgets/objeto/icono_moneda.dart';
 import '../widgets/objeto/insignia_tienda.dart';
@@ -692,14 +693,41 @@ class _TiendaScreenState extends State<TiendaScreen>
     final cuenta = tuyas == lista.length
         ? l.tiendaColeccionEntera
         : l.tiendaColeccionTuyas(tuyas, lista.length);
+    final plegada = plegable && !_basicaAbierta;
+    final imagen = switch (codigo) {
+      coleccionBasica => 'coleccion_basica.png',
+      'BROTE' => 'coleccion_brote.png',
+      _ => null,
+    };
+    final lineaCuenta = cuenta.isEmpty
+        ? cuenta
+        : cuenta[0].toUpperCase() + cuenta.substring(1);
     return [
-      if (nombre.isNotEmpty)
+      if (nombre.isNotEmpty && imagen != null)
+        Padding(
+          padding: const EdgeInsets.only(
+            top: AppSpacing.sm,
+            bottom: AppSpacing.sm,
+          ),
+          child: CabeceraColeccion(
+            key: ValueKey('tienda_coleccion_$codigo'),
+            imagen: imagen,
+            nombre: nombre,
+            linea: plegada
+                ? '$lineaCuenta · ${l.tiendaVerTodas(visibles.length)}'
+                : lineaCuenta,
+            alTocar: plegada
+                ? () => setState(() => _basicaAbierta = true)
+                : null,
+          ),
+        )
+      else if (nombre.isNotEmpty)
         _tituloGrupo(
           t,
           '$nombre · $cuenta',
           key: ValueKey('tienda_coleccion_$codigo'),
         ),
-      if (plegable && !_basicaAbierta)
+      if (plegada && !(nombre.isNotEmpty && imagen != null))
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton(
@@ -708,7 +736,7 @@ class _TiendaScreenState extends State<TiendaScreen>
             child: Text(l.tiendaVerTodas(visibles.length)),
           ),
         )
-      else
+      else if (!plegada)
         _rejilla(visibles),
     ];
   }
@@ -895,27 +923,31 @@ class _TiendaScreenState extends State<TiendaScreen>
         ? ''
         : CatalogosCore.coleccion(context, franja.coleccion, '');
     final hasta = franja.hasta;
-    return SuperficieIdentidad(
+    final subtitulo = [
+      if (coleccion.isNotEmpty) coleccion,
+      if (hasta != null) l.tiendaHastaEl(_fechaCorta(hasta)),
+    ].join(' · ');
+    final conCabecera = franja.coleccion != null && _cabeceraTemporadaVigente();
+    final franjaWidget = SuperficieIdentidad(
       key: const ValueKey('escaparate_franja'),
       relleno: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l.tiendaTemporadaNovedades,
-            style: texto.titleMedium?.copyWith(color: t.text),
-          ),
-          if (coleccion.isNotEmpty || hasta != null) ...[
+          // Con cabecera, el título y la línea ya van en ella.
+          if (!conCabecera)
+            Text(
+              l.tiendaTemporadaNovedades,
+              style: texto.titleMedium?.copyWith(color: t.text),
+            ),
+          if (!conCabecera && subtitulo.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              [
-                if (coleccion.isNotEmpty) coleccion,
-                if (hasta != null) l.tiendaHastaEl(_fechaCorta(hasta)),
-              ].join(' · '),
+              subtitulo,
               style: texto.labelMedium?.copyWith(color: t.textMuted),
             ),
           ],
-          const SizedBox(height: 12),
+          if (!conCabecera) const SizedBox(height: 12),
           SizedBox(
             height: 168,
             child: ListView.separated(
@@ -934,6 +966,34 @@ class _TiendaScreenState extends State<TiendaScreen>
         ],
       ),
     );
+    if (!conCabecera) return franjaWidget;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CabeceraColeccion(
+          key: const ValueKey('escaparate_cabecera_temporada'),
+          imagen: 'coleccion_temporada.png',
+          nombre: l.tiendaTemporadaNovedades,
+          linea: subtitulo,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        franjaWidget,
+      ],
+    );
+  }
+
+  /// El último día (incluido) en que se enseña la cabecera de temporada: el
+  /// 7-ene-2027. Es de Navidad (árbol y regalos); después, la franja sigue
+  /// como siempre, sin cabecera.
+  static final DateTime cabeceraTemporadaHasta = DateTime(2027, 1, 7);
+
+  bool _cabeceraTemporadaVigente() {
+    final hoy = TiendaScreen.ahora();
+    return !DateTime(
+      hoy.year,
+      hoy.month,
+      hoy.day,
+    ).isAfter(cabeceraTemporadaHasta);
   }
 
   /// Una tarjeta pequeña de la franja: su dibujo, el nombre, «Nuevo» si es una

@@ -14,6 +14,7 @@ import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
+import 'package:norday_flutter_core/widgets/objeto/cabecera_coleccion.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:http/http.dart' as http;
@@ -504,21 +505,55 @@ void main() {
       await montar(tester);
       await irA(tester, 'Casa');
 
-      expect(find.text('Brote · 1 de 3 tuyas'), findsOneWidget);
-      expect(find.text('Básica · tuya entera'), findsOneWidget);
+      expect(find.text('Brote'), findsOneWidget);
+      expect(find.text('1 de 3 tuyas'), findsOneWidget);
+      expect(find.text('Básica'), findsOneWidget);
+      expect(find.text('Tuya entera · Ver las 2'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('Básica · tuya entera')).dy,
-        greaterThan(tester.getTopLeft(find.text('Brote · 1 de 3 tuyas')).dy),
+        tester.getTopLeft(find.text('Básica')).dy,
+        greaterThan(tester.getTopLeft(find.text('Brote')).dy),
       );
       expect(find.text('Cama brote'), findsOneWidget);
       expect(find.text('Cama básica'), findsNothing);
 
-      await tester.tap(find.text('Ver las 2'));
+      await tester.tap(find.text('Tuya entera · Ver las 2'));
       await tester.pump();
 
       expect(find.text('Cama básica'), findsOneWidget);
       expect(find.text('Alfombra básica'), findsOneWidget);
-      expect(find.text('Ver las 2'), findsNothing);
+      expect(find.text('Tuya entera · Ver las 2'), findsNothing);
+      expect(find.text('Tuya entera'), findsOneWidget);
+    });
+
+    testWidgets('las cabeceras de Brote y Básica: su imagen, sin semántica, '
+        'con los colores fijos', (tester) async {
+      await montar(tester);
+      await irA(tester, 'Casa');
+
+      for (final fichero in ['coleccion_brote.png', 'coleccion_basica.png']) {
+        final imagen = tester.widget<Image>(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Image &&
+                w.image is AssetImage &&
+                (w.image as AssetImage).assetName == 'assets/tienda/$fichero' &&
+                (w.image as AssetImage).package == 'norday_flutter_core',
+          ),
+        );
+        expect(imagen.excludeFromSemantics, isTrue);
+      }
+      expect(
+        tester.widget<Text>(find.text('Brote')).style?.color,
+        CabeceraColeccion.colorNombre,
+      );
+      expect(
+        tester.widget<Text>(find.text('1 de 3 tuyas')).style?.color,
+        CabeceraColeccion.colorLinea,
+      );
+      expect(
+        tester.widget<Text>(find.text('Brote')).style?.fontWeight,
+        FontWeight.bold,
+      );
     });
 
     testWidgets('el filtro, solo con las casillas que tienen algo, deja una '
@@ -547,8 +582,8 @@ void main() {
       expect(find.text('Cama brote'), findsOneWidget);
       expect(find.text('Alfombra brote'), findsNothing);
       expect(find.text('Sillón brote'), findsNothing);
-      expect(find.text('Brote · 1 de 3 tuyas'), findsOneWidget);
-      expect(find.text('Ver las 1'), findsOneWidget);
+      expect(find.text('1 de 3 tuyas'), findsOneWidget);
+      expect(find.text('Tuya entera · Ver las 1'), findsOneWidget);
     });
   });
 
@@ -632,6 +667,86 @@ void main() {
       expect(find.text('Temporada y novedades'), findsOneWidget);
       expect(find.textContaining('Hasta el'), findsWidgets);
       expect(find.byKey(const ValueKey('franja_1')), findsOneWidget);
+    });
+
+    Finder cabeceraTemporada() =>
+        find.byKey(const ValueKey('escaparate_cabecera_temporada'));
+
+    List<Map<String, dynamic>> catalogoTemporada() => [
+      _producto(
+        1,
+        'PRENDA_RARA',
+        'Prenda rara',
+        'Cabeza',
+        coleccion: 'COL_RARA',
+        ofertas: [
+          {'desde': '2026-12-01', 'hasta': '2027-01-20', 'precio': 0},
+        ],
+      ),
+    ];
+
+    testWidgets('la cabecera de temporada, encima de la franja, con su imagen '
+        'y el texto', (tester) async {
+      catalogo = catalogoTemporada();
+      await montar(tester);
+
+      expect(cabeceraTemporada(), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName ==
+                  'assets/tienda/coleccion_temporada.png' &&
+              (w.image as AssetImage).package == 'norday_flutter_core' &&
+              w.excludeFromSemantics,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Temporada y novedades'), findsOneWidget);
+      expect(find.textContaining('Hasta el'), findsOneWidget);
+      expect(
+        tester.getTopLeft(cabeceraTemporada()).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const ValueKey('escaparate_franja'))).dy,
+        ),
+      );
+    });
+
+    testWidgets('la cabecera de temporada sale el 7-ene-2027 y no el 8-ene', (
+      tester,
+    ) async {
+      catalogo = catalogoTemporada();
+      TiendaScreen.ahora = () => DateTime(2027, 1, 7, 23, 59);
+      await montar(tester);
+      expect(cabeceraTemporada(), findsOneWidget);
+
+      TiendaScreen.ahora = () => DateTime(2027, 1, 8, 0, 1);
+      await montar(tester);
+      await tester.pumpAndSettle();
+      expect(cabeceraTemporada(), findsNothing);
+      // La franja sigue como siempre, con su título.
+      expect(find.text('Temporada y novedades'), findsOneWidget);
+      expect(find.byKey(const ValueKey('escaparate_franja')), findsOneWidget);
+    });
+
+    testWidgets('sin temporada (solo novedades), no hay cabecera', (
+      tester,
+    ) async {
+      catalogo = [
+        _producto(
+          2,
+          'FONDO_RARO',
+          'Fondo raro',
+          'cortina',
+          precio: 100,
+          fechaAlta: '2026-12-01',
+        ),
+      ];
+      await montar(tester);
+
+      expect(cabeceraTemporada(), findsNothing);
+      expect(find.byKey(const ValueKey('escaparate_franja')), findsOneWidget);
     });
 
     testWidgets('la pestaña vacía enseña el dibujo y el texto', (tester) async {
