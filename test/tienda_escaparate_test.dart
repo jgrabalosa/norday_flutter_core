@@ -16,6 +16,7 @@ import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/objeto/cabecera_coleccion.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
+import 'package:norday_flutter_core/widgets/objeto/pestanas_objeto.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -159,6 +160,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
+  String elegida(WidgetTester tester) =>
+      tester.widget<PestanasObjeto>(find.byType(PestanasObjeto)).elegida;
+
   Future<void> irA(WidgetTester tester, String pestana) async {
     // Las pestañas se desplazan en horizontal: la última puede quedar fuera.
     await tester.ensureVisible(find.text(pestana));
@@ -190,16 +194,47 @@ void main() {
     ) async {
       await montar(tester, pestanaInicial: PestanaTienda.identidades);
 
-      final barra = tester.widget<TabBar>(find.byType(TabBar));
-      expect(barra.controller!.index, 2);
+      expect(elegida(tester), 'identidades');
       expect(find.text('Tema raro'), findsOneWidget);
     });
 
     testWidgets('sin pestanaInicial, se abre en Nori', (tester) async {
       await montar(tester);
 
-      final barra = tester.widget<TabBar>(find.byType(TabBar));
-      expect(barra.controller!.index, 0);
+      expect(elegida(tester), 'nori');
+    });
+  });
+
+  group('las pestañas del escaparate (T-146)', () {
+    testWidgets('no son un TabBar de Material, son PestanasObjeto', (
+      tester,
+    ) async {
+      await montar(tester);
+      expect(find.byType(TabBar), findsNothing);
+      expect(find.byType(PestanasObjeto), findsOneWidget);
+    });
+
+    testWidgets('tocar una pestaña cambia el TabBarView', (tester) async {
+      await montar(tester);
+      await tester.tap(
+        find.byKey(const ValueKey('tienda_pestana_identidades')),
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(elegida(tester), 'identidades');
+      expect(find.text('Tema raro'), findsOneWidget);
+    });
+
+    testWidgets('deslizar el contenido cambia la pestaña elegida', (
+      tester,
+    ) async {
+      await montar(tester);
+      await tester.drag(find.byType(TabBarView), const Offset(-380, 0));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(elegida(tester), 'casa');
     });
   });
 
@@ -875,8 +910,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('franja_2')));
       await tester.pump(const Duration(milliseconds: 400));
 
-      final barra = tester.widget<TabBar>(find.byType(TabBar));
-      expect(barra.controller!.index, 1);
+      expect(elegida(tester), 'casa');
     });
 
     testWidgets('en 360 × 640, sin excepciones', (tester) async {
@@ -894,7 +928,7 @@ void main() {
       await irA(tester, 'Casa');
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(TabBar), findsOneWidget);
+      expect(find.byType(PestanasObjeto), findsOneWidget);
     });
   });
 }

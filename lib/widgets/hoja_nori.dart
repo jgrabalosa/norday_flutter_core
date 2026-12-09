@@ -7,6 +7,7 @@ import '../models/estado_objeto.dart';
 import '../theme/app_theme.dart';
 import 'objeto/boton_precio.dart';
 import 'objeto/pastilla_saldo.dart';
+import 'objeto/pestanas_objeto.dart';
 import 'objeto/tarjeta_objeto.dart';
 import 'superficie_identidad.dart';
 
@@ -435,74 +436,17 @@ class _HojaNoriState extends State<HojaNori>
 
   Widget _pestanas(BuildContext context) {
     if (widget.pestanas.length < 2) return const SizedBox.shrink();
-    final t = tokens(context);
-    final l = NordayCoreLocalizations.of(context)!;
-    return SizedBox(
-      height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        children: [
-          for (final p in widget.pestanas)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Semantics(
-                button: true,
-                selected: p.id == _pestana,
-                label: p.hayNuevas ? '${p.nombre}, ${l.hojaNuevo}' : p.nombre,
-                child: ExcludeSemantics(
-                  child: InkWell(
-                    key: ValueKey('hoja_pestana_${p.id}'),
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () {
-                      if (p.id == _pestana) return;
-                      setState(() => _pestana = p.id);
-                      widget.alCambiarPestana?.call(p.id);
-                      WidgetsBinding.instance.addPostFrameCallback(
-                        (_) => _avisarNuevas(),
-                      );
-                    },
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                p.nombre,
-                                style: Theme.of(context).textTheme.labelLarge
-                                    ?.copyWith(
-                                      color: p.id == _pestana
-                                          ? t.primary
-                                          : t.textMuted,
-                                      fontWeight: p.id == _pestana
-                                          ? FontWeight.w700
-                                          : null,
-                                    ),
-                              ),
-                              if (p.hayNuevas) ...[
-                                const SizedBox(width: 6),
-                                _Punto(
-                                  key: ValueKey('hoja_punto_${p.id}'),
-                                  color: t.primary,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+    return PestanasObjeto(
+      pestanas: [
+        for (final p in widget.pestanas)
+          PestanaObjeto(id: p.id, nombre: p.nombre, hayNuevas: p.hayNuevas),
+      ],
+      elegida: _pestana,
+      alElegir: (id) {
+        setState(() => _pestana = id);
+        widget.alCambiarPestana?.call(id);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _avisarNuevas());
+      },
     );
   }
 
@@ -534,18 +478,6 @@ class _HojaNoriState extends State<HojaNori>
       },
     );
   }
-}
-
-class _Punto extends StatelessWidget {
-  final Color color;
-  const _Punto({super.key, required this.color});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 8,
-    height: 8,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  );
 }
 
 /// El [EstadoObjeto] de una tarjeta de la hoja.

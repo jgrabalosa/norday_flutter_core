@@ -28,6 +28,7 @@ import '../theme/comidas.dart';
 import '../theme/estado_comida.dart';
 import '../theme/exterior_cuarto.dart';
 import '../theme/equipamiento.dart';
+import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/peticion_hoja_nori.dart';
 import '../theme/prendas.dart';
@@ -1551,6 +1552,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
     Key? clave,
   }) {
     final t = tokens(context);
+    final id = identidad(context);
+    // La misma forma en el `Material` y en la tinta. El borde de hoy, salvo en
+    // Neotokyo+, que lleva el filo de neón como el resto de sus botones.
+    final forma = formaIdentidad(
+      id,
+      radio: id.radioSecundario,
+      lado: id.forma == FormaIdentidad.chamfer
+          ? filoNeotokyo(t)
+          : BorderSide(color: t.textMuted.withValues(alpha: 0.3)),
+    );
     return Semantics(
       key: clave,
       button: true,
@@ -1567,11 +1578,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
             children: [
               Material(
                 color: t.surface,
-                shape: CircleBorder(
-                  side: BorderSide(color: t.textMuted.withValues(alpha: 0.3)),
-                ),
+                shape: forma,
                 child: InkWell(
-                  customBorder: const CircleBorder(),
+                  customBorder: forma,
                   onTap: alPulsar,
                   child: SizedBox(
                     width: 56,
@@ -1616,16 +1625,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// El fondo de una hoja de Nori: `surface`, esquinas de arriba de 24 y el asa;
-  /// [contenido] llena lo que queda.
+  /// El fondo de una hoja de Nori: la `SuperficieIdentidad` protagonista, la
+  /// misma que la hoja abierta (`HojaNori`), y el asa; [contenido] llena lo que
+  /// queda.
   Widget _hojaBase(BuildContext context, Widget contenido, {Key? key}) {
     final t = tokens(context);
-    return DecoratedBox(
+    return SuperficieIdentidad(
       key: key,
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      protagonista: true,
+      margen: EdgeInsets.zero,
+      relleno: EdgeInsets.zero,
       child: Column(
         children: [
           Container(
