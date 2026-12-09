@@ -84,3 +84,7 @@ flutter:
     - assets/mascota/canonica/Nori_adulto_exultante_brote.png
     - assets/avatares/
     - assets/cuarto/
+    # El arte de la tienda y del cuarto (marketing, 9-dic-2026; T-138 a T-141):
+    # la moneda, la pausa, «Nada», los cinco botones, la pestaña vacía y las
+    # cabeceras de colección. Tal cual, sin recomprimir.
+    - assets/tienda/
