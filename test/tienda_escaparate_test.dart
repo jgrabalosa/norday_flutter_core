@@ -634,6 +634,50 @@ void main() {
       expect(find.byKey(const ValueKey('franja_1')), findsOneWidget);
     });
 
+    testWidgets('la pestaña vacía enseña el dibujo y el texto', (tester) async {
+      catalogo = [];
+      await montar(tester);
+      await irA(tester, 'Casa');
+
+      final imagen = tester.widget<Image>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName ==
+                  'assets/tienda/tienda_vacia.png',
+        ),
+      );
+      expect(imagen.height, 160);
+      expect(imagen.excludeFromSemantics, isTrue);
+      expect(
+        find.text('Aquí no hay nada a la venta ahora mismo.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('la franja: lo de temporada lleva «Temporada», sin «Nuevo»', (
+      tester,
+    ) async {
+      catalogo = [
+        _producto(
+          1,
+          'PRENDA_RARA',
+          'Prenda rara',
+          'Cabeza',
+          coleccion: 'COL_RARA',
+          fechaAlta: '2026-12-05',
+          ofertas: [
+            {'desde': '2026-12-01', 'hasta': '2026-12-20', 'precio': 0},
+          ],
+        ),
+      ];
+      await montar(tester);
+
+      expect(find.text('Temporada'), findsOneWidget);
+      expect(find.text('Nuevo'), findsNothing);
+    });
+
     testWidgets('la franja con una novedad: «Nuevo»', (tester) async {
       catalogo = [
         _producto(

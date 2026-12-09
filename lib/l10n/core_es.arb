@@ -785,6 +785,8 @@
   "@tiendaTemporadaNovedades": {"description": "Título de la franja del escaparate con la temporada y lo nuevo"},
   "tiendaNuevo": "Nuevo",
   "@tiendaNuevo": {"description": "Etiqueta de una novedad en la franja del escaparate"},
+  "tiendaInsigniaTemporada": "Temporada",
+  "@tiendaInsigniaTemporada": {"description": "Insignia de un producto de la temporada en la franja del escaparate"},
   "tiendaPestanaVacia": "Aquí no hay nada a la venta ahora mismo.",
   "@tiendaPestanaVacia": {"description": "Texto de una pestaña del escaparate sin nada a la venta"},
   "tiendaColeccionTuyas": "{tuyas} de {total} tuyas",
