@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Las otras seis Nori, a todo color (T-144)** (pedido de marketing, 8-dic): la cría sonriente y la exultante y los 4 adultos dejan de ser de paleta (256 colores); con las 6 del 18-nov, ya van las 12. El alfa es el mismo de antes. Su canónica y `geometria.json`, regeneradas con `separar_brote.py`, así que Nori con prendas también sale a todo color: la geometría del adulto se mueve 1-2 px (lo alto de la cabeza del sonriente y el exultante, de y=272 a 271; el anclaje del brote del dormido, de (513, 275) a (512, 273), y el del triste, de y=274 a 273); la de la cría no cambia.
+
 - **`SplashGenerico` con la marca abajo (T-145)**: `rutaMarca` (asset de la app, sin `package:`), `anchoMarca` y `altoMarca` (200 × 80 dp) y `margenInferiorMarca` (60 dp), como la marca de la pantalla de arranque de Android 12+, para que la pantalla de carga se vea igual que la del sistema. El símbolo sigue en el centro. Sin `rutaMarca`, nada cambia.
 
 - **Fuera `alVerHabitos` de `MascotaScreen` (T-142)**: sin uso desde T-118; las apps dejan de pasarlo. No cambia nada para el usuario.

@@ -229,7 +229,7 @@
     "adulto_sonriente": {
       "cuerpo": [
         258,
-        272,
+        271,
         765,
         894
       ],
@@ -245,7 +245,7 @@
       ],
       "cabezaArriba": [
         510,
-        272
+        271
       ],
       "pantalla": [
         360,
@@ -268,11 +268,11 @@
         293
       ],
       "anclajeBrote": [
-        513,
-        275
+        512,
+        273
       ],
       "cabezaArriba": [
-        513,
+        512,
         272
       ],
       "pantalla": [
@@ -297,7 +297,7 @@
       ],
       "anclajeBrote": [
         511,
-        274
+        273
       ],
       "cabezaArriba": [
         511,
@@ -313,7 +313,7 @@
     "adulto_exultante": {
       "cuerpo": [
         258,
-        272,
+        271,
         765,
         894
       ],
@@ -329,7 +329,7 @@
       ],
       "cabezaArriba": [
         510,
-        272
+        271
       ],
       "pantalla": [
         360,
