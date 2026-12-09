@@ -91,9 +91,9 @@ la app. Las excepciones que hoy se la saltan están en
 ## Assets: siempre con `package:`
 
 Todo `Image.asset` de un asset de este paquete lleva
-`package: 'norday_flutter_core'`. La excepción es la `rutaImagen` opcional de
-`SplashGenerico` — ahí no se pone, porque ese asset lo pasa **la app** y no es
-nuestro. Sin `rutaImagen`, el splash pinta a Nori (`NoriMarca`), que sí es
+`package: 'norday_flutter_core'`. La excepción son la `rutaImagen` y la
+`rutaMarca` opcionales de `SplashGenerico` — ahí no se pone, porque esos assets
+los pasa **la app** y no son nuestros. Sin `rutaImagen`, el splash pinta a Nori (`NoriMarca`), que sí es
 nuestra y sí lleva el prefijo. `SonidoService` no usa `package:` sino un `AudioCache` con prefijo
 `packages/norday_flutter_core/assets/`, que es como audioplayers resuelve un
 asset de paquete.

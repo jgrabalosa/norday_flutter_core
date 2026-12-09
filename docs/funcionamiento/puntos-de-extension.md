@@ -62,7 +62,15 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    lista espera apagado mientras dura la ceremonia y se enciende al ritmo del
    velo que se va (si no, se veía doble a través del velo: 20-nov-2026). Lleva lector de pantalla (los tres textos y la acción Cerrar) y vibra al salir el nombre de la constelación. La app envuelve las páginas y la barra con `OcultoAlLectorDuranteCierre` para que el lector no llegue a lo de debajo durante la ceremonia.
 8. **`SplashGenerico.rutaImagen`** — el símbolo de cada app. Sin él, el
-   splash pinta a Nori (`NoriMarca`).
+   splash pinta a Nori (`NoriMarca`). **`rutaMarca`** (T-145): la imagen de
+   marca de la app abajo, centrada, como la `branding` de
+   `flutter_native_splash`; asset de la app, sin `package:`. Por defecto a
+   `anchoMarca` × `altoMarca` = 200 × 80 dp y a `margenInferiorMarca` = 60
+   dp del borde de abajo, lo que pinta Android 12+ (AOSP,
+   `splash_screen_view.xml` y `starting_surface_brand_image_*`); en Android
+   7-11 la app pone `branding_bottom_padding` a lo mismo. Va en un `Stack`:
+   el símbolo sigue en el centro de la pantalla. Sin `rutaMarca`, igual que
+   antes. El wordmark es opcional: quien enseña la marca no pasa `wordmark`.
 9. **`ApiServiceCore.appId`** — la cabecera `X-Norday-App` con la que el
    backend filtra los catálogos. Vale `''` por defecto: sin él no se manda
    la cabecera y `VersionMinimaService` no pregunta. Cada app lo fija antes
