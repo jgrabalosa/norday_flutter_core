@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -35,6 +36,7 @@ import '../widgets/objeto/icono_moneda.dart';
 import '../widgets/objeto/insignia_tienda.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/objeto/pestanas_objeto.dart';
+import '../widgets/objeto/titulo_plegable.dart';
 import '../widgets/objeto/tarjeta_objeto.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
@@ -45,7 +47,7 @@ class TiendaScreen extends StatefulWidget {
   final int usuarioId;
 
   /// El escaparate (T-069a1): el saldo pequeño en la cabecera, la franja
-  /// «Temporada y novedades» y cuatro pestañas (Nori, Casa, Identidades y
+  /// «Temporada» y cuatro pestañas (Nori, Casa, Identidades y
   /// Comida y pausas). Por defecto, `false`: la tienda de siempre, con el
   /// saldo grande y el «Catálogo» de una lista. Focus usa la tienda de siempre
   /// y no tiene casa, así que el catálogo de siempre no enseña fondos ni objetos
@@ -91,6 +93,17 @@ class TiendaScreen extends StatefulWidget {
   /// la preparan con `SharedPreferences.setMockInitialValues`.
   static const clavePistaVista = 'pista_vista_tienda';
 
+  /// La clave en `SharedPreferences` de si la franja está abierta (T-156).
+  static const claveFranjaAbierta = 'tienda_abierta_franja';
+
+  /// La clave de si la colección [codigo] está abierta en la pestaña Casa.
+  static String claveColeccionAbierta(String codigo) =>
+      'tienda_abierta_coleccion_$codigo';
+
+  /// Al abrir la Tienda por primera vez (H6, Quim, 9-dic): Brote y Básica,
+  /// plegadas; la franja y lo demás (la temporada), abiertos.
+  static const coleccionesPlegadasDeEntrada = {'CASA', 'BROTE'};
+
   /// Seam de test: la fecha del móvil, con la que se elige la oferta vigente.
   @visibleForTesting
   static DateTime Function() ahora = DateTime.now;
@@ -135,9 +148,11 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// La casilla elegida en el filtro de la pestaña Casa; `null`, todas.
   String? _filtroCasilla;
 
-  /// La colección básica de la casa, plegada al final de la pestaña Casa
-  /// (D-98), ya se ha desplegado.
-  bool _basicaAbierta = false;
+  /// Qué cabeceras plegables están abiertas (T-156): la franja y cada colección
+  /// de la pestaña Casa, por su clave de `SharedPreferences`. Lo que no está,
+  /// lleva lo de entrada.
+  final Map<String, bool> _abiertas = {};
+  bool _abiertasLeidas = false;
 
   /// Avisa a la ficha abierta de que algo cambió (saldo, inventario o una
   /// compra en curso): la hoja no se reconstruye con el `setState` de la
@@ -199,6 +214,9 @@ class _TiendaScreenState extends State<TiendaScreen>
           'equipado': up['equipado'],
         };
       }
+
+      // Antes de pintar: el primer fotograma ya sale como lo dejó el usuario.
+      await _leerAbiertas();
 
       if (!mounted) return;
       setState(() {
@@ -467,12 +485,14 @@ class _TiendaScreenState extends State<TiendaScreen>
     child: Center(child: PastillaSaldo(saldo: _saldo)),
   );
 
-  /// El escaparate (T-069a1): la pista, la franja «Temporada y novedades» y las
-  /// cuatro pestañas. La compra se hace en la pestaña, no en la franja.
+  /// El escaparate (T-069a1): la pista, la franja «Temporada» y las cuatro
+  /// pestañas. La compra se hace en la pestaña, no en la franja.
   Widget _cuerpoEscaparate(NordayCoreLocalizations l, TokensContextuales t) {
     final pestanas = _pestanas!;
     final franja = franjaEscaparate(_catalogo, TiendaScreen.ahora());
-    final hayFranja = franja.coleccion != null || franja.novedades.isNotEmpty;
+    // Las novedades no se enseñan por ahora (H5, Quim, 9-dic): todo sale junto
+    // en la 2.0. `franjaEscaparate` las sigue calculando.
+    final hayFranja = franja.deTemporada.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -652,8 +672,7 @@ class _TiendaScreenState extends State<TiendaScreen>
       for (final MapEntry(key: codigo, value: lista) in grupos.entries)
         ..._grupoCasa(l, t, codigo, lista, pasa),
       if (sinColeccion != null) ..._grupoCasa(l, t, null, sinColeccion, pasa),
-      if (basica != null)
-        ..._grupoCasa(l, t, coleccionBasica, basica, pasa, plegable: true),
+      if (basica != null) ..._grupoCasa(l, t, coleccionBasica, basica, pasa),
     ];
   }
 
@@ -688,16 +707,15 @@ class _TiendaScreenState extends State<TiendaScreen>
 
   /// Una colección de la pestaña Casa: su título con lo que ya es tuyo (sobre
   /// la colección entera, no solo lo filtrado) y su rejilla con lo que pasa
-  /// el filtro. Sin nada que pase el filtro, no sale. [plegable]: plegada
-  /// hasta tocar «Ver las N».
+  /// el filtro. Sin nada que pase el filtro, no sale. Con nombre, se pliega
+  /// desde su cabecera (T-156); el filtro no abre ni pliega nada.
   List<Widget> _grupoCasa(
     NordayCoreLocalizations l,
     TokensContextuales t,
     String? codigo,
     List<Map> lista,
-    bool Function(Map) pasa, {
-    bool plegable = false,
-  }) {
+    bool Function(Map) pasa,
+  ) {
     final visibles = [
       for (final p in lista)
         if (pasa(p)) p,
@@ -712,7 +730,6 @@ class _TiendaScreenState extends State<TiendaScreen>
     final cuenta = tuyas == lista.length
         ? l.tiendaColeccionEntera
         : l.tiendaColeccionTuyas(tuyas, lista.length);
-    final plegada = plegable && !_basicaAbierta;
     final imagen = switch (codigo) {
       coleccionBasica => 'coleccion_basica.png',
       'BROTE' => 'coleccion_brote.png',
@@ -721,8 +738,16 @@ class _TiendaScreenState extends State<TiendaScreen>
     final lineaCuenta = cuenta.isEmpty
         ? cuenta
         : cuenta[0].toUpperCase() + cuenta.substring(1);
+    // Sin nombre no hay cabecera que toque: ni se pliega.
+    if (codigo == null || nombre.isEmpty) return [_rejilla(visibles)];
+    final clave = TiendaScreen.claveColeccionAbierta(codigo);
+    final deEntrada = !TiendaScreen.coleccionesPlegadasDeEntrada.contains(
+      codigo,
+    );
+    final abierta = _abierta(clave, deEntrada: deEntrada);
+    void alternar() => _alternar(clave, deEntrada);
     return [
-      if (nombre.isNotEmpty && imagen != null)
+      if (imagen != null)
         Padding(
           padding: const EdgeInsets.only(
             top: AppSpacing.sm,
@@ -732,32 +757,90 @@ class _TiendaScreenState extends State<TiendaScreen>
             key: ValueKey('tienda_coleccion_$codigo'),
             imagen: imagen,
             nombre: nombre,
-            linea: plegada
-                ? '$lineaCuenta · ${l.tiendaVerTodas(visibles.length)}'
-                : lineaCuenta,
-            alTocar: plegada
-                ? () => setState(() => _basicaAbierta = true)
-                : null,
+            linea: lineaCuenta,
+            abierta: abierta,
+            pistaAbrir: l.tiendaDesplegar,
+            pistaPlegar: l.tiendaPlegar,
+            alTocar: alternar,
           ),
         )
-      else if (nombre.isNotEmpty)
-        _tituloGrupo(
-          t,
-          '$nombre · $cuenta',
+      else
+        TituloPlegable(
           key: ValueKey('tienda_coleccion_$codigo'),
+          texto: '$nombre · $cuenta',
+          abierta: abierta,
+          alTocar: alternar,
+          pistaAbrir: l.tiendaDesplegar,
+          pistaPlegar: l.tiendaPlegar,
+          estilo: Theme.of(context).textTheme.titleSmall,
+          color: t.textMuted,
         ),
-      if (plegada && !(nombre.isNotEmpty && imagen != null))
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton(
-            key: ValueKey('tienda_ver_$codigo'),
-            onPressed: () => setState(() => _basicaAbierta = true),
-            child: Text(l.tiendaVerTodas(visibles.length)),
-          ),
-        )
-      else if (!plegada)
-        _rejilla(visibles),
+      _plegable(abierta, _rejilla(visibles)),
     ];
+  }
+
+  /// Lo que se pliega (T-156): su altura se anima hacia arriba; plegado, no
+  /// queda nada. Con «reducir movimiento», sin animar. `easeOutCubic` y no la
+  /// curva de la identidad: en Dulce rebota y una altura que rebota hace saltar
+  /// la lista.
+  Widget _plegable(bool abierta, Widget hijo, {Key? key}) {
+    final duracion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : identidad(context).duracionTransicion;
+    final contenido = abierta ? hijo : const SizedBox(width: double.infinity);
+    // Con «reducir movimiento», sin `AnimatedSize`: con duración cero su
+    // controlador avisa durante el `performLayout` y salta una aserción.
+    if (duracion == Duration.zero) {
+      return KeyedSubtree(key: key, child: contenido);
+    }
+    return ClipRect(
+      child: AnimatedSize(
+        key: key,
+        alignment: Alignment.topCenter,
+        duration: duracion,
+        curve: Curves.easeOutCubic,
+        child: contenido,
+      ),
+    );
+  }
+
+  /// Si la cabecera [clave] está abierta: lo que dejó el usuario o, sin nada,
+  /// lo de entrada.
+  bool _abierta(String clave, {required bool deEntrada}) =>
+      _abiertas[clave] ?? deEntrada;
+
+  /// Pliega o despliega [clave] y lo recuerda. Si no se puede guardar, en la
+  /// pantalla cambia igual.
+  void _alternar(String clave, bool deEntrada) {
+    final nuevo = !_abierta(clave, deEntrada: deEntrada);
+    setState(() => _abiertas[clave] = nuevo);
+    unawaited(_guardarAbierta(clave, nuevo));
+  }
+
+  Future<void> _guardarAbierta(String clave, bool valor) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(clave, valor);
+    } catch (e) {
+      debugPrint('Tienda: no se pudo guardar $clave: $e');
+    }
+  }
+
+  /// Lee lo que dejó el usuario (una sola vez por apertura). Un fallo deja lo
+  /// de entrada.
+  Future<void> _leerAbiertas() async {
+    if (_abiertasLeidas) return;
+    _abiertasLeidas = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final k in prefs.getKeys()) {
+        if (!k.startsWith('tienda_abierta_')) continue;
+        final v = prefs.getBool(k);
+        if (v != null) _abiertas[k] = v;
+      }
+    } catch (e) {
+      debugPrint('Tienda: no se pudo leer lo plegado: $e');
+    }
   }
 
   /// La rejilla de 3 columnas del escaparate (D-98), con las mismas tarjetas
@@ -929,15 +1012,18 @@ class _TiendaScreenState extends State<TiendaScreen>
     );
   }
 
-  /// La franja «Temporada y novedades»: una fila con scroll de tarjetas
-  /// pequeñas, primero la temporada y luego las novedades.
+  /// La franja «Temporada»: una fila con scroll de tarjetas pequeñas de lo de
+  /// temporada (las novedades no se enseñan por ahora, H5), plegable desde su
+  /// cabecera (T-156).
   Widget _franja(
     NordayCoreLocalizations l,
     TokensContextuales t,
     FranjaEscaparate franja,
   ) {
     final texto = Theme.of(context).textTheme;
-    final tarjetas = [...franja.deTemporada, ...franja.novedades];
+    final tarjetas = franja.deTemporada;
+    final abierta = _abierta(TiendaScreen.claveFranjaAbierta, deEntrada: true);
+    void alternar() => _alternar(TiendaScreen.claveFranjaAbierta, true);
     final coleccion = franja.coleccion == null
         ? ''
         : CatalogosCore.coleccion(context, franja.coleccion, '');
@@ -947,56 +1033,90 @@ class _TiendaScreenState extends State<TiendaScreen>
       if (hasta != null) l.tiendaHastaEl(_fechaCorta(hasta)),
     ].join(' · ');
     final conCabecera = franja.coleccion != null && _cabeceraTemporadaVigente();
-    final franjaWidget = SuperficieIdentidad(
-      key: const ValueKey('escaparate_franja'),
-      relleno: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Con cabecera, el título y la línea ya van en ella.
-          if (!conCabecera)
-            Text(
-              l.tiendaTemporadaNovedades,
-              style: texto.titleMedium?.copyWith(color: t.text),
-            ),
-          if (!conCabecera && subtitulo.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              subtitulo,
-              style: texto.labelMedium?.copyWith(color: t.textMuted),
-            ),
-          ],
-          if (!conCabecera) const SizedBox(height: 12),
-          SizedBox(
-            height: 168,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: tarjetas.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (_, i) => _tarjetaFranja(
-                l,
-                t,
-                tarjetas[i],
-                nueva: franja.novedades.contains(tarjetas[i]),
-                deTemporada: franja.deTemporada.contains(tarjetas[i]),
-              ),
-            ),
-          ),
-        ],
+    // 168 dp con la letra normal; con letra grande, la tarjeta (nombre, precio
+    // e insignia) necesita unos 4 renglones más de alto (T-156).
+    final extraLetra = 4 * (MediaQuery.textScalerOf(context).scale(14) - 14);
+    final fila = SizedBox(
+      height: 168 + max(0.0, extraLetra),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: tarjetas.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (_, i) => _tarjetaFranja(
+          l,
+          t,
+          tarjetas[i],
+          nueva: franja.novedades.contains(tarjetas[i]),
+          deTemporada: franja.deTemporada.contains(tarjetas[i]),
+        ),
       ),
     );
-    if (!conCabecera) return franjaWidget;
+    if (!conCabecera) {
+      // El título pliega; el «colección · Hasta el…» y las tarjetas se pliegan
+      // con él.
+      return SuperficieIdentidad(
+        key: const ValueKey('escaparate_franja'),
+        relleno: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TituloPlegable(
+              key: const ValueKey('escaparate_titulo_franja'),
+              texto: l.tiendaTemporada,
+              abierta: abierta,
+              alTocar: alternar,
+              pistaAbrir: l.tiendaDesplegar,
+              pistaPlegar: l.tiendaPlegar,
+              estilo: texto.titleMedium,
+              color: t.text,
+            ),
+            _plegable(
+              abierta,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (subtitulo.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitulo,
+                      style: texto.labelMedium?.copyWith(color: t.textMuted),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  fila,
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    // Con cabecera, el título y la línea ya van en ella, y plegada solo queda
+    // la cabecera.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CabeceraColeccion(
           key: const ValueKey('escaparate_cabecera_temporada'),
           imagen: 'coleccion_temporada.png',
-          nombre: l.tiendaTemporadaNovedades,
+          nombre: l.tiendaTemporada,
           linea: subtitulo,
+          abierta: abierta,
+          pistaAbrir: l.tiendaDesplegar,
+          pistaPlegar: l.tiendaPlegar,
+          alTocar: alternar,
         ),
-        const SizedBox(height: AppSpacing.sm),
-        franjaWidget,
+        _plegable(
+          abierta,
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: SuperficieIdentidad(
+              key: const ValueKey('escaparate_franja'),
+              relleno: const EdgeInsets.all(16),
+              child: fila,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -1015,8 +1135,8 @@ class _TiendaScreenState extends State<TiendaScreen>
     ).isAfter(cabeceraTemporadaHasta);
   }
 
-  /// Una tarjeta pequeña de la franja: su dibujo, el nombre, «Nuevo» si es una
-  /// novedad, y su precio de hoy o «Tuyo». Tocarla cambia a su pestaña.
+  /// Una tarjeta pequeña de la franja: su dibujo, el nombre, la insignia de
+  /// temporada (o «Nuevo» si fuera una novedad), y su precio de hoy o «Tuyo». Tocarla cambia a su pestaña.
   Widget _tarjetaFranja(
     NordayCoreLocalizations l,
     TokensContextuales t,

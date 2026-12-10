@@ -1237,6 +1237,15 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get tiendaTemporadaNovedades => 'Temporada y novedades';
 
   @override
+  String get tiendaTemporada => 'Temporada';
+
+  @override
+  String get tiendaDesplegar => 'desplegar';
+
+  @override
+  String get tiendaPlegar => 'plegar';
+
+  @override
   String get tiendaNuevo => 'Nuevo';
 
   @override

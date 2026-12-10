@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **La Tienda: la franja solo con la temporada y todo plegable desde su cabecera (T-156)**: la franja se llama «Temporada» y ya no enseña novedades (se calculan, no se muestran); sin temporada, no sale. La franja y todas las colecciones de la pestaña Casa se pliegan desde su cabecera, con flecha y animadas (con «reducir movimiento», de golpe). De entrada, la franja y la temporada abiertas y Brote y Básica plegadas; se recuerda lo que deja el usuario (`SharedPreferences`, `tienda_abierta_franja` y `tienda_abierta_coleccion_<código>`). Fuera el «Ver las N». TalkBack: botón con estado «desplegada/plegada» y pista «desplegar/plegar»; 48 dp mínimo y letra grande sin salirse. `CabeceraColeccion` tiene `abierta` (con `pistaAbrir`/`pistaPlegar`) y hay un widget nuevo y exportado, `TituloPlegable`. Textos nuevos: `tiendaTemporada`, `tiendaDesplegar`, `tiendaPlegar`.
+
 - **Las sombras del cuarto salen también con Impeller (T-152)**: cada elipse se pinta directamente en su color, con su alfa y su desenfoque, sin capa aparte ni `BlendMode.lighten` (con Impeller no salía nada). `pintarSombraMaximo` pasa a llamarse `pintarSombras`; donde se pisan dos elipses, la sombra queda algo más oscura que con el máximo.
 
 - **`publicar_arte.py --comidas` (T-134)**: publica el arte de las 6 comidas de marketing (la carpeta `para-la-app/`, RGBA de 512 × 512) en `arte/comidas/` y en el apartado `comidas` del manifiesto, sin tocar lo demás. Solo la herramienta: la app no cambia. Ver `docs/funcionamiento/arte-prendas.md`.
