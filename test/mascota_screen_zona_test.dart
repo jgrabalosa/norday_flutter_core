@@ -48,6 +48,9 @@ const _usuarioId = 7;
 class _Backend {
   int saldo = 42;
 
+  /// El apodo que manda `/mascota` (vacío: sin apodo).
+  String nombre = 'Pepa';
+
   /// Si es true, el saldo responde con un error.
   bool saldoCaido = false;
 
@@ -77,7 +80,7 @@ class _Backend {
     }
     if (ruta == '/mascota/$_usuarioId') {
       return _json({
-        'nombre': 'Pepa',
+        'nombre': nombre,
         'nivel': 2,
         'xpEnNivelActual': 5,
         'xpParaSiguienteNivel': 20,
@@ -268,6 +271,9 @@ void main() {
     testWidgets('el cuarto sí, la escena vieja no; barra sin Casa ni Jardín', (
       tester,
     ) async {
+      SharedPreferences.setMockInitialValues({
+        MascotaScreen.claveBarraDesplegada: true,
+      });
       await montar(tester);
       expect(find.byType(CuartoNori), findsOneWidget);
       expect(find.text('Pepa'), findsOneWidget);
@@ -1209,6 +1215,9 @@ void main() {
         testWidgets('agua con gas: «Con hipo» bajo el nombre y Nori con hipo', (
           tester,
         ) async {
+          SharedPreferences.setMockInitialValues({
+            MascotaScreen.claveBarraDesplegada: true,
+          });
           backend.codigoConsumido = 'COMIDA_AGUA_GAS';
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
@@ -1228,6 +1237,9 @@ void main() {
 
         testWidgets('volver a abrir la pantalla dentro de los 10 min lo '
             'mantiene', (tester) async {
+          SharedPreferences.setMockInitialValues({
+            MascotaScreen.claveBarraDesplegada: true,
+          });
           backend.codigoConsumido = 'COMIDA_AGUA_GAS';
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
@@ -2105,6 +2117,170 @@ void main() {
           final hoja = find.byKey(const ValueKey('hoja_plegada'));
           expect(hoja, findsOneWidget);
           expect(tester.getSize(hoja).height, greaterThan(0));
+        });
+      }
+    }
+  });
+
+  group('la barra de arriba, plegable (T-154b)', () {
+    final pastilla = find.ancestor(
+      of: find.text('Pepa'),
+      matching: find.byType(GestureDetector),
+    );
+    final recoger = find.ancestor(
+      of: find.byIcon(LucideIcons.chevronUp),
+      matching: find.byType(GestureDetector),
+    );
+
+    Future<void> tocar(WidgetTester tester, Finder f) async {
+      await tester.tap(f.first);
+      await asentar(tester);
+    }
+
+    Future<bool?> guardado() async {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(MascotaScreen.claveBarraDesplegada);
+    }
+
+    testWidgets('sin la clave sale plegada: el nombre y las monedas', (
+      tester,
+    ) async {
+      await montar(tester);
+      expect(find.text('Pepa'), findsOneWidget);
+      expect(find.text('42'), findsOneWidget);
+      expect(find.byIcon(LucideIcons.chevronDown), findsOneWidget);
+      expect(find.text('Nivel 2'), findsNothing);
+      expect(find.byIcon(LucideIcons.pencil), findsNothing);
+    });
+
+    testWidgets('tocar la pastilla despliega y «▴» recoge, y lo guarda', (
+      tester,
+    ) async {
+      await montar(tester);
+      await tocar(tester, pastilla);
+      expect(find.text('Nivel 2'), findsOneWidget);
+      expect(find.text('5/20 XP'), findsOneWidget);
+      expect(find.byIcon(LucideIcons.pencil), findsOneWidget);
+      expect(await tester.runAsync(guardado), isTrue);
+
+      await tocar(tester, recoger);
+      expect(find.text('Nivel 2'), findsNothing);
+      expect(find.byIcon(LucideIcons.pencil), findsNothing);
+      expect(await tester.runAsync(guardado), isFalse);
+    });
+
+    testWidgets('con la clave a true al entrar, sale desplegada', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        MascotaScreen.claveBarraDesplegada: true,
+      });
+      await montar(tester);
+      expect(find.text('Nivel 2'), findsOneWidget);
+      expect(find.byIcon(LucideIcons.chevronUp), findsOneWidget);
+    });
+
+    testWidgets('sin apodo, la pastilla dice Nori', (tester) async {
+      backend.nombre = '';
+      await montar(tester);
+      expect(find.text('Nori'), findsOneWidget);
+    });
+
+    testWidgets('plegada, la pastilla no abre el renombrado', (tester) async {
+      await montar(tester);
+      await tocar(tester, pastilla);
+      expect(find.text('Ponle nombre'), findsNothing);
+      expect(find.text('Nivel 2'), findsOneWidget);
+    });
+
+    for (final (nombre, toque) in [
+      ('el nombre', find.text('Pepa')),
+      ('el lápiz', find.byIcon(LucideIcons.pencil)),
+    ]) {
+      testWidgets('desplegada, tocar $nombre abre el renombrado', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({
+          MascotaScreen.claveBarraDesplegada: true,
+        });
+        await montar(tester);
+        expect(find.text('Ponle nombre'), findsNothing);
+        await tester.tap(toque);
+        await asentar(tester);
+        expect(find.text('Ponle nombre'), findsWidgets);
+      });
+    }
+
+    testWidgets('el lector de pantalla: Mostrar/Ocultar nivel y expanded', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await montar(tester);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Mostrar nivel')),
+        isSemantics(isButton: true, hasExpandedState: true, isExpanded: false),
+      );
+      expect(tester.getSize(pastilla.first).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(pastilla.first).width, greaterThanOrEqualTo(48));
+      await tocar(tester, pastilla);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Ocultar nivel')),
+        isSemantics(isButton: true, hasExpandedState: true, isExpanded: true),
+      );
+      expect(tester.getSize(recoger.first).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(recoger.first).width, greaterThanOrEqualTo(48));
+      semantica.dispose();
+    });
+
+    testWidgets('en inglés: Show level', (tester) async {
+      final semantica = tester.ensureSemantics();
+      await montar(tester, idioma: 'en');
+      expect(find.bySemanticsLabel('Show level'), findsOneWidget);
+      semantica.dispose();
+    });
+
+    for (final codigo in [
+      'TEMA_PROFUNDIDAD',
+      'TEMA_NEOTOKYO_PLUS',
+      'TEMA_DULCE',
+    ]) {
+      for (final desplegada in [false, true]) {
+        testWidgets('letra a 2× en 360 × 640, $codigo, '
+            '${desplegada ? 'desplegada' : 'plegada'}: sin desbordes', (
+          tester,
+        ) async {
+          aplicarIdentidadEquipada(codigo);
+          SharedPreferences.setMockInitialValues({
+            MascotaScreen.claveBarraDesplegada: desplegada,
+          });
+          tester.view.physicalSize = const Size(360, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: const Locale('es'),
+              localizationsDelegates:
+                  NordayCoreLocalizations.localizationsDelegates,
+              supportedLocales: NordayCoreLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  disableAnimations: true,
+                  textScaler: const TextScaler.linear(2),
+                ),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: MascotaScreen(
+                  usuarioId: _usuarioId,
+                  embebida: true,
+                  disenoZona: true,
+                ),
+              ),
+            ),
+          );
+          await asentar(tester);
+          expect(tester.takeException(), isNull);
+          expect(find.byType(CuartoNori), findsOneWidget);
         });
       }
     }

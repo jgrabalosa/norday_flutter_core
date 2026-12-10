@@ -113,6 +113,10 @@ class MascotaScreen extends StatefulWidget {
   /// `false` (lo normal) sale la pantalla de hoy, como siempre.
   final bool disenoZona;
 
+  /// La última elección de la barra de arriba del cuarto (T-154b): `bool` en
+  /// `SharedPreferences`; sin valor, plegada. Es del móvil, no de la cuenta.
+  static const claveBarraDesplegada = 'cuarto_barra_desplegada';
+
   /// Seam para tests: cómo se pide el fichero de una imagen del arte (las
   /// piezas del cuarto y la máscara del cristal). Si es null,
   /// `ArtePrendasService().imagen`.
@@ -198,13 +202,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
   String? _recetarioNuevo;
   Timer? _timerRecetario;
 
-  /// La barra de arriba del cuarto, para colgar la tarjetita del recetario
-  /// justo debajo (su alto cambia con el tamaño de la letra).
-  final GlobalKey _claveBarraCuarto = GlobalKey();
-
-  /// El alto de la barra al salir la tarjetita; 48 (su mínimo) si aún no se
-  /// ha pintado.
-  double _altoBarraRecetario = 48;
+  /// La barra de arriba del cuarto (T-154b): `false` plegada (la pastilla del
+  /// nombre y las monedas), `true` con el nivel y la experiencia.
+  bool _barraDesplegada = false;
 
   bool get _lleno {
     final max = _comidasMaxDia;
@@ -317,8 +317,34 @@ class _MascotaScreenState extends State<MascotaScreen> {
     manifiestoArteNotifier.addListener(_alCambiarManifiesto);
     peticionHojaNoriNotifier.addListener(_atenderPeticion);
     _prendasConPrueba.value = _mapaConPrueba();
-    if (widget.disenoZona) _reloj = RelojExterior();
+    if (widget.disenoZona) {
+      _reloj = RelojExterior();
+      unawaited(_leerBarraDesplegada());
+    }
     _cargarDatos();
+  }
+
+  Future<void> _leerBarraDesplegada() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final valor = prefs.getBool(MascotaScreen.claveBarraDesplegada) ?? false;
+      if (mounted && valor != _barraDesplegada) {
+        setState(() => _barraDesplegada = valor);
+      }
+    } catch (_) {
+      // Sin acceso a lo guardado: plegada.
+    }
+  }
+
+  Future<void> _alternarBarra() async {
+    final nuevo = !_barraDesplegada;
+    setState(() => _barraDesplegada = nuevo);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(MascotaScreen.claveBarraDesplegada, nuevo);
+    } catch (_) {
+      // Si no se guarda, la barra cambia igual.
+    }
   }
 
   @override
@@ -1249,21 +1275,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 ],
               ),
             ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  child: KeyedSubtree(
-                    key: _claveBarraCuarto,
-                    child: _barraCuarto(context, l, pct),
-                  ),
-                ),
-              ),
-            ),
             if (hoja)
               Positioned(
                 left: 0,
@@ -1293,20 +1304,36 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 bottom: 0,
                 child: _hojaAviso(context, l),
               ),
-            // La comida nueva en el recetario (T-108b, T-133): bajo la barra y
-            // encima de todo, también de la hoja Comer abierta al comer.
-            if (_recetarioNuevo case final codigo?)
-              Positioned(
-                key: const ValueKey('tarjeta_recetario_nuevo'),
-                top:
-                    MediaQuery.paddingOf(context).top +
-                    8 +
-                    _altoBarraRecetario +
-                    8,
-                left: 16,
-                right: 16,
-                child: _tarjetaRecetarioNuevo(context, l, codigo),
+            // La barra (plegable, T-154b) y, debajo en la misma columna, la
+            // comida nueva en el recetario (T-108b, T-133): encima de todo,
+            // también de la hoja Comer abierta, y sigue a la barra al
+            // plegarla o desplegarla.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _barraCuarto(context, l, pct),
+                      if (_recetarioNuevo case final codigo?) ...[
+                        const SizedBox(height: 8),
+                        Padding(
+                          key: const ValueKey('tarjeta_recetario_nuevo'),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: _tarjetaRecetarioNuevo(context, l, codigo),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
+            ),
           ],
         );
       },
@@ -1474,6 +1501,101 @@ class _MascotaScreenState extends State<MascotaScreen> {
     NordayCoreLocalizations l,
     double pct,
   ) {
+    final sinAnimar = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final barra = _barraDesplegada
+        ? _barraCompleta(context, l, pct)
+        : _barraPlegada(context, l);
+    // Sin animaciones, el cambio es en el acto. (Un `AnimatedSize` con
+    // `Duration.zero` se re-ensucia a sí mismo al maquetar.)
+    if (sinAnimar) return barra;
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      alignment: Alignment.topCenter,
+      child: barra,
+    );
+  }
+
+  /// La barra plegada (T-154b): la pastilla del nombre, que la despliega, y
+  /// las monedas.
+  Widget _barraPlegada(BuildContext context, NordayCoreLocalizations l) {
+    final estilo = Theme.of(context).textTheme;
+    final nombre = _nombre.isEmpty ? l.cuartoBarraNori : _nombre;
+    return Row(
+      children: [
+        Flexible(
+          child: Semantics(
+            button: true,
+            expanded: false,
+            label: l.cuartoBarraMostrarNivel,
+            excludeSemantics: true,
+            onTap: _alternarBarra,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _alternarBarra,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colorBarraCuarto,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            nombre,
+                            style: estilo.titleMedium?.copyWith(
+                              color: colorTextoBarraCuarto,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          LucideIcons.chevronDown,
+                          size: 16,
+                          color: colorTextoSuaveBarraCuarto,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const Spacer(),
+        if (_saldo != null) ...[
+          const SizedBox(width: 8),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colorBarraCuarto,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: PastillaSaldo(
+                saldo: _saldo!,
+                colores: PastillaSaldo.barraCuarto,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// La barra desplegada: la de siempre, con «▴» para recogerla.
+  Widget _barraCompleta(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    double pct,
+  ) {
     final estilo = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -1494,31 +1616,59 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     builder: (context, estadoComida, _) => Row(
                       children: [
                         Flexible(
+                          child: Semantics(
+                            button: true,
+                            label: l.mascotaPonleNombre,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: _editarNombre,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 48,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        _nombreVisible(l),
+                                        style: estilo.titleMedium?.copyWith(
+                                          color: colorTextoBarraCuarto,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Icon(
+                                      LucideIcons.pencil,
+                                      size: 16,
+                                      color: colorTextoSuaveBarraCuarto,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Semantics(
+                          button: true,
+                          expanded: true,
+                          label: l.cuartoBarraOcultarNivel,
+                          excludeSemantics: true,
+                          onTap: _alternarBarra,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: _editarNombre,
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 48),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      _nombreVisible(l),
-                                      style: estilo.titleMedium?.copyWith(
-                                        color: colorTextoBarraCuarto,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Icon(
-                                    LucideIcons.pencil,
-                                    size: 16,
-                                    color: colorTextoSuaveBarraCuarto,
-                                  ),
-                                ],
+                            onTap: _alternarBarra,
+                            child: SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: Center(
+                                child: Icon(
+                                  LucideIcons.chevronUp,
+                                  size: 16,
+                                  color: colorTextoSuaveBarraCuarto,
+                                ),
                               ),
                             ),
                           ),
@@ -1564,10 +1714,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
             ),
             Row(
               children: [
-                Text(
-                  l.mascotaNivel(_nivel),
-                  style: estilo.labelLarge?.copyWith(
-                    color: colorTextoSuaveBarraCuarto,
+                Flexible(
+                  child: Text(
+                    l.mascotaNivel(_nivel),
+                    style: estilo.labelLarge?.copyWith(
+                      color: colorTextoSuaveBarraCuarto,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1582,10 +1736,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
-                  style: estilo.bodyMedium?.copyWith(
-                    color: colorTextoSuaveBarraCuarto,
+                Flexible(
+                  child: Text(
+                    l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
+                    style: estilo.bodyMedium?.copyWith(
+                      color: colorTextoSuaveBarraCuarto,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 ?widget.ayudaXp,
@@ -1882,10 +2040,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
     if (codigo == null || !mounted) return;
     unawaited(AnalyticsCore.recetarioNueva(codigo));
     _timerRecetario?.cancel();
-    final barra = _claveBarraCuarto.currentContext?.findRenderObject();
-    if (barra is RenderBox && barra.hasSize) {
-      _altoBarraRecetario = barra.size.height;
-    }
     setState(() => _recetarioNuevo = codigo);
     _timerRecetario = Timer(const Duration(seconds: 4), () {
       if (mounted) setState(() => _recetarioNuevo = null);
