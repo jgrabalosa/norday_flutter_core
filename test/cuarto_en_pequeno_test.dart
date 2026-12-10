@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,8 @@ import 'package:norday_flutter_core/models/cuarto_nori.dart';
 import 'package:norday_flutter_core/services/arte_prendas_service.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
+import 'package:norday_flutter_core/theme/exterior_cuarto.dart';
+import 'package:norday_flutter_core/theme/mascota_refresh.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
@@ -105,5 +108,96 @@ void main() {
     expect(caja.height, lessThan(300 * 2340 / 1080));
     expect(caja.height, greaterThan(300));
     expect(find.byKey(const ValueKey('probando_cama')), findsNothing);
+  });
+
+  // T-153a: lo que usa la postal de Nori.
+  Future<void> montarUnPump(WidgetTester tester, Widget hijo) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+        supportedLocales: NordayCoreLocalizations.supportedLocales,
+        theme: AppTheme.deTema(temaEquipadoNotifier.value),
+        home: Scaffold(body: Align(child: hijo)),
+      ),
+    );
+  }
+
+  testWidgets('con las casillas ya leídas, hay cuarto en el primer pump', (
+    tester,
+  ) async {
+    await montarUnPump(
+      tester,
+      CuartoEnPequeno(casa: const {}, casillas: casillas),
+    );
+    expect(find.byType(CuartoNori), findsOneWidget);
+  });
+
+  testWidgets('con ficheros, las piezas son Image y no ObjetoCasa', (
+    tester,
+  ) async {
+    await montarUnPump(
+      tester,
+      CuartoEnPequeno(
+        casa: const {'cama': 'OBJETO_CAMA_X', 'alfombra': 'OBJETO_ALF'},
+        casillas: casillas,
+        ficheros: {'cama': File('/no/existe/cama.png')},
+      ),
+    );
+    final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+    expect(cuarto.piezas.keys, ['cama']);
+    expect(find.byType(ObjetoCasa), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(CuartoNori),
+        matching: find.byType(Image),
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('la fase y el exterior llegan a CuartoNori y a NoriVestida', (
+    tester,
+  ) async {
+    faseMascotaNotifier.value = 'CRIA';
+    addTearDown(() => faseMascotaNotifier.value = null);
+    await montarUnPump(
+      tester,
+      CuartoEnPequeno(
+        casa: const {},
+        casillas: casillas,
+        fase: 'ADULTO',
+        exterior: EstadoExterior.noche,
+      ),
+    );
+    expect(
+      tester.widget<CuartoNori>(find.byType(CuartoNori)).exterior,
+      EstadoExterior.noche,
+    );
+    expect(tester.widget<NoriVestida>(find.byType(NoriVestida)).fase, 'ADULTO');
+  });
+
+  testWidgets('a sangre: sin ClipRRect y mide lo que le den', (tester) async {
+    await montarUnPump(
+      tester,
+      SizedBox(
+        width: 360,
+        height: 360,
+        child: CuartoEnPequeno(
+          casa: const {},
+          casillas: casillas,
+          aSangre: true,
+        ),
+      ),
+    );
+    final caja = find.byKey(const ValueKey('cuarto_en_pequeno'));
+    expect(tester.getSize(caja), const Size(360, 360));
+    expect(
+      find.descendant(of: caja, matching: find.byType(ClipRRect)),
+      findsNothing,
+    );
   });
 }

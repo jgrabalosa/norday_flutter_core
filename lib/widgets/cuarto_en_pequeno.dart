@@ -2,14 +2,17 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/cuarto_nori.dart';
 import '../models/forma_pieza.dart';
 import '../models/geometria_cuarto.dart';
+import '../models/manifiesto_arte.dart';
 import '../services/arte_prendas_service.dart';
 import '../services/manifiesto_compartido.dart';
 import '../theme/casa_nori.dart';
+import '../theme/exterior_cuarto.dart';
 import '../theme/mascota_refresh.dart';
 import '../theme/prendas.dart';
 import 'cuarto_nori.dart';
@@ -21,21 +24,41 @@ import 'objeto_casa.dart';
 /// techo van en una caja del tamaño de su fondo (`CuartoNori` los mete en un
 /// `FittedBox`); si el fondo no está en el JSON, esa pieza no entra. Lo
 /// comparten la pantalla de Nori y la ficha de la Tienda.
+///
+/// Con [ficheros] (casilla → fichero ya bajado), la pieza de cada casilla es
+/// ese fichero y una casilla que no esté en el mapa no entra: así no queda
+/// nada por resolver (la postal de Nori). Sin él, [ObjetoCasa].
 Map<String, Widget> piezasDelCuarto(
   Map<String, String> mapa,
   CasillasCuarto? casillas, {
   Future<File?> Function(String ruta)? imagen,
+  Map<String, File>? ficheros,
 }) {
   final piezas = <String, Widget>{};
   for (final c in casillasCasa) {
     final codigo = mapa[c];
     if (codigo == null) continue;
-    final pieza = ObjetoCasa(
-      codigo: codigo,
-      sitio: c,
-      conReserva: false,
-      imagen: imagen,
-    );
+    final Widget pieza;
+    if (ficheros != null) {
+      final fichero = ficheros[c];
+      if (fichero == null) continue;
+      pieza = SizedBox.expand(
+        child: Image.file(
+          fichero,
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          // Un fichero roto no deja la postal esperando: hueco vacío.
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        ),
+      );
+    } else {
+      pieza = ObjetoCasa(
+        codigo: codigo,
+        sitio: c,
+        conReserva: false,
+        imagen: imagen,
+      );
+    }
     final fondo = casillas?.fondos[c];
     if (fondo != null) {
       final px = fondo.px;
@@ -102,13 +125,41 @@ Rect? cajaCristalDelCuarto(Map<String, String> mapa, CasillasCuarto? casillas) {
 /// hay [casillaProbando], su casilla con el filo discontinuo. Sin botones, sin
 /// hoja ni toques: solo se mira. Se pinta con la geometría de la pantalla de
 /// referencia (1080 × 2340) a su ancho y se recorta por debajo de la
-/// alfombra. De día, siempre.
+/// alfombra. Por la ventana se ve [exterior] (por defecto, la tarde).
+///
+/// Con [aSangre] (la postal de Nori, T-153a) ocupa todo el ancho y el alto que
+/// le den, sin esquinas redondeadas y sin techo: el cuarto sube hasta dejar 8
+/// px de referencia por encima de la ventana y por abajo se recorta donde caiga.
+/// [casillas], [ficheros] y [mascaraCristal], si llegan ya preparados (ver
+/// `prepararTarjetaNori`), se usan desde el primer fotograma y no se pide nada.
 class CuartoEnPequeno extends StatefulWidget {
   final Map<String, String> casa;
   final String? casillaProbando;
 
-  /// El ancho más grande que ocupa.
+  /// El ancho más grande que ocupa (no cuenta con [aSangre]).
   final double anchoMaximo;
+
+  /// La fase de Nori; `null`: `faseMascotaNotifier.value ?? 'CRIA'`.
+  final String? fase;
+
+  /// Lo que se ve por la ventana.
+  final EstadoExterior exterior;
+
+  /// Casillas ya leídas: sin ellas, se leen con [cargarCasillas].
+  final CasillasCuarto? casillas;
+
+  /// Casilla → fichero de su pieza, ya bajado (ver [piezasDelCuarto]).
+  final Map<String, File>? ficheros;
+
+  /// La máscara del cristal ya resuelta; sin ella se pide con [imagen].
+  final ImageProvider? mascaraCristal;
+
+  /// Para la `NoriVestida` de Nori; por defecto, los compartidos.
+  final ValueListenable<Map<String, String>>? prendas;
+  final ValueListenable<ManifiestoArte>? manifiesto;
+
+  /// Sin esquinas, a todo el ancho y alto de la caja, sin techo.
+  final bool aSangre;
 
   /// Seams de test: de dónde salen las casillas y los ficheros del arte.
   final Future<CasillasCuarto> Function()? cargarCasillas;
@@ -119,6 +170,14 @@ class CuartoEnPequeno extends StatefulWidget {
     required this.casa,
     this.casillaProbando,
     this.anchoMaximo = 320,
+    this.fase,
+    this.exterior = EstadoExterior.tarde,
+    this.casillas,
+    this.ficheros,
+    this.mascaraCristal,
+    this.prendas,
+    this.manifiesto,
+    this.aSangre = false,
     this.cargarCasillas,
     this.imagen,
   });
@@ -137,7 +196,7 @@ class _CuartoEnPequenoState extends State<CuartoEnPequeno> {
     super.initState();
     manifiestoArteNotifier.addListener(_alCambiarManifiesto);
     unawaited(asegurarManifiesto());
-    unawaited(_cargarCasillas());
+    if (widget.casillas == null) unawaited(_cargarCasillas());
     _sincronizarCristal();
   }
 
@@ -169,6 +228,7 @@ class _CuartoEnPequenoState extends State<CuartoEnPequeno> {
 
   /// Si cambió la ruta del cristal, pide el fichero sin esperar. Nunca lanza.
   void _sincronizarCristal() {
+    if (widget.mascaraCristal != null) return;
     final ruta = rutaCristalDelCuarto(widget.casa);
     if (ruta == _rutaCristal) return;
     _rutaCristal = ruta;
@@ -191,52 +251,81 @@ class _CuartoEnPequenoState extends State<CuartoEnPequeno> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, caja) {
-        final ancho = math.min(caja.maxWidth, widget.anchoMaximo);
+        final aSangre = widget.aSangre;
+        final ancho = aSangre
+            ? caja.maxWidth
+            : math.min(caja.maxWidth, widget.anchoMaximo);
         final pantalla = Size(ancho, ancho * 2340 / 1080);
-        final casillas = _casillas;
-        if (casillas == null || ancho <= 0) {
-          return SizedBox(height: ancho * 1450 / 1080);
+        final casillas = widget.casillas ?? _casillas;
+        if (casillas == null || ancho <= 0 || !ancho.isFinite) {
+          return SizedBox(
+            height: aSangre && caja.hasBoundedHeight
+                ? caja.maxHeight
+                : (ancho.isFinite ? ancho * 1450 / 1080 : 0),
+          );
         }
         final g = GeometriaCuarto.calcular(casillas, pantalla);
-        // Hasta un poco por debajo de lo más bajo del cuarto (la alfombra).
-        final abajo = [
-          g.cuarto.bottom,
-          for (final r in g.casillas.values) r.bottom,
-        ].reduce(math.max);
-        final alto = math.min(pantalla.height, abajo + 24 * g.k);
+        double alto;
+        double subida = 0;
+        if (aSangre) {
+          alto = caja.hasBoundedHeight ? caja.maxHeight : pantalla.height;
+          // Arriba, 8 px de referencia por encima de la ventana: sin techo.
+          final arriba = g.casillas['ventana']?.top ?? g.cuarto.top;
+          subida = math.max(0.0, arriba - 8 * g.k);
+        } else {
+          // Hasta un poco por debajo de lo más bajo del cuarto (la alfombra).
+          final abajo = [
+            g.cuarto.bottom,
+            for (final r in g.casillas.values) r.bottom,
+          ].reduce(math.max);
+          alto = math.min(pantalla.height, abajo + 24 * g.k);
+        }
         final rectNori = g.casillas['nori'];
-        final fase = faseMascotaNotifier.value ?? 'CRIA';
+        final fase = widget.fase ?? faseMascotaNotifier.value ?? 'CRIA';
+        final cuarto = CuartoNori(
+          casillas: casillas,
+          piezas: piezasDelCuarto(
+            widget.casa,
+            casillas,
+            imagen: widget.imagen,
+            ficheros: widget.ficheros,
+          ),
+          formas: {
+            ...formasDelCuarto(widget.casa, casillas),
+            if (rectNori != null) 'nori': formaNori(rectNori, fase),
+          },
+          nori: _NoriQuieta(
+            fase: fase,
+            prendas: widget.prendas,
+            manifiesto: widget.manifiesto,
+            imagen: widget.imagen,
+          ),
+          exterior: widget.exterior,
+          mascaraCristal: widget.mascaraCristal ?? _mascaraCristal,
+          cajaCristal: cajaCristalDelCuarto(widget.casa, casillas),
+          casillaProbando: widget.casillaProbando,
+        );
+        final recortado = OverflowBox(
+          alignment: Alignment.topCenter,
+          minWidth: pantalla.width,
+          maxWidth: pantalla.width,
+          minHeight: pantalla.height,
+          maxHeight: pantalla.height,
+          child: subida > 0
+              ? Transform.translate(offset: Offset(0, -subida), child: cuarto)
+              : cuarto,
+        );
         return Center(
           child: SizedBox(
             key: const ValueKey('cuarto_en_pequeno'),
             width: ancho,
             height: alto,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: OverflowBox(
-                alignment: Alignment.topCenter,
-                minWidth: pantalla.width,
-                maxWidth: pantalla.width,
-                minHeight: pantalla.height,
-                maxHeight: pantalla.height,
-                child: CuartoNori(
-                  casillas: casillas,
-                  piezas: piezasDelCuarto(
-                    widget.casa,
-                    casillas,
-                    imagen: widget.imagen,
+            child: aSangre
+                ? ClipRect(child: recortado)
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: recortado,
                   ),
-                  formas: {
-                    ...formasDelCuarto(widget.casa, casillas),
-                    if (rectNori != null) 'nori': formaNori(rectNori, fase),
-                  },
-                  nori: _NoriQuieta(fase: fase),
-                  mascaraCristal: _mascaraCristal,
-                  cajaCristal: cajaCristalDelCuarto(widget.casa, casillas),
-                  casillaProbando: widget.casillaProbando,
-                ),
-              ),
-            ),
           ),
         );
       },
@@ -248,8 +337,16 @@ class _CuartoEnPequenoState extends State<CuartoEnPequeno> {
 /// T con los pies en el borde de abajo de la casilla ([cajaNori]).
 class _NoriQuieta extends StatelessWidget {
   final String fase;
+  final ValueListenable<Map<String, String>>? prendas;
+  final ValueListenable<ManifiestoArte>? manifiesto;
+  final Future<File?> Function(String ruta)? imagen;
 
-  const _NoriQuieta({required this.fase});
+  const _NoriQuieta({
+    required this.fase,
+    this.prendas,
+    this.manifiesto,
+    this.imagen,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +364,9 @@ class _NoriQuieta extends StatelessWidget {
                 fase: fase,
                 estado: 'feliz',
                 tamano: lado,
-                prendas: prendasEquipadasNotifier,
+                prendas: prendas ?? prendasEquipadasNotifier,
+                manifiesto: manifiesto,
+                imagen: imagen,
               ),
             ),
           ],
