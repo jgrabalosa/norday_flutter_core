@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../l10n/norday_core_localizations.dart';
 import '../models/estado_objeto.dart';
@@ -164,7 +165,16 @@ class HojaNori extends StatefulWidget {
     this.pie,
     this.alVerNuevas,
     this.alCambiarPestana,
+    this.enFila = false,
+    this.alTocarTitulo,
   });
+
+  /// Las tarjetas en una sola fila que se desliza de lado (la bandeja de
+  /// Comer), con la tarjeta a la tienda debajo, a todo el ancho.
+  final bool enFila;
+
+  /// Con él, el título va centrado y es tocable (con un `›` detrás).
+  final VoidCallback? alTocarTitulo;
 
   /// La altura máxima de la hoja en una pantalla de [alto].
   static double alturaMaxima(double alto) => alto / 2;
@@ -298,7 +308,10 @@ class _HojaNoriState extends State<HojaNori>
                       _titulo(context),
                       if (widget.cabecera != null) widget.cabecera!,
                       _pestanas(context),
-                      Flexible(child: _rejilla(context, pestana)),
+                      if (widget.enFila)
+                        ..._fila(context, pestana)
+                      else
+                        Flexible(child: _rejilla(context, pestana)),
                       if (widget.pie != null) widget.pie!,
                     ],
                   ),
@@ -315,19 +328,55 @@ class _HojaNoriState extends State<HojaNori>
     final l = NordayCoreLocalizations.of(context)!;
     final estilo = Theme.of(context).textTheme;
     final t = tokens(context);
+    final tocable = widget.alTocarTitulo != null;
+    final texto = Text(
+      widget.titulo,
+      style: estilo.titleLarge,
+      textAlign: tocable ? TextAlign.center : null,
+    );
     return Padding(
-      padding: const EdgeInsets.only(left: 16, top: 4),
+      padding: EdgeInsets.only(left: tocable ? 48 : 16, top: 4),
       child: Row(
         children: [
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: tocable
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
               children: [
-                Text(widget.titulo, style: estilo.titleLarge),
+                if (tocable)
+                  Semantics(
+                    button: true,
+                    excludeSemantics: true,
+                    label: widget.titulo,
+                    onTap: widget.alTocarTitulo,
+                    child: InkWell(
+                      key: const ValueKey('hoja_titulo'),
+                      onTap: widget.alTocarTitulo,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(child: texto),
+                            const SizedBox(width: 4),
+                            Icon(
+                              LucideIcons.chevronRight,
+                              size: 20,
+                              color: t.textMuted,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  texto,
                 if (widget.subtitulo != null)
                   Text(
                     widget.subtitulo!,
                     style: estilo.bodyMedium?.copyWith(color: t.textMuted),
+                    textAlign: tocable ? TextAlign.center : null,
                   ),
               ],
             ),
@@ -358,6 +407,46 @@ class _HojaNoriState extends State<HojaNori>
         WidgetsBinding.instance.addPostFrameCallback((_) => _avisarNuevas());
       },
     );
+  }
+
+  /// La bandeja: una fila que se desliza y, debajo, la tarjeta a la tienda.
+  List<Widget> _fila(BuildContext context, PestanaHoja? pestana) {
+    final tarjetas = pestana?.ordenadas ?? const <TarjetaHoja>[];
+    final tienda = pestana?.tienda;
+    return [
+      if (tarjetas.isNotEmpty)
+        SizedBox(
+          height: 112 + 16,
+          child: ListView.separated(
+            key: const ValueKey('hoja_fila'),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            itemCount: tarjetas.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, i) {
+              final tarjeta = tarjetas[i];
+              return SizedBox(
+                width: 96,
+                child: TarjetaObjeto.compacta(
+                  clave: tarjeta.codigo,
+                  nombre: tarjeta.nombre,
+                  dibujo: tarjeta.dibujo,
+                  estado: estadoObjetoDeTarjeta(tarjeta),
+                  detalle: tarjeta.detalle,
+                  nueva: tarjeta.nueva,
+                  ocupada: tarjeta.ocupada,
+                  alTocar: tarjeta.alTocar,
+                ),
+              );
+            },
+          ),
+        ),
+      if (tienda != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+          child: _CeldaATienda(tienda: tienda, ancha: true),
+        ),
+    ];
   }
 
   Widget _rejilla(BuildContext context, PestanaHoja? pestana) {
@@ -408,13 +497,32 @@ EstadoObjeto estadoObjetoDeTarjeta(TarjetaHoja t) => switch (t.estado) {
 class _CeldaATienda extends StatelessWidget {
   final TarjetaATienda tienda;
 
-  const _CeldaATienda({required this.tienda});
+  /// A todo el ancho y en horizontal (la bandeja de Comer).
+  final bool ancha;
+
+  const _CeldaATienda({required this.tienda, this.ancha = false});
 
   @override
   Widget build(BuildContext context) {
     final t = tokens(context);
     final estilo = Theme.of(context).textTheme;
     final tinta = tienda.destacada ? t.primary : t.text;
+    final icono = Image.asset(
+      'assets/tienda/boton_tienda.png',
+      package: 'norday_flutter_core',
+      width: 32,
+      height: 32,
+      color: tinta,
+      colorBlendMode: BlendMode.srcIn,
+      excludeFromSemantics: true,
+    );
+    final texto = Text(
+      tienda.texto,
+      style: estilo.labelMedium?.copyWith(color: tinta),
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
     return Semantics(
       button: true,
       label: tienda.texto,
@@ -429,28 +537,19 @@ class _CeldaATienda extends StatelessWidget {
           filo: tienda.destacada
               ? BorderSide(color: t.primary, width: 2)
               : null,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                'assets/tienda/boton_tienda.png',
-                package: 'norday_flutter_core',
-                width: 32,
-                height: 32,
-                color: tinta,
-                colorBlendMode: BlendMode.srcIn,
-                excludeFromSemantics: true,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                tienda.texto,
-                style: estilo.labelMedium?.copyWith(color: tinta),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+          child: ancha
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    icono,
+                    const SizedBox(width: 8),
+                    Flexible(child: texto),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [icono, const SizedBox(height: 4), texto],
+                ),
         ),
       ),
     );

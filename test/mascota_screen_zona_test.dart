@@ -11,6 +11,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
 import 'package:norday_flutter_core/screens/mascota_screen.dart';
 import 'package:norday_flutter_core/models/escaparate_tienda.dart';
+import 'package:norday_flutter_core/screens/recetario_screen.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
@@ -67,6 +68,9 @@ class _Backend {
   int comidasHoy = 0;
   int? comidasMaxDia;
 
+  /// Si responde el recetario: 2 probadas de 6 (T-159).
+  bool conRecetario = false;
+
   /// Cuánta `COMIDA_BASICA` tienes (T-155: con 0, la hoja Comer va vacía).
   int cantidadComida = 3;
 
@@ -122,6 +126,19 @@ class _Backend {
     }
     if (ruta == '/gamificacion/saldo/$_usuarioId') {
       return _json({'saldo': saldo});
+    }
+    if (conRecetario && ruta == '/gamificacion/recetario/$_usuarioId') {
+      return _json([
+        for (var i = 0; i < 6; i++)
+          {
+            'codigo': 'COMIDA_$i',
+            'nombre': 'Comida $i',
+            'probada': i < 2,
+            'primeraVez': i < 2 ? '2026-12-03T12:00:00Z' : null,
+            'veces': i < 2 ? 3 : 0,
+            'aLaVenta': true,
+          },
+      ]);
     }
     if (ruta == '/gamificacion/productos/catalogo') {
       return _json([
@@ -979,7 +996,11 @@ void main() {
         expect(plegada, findsOneWidget);
         await abrir(tester, boton);
         expect(hojaNori, findsOneWidget);
-        expect(enLaHoja(boton), findsOneWidget);
+        // El título de Comer es el del libro de comidas (T-159).
+        expect(
+          enLaHoja(boton == 'Comer' ? 'El libro de comidas de Nori' : boton),
+          findsOneWidget,
+        );
         expect(find.text('Tienda'), findsNothing);
         expect(plegada, findsNothing);
 
@@ -1022,6 +1043,24 @@ void main() {
         backend.peticiones,
         contains('POST /gamificacion/productos/usar/7/1'),
       );
+    });
+
+    testWidgets('Comer es una bandeja: fila, sin botón del recetario, título '
+        'que abre el libro y cabecera con lo probado (T-159)', (tester) async {
+      backend.conRecetario = true;
+      backend.comidasHoy = 1;
+      backend.comidasMaxDia = 3;
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      expect(find.byKey(const ValueKey('hoja_fila')), findsOneWidget);
+      expect(find.byKey(const ValueKey('boton_recetario')), findsNothing);
+      expect(find.text('El libro de comidas de Nori'), findsOneWidget);
+      expect(find.text('Hoy: 1 de 3 · 2 de 6 probadas'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('hoja_titulo')));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(RecetarioScreen), findsOneWidget);
     });
 
     testWidgets('Comer: «Comprar comida» abre la Tienda en «Comida y pausas», '

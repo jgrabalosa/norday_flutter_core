@@ -24,6 +24,27 @@ void main() {
             'Já não tens comida. Há mais na loja.',
           ],
         ),
+        // T-159: la bandeja de Comer y el libro de comidas.
+        'recetarioTitulo': (
+          (l) => l.recetarioTitulo,
+          [
+            'El libro de comidas de Nori',
+            "Nori's food book",
+            'O livro de comidas da Nori',
+          ],
+        ),
+        'recetarioNuevo': (
+          (l) => l.recetarioNuevo,
+          [
+            '¡Nuevo en el libro de comidas!',
+            'New in the food book!',
+            'Novo no livro de comidas!',
+          ],
+        ),
+        'comerProbadas': (
+          (l) => l.comerProbadas(2, 6),
+          ['2 de 6 probadas', '2 of 6 tried', '2 de 6 provadas'],
+        ),
       };
 
   for (final MapEntry(key: clave, value: (texto, esperados))

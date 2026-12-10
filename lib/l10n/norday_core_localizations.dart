@@ -769,6 +769,12 @@ abstract class NordayCoreLocalizations {
   /// **'Mimoso'**
   String get estadoComidaMimoso;
 
+  /// Cabecera de la hoja Comer: las comidas probadas frente al total del libro de comidas
+  ///
+  /// In es, this message translates to:
+  /// **'{n} de {total} probadas'**
+  String comerProbadas(int n, int total);
+
   /// Cabecera de la hoja Comer: las comidas de hoy frente al tope del día
   ///
   /// In es, this message translates to:
@@ -2578,7 +2584,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @recetarioTitulo.
   ///
   /// In es, this message translates to:
-  /// **'El recetario de Nori'**
+  /// **'El libro de comidas de Nori'**
   String get recetarioTitulo;
 
   /// Comidas probadas frente al total del recetario
@@ -2626,7 +2632,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @recetarioNuevo.
   ///
   /// In es, this message translates to:
-  /// **'¡Nuevo en el recetario!'**
+  /// **'¡Nuevo en el libro de comidas!'**
   String get recetarioNuevo;
 
   /// No description provided for @constelacionPolar.

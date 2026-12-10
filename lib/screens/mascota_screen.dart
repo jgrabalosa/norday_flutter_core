@@ -2196,42 +2196,42 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final sinComida = tarjetas.isEmpty;
     final texto = Theme.of(context).textTheme;
     final apagado = tokens(context).textMuted;
+    final probadas = _recetarioProbadas;
+    final total = _recetarioTotal;
+    final linea = [
+      if (max != null) l.comerHoyDe(_comidasHoy, max),
+      if (probadas != null && total != null) l.comerProbadas(probadas, total),
+    ].join(' · ');
     return HojaNori(
       key: const ValueKey('hoja_zona_comer'),
-      titulo: l.casaComer,
+      titulo: l.recetarioTitulo,
+      alTocarTitulo: _abrirRecetario,
+      enFila: true,
       alCerrar: () => _cerrarHoja(_Hoja.comer),
-      cabecera: max == null && !sinComida
+      cabecera: linea.isEmpty && !sinComida
           ? null
           : Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (max != null)
+                  if (linea.isNotEmpty)
                     Text(
-                      l.comerHoyDe(_comidasHoy, max),
+                      linea,
+                      textAlign: TextAlign.center,
                       style: texto.labelLarge?.copyWith(color: apagado),
                     ),
                   if (sinComida)
                     Text(
                       l.hojaSinComida,
                       key: const ValueKey('hoja_sin_comida'),
+                      textAlign: TextAlign.center,
                       style: texto.bodyMedium?.copyWith(color: apagado),
                     ),
                 ],
               ),
             ),
-      pie: TextButton.icon(
-        key: const ValueKey('boton_recetario'),
-        onPressed: _abrirRecetario,
-        icon: const Icon(LucideIcons.bookOpen),
-        label: Text(
-          _recetarioProbadas == null || _recetarioTotal == null
-              ? l.recetarioTitulo
-              : l.recetarioEntrada(_recetarioProbadas!, _recetarioTotal!),
-        ),
-      ),
       pestanas: [
         PestanaHoja(
           id: 'comida',

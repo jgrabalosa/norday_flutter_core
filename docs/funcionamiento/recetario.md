@@ -52,7 +52,7 @@ textos en castellano son provisionales hasta los de marketing.
 `RecetarioScreen(usuarioId: …)` (`lib/screens/recetario_screen.dart`), vestida
 con la identidad:
 
-- el título «El recetario de Nori», y arriba «3 de 6» con una barra de progreso
+- el título «El libro de comidas de Nori», y arriba «3 de 6» con una barra de progreso
   fina;
 - una cuadrícula de dos columnas, en el orden de la respuesta;
 - **probada:** el dibujo, el nombre, la frase de recuerdo, «La probó el 3 dic.»
@@ -61,10 +61,13 @@ con la identidad:
   la pista: «En la tienda» si `aLaVenta`, «Vuelve en su temporada» si no;
 - cargando, sin red o con error: un indicador o un aviso con «Reintentar».
 
-**La entrada**, en el pie de la hoja Comer (modo zona): un botón con un libro y
-«El recetario de Nori · 3 de 6» (`ValueKey('boton_recetario')`). La cuenta sale
-de `getRecetario`, que se pide al abrir la hoja; si falla, el botón sale sin la
-cuenta. `HojaNori` no cambia.
+**La entrada** (T-159), el título de la hoja Comer (modo zona): «El libro de
+comidas de Nori ›», centrado y tocable (`HojaNori.alTocarTitulo`,
+`ValueKey('hoja_titulo')`). Ya no hay botón en el pie (`boton_recetario` se
+quitó). La cuenta («2 de 6 probadas», `comerProbadas`) sale de `getRecetario`,
+que se pide al abrir la hoja, y va en la cabecera tras «Hoy: 1 de 3 · »; si
+falla, la cabecera sale sin ella. El nombre nuevo es el mismo en el libro, en la
+tarjetita («¡Nuevo en el libro de comidas!») y en el título.
 
 ## Los logros
 

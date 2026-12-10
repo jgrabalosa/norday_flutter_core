@@ -91,7 +91,7 @@ void main() {
     tester,
   ) async {
     await montar(tester);
-    expect(find.text('El recetario de Nori'), findsOneWidget);
+    expect(find.text('El libro de comidas de Nori'), findsOneWidget);
     expect(find.text('2 de 6'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(eventos, contains('recetario_abierto'));

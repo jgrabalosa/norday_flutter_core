@@ -166,7 +166,7 @@ void main() {
     await abrirComer(tester);
     await comer(tester);
 
-    expect(find.text('¡Nuevo en el recetario!'), findsOneWidget);
+    expect(find.text('¡Nuevo en el libro de comidas!'), findsOneWidget);
     expect(
       find.text('Las bayas del bosque saben a paseo largo.'),
       findsOneWidget,
@@ -179,7 +179,7 @@ void main() {
   testWidgets('tocar la tarjetita abre el recetario', (tester) async {
     await abrirComer(tester);
     await comer(tester);
-    await tester.tap(find.text('¡Nuevo en el recetario!'));
+    await tester.tap(find.text('¡Nuevo en el libro de comidas!'));
     await asentar(tester);
     expect(find.byType(RecetarioScreen), findsOneWidget);
   });
@@ -236,26 +236,27 @@ void main() {
     await abrirComer(tester);
     await comer(tester);
 
-    expect(find.text('¡Nuevo en el recetario!'), findsNothing);
+    expect(find.text('¡Nuevo en el libro de comidas!'), findsNothing);
     expect(eventos.where((e) => e.$1 == 'recetario_nueva'), isEmpty);
   });
 
-  testWidgets('la hoja Comer enseña «· 2 de 6» y al tocarlo abre el '
-      'recetario', (tester) async {
+  testWidgets('la hoja Comer enseña «2 de 6 probadas» y al tocar el título '
+      'abre el libro', (tester) async {
     await abrirComer(tester);
-    expect(find.text('El recetario de Nori · 2 de 6'), findsOneWidget);
+    expect(find.textContaining('2 de 6 probadas'), findsOneWidget);
+    expect(find.byKey(const ValueKey('boton_recetario')), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('boton_recetario')));
+    await tester.tap(find.byKey(const ValueKey('hoja_titulo')));
     await asentar(tester);
     expect(find.byType(RecetarioScreen), findsOneWidget);
   });
 
-  testWidgets('si el recetario falla, el botón sale sin la cuenta', (
+  testWidgets('si el recetario falla, la cabecera sale sin lo probado', (
     tester,
   ) async {
     recetarioCaido = true;
     await abrirComer(tester);
-    expect(find.byKey(const ValueKey('boton_recetario')), findsOneWidget);
-    expect(find.textContaining('de 6'), findsNothing);
+    expect(find.byKey(const ValueKey('hoja_titulo')), findsOneWidget);
+    expect(find.textContaining('probadas'), findsNothing);
   });
 }

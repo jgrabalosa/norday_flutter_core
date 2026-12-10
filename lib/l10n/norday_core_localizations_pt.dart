@@ -405,6 +405,11 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get estadoComidaMimoso => 'Mimoso';
 
   @override
+  String comerProbadas(int n, int total) {
+    return '$n de $total provadas';
+  }
+
+  @override
   String comerHoyDe(int n, int max) {
     return 'Hoje: $n de $max';
   }
@@ -1476,7 +1481,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
       'O mel de flor sabe a tarde de sol no jardim.';
 
   @override
-  String get recetarioTitulo => 'O livro de receitas do Nori';
+  String get recetarioTitulo => 'O livro de comidas da Nori';
 
   @override
   String recetarioProgreso(int n, int total) {
@@ -1514,7 +1519,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get recetarioPistaTemporada => 'Volta na sua época';
 
   @override
-  String get recetarioNuevo => 'Novo no livro de receitas!';
+  String get recetarioNuevo => 'Novo no livro de comidas!';
 
   @override
   String get constelacionPolar => 'Estrela Polar';

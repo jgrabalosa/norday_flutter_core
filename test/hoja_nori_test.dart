@@ -83,8 +83,12 @@ void main() {
     VoidCallback? alCerrar,
     ValueChanged<List<String>>? alVerNuevas,
     Key? key,
+    bool enFila = false,
+    VoidCallback? alTocarTitulo,
   }) => HojaNori(
     key: key,
+    enFila: enFila,
+    alTocarTitulo: alTocarTitulo,
     titulo: 'Vestir',
     subtitulo: 'Toca para ponerte algo',
     alCerrar: alCerrar ?? () {},
@@ -209,8 +213,154 @@ void main() {
         expect(toques, 1);
         semantica.dispose();
       });
+
+      testWidgets('enFila: una fila que se desliza y la tienda debajo, a '
+          'todo el ancho (T-159)', (tester) async {
+        final semantica = tester.ensureSemantics();
+        var toques = 0;
+        await montar(tester, [
+          hoja(
+            enFila: true,
+            pestanas: [
+              PestanaHoja(
+                id: 'a',
+                nombre: 'Comida',
+                tarjetas: [tarjeta('c1'), tarjeta('c2'), tarjeta('c3')],
+                tienda: TarjetaATienda(
+                  texto: 'Comprar comida',
+                  alTocar: () => toques++,
+                ),
+              ),
+            ],
+          ),
+        ]);
+        final fila = find.byKey(const ValueKey('hoja_fila'));
+        expect(fila, findsOneWidget);
+        expect(find.byKey(const ValueKey('hoja_rejilla')), findsNothing);
+        final r = [
+          for (final c in ['c1', 'c2', 'c3'])
+            tester.getRect(find.byKey(ValueKey('tarjeta_$c'))),
+        ];
+        expect(r[1].top, r[0].top);
+        expect(r[2].top, r[0].top);
+        expect(r[1].left, greaterThan(r[0].left));
+        expect(r[2].left, greaterThan(r[1].left));
+        expect(r[0].width, 96);
+        final filaRect = tester.getRect(fila);
+        for (final x in r) {
+          expect(filaRect.contains(x.center), isTrue);
+        }
+
+        final ir = find.byKey(const ValueKey('hoja_ir_tienda'));
+        final t = tester.getRect(ir);
+        expect(t.top, greaterThanOrEqualTo(filaRect.bottom));
+        expect(t.width, greaterThan(r[0].width));
+        // 12 de margen a cada lado; la superficie de cada identidad resta
+        // algún píxel de borde.
+        expect(t.width, closeTo(360 - 24, 6));
+        expect(t.height, greaterThanOrEqualTo(48));
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Comprar comida')),
+          matchesSemantics(
+            label: 'Comprar comida',
+            isButton: true,
+            hasTapAction: true,
+          ),
+        );
+        await tester.tap(ir);
+        expect(toques, 1);
+        semantica.dispose();
+      });
+
+      testWidgets('alTocarTitulo: título centrado, botón y un toque (T-159)', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
+        var toques = 0;
+        await montar(tester, [hoja(alTocarTitulo: () => toques++)]);
+        final titulo = find.byKey(const ValueKey('hoja_titulo'));
+        final hojaR = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+        expect(
+          (tester.getCenter(titulo).dx - hojaR.center.dx).abs(),
+          lessThan(24),
+        );
+        expect(tester.getSize(titulo).height, greaterThanOrEqualTo(48));
+        expect(
+          tester.getSemantics(titulo),
+          matchesSemantics(label: 'Vestir', isButton: true, hasTapAction: true),
+        );
+        await tester.tap(titulo);
+        expect(toques, 1);
+        semantica.dispose();
+      });
     });
   }
+
+  testWidgets('sin enFila, la rejilla de siempre con la tienda dentro', (
+    tester,
+  ) async {
+    await montar(tester, [
+      hoja(
+        pestanas: [
+          PestanaHoja(
+            id: 'a',
+            nombre: 'Comida',
+            tarjetas: [tarjeta('c1'), tarjeta('c2')],
+            tienda: TarjetaATienda(texto: 'Comprar', alTocar: () {}),
+          ),
+        ],
+      ),
+    ]);
+    expect(find.byKey(const ValueKey('hoja_fila')), findsNothing);
+    final rejilla = find.byKey(const ValueKey('hoja_rejilla'));
+    expect(rejilla, findsOneWidget);
+    expect(
+      find.descendant(
+        of: rejilla,
+        matching: find.byKey(const ValueKey('hoja_ir_tienda')),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sin alTocarTitulo, el título va a la izquierda y no es botón', (
+    tester,
+  ) async {
+    final semantica = tester.ensureSemantics();
+    await montar(tester, [hoja()]);
+    expect(find.byKey(const ValueKey('hoja_titulo')), findsNothing);
+    final hojaR = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+    expect(
+      tester.getCenter(find.text('Vestir')).dx,
+      lessThan(hojaR.center.dx - 24),
+    );
+    expect(
+      tester
+          .getSemantics(find.text('Vestir'))
+          .getSemanticsData()
+          .hasAction(SemanticsAction.tap),
+      isFalse,
+    );
+    semantica.dispose();
+  });
+
+  testWidgets('enFila sin tarjetas no pinta la fila (T-159)', (tester) async {
+    await montar(tester, [
+      hoja(
+        enFila: true,
+        pestanas: [
+          PestanaHoja(
+            id: 'a',
+            nombre: 'Comida',
+            tarjetas: const [],
+            tienda: TarjetaATienda(texto: 'Comprar', alTocar: () {}),
+          ),
+        ],
+      ),
+    ]);
+    expect(find.byKey(const ValueKey('hoja_fila')), findsNothing);
+    expect(find.byKey(const ValueKey('hoja_ir_tienda')), findsOneWidget);
+  });
 
   testWidgets('sin «tienda», no sale la tarjeta de ir a la tienda', (
     tester,

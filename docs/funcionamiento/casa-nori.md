@@ -75,6 +75,13 @@ no tienes se compra en la Tienda (T-155). Una sola pieza para las tres
   tienda» o «Comprar comida»). Es un botón para TalkBack con ese texto, de 48 ×
   48 como mínimo. `destacada` le pone el filo de `primary` de 2 px (Comer sin
   comida). Sin `tienda`, no sale.
+- **En fila (T-159)**: con `enFila: true` las tarjetas van en una sola fila que
+  se desliza de lado (`hoja_fila`, tarjetas de 96 × 112, 8 de separación, 12 de
+  margen) y la tarjeta a la tienda va debajo, a todo el ancho, con la misma clave
+  y el mismo botón. Sin tarjetas no se pinta la fila. Sin `enFila`, la rejilla.
+- **Título tocable (T-159)**: con `alTocarTitulo`, el título (con `›`) y el
+  subtítulo van centrados y el título es un botón de 48 de alto como mínimo
+  (`hoja_titulo`); el de cerrar sigue a la derecha.
 - **Reglas**: nunca una hoja encima de otra (al abrirse una, la anterior llama a
   su `alCerrar`); Atrás y el botón de cerrar llaman a `alCerrar` (`PopScope`);
   una tarjeta `ocupada` no se puede volver a tocar.
@@ -288,7 +295,11 @@ el backend solo regala la alfombra a quien elige identidad con este core.
   nivel).
 - **Al final**, «Comprar comida», que abre la Tienda en «Comida y pausas»
   (T-155). Lo de la venta ya no sale en la hoja.
-- **Arriba**, «Hoy: {n} de {max}» (si el tope del día viene en `/mascota`).
+- **Una bandeja (T-159)**: la hoja va con `enFila: true` (una fila que se
+  desliza, «Comprar comida» debajo a todo el ancho). El título es «El libro de
+  comidas de Nori ›», centrado, y abre el libro (`alTocarTitulo`); ya no hay pie.
+- **Arriba**, centrada, «Hoy: {n} de {max}» (si el tope del día viene en
+  `/mascota`) y, si se sabe, « · {n} de {total} probadas» (`comerProbadas`).
   **Sin comida**, debajo, «No te queda comida. Hay más en la tienda.»
   (`hojaSinComida`, `hoja_sin_comida`) y «Comprar comida» destacada.
 
