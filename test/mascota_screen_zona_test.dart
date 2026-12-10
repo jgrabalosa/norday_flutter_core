@@ -23,6 +23,7 @@ import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/theme/comidas.dart';
 import 'package:norday_flutter_core/theme/estado_comida.dart';
 import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
+import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
 import 'package:norday_flutter_core/widgets/particulas_comida.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
@@ -1814,30 +1815,103 @@ void main() {
         await esperar(tester);
       }
 
-      testWidgets('con la marca de básicas y sin la del aviso, sale y tapa los '
-          'botones', (tester) async {
+      /// Monta la pantalla con las animaciones apagadas o no y la letra a
+      /// [escala]; sin esperar.
+      Future<void> montarAviso(
+        WidgetTester tester, {
+        bool activa = true,
+        bool sinAnimar = true,
+        double escala = 1,
+        Size tamano = pantalla,
+      }) async {
+        tester.view.physicalSize = tamano;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('es'),
+            localizationsDelegates:
+                NordayCoreLocalizations.localizationsDelegates,
+            supportedLocales: NordayCoreLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                disableAnimations: sinAnimar,
+                textScaler: TextScaler.linear(escala),
+              ),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: MascotaScreen(
+                usuarioId: _usuarioId,
+                embebida: true,
+                disenoZona: true,
+                activa: activa,
+              ),
+            ),
+          ),
+        );
+      }
+
+      final botonesCuarto = ['Comer', 'Vestir', 'Decorar', 'Tienda'];
+
+      testWidgets('con la marca de básicas y sin la del aviso, sale como '
+          'tarjeta, con los botones debajo', (tester) async {
         SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        aplicarCasaEquipada(const {'cama': 'OBJETO_CAMA_BASICA'});
         publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 30));
         await entrar(tester);
 
-        expect(find.text(titulo), findsOneWidget);
-        expect(find.textContaining('Ya tiene lo básico'), findsOneWidget);
-        expect(find.text(boton), findsOneWidget);
+        final tarjeta = find.byKey(const ValueKey('aviso_cuarto'));
+        expect(tarjeta, findsOneWidget);
+        final superficie = tester.widget<SuperficieIdentidad>(tarjeta);
+        expect(superficie.protagonista, isTrue);
+        final cuartito = find.descendant(
+          of: tarjeta,
+          matching: find.byType(CuartoEnPequeno),
+        );
+        expect(cuartito, findsOneWidget);
+        expect(
+          tester.widget<CuartoEnPequeno>(cuartito).casa['cama'],
+          'OBJETO_CAMA_BASICA',
+        );
+        for (final t in [titulo, boton]) {
+          expect(
+            find.descendant(of: tarjeta, matching: find.text(t)),
+            findsOneWidget,
+          );
+        }
+        expect(
+          find.descendant(
+            of: tarjeta,
+            matching: find.textContaining('Ya tiene lo básico'),
+          ),
+          findsOneWidget,
+        );
+        // El fondo oscurecido.
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is ModalBarrier && w.color == Colors.black54,
+          ),
+          findsOneWidget,
+        );
+        // Debajo siguen los botones y la hoja plegada, pero no se tocan.
+        // (El cuarto en pequeño de la tarjeta lleva otro CuartoNori dentro.)
+        final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori).first);
+        expect(cuarto.botones, isNotNull);
+        expect(cuarto.hoja, isNotNull);
+        for (final b in botonesCuarto) {
+          expect(find.text(b), findsOneWidget, reason: b);
+          expect(find.text(b).hitTestable(), findsNothing, reason: b);
+        }
         // Sin la franja del día debajo (T-118).
         expect(find.textContaining('a oscuras'), findsNothing);
-        expect(find.textContaining('apagada'), findsNothing);
-        expect(find.textContaining('jarrón'), findsNothing);
-        expect(find.text('Ver mis hábitos'), findsNothing);
-        for (final b in ['Comer', 'Vestir', 'Decorar', 'Tienda']) {
-          expect(find.text(b), findsNothing, reason: b);
-        }
         // El título es un encabezado para el lector de pantalla.
         final semantica = tester.getSemantics(find.text(titulo));
         expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);
       });
 
       testWidgets(
-        '«¡A verlo!» lo quita, vuelven los botones y queda la marca',
+        '«¡A verlo!» la cierra, deja la marca y los botones se pueden tocar',
         (tester) async {
           SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
           await entrar(tester);
@@ -1845,13 +1919,126 @@ void main() {
           await esperar(tester);
 
           expect(find.text(titulo), findsNothing);
-          for (final b in ['Comer', 'Vestir', 'Decorar', 'Tienda']) {
-            expect(find.text(b), findsOneWidget, reason: b);
+          for (final b in botonesCuarto) {
+            expect(find.text(b).hitTestable(), findsOneWidget, reason: b);
           }
           final prefs = await SharedPreferences.getInstance();
           expect(prefs.getBool('cuarto_aviso_7'), isTrue);
+
+          // Al volver a activar la pantalla, no vuelve.
+          await montarAviso(tester, activa: false);
+          await esperar(tester);
+          await montarAviso(tester, activa: true);
+          await esperar(tester);
+          expect(find.text(titulo), findsNothing);
         },
       );
+
+      testWidgets('«atrás» no la cierra y no deja marca', (tester) async {
+        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        await entrar(tester);
+        expect(find.text(titulo), findsOneWidget);
+
+        await tester.binding.handlePopRoute();
+        await esperar(tester);
+
+        expect(find.text(titulo), findsOneWidget);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('cuarto_aviso_7'), isNull);
+      });
+
+      testWidgets('con una ruta encima no sale; al quitarla y reactivar, sí', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        await montarAviso(tester, activa: false);
+        await esperar(tester);
+        final navegador = Navigator.of(
+          tester.element(find.byType(MascotaScreen)),
+        );
+        navegador.push(
+          MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+        );
+        await esperar(tester);
+
+        await montarAviso(tester, activa: true);
+        await esperar(tester);
+        expect(find.text(titulo), findsNothing);
+        expect(find.byKey(const ValueKey('aviso_cuarto')), findsNothing);
+
+        navegador.pop();
+        await esperar(tester);
+        await montarAviso(tester, activa: false);
+        await esperar(tester);
+        await montarAviso(tester, activa: true);
+        await esperar(tester);
+        expect(find.text(titulo), findsOneWidget);
+      });
+
+      testWidgets('con «reducir movimiento» sale sin transición', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        await montarAviso(tester);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+          if (find
+              .byKey(const ValueKey('aviso_cuarto'))
+              .evaluate()
+              .isNotEmpty) {
+            break;
+          }
+        }
+        final fundido = find.ancestor(
+          of: find.byKey(const ValueKey('aviso_cuarto')),
+          matching: find.byType(FadeTransition),
+        );
+        expect(tester.widget<FadeTransition>(fundido.first).opacity.value, 1.0);
+      });
+
+      testWidgets('con las animaciones, a los 150 ms la opacidad va por la '
+          'mitad', (tester) async {
+        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        await montarAviso(tester, sinAnimar: false);
+        for (var i = 0; i < 100; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+          if (find
+              .byKey(const ValueKey('aviso_cuarto'))
+              .evaluate()
+              .isNotEmpty) {
+            break;
+          }
+        }
+        await tester.pump(const Duration(milliseconds: 150));
+        final fundido = find.ancestor(
+          of: find.byKey(const ValueKey('aviso_cuarto')),
+          matching: find.byType(FadeTransition),
+        );
+        final opacidad = tester
+            .widget<FadeTransition>(fundido.first)
+            .opacity
+            .value;
+        expect(opacidad, greaterThan(0));
+        expect(opacidad, lessThan(1));
+      });
+
+      for (final codigo in [
+        'TEMA_PROFUNDIDAD',
+        'TEMA_NEOTOKYO_PLUS',
+        'TEMA_DULCE',
+      ]) {
+        testWidgets('letra grande en 360 × 640 con $codigo: sin excepciones', (
+          tester,
+        ) async {
+          SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+          aplicarIdentidadEquipada(codigo);
+          await montarAviso(tester, escala: 2, tamano: const Size(360, 640));
+          await esperar(tester);
+
+          expect(find.byKey(const ValueKey('aviso_cuarto')), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
 
       testWidgets('con la marca del aviso, no sale', (tester) async {
         SharedPreferences.setMockInitialValues({
@@ -1893,6 +2080,7 @@ void main() {
 
         // Al cerrar la hoja, el aviso sigue pendiente.
         await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+        await tester.pump(const Duration(milliseconds: 400));
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.text(titulo), findsOneWidget);
       });
