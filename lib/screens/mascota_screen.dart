@@ -251,10 +251,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
   CasillasCuarto? _casillas;
   RelojExterior? _reloj;
 
-  /// Lo que asoma la hoja plegada (una tira con el asa), en píxeles de
-  /// pantalla, sin el margen de abajo del sistema.
-  static const double _altoHojaPlegada = 40;
-
   /// Para medir la hoja abierta y cuánto mide (`null` sin medir o sin hoja):
   /// con ello el cuarto se aleja hasta caber encima.
   final GlobalKey _claveHojaZona = GlobalKey();
@@ -1255,7 +1251,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   /// La pantalla de Nori en modo zona (T-111c): el cuarto de Nori a pantalla
   /// completa, una barra fina arriba, la frase sobre Nori y, abajo, los cinco
-  /// botones y la hoja plegada (una tira fina con el asa). Con una hoja
+  /// botones, pegados abajo (T-173: sin hoja plegada). Con una hoja
   /// abierta, el cuarto se aleja entero (escala desde arriba al centro) hasta
   /// caber encima de ella.
   Widget _pantallaZona(BuildContext context, double pct) {
@@ -1267,8 +1263,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
       builder: (context, restricciones) {
         final ancho = restricciones.maxWidth;
         final alto = restricciones.maxHeight;
-        final altoTira =
-            _altoHojaPlegada + MediaQuery.paddingOf(context).bottom;
+        // Sin hoja plegada (T-173): la zona de abajo es el margen del sistema
+        // más el aire de los botones.
+        final altoTira = MediaQuery.paddingOf(context).bottom + AppSpacing.ms;
         final g = GeometriaCuarto.calcular(
           casillas,
           Size(ancho, alto),
@@ -1367,8 +1364,17 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       nombreCasilla: (id) => id == 'nori'
                           ? l.cuartoTocarNori
                           : nombreCasilla(l, id),
-                      botones: hoja ? null : _botonesCuarto(context, l),
-                      hoja: hoja ? null : _hojaPlegada(context, l),
+                      // La zona acaba 4·k por encima de `hoja_desde`: se baja
+                      // esa franja para que el aire de abajo sea exacto.
+                      botones: hoja
+                          ? null
+                          : Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Transform.translate(
+                                offset: Offset(0, 4 * g.k),
+                                child: _botonesCuarto(context, l),
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -1949,44 +1955,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  /// La hoja de Nori plegada: llena la zona `hoja` del cuarto, solo con su
-  /// fondo y el asa (T-118: sin la franja del día), una tira de 40 dp (T-154a).
-  /// No se arrastra ni se despliega (eso vendrá).
-  Widget _hojaPlegada(BuildContext context, NordayCoreLocalizations l) {
-    return _hojaBase(
-      context,
-      const SizedBox.expand(),
-      key: const ValueKey('hoja_plegada'),
-    );
-  }
-
-  /// El fondo de una hoja de Nori: la `SuperficieIdentidad` protagonista, la
-  /// misma que la hoja abierta (`HojaNori`), y el asa; [contenido] llena lo que
-  /// queda.
-  Widget _hojaBase(BuildContext context, Widget contenido, {Key? key}) {
-    final t = tokens(context);
-    return SuperficieIdentidad(
-      key: key,
-      protagonista: true,
-      margen: EdgeInsets.zero,
-      relleno: EdgeInsets.zero,
-      child: Column(
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(top: 8),
-            decoration: BoxDecoration(
-              color: t.textMuted.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          Expanded(child: contenido),
-        ],
       ),
     );
   }
