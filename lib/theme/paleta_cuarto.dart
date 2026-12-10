@@ -2,6 +2,20 @@ import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
 
+/// Marca «esto está dentro del cuarto de Nori». No lleva datos: sirve para que
+/// las piezas que la app mete en el cuarto (como las ayudas `ayudaAnimo` y
+/// `ayudaXp`) se pinten con la [PaletaCuarto] sin que la app lo sepa.
+class EnElCuarto extends InheritedWidget {
+  const EnElCuarto({super.key, required super.child});
+
+  /// `true` si hay un [EnElCuarto] por encima de [context].
+  static bool de(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<EnElCuarto>() != null;
+
+  @override
+  bool updateShouldNotify(EnElCuarto oldWidget) => false;
+}
+
 /// La paleta del cuarto de Nori (D-107).
 ///
 /// **«El cuarto es un lugar, no una pantalla»:** todo lo que vive en el cuarto

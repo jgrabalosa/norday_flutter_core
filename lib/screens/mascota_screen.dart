@@ -1258,7 +1258,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final casillas = _casillas!;
     final reloj = _reloj!;
     _sincronizarCristal();
-    return LayoutBuilder(
+    final zona = LayoutBuilder(
       builder: (context, restricciones) {
         final ancho = restricciones.maxWidth;
         final alto = restricciones.maxHeight;
@@ -1423,6 +1423,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
         );
       },
     );
+    // La letra del cuarto, en un solo sitio (T-178a): lo de dentro lee el
+    // `Theme` con el `context` del `builder`, que ya está bajo este envoltorio.
+    return EnElCuarto(
+      child: Theme(
+        data: Theme.of(context).copyWith(textTheme: PaletaCuarto.textoCuarto()),
+        child: zona,
+      ),
+    );
   }
 
   /// Lo que hay puesto en cada casilla de [casillasCasa].
@@ -1544,7 +1552,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
         children: [
           Flexible(
             child: IgnorePointer(
-              child: BurbujaContexto(texto: frase, grande: true),
+              child: BurbujaContexto(texto: frase, enCuarto: true),
             ),
           ),
         ],
@@ -1556,7 +1564,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
       children: [
         Flexible(
           child: BurbujaContexto(
-            grande: true,
+            enCuarto: true,
             texto: MensajesMascota.contexto(
               l,
               codigoFase: _fase,
