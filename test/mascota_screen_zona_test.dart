@@ -801,6 +801,9 @@ void main() {
       tester,
     ) async {
       await montarA(tester);
+      // Desde T-157 la burbuja de ánimo sale al tocar a Nori.
+      await tester.tap(find.byKey(const ValueKey('casilla_nori')));
+      await tester.pump();
       final burbuja = find.byType(BurbujaContexto);
       expect(burbuja, findsOneWidget);
       final escalados = tester.widgetList<Transform>(
@@ -1564,10 +1567,21 @@ void main() {
 
       expect(find.byKey(const ValueKey('marca_alfombra')), findsNothing);
       expect(find.byKey(const ValueKey('casilla_alfombra')), findsNothing);
+      // Sin Decorar solo queda tocable Nori (T-157).
+      final capa = find.byKey(const ValueKey('capa_casillas_tocables'));
       expect(
-        find.byKey(const ValueKey('capa_casillas_tocables')),
+        find.descendant(
+          of: capa,
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key as ValueKey<String>).value.startsWith('casilla_') &&
+                (w.key as ValueKey<String>).value != 'casilla_nori',
+          ),
+        ),
         findsNothing,
       );
+      expect(find.byKey(const ValueKey('casilla_nori')), findsOneWidget);
     });
 
     testWidgets(
