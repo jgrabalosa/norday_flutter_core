@@ -36,6 +36,12 @@ oscuro (la sombra de contacto del dibujo), y se arregló solo en los 4
 del cuerpo de dentro). Las crías conservan el alfa al píxel. Si un día se
 quiere sombra, va aparte, no en el dibujo.
 
+**El 10-dic-2026 (marketing), cinco suavizadas:** el huevo exultante y los
+4 adultos, sin escalones en el sombreado y, en los adultos, sin el halo claro
+alrededor del corazón (`PEDIDO_APP_2026-12-10_nori-suavizadas`). La
+transparencia, idéntica al píxel: solo cambian el original y su `_cuerpo`;
+brote, pantalla y `geometria.json` no cambian.
+
 **En el `pubspec.yaml`, desde N-9 (T-027), uno a uno:** los 24 `…_cuerpo.png`
 y `…_brote.png` (unos 3,5 MB). `assets/mascota/` declara solo los ficheros de
 esa carpeta, no los de `canonica/`; las máscaras `…_pantalla.png` y
