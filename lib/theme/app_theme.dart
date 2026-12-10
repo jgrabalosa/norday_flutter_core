@@ -569,15 +569,19 @@ class AppTheme {
           padding: WidgetStatePropertyAll(relleno),
           shape: WidgetStatePropertyAll(formaBotonIdentidad(id)),
           textStyle: WidgetStatePropertyAll(tipografia.labelLarge),
-          backgroundColor: WidgetStateProperty.resolveWith(
-            (estados) => estados.contains(WidgetState.selected)
-                ? t.primary.withValues(alpha: AppOpacidad.seleccion)
-                : null,
-          ),
-          foregroundColor: WidgetStateProperty.resolveWith(
-            (estados) =>
-                estados.contains(WidgetState.selected) ? t.successText : t.text,
-          ),
+          // Con `fromMap` (y no `resolveWith`): dos temas iguales tienen que ser
+          // iguales con `==`, o `AnimatedTheme` anima el tema en cada
+          // reconstrucción, también con «reducir movimiento».
+          backgroundColor: WidgetStateProperty.fromMap({
+            WidgetState.selected: t.primary.withValues(
+              alpha: AppOpacidad.seleccion,
+            ),
+            WidgetState.any: null,
+          }),
+          foregroundColor: WidgetStateProperty.fromMap({
+            WidgetState.selected: t.successText,
+            WidgetState.any: t.text,
+          }),
         ),
       ),
       // El acento ESCRITO: un botón de texto o de contorno es texto, 4.5:1.
