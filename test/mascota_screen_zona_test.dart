@@ -413,6 +413,10 @@ void main() {
       await tester.pump();
       expect(datos?.nombre, 'Pepa');
       expect(datos?.nivel, 2);
+      expect(
+        datos?.exterior,
+        tester.widget<CuartoNori>(find.byType(CuartoNori)).exterior,
+      );
     });
 
     testWidgets('el ancla del recorrido va en Comer', (tester) async {

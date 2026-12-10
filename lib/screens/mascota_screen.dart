@@ -228,7 +228,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
     if (alCompartir == null || _compartiendo) return;
     setState(() => _compartiendo = true);
     try {
-      await alCompartir(DatosNori(fase: _fase, nombre: _nombre, nivel: _nivel));
+      await alCompartir(
+        DatosNori(
+          fase: _fase,
+          nombre: _nombre,
+          nivel: _nivel,
+          exterior: _reloj?.value,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _compartiendo = false);
     }

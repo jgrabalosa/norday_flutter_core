@@ -533,7 +533,8 @@ una pieza de la casa en tu cuarto antes de comprarla.
 - Pinta `CuartoNori` con la geometría de la pantalla de referencia a su ancho
   (`anchoMaximo`, 320 por defecto; alto = ancho · 2340 / 1080) y lo recorta
   por debajo de lo más bajo del cuarto (la alfombra) más `24·k`, con radio 12.
-  Sin botones, sin hoja, sin toques y siempre de día (`EstadoExterior.tarde`).
+  Sin botones, sin hoja y sin toques. Por la ventana, `exterior` (por defecto
+  `EstadoExterior.tarde`).
 - Nori va quieta: `NoriVestida` con `prendasEquipadasNotifier`, en `cajaNori`,
   en la fase de `faseMascotaNotifier` (cría si no se sabe), con su
   `formaNori` para la sombra.
@@ -543,3 +544,19 @@ una pieza de la casa en tu cuarto antes de comprarla.
   el cuarto vale para los dos.
 - Seams de test: `cargarCasillas` e `imagen`. Tests:
   `test/cuarto_en_pequeno_test.dart`.
+- **Parámetros para la postal de Nori (T-153a)**, todos opcionales; sin ellos,
+  igual que en la Tienda:
+  - `fase`: la fase de Nori (`null`: `faseMascotaNotifier` o cría).
+  - `exterior`: lo que se ve por la ventana.
+  - `casillas`: ya leídas; se usan desde el primer fotograma y no se llama a
+    `cargarCasillas`.
+  - `ficheros` (casilla → `File`): va a `piezasDelCuarto(ficheros:)`; cada pieza
+    es un `Image.file` (con `errorBuilder` vacío) y una casilla que no esté en el
+    mapa no entra. Sin él, `ObjetoCasa`.
+  - `mascaraCristal`: ya resuelta; se usa tal cual y no se pide nada.
+  - `prendas` y `manifiesto`: van a la `NoriVestida` de Nori (el `imagen` que ya
+    existía también).
+  - `aSangre`: sin esquinas (`ClipRect`), todo el ancho y alto de la caja, y el
+    cuarto subido para dejar 8 px de referencia (`8·g.k`) por encima del borde
+    de arriba de la casilla `ventana` (sin ella, de `g.cuarto`): sin techo. Por
+    abajo se recorta donde caiga.

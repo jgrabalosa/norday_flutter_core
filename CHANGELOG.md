@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **La postal de Nori pinta el cuarto (T-153a)**: `TarjetaNori` deja la escena vieja (fondo con terrario) y pone arriba el cuarto de la pantalla, a sangre (360 × 360, sin techo, con la ventana, lo puesto y Nori vestida) y debajo el nombre, el nivel y la marca. Pieza nueva `prepararTarjetaNori` / `PreparacionTarjetaNori` (`plazoPiezaTarjetaNori`, 4 s): deja listo lo que el cuarto carga asíncrono para que la captura no salga a medias; se pasa con `TarjetaNori(preparacion:)`. `DatosNori.exterior` lleva lo que se ve por la ventana (la pantalla de Nori lo rellena al compartir); sin él, el de la hora. `CuartoEnPequeno` gana `aSangre`, `fase`, `exterior`, `casillas`, `ficheros`, `mascaraCristal`, `prendas` y `manifiesto` (sin ellos, igual que antes) y `piezasDelCuarto`, `ficheros`. `TarjetaNori.nieve` ya no se usa, pero se queda para que las apps compilen.
+
 - **Las sombras del cuarto salen también con Impeller (T-152)**: cada elipse se pinta directamente en su color, con su alfa y su desenfoque, sin capa aparte ni `BlendMode.lighten` (con Impeller no salía nada). `pintarSombraMaximo` pasa a llamarse `pintarSombras`; donde se pisan dos elipses, la sombra queda algo más oscura que con el máximo.
 
 - **`publicar_arte.py --comidas` (T-134)**: publica el arte de las 6 comidas de marketing (la carpeta `para-la-app/`, RGBA de 512 × 512) en `arte/comidas/` y en el apartado `comidas` del manifiesto, sin tocar lo demás. Solo la herramienta: la app no cambia. Ver `docs/funcionamiento/arte-prendas.md`.
