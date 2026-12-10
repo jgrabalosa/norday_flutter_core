@@ -766,12 +766,12 @@ void main() {
       expect(nori.reaccion, isNotNull);
     });
 
-    testWidgets('en el cuarto solo respira (T-117)', (tester) async {
+    testWidgets('en el cuarto Nori está quieta (H22, D-105)', (tester) async {
       await montar(tester);
       final nori = tester.widget<MascotaAnimadaViva>(
         find.byType(MascotaAnimadaViva),
       );
-      expect(nori.soloRespira, isTrue);
+      expect(nori.quieta, isTrue);
     });
   });
 

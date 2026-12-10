@@ -75,6 +75,12 @@ class MascotaAnimadaViva extends StatefulWidget {
   /// comida) siguen igual.
   final bool soloRespira;
 
+  /// Nori quieta: ninguno de los tres bucles de reposo corre y la escala, el
+  /// desplazamiento y el giro de reposo son los neutros (1, 0, 0). Las
+  /// reacciones (el aplastón del toque y de [reaccion], la comida) siguen
+  /// igual. Con [quieta], manda [quieta] sobre [soloRespira].
+  final bool quieta;
+
   const MascotaAnimadaViva({
     super.key,
     this.fase,
@@ -90,6 +96,7 @@ class MascotaAnimadaViva extends StatefulWidget {
     this.imagen,
     this.estadoComida,
     this.soloRespira = false,
+    this.quieta = false,
   });
 
   @override
@@ -258,7 +265,8 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
   void didUpdateWidget(covariant MascotaAnimadaViva anterior) {
     super.didUpdateWidget(anterior);
     if (anterior.estado != widget.estado ||
-        anterior.soloRespira != widget.soloRespira) {
+        anterior.soloRespira != widget.soloRespira ||
+        anterior.quieta != widget.quieta) {
       _sincronizarBucles();
     }
     if (anterior.reaccion != widget.reaccion) {
@@ -283,7 +291,9 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
 
     for (final c in [_respiracion, _vaiven, _balanceo]) {
       final apagado =
-          _animacionesDesactivadas || (widget.soloRespira && c != _respiracion);
+          _animacionesDesactivadas ||
+          widget.quieta ||
+          (widget.soloRespira && c != _respiracion);
       if (apagado) {
         c.stop();
         c.value = 0.5; // centro del recorrido: reposo exacto
@@ -390,11 +400,13 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
         _mecer,
       ]),
       builder: (context, child) {
-        final escala = 1 + _oscilacion(_respiracion) * p.amplitudEscala;
-        final desplazamientoY = widget.soloRespira
+        final escala = widget.quieta
+            ? 1.0
+            : 1 + _oscilacion(_respiracion) * p.amplitudEscala;
+        final desplazamientoY = (widget.soloRespira || widget.quieta)
             ? 0.0
             : _oscilacion(_vaiven) * p.amplitudY;
-        final giro = widget.soloRespira
+        final giro = (widget.soloRespira || widget.quieta)
             ? 0.0
             : _oscilacion(_balanceo) * p.amplitudGiro * math.pi / 180;
 

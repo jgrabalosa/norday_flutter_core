@@ -519,9 +519,9 @@ contorno de cada casilla con su id y su tamaño en H. **Solo hace algo con
 
 ## Cómo se mueve Nori en el cuarto
 
-En el cuarto, Nori solo respira desde los pies (`MascotaAnimadaViva.soloRespira`):
-sin vaivén ni balanceo, para que no flote sobre su sombra. El aplastón y la
-comida siguen igual; en Hoy y en los demás sitios, las tres capas de siempre.
+En el cuarto, Nori está quieta (`MascotaAnimadaViva.quieta`, H22, D-105): ni
+respira, ni vaivén, ni balanceo; antes solo respiraba y parecía flotar. El
+aplastón y la comida siguen igual; en Hoy y en los demás sitios, las tres capas de siempre.
 
 ## La app de ejemplo
 
