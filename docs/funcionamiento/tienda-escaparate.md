@@ -11,10 +11,11 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
 - **El escaparate** (`escaparate: true`):
   - **Cabecera**: el saldo pequeño (con el icono de puntos) en la barra de arriba. La
     tarjeta grande del saldo no sale.
-  - **Franja «Temporada y novedades»** (solo si hay algo): una fila con scroll
-    de tarjetas pequeñas. Primero la temporada (la colección cuya oferta vigente
-    acaba antes, con «Hasta el…») y luego las novedades, con «Nuevo». Tocar una
-    tarjeta cambia a su pestaña; la compra se hace en la pestaña.
+  - **Franja «Temporada»** (solo si hay temporada): una fila con scroll de
+    tarjetas pequeñas de la temporada (la colección cuya oferta vigente acaba
+    antes, con «Hasta el…»). Las novedades se calculan pero no se enseñan (H5,
+    9-dic). Plegable. Tocar una tarjeta cambia a su pestaña; la compra se hace
+    en la pestaña.
   - **Cuatro pestañas, en rejilla** (D-98, T-132): una rejilla de 3 columnas
     de `TarjetaObjeto` (las mismas tarjetas que las hojas del cuarto, de 112 de
     alto) con su dibujo (`DibujoObjeto`) y su estado (`EstadoObjeto`). **Las
@@ -27,9 +28,10 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
     ficha «Todas» y una por casilla con algo (solo con dos o más casillas);
     debajo, cada colección con su título y lo tuyo («Brote · 1 de 13 tuyas»,
     «Básica · tuya entera»; la cuenta es de la colección entera, no de lo
-    filtrado), lo que no tiene colección después y **la básica (`CASA`) plegada
-    al final** con «Ver las N». Una colección sin nada que pase el filtro no
-    sale.
+    filtrado), lo que no tiene colección después y **la básica (`CASA`) al
+    final**. Todo plegable desde su cabecera (de entrada, Brote y Básica
+    plegadas; ver «Plegar (T-156)»). Una colección sin nada que pase el filtro
+    no sale.
   - **La ficha** (`_FichaTienda`, una hoja desde abajo): el nombre, la colección
     (y la casilla en la casa), el saldo con `PastillaSaldo`, la vista, el estado,
     la descripción y **una sola acción: `BotonPrecio`** (sin «Probar»: la ficha
@@ -98,12 +100,12 @@ la línea (`bodySmall`, `#6E5A4B`): colores fijos, los mismos en las tres
 identidades (en las oscuras queda una tarjeta clara, a propósito). Con letra
 grande el texto parte líneas y, si no cabe a lo alto, se encoge (`FittedBox`).
 TalkBack lee «nombre. línea».
-- **Casa:** Brote («N de M tuyas») y Básica («Tuya entera», o «Tuya entera ·
-  Ver las N» plegada; tocar la cabecera la despliega; la clave
-  `tienda_coleccion_<código>` va en la cabecera). Una
-  colección sin imagen (otro código) conserva el título de texto de siempre.
+- **Casa:** Brote («N de M tuyas») y Básica («Tuya entera»), plegables con su
+  flecha (ver «Plegar»; la clave `tienda_coleccion_<código>` va en la
+  cabecera). Una colección sin imagen (otro código) lleva un `TituloPlegable`
+  «Nombre · cuenta».
 - **Temporada:** `coleccion_temporada.png` encima de la franja, con el título
-  «Temporada y novedades» y la línea «colección · Hasta el…» (la franja no los
+  «Temporada» y la línea «colección · Hasta el…» (la franja no los
   repite), solo si la franja trae una temporada y hoy es ≤
   `TiendaScreen.cabeceraTemporadaHasta` (**7-ene-2027 incluido**; es de Navidad).
   Después, la franja sigue como antes, sin cabecera. Usa `TiendaScreen.ahora`.
@@ -114,5 +116,48 @@ con `TipoInsigniaTienda.nuevo` o `.temporada`: píldora, `labelMedium` en negrit
 sin borde, relleno 8 × 2. Los colores salen de `IdentidadPaleta`
 (`insigniaNuevoFondo/Texto`, `insigniaTemporadaFondo/Texto`, obligatorios en las
 tres identidades; contraste ≥ 5,8:1). En la franja, «Temporada»
-(`tiendaInsigniaTemporada`) en las tarjetas de `franja.deTemporada` y «Nuevo» en
-las novedades; si fuera las dos cosas, solo «Temporada».
+(`tiendaInsigniaTemporada`) en las tarjetas de `franja.deTemporada`. **«Nuevo» ya
+no sale en ningún sitio** (T-156, H5: la franja solo enseña la temporada); la
+insignia, `tiendaNuevo` y los colores se quedan para cuando vuelvan las
+novedades. El parámetro `nueva` de `_tarjetaFranja` es hoy siempre `false`.
+
+## Plegar (T-156)
+
+Decidido por Quim el 9-dic (H5 y H6).
+
+- **Qué se pliega:** la franja y **todas las colecciones con nombre** de la
+  pestaña Casa (Temporada, Brote, Básica, otras). Lo que no tiene colección (o
+  una colección que el cliente no sabe nombrar) no tiene cabecera y no se pliega.
+  La pestaña Nori no se pliega.
+- **De entrada** (sin nada guardado): la franja y lo de temporada, abiertos;
+  Brote y Básica, plegadas (`TiendaScreen.coleccionesPlegadasDeEntrada`). Una
+  colección de temporada nueva estrena clave y sale abierta.
+- **Se recuerda** en `SharedPreferences`: `TiendaScreen.claveFranjaAbierta`
+  (`tienda_abierta_franja`) y `TiendaScreen.claveColeccionAbierta(código)`
+  (`tienda_abierta_coleccion_<código>`). Se leen en `_cargarDatos`, antes de
+  quitar el «cargando», para que el primer fotograma ya salga como se dejó. Un
+  fallo al leer o al guardar no rompe nada (`debugPrint`): en pantalla cambia
+  igual.
+- **La cabecera:** con imagen (`CabeceraColeccion` con `abierta`, más
+  `pistaAbrir`/`pistaPlegar`), la flecha (`LucideIcons.chevronDown`, 20) al final
+  de la línea, dentro del `FittedBox`; abierta, girada media vuelta. Sin imagen
+  (la franja desde el 8-ene y las colecciones sin imagen), `TituloPlegable`
+  (`lib/widgets/objeto/titulo_plegable.dart`, exportado): botón de 48 dp como
+  mínimo, el texto parte líneas. La línea de la cabecera es solo la cuenta
+  («1 de 13 tuyas» / «Tuya entera»): el «Ver las N» desapareció
+  (`tiendaVerTodas` queda en los `.arb` sin uso).
+- **Semántica:** botón con `expanded` y pista de TalkBack
+  («desplegar»/«plegar», `tiendaDesplegar`/`tiendaPlegar`, en minúscula).
+- **Animación:** lo que se pliega va en `AnimatedSize` (arriba) con
+  `identidad.duracionTransicion` y `Curves.easeOutCubic` en las tres (la curva de
+  Dulce rebota y la lista saltaría). Con «reducir movimiento»
+  (`MediaQuery.disableAnimationsOf`) se pliega de golpe y **no se usa
+  `AnimatedSize`**: con duración cero su controlador avisa durante el layout y
+  salta una aserción.
+- El filtro por casilla no abre ni pliega nada. Tocar una tarjeta de la franja
+  sigue cambiando de pestaña.
+- **La franja** (H5): solo `franja.deTemporada`, con el título «Temporada»
+  (`tiendaTemporada`). Sin temporada no sale. Las novedades se siguen
+  calculando (`franjaEscaparate`) pero no se enseñan. Su alto crece con la
+  escala de la letra. Desde el 8-ene (sin cabecera de imagen), el «colección ·
+  Hasta el…» y las tarjetas se pliegan con el título.

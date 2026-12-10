@@ -2149,6 +2149,24 @@ abstract class NordayCoreLocalizations {
   /// **'Temporada y novedades'**
   String get tiendaTemporadaNovedades;
 
+  /// Título de la franja del escaparate y de su cabecera: lo de temporada
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada'**
+  String get tiendaTemporada;
+
+  /// Pista de TalkBack de una cabecera plegada de la Tienda («Toca dos veces para desplegar»); en minúscula
+  ///
+  /// In es, this message translates to:
+  /// **'desplegar'**
+  String get tiendaDesplegar;
+
+  /// Pista de TalkBack de una cabecera abierta de la Tienda («Toca dos veces para plegar»); en minúscula
+  ///
+  /// In es, this message translates to:
+  /// **'plegar'**
+  String get tiendaPlegar;
+
   /// Etiqueta de una novedad en la franja del escaparate
   ///
   /// In es, this message translates to:

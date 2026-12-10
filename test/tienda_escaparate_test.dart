@@ -50,6 +50,20 @@ Map<String, dynamic> _producto(
   'ofertas': ?ofertas,
 };
 
+/// Una pieza de la casa de una colección de temporada, con oferta vigente el
+/// 10-dic-2026: sale en la franja.
+Map<String, dynamic> _piezaTemporada() => _producto(
+  2,
+  'FONDO_RARO',
+  'Fondo raro',
+  'cortina',
+  precio: 100,
+  coleccion: 'COL_RARA',
+  ofertas: [
+    {'desde': '2026-12-01', 'hasta': '2026-12-20', 'precio': 50},
+  ],
+);
+
 Map<String, dynamic> _inv(int productoId) => {
   'producto': {'productoId': productoId},
   'cantidad': 1,
@@ -183,7 +197,7 @@ void main() {
       expect(find.text('Comida rara'), findsOneWidget);
       expect(find.text('Fondo raro'), findsNothing);
       expect(find.text('Objeto raro'), findsNothing);
-      expect(find.text('Temporada y novedades'), findsNothing);
+      expect(find.text('Temporada'), findsNothing);
       expect(find.byType(TabBar), findsNothing);
     });
   });
@@ -535,29 +549,37 @@ void main() {
       inventario = [_inv(10), _inv(11), _inv(21)];
     });
 
-    testWidgets('Brote con «N de M tuyas» y la Básica plegada al final, «tuya '
-        'entera» y «Ver las N»', (tester) async {
+    testWidgets('Brote con «N de M tuyas» y la Básica con «tuya entera», las '
+        'dos plegadas de entrada y al final la Básica', (tester) async {
       await montar(tester);
       await irA(tester, 'Casa');
 
       expect(find.text('Brote'), findsOneWidget);
       expect(find.text('1 de 3 tuyas'), findsOneWidget);
       expect(find.text('Básica'), findsOneWidget);
-      expect(find.text('Tuya entera · Ver las 2'), findsOneWidget);
+      expect(find.text('Tuya entera'), findsOneWidget);
+      expect(find.textContaining('Ver las'), findsNothing);
       expect(
         tester.getTopLeft(find.text('Básica')).dy,
         greaterThan(tester.getTopLeft(find.text('Brote')).dy),
       );
-      expect(find.text('Cama brote'), findsOneWidget);
+      expect(find.text('Cama brote'), findsNothing);
       expect(find.text('Cama básica'), findsNothing);
 
-      await tester.tap(find.text('Tuya entera · Ver las 2'));
+      await tester.tap(find.byKey(const ValueKey('tienda_coleccion_CASA')));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('Cama básica'), findsOneWidget);
       expect(find.text('Alfombra básica'), findsOneWidget);
-      expect(find.text('Tuya entera · Ver las 2'), findsNothing);
       expect(find.text('Tuya entera'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('tienda_coleccion_BROTE')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.text('Cama brote'), findsOneWidget);
+      expect(find.text('1 de 3 tuyas'), findsOneWidget);
     });
 
     testWidgets('las cabeceras de Brote y Básica: su imagen, sin semántica, '
@@ -593,6 +615,11 @@ void main() {
 
     testWidgets('el filtro, solo con las casillas que tienen algo, deja una '
         'casilla y no cambia la cuenta de la colección', (tester) async {
+      // Brote, abierta (el filtro no abre nada).
+      SharedPreferences.setMockInitialValues({
+        'pista_vista_tienda': true,
+        TiendaScreen.claveColeccionAbierta('BROTE'): true,
+      });
       await montar(tester);
       await irA(tester, 'Casa');
 
@@ -618,7 +645,9 @@ void main() {
       expect(find.text('Alfombra brote'), findsNothing);
       expect(find.text('Sillón brote'), findsNothing);
       expect(find.text('1 de 3 tuyas'), findsOneWidget);
-      expect(find.text('Tuya entera · Ver las 1'), findsOneWidget);
+      // La Básica sigue plegada, con su cuenta de siempre.
+      expect(find.text('Tuya entera'), findsOneWidget);
+      expect(find.text('Cama básica'), findsNothing);
     });
   });
 
@@ -699,7 +728,15 @@ void main() {
       ];
       await montar(tester);
 
-      expect(find.text('Temporada y novedades'), findsOneWidget);
+      // Hasta el 7-ene, la cabecera de imagen lleva el título.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('escaparate_cabecera_temporada')),
+          matching: find.text('Temporada'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Temporada y novedades'), findsNothing);
       expect(find.textContaining('Hasta el'), findsWidgets);
       expect(find.byKey(const ValueKey('franja_1')), findsOneWidget);
     });
@@ -738,7 +775,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Temporada y novedades'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: cabeceraTemporada(),
+          matching: find.text('Temporada'),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('Hasta el'), findsOneWidget);
       expect(
         tester.getTopLeft(cabeceraTemporada()).dy,
@@ -761,13 +804,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(cabeceraTemporada(), findsNothing);
       // La franja sigue como siempre, con su título.
-      expect(find.text('Temporada y novedades'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('escaparate_titulo_franja')),
+          matching: find.text('Temporada'),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('escaparate_franja')), findsOneWidget);
     });
 
-    testWidgets('sin temporada (solo novedades), no hay cabecera', (
-      tester,
-    ) async {
+    testWidgets('solo con novedades, no sale la franja', (tester) async {
       catalogo = [
         _producto(
           2,
@@ -781,7 +828,7 @@ void main() {
       await montar(tester);
 
       expect(cabeceraTemporada(), findsNothing);
-      expect(find.byKey(const ValueKey('escaparate_franja')), findsOneWidget);
+      expect(find.byKey(const ValueKey('escaparate_franja')), findsNothing);
     });
 
     testWidgets('la pestaña vacía enseña el dibujo y el texto', (tester) async {
@@ -824,12 +871,28 @@ void main() {
       ];
       await montar(tester);
 
-      expect(find.text('Temporada'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('franja_1')),
+          matching: find.text('Temporada'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Nuevo'), findsNothing);
     });
 
-    testWidgets('la franja con una novedad: «Nuevo»', (tester) async {
+    testWidgets('una novedad no sale en la franja (H5)', (tester) async {
       catalogo = [
+        _producto(
+          1,
+          'PRENDA_RARA',
+          'Prenda rara',
+          'Cabeza',
+          coleccion: 'COL_RARA',
+          ofertas: [
+            {'desde': '2026-12-01', 'hasta': '2026-12-20', 'precio': 0},
+          ],
+        ),
         _producto(
           2,
           'FONDO_RARO',
@@ -841,23 +904,15 @@ void main() {
       ];
       await montar(tester);
 
-      expect(find.text('Temporada y novedades'), findsOneWidget);
-      expect(find.text('Nuevo'), findsOneWidget);
+      expect(find.byKey(const ValueKey('franja_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('franja_2')), findsNothing);
+      expect(find.text('Nuevo'), findsNothing);
     });
 
     testWidgets('la franja pinta una pieza de la casa con su tarjeta', (
       tester,
     ) async {
-      catalogo = [
-        _producto(
-          2,
-          'FONDO_RARO',
-          'Fondo raro',
-          'cortina',
-          precio: 100,
-          fechaAlta: '2026-12-01',
-        ),
-      ];
+      catalogo = [_piezaTemporada()];
       await montar(tester);
       final objeto = tester.widget<ObjetoCasa>(
         find.descendant(
@@ -889,23 +944,14 @@ void main() {
     ) async {
       await montar(tester);
 
-      expect(find.text('Temporada y novedades'), findsNothing);
+      expect(find.text('Temporada'), findsNothing);
       expect(find.byKey(const ValueKey('escaparate_franja')), findsNothing);
     });
 
     testWidgets('tocar una tarjeta de la franja cambia a su pestaña', (
       tester,
     ) async {
-      catalogo = [
-        _producto(
-          2,
-          'FONDO_RARO',
-          'Fondo raro',
-          'cortina',
-          precio: 100,
-          fechaAlta: '2026-12-01',
-        ),
-      ];
+      catalogo = [_piezaTemporada()];
       await montar(tester);
       await tester.tap(find.byKey(const ValueKey('franja_2')));
       await tester.pump(const Duration(milliseconds: 400));
@@ -914,21 +960,292 @@ void main() {
     });
 
     testWidgets('en 360 × 640, sin excepciones', (tester) async {
-      catalogo = [
-        _producto(
-          2,
-          'FONDO_RARO',
-          'Fondo raro',
-          'cortina',
-          precio: 100,
-          fechaAlta: '2026-12-01',
-        ),
-      ];
+      catalogo = [_piezaTemporada()];
       await montar(tester, pantalla: const Size(360, 640));
       await irA(tester, 'Casa');
 
       expect(tester.takeException(), isNull);
       expect(find.byType(PestanasObjeto), findsOneWidget);
+    });
+  });
+
+  group('plegar (T-156)', () {
+    final brote = find.byKey(const ValueKey('tienda_coleccion_BROTE'));
+    final basica = find.byKey(const ValueKey('tienda_coleccion_CASA'));
+    final navidad = find.byKey(const ValueKey('tienda_coleccion_NAVIDAD_2026'));
+    final cabeceraTemporada = find.byKey(
+      const ValueKey('escaparate_cabecera_temporada'),
+    );
+    final tituloFranja = find.byKey(const ValueKey('escaparate_titulo_franja'));
+    final tarjetaFranja = find.byKey(const ValueKey('franja_30'));
+
+    setUp(() {
+      catalogo = [
+        _producto(
+          10,
+          'CAMA_B',
+          'Cama básica',
+          'cama',
+          precio: 0,
+          coleccion: 'CASA',
+        ),
+        _producto(
+          20,
+          'CAMA_BR',
+          'Cama brote',
+          'cama',
+          precio: 600,
+          coleccion: 'BROTE',
+        ),
+        _producto(
+          21,
+          'ALF_BR',
+          'Alfombra brote',
+          'alfombra',
+          precio: 300,
+          coleccion: 'BROTE',
+        ),
+        _producto(
+          30,
+          'PIEZA_NAV',
+          'Pieza navidad',
+          'alfombra',
+          precio: 100,
+          coleccion: 'NAVIDAD_2026',
+          ofertas: [
+            {'desde': '2026-12-01', 'hasta': '2026-12-20', 'precio': 50},
+          ],
+        ),
+      ];
+      inventario = [_inv(10), _inv(21)];
+    });
+
+    Future<void> tocar(WidgetTester tester, Finder f) async {
+      await tester.tap(f);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    Future<bool?> guardado(String clave) async =>
+        (await SharedPreferences.getInstance()).getBool(clave);
+
+    testWidgets('de entrada: la franja abierta, Brote y Básica plegadas y la '
+        'colección de temporada abierta', (tester) async {
+      await montar(tester);
+      expect(tarjetaFranja, findsOneWidget);
+
+      await irA(tester, 'Casa');
+      expect(brote, findsOneWidget);
+      expect(basica, findsOneWidget);
+      expect(find.text('Cama brote'), findsNothing);
+      expect(find.text('Cama básica'), findsNothing);
+      // En la franja y en la rejilla de su colección.
+      expect(find.text('Pieza navidad'), findsNWidgets(2));
+    });
+
+    testWidgets('tocar Brote la abre y lo guarda; otra vez, la pliega', (
+      tester,
+    ) async {
+      await montar(tester);
+      await irA(tester, 'Casa');
+
+      await tocar(tester, brote);
+      expect(find.text('Cama brote'), findsOneWidget);
+      expect(await guardado('tienda_abierta_coleccion_BROTE'), isTrue);
+
+      await tocar(tester, brote);
+      expect(find.text('Cama brote'), findsNothing);
+      expect(await guardado('tienda_abierta_coleccion_BROTE'), isFalse);
+    });
+
+    testWidgets('tocar la cabecera de la franja la pliega y lo guarda; otra '
+        'vez, la abre', (tester) async {
+      await montar(tester);
+
+      await tocar(tester, cabeceraTemporada);
+      expect(cabeceraTemporada, findsOneWidget);
+      expect(tarjetaFranja, findsNothing);
+      expect(find.byKey(const ValueKey('escaparate_franja')), findsNothing);
+      expect(await guardado(TiendaScreen.claveFranjaAbierta), isFalse);
+
+      await tocar(tester, cabeceraTemporada);
+      expect(tarjetaFranja, findsOneWidget);
+      expect(await guardado('tienda_abierta_franja'), isTrue);
+    });
+
+    testWidgets('desde el 8-ene la franja se pliega con su título de texto', (
+      tester,
+    ) async {
+      TiendaScreen.ahora = () => DateTime(2027, 1, 8, 12);
+      catalogo = [
+        _producto(
+          30,
+          'PIEZA_NAV',
+          'Pieza navidad',
+          'alfombra',
+          precio: 100,
+          coleccion: 'NAVIDAD_2026',
+          ofertas: [
+            {'desde': '2026-12-01', 'hasta': '2027-01-20', 'precio': 50},
+          ],
+        ),
+      ];
+      await montar(tester);
+      expect(cabeceraTemporada, findsNothing);
+      expect(tarjetaFranja, findsOneWidget);
+
+      await tocar(tester, tituloFranja);
+      expect(tituloFranja, findsOneWidget);
+      expect(tarjetaFranja, findsNothing);
+      expect(await guardado(TiendaScreen.claveFranjaAbierta), isFalse);
+
+      await tocar(tester, tituloFranja);
+      expect(tarjetaFranja, findsOneWidget);
+    });
+
+    testWidgets('se recuerda: sale como se dejó en el primer fotograma', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        'pista_vista_tienda': true,
+        'tienda_abierta_coleccion_BROTE': true,
+        'tienda_abierta_coleccion_CASA': true,
+        'tienda_abierta_franja': false,
+      });
+      await montar(tester);
+      expect(tarjetaFranja, findsNothing);
+      expect(cabeceraTemporada, findsOneWidget);
+      // Sin animar: lo de la franja nunca llegó a estar abierto.
+      expect(find.byType(AnimatedSize), findsWidgets);
+
+      await irA(tester, 'Casa');
+      expect(find.text('Cama brote'), findsOneWidget);
+      expect(find.text('Cama básica'), findsOneWidget);
+    });
+
+    testWidgets('la cabecera es un botón con estado y su pista, que cambian al '
+        'tocar', (tester) async {
+      final semantica = tester.ensureSemantics();
+      await montar(tester);
+      await irA(tester, 'Casa');
+
+      expect(
+        tester.getSemantics(brote),
+        isSemantics(
+          isButton: true,
+          hasExpandedState: true,
+          isExpanded: false,
+          onTapHint: 'desplegar',
+        ),
+      );
+      await tocar(tester, brote);
+      expect(
+        tester.getSemantics(brote),
+        isSemantics(
+          isButton: true,
+          hasExpandedState: true,
+          isExpanded: true,
+          onTapHint: 'plegar',
+        ),
+      );
+      semantica.dispose();
+    });
+
+    testWidgets('una colección sin imagen se pliega con un título de 48 dp', (
+      tester,
+    ) async {
+      await montar(tester);
+      await irA(tester, 'Casa');
+
+      expect(navidad, findsOneWidget);
+      expect(tester.getSize(navidad).height, greaterThanOrEqualTo(48));
+      expect(find.text('Pieza navidad'), findsNWidgets(2));
+      await tocar(tester, navidad);
+      expect(find.text('Pieza navidad'), findsOneWidget);
+      expect(await guardado('tienda_abierta_coleccion_NAVIDAD_2026'), isFalse);
+    });
+
+    testWidgets('con «reducir movimiento» no se anima; sin él, sí', (
+      tester,
+    ) async {
+      Iterable<AnimatedSize> tamanos() => tester.widgetList<AnimatedSize>(
+        find.descendant(
+          of: find.byType(TiendaScreen),
+          matching: find.byType(AnimatedSize),
+        ),
+      );
+
+      await montar(tester);
+      await irA(tester, 'Casa');
+      expect(tamanos(), isNotEmpty);
+      expect(tamanos().every((a) => a.duration > Duration.zero), isTrue);
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await tester.pump();
+      // Sin animar no hay `AnimatedSize` (con duración cero salta una
+      // aserción en su layout): se pliega de golpe.
+      expect(tamanos(), isEmpty);
+
+      await tester.tap(brote);
+      await tester.pump();
+      expect(find.text('Cama brote'), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    for (final codigo in [
+      'TEMA_PROFUNDIDAD',
+      'TEMA_NEOTOKYO_PLUS',
+      'TEMA_DULCE',
+    ]) {
+      testWidgets('en $codigo, plegar y desplegar sin excepciones', (
+        tester,
+      ) async {
+        aplicarIdentidadEquipada(codigo);
+        await montar(tester);
+        await tester.pumpAndSettle();
+        await irA(tester, 'Casa');
+
+        for (final f in [brote, navidad, brote, navidad, cabeceraTemporada]) {
+          await tester.ensureVisible(f);
+          await tester.tap(f);
+          await tester.pumpAndSettle();
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('la franja abierta con letra grande, en 360 de ancho, sin '
+        'excepciones', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await montar(tester, pantalla: const Size(360, 1600));
+      await tester.pumpAndSettle();
+      expect(tarjetaFranja, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('en 360 × 640 con letra grande, sin excepciones', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      SharedPreferences.setMockInitialValues({
+        'pista_vista_tienda': true,
+        'tienda_abierta_franja': false,
+      });
+      await montar(tester, pantalla: const Size(360, 640));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await irA(tester, 'Casa');
+      for (final f in [brote, navidad]) {
+        await tester.ensureVisible(f);
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+      expect(tester.takeException(), isNull);
     });
   });
 }

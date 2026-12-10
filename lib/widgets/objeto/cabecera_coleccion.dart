@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../../theme/app_theme.dart';
 import '../../theme/identidades_paleta.dart';
 import '../superficie_identidad.dart';
@@ -20,12 +22,26 @@ class CabeceraColeccion extends StatelessWidget {
   /// Si no es `null`, tocar la cabecera lo llama («Ver las N» de la básica).
   final VoidCallback? alTocar;
 
+  /// Plegable (T-156). `null`, una cabecera de siempre, sin flecha. Con valor,
+  /// lleva una flecha al final de la línea (▾ plegada, ▴ abierta) y la
+  /// semántica dice «desplegada/plegada».
+  final bool? abierta;
+
+  /// La pista de TalkBack al tocar estando plegada («desplegar») y abierta
+  /// («plegar»). La cabecera no lee `NordayCoreLocalizations`: se las pasa quien
+  /// la usa.
+  final String? pistaAbrir;
+  final String? pistaPlegar;
+
   const CabeceraColeccion({
     super.key,
     required this.imagen,
     required this.nombre,
     required this.linea,
     this.alTocar,
+    this.abierta,
+    this.pistaAbrir,
+    this.pistaPlegar,
   });
 
   /// El nombre, sobre la zona lisa de la imagen.
@@ -42,6 +58,11 @@ class CabeceraColeccion extends StatelessWidget {
     final id = identidad(context);
     final texto = Theme.of(context).textTheme;
     final forma = formaIdentidad(id, radio: id.radioSecundario);
+    final estaAbierta = abierta;
+    final duracion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : id.duracionTransicion;
+    final estiloLinea = texto.bodySmall?.copyWith(color: colorLinea);
     Widget cabecera = ClipPath(
       clipper: ShapeBorderClipper(shape: forma),
       child: AspectRatio(
@@ -85,10 +106,28 @@ class CabeceraColeccion extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            linea,
-                            style: texto.bodySmall?.copyWith(color: colorLinea),
-                          ),
+                          if (estaAbierta == null)
+                            Text(linea, style: estiloLinea)
+                          else
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(linea, style: estiloLinea),
+                                ),
+                                const SizedBox(width: AppSpacing.xs),
+                                AnimatedRotation(
+                                  turns: estaAbierta ? 0.5 : 0,
+                                  duration: duracion,
+                                  curve: Curves.easeOutCubic,
+                                  child: const Icon(
+                                    LucideIcons.chevronDown,
+                                    size: 20,
+                                    color: colorLinea,
+                                  ),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ),
@@ -110,8 +149,12 @@ class CabeceraColeccion extends StatelessWidget {
     return Semantics(
       container: true,
       label: '$nombre. $linea',
-      button: alTocar != null,
+      button: alTocar != null || estaAbierta != null,
+      expanded: estaAbierta,
       onTap: alTocar,
+      onTapHint: estaAbierta == null
+          ? null
+          : (estaAbierta ? pistaPlegar : pistaAbrir),
       child: ExcludeSemantics(child: cabecera),
     );
   }
