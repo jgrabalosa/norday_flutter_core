@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/logros_progreso.dart';
 import '../services/fuente_logros.dart';
 import '../theme/app_theme.dart';
+import '../theme/colores_app.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/mascota_refresh.dart';
@@ -304,10 +305,6 @@ class _LogrosScreenState extends State<LogrosScreen> {
   ) {
     final logro = logroUsuario['logro'];
     final estilos = Theme.of(context).textTheme;
-    final etiqueta = CatalogosCore.etiquetaOrigenLogro(
-      context,
-      CatalogosCore.origenDeLogro(logro),
-    );
     final categoria = CatalogosCore.logroCategoria(context, logro['categoria']);
     final fecha = _fecha(fechaConseguido(logroUsuario), ahora, l);
     final linea = fecha == null
@@ -335,10 +332,7 @@ class _LogrosScreenState extends State<LogrosScreen> {
                   ),
                   style: estilos.titleMedium?.copyWith(color: t.text),
                 ),
-                if (etiqueta != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  _etiquetaOrigen(id, t, etiqueta),
-                ],
+                ..._etiquetasOrigen(id, t, logro),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   linea,
@@ -499,12 +493,6 @@ class _LogrosScreenState extends State<LogrosScreen> {
     final conseguido = _idsConseguidos.contains(logro['logroId']);
     final icono =
         iconosCategoria[logro['categoria']] ?? iconoCategoriaDesconocida;
-    // Etiqueta de origen (T-088): «Habits», «Focus» o «Las dos». Un origen que
-    // el core no conoce no lleva etiqueta.
-    final etiqueta = CatalogosCore.etiquetaOrigenLogro(
-      context,
-      CatalogosCore.origenDeLogro(logro),
-    );
 
     return Opacity(
       opacity: conseguido ? 1.0 : 0.55,
@@ -549,10 +537,7 @@ class _LogrosScreenState extends State<LogrosScreen> {
                       ),
                     ],
                   ),
-                  if (etiqueta != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    _etiquetaOrigen(id, t, etiqueta),
-                  ],
+                  ..._etiquetasOrigen(id, t, logro),
                   const SizedBox(height: 4),
                   Text(
                     l.logrosSubtitulo(
@@ -583,27 +568,59 @@ class _LogrosScreenState extends State<LogrosScreen> {
     IdentidadPaleta id,
     TokensContextuales t,
     String texto,
+    Color? color,
   ) {
+    final fondo = color == null
+        ? t.textMuted.withValues(alpha: 0.12)
+        : color.withValues(alpha: 0.16);
+    final borde = color == null
+        ? t.textMuted.withValues(alpha: 0.35)
+        : color.withValues(alpha: 0.55);
     return Container(
+      key: ValueKey('etiquetaOrigen_$texto'),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
       decoration: ShapeDecoration(
-        color: t.textMuted.withValues(alpha: 0.12),
+        color: fondo,
         shape: formaIdentidad(
           id,
           radio: id.radioSecundario,
-          lado: BorderSide(color: t.textMuted.withValues(alpha: 0.35)),
+          lado: BorderSide(color: borde),
         ),
       ),
       child: Text(
         texto,
-        style: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(color: t.textMuted),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: color == null ? t.textMuted : t.text,
+        ),
       ),
     );
+  }
+
+  /// Una etiqueta por cada app del origen del logro, juntas en un `Wrap`.
+  /// Vacío si el origen no se conoce.
+  List<Widget> _etiquetasOrigen(
+    IdentidadPaleta id,
+    TokensContextuales t,
+    dynamic logro,
+  ) {
+    final etiquetas = <Widget>[];
+    for (final app in CatalogosCore.origenesDeLogro(logro)) {
+      final texto = CatalogosCore.etiquetaApp(context, app);
+      if (texto == null) continue;
+      etiquetas.add(_etiquetaOrigen(id, t, texto, colorDeApp(app)));
+    }
+    if (etiquetas.isEmpty) return const [];
+    return [
+      const SizedBox(height: AppSpacing.xs),
+      Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
+        children: etiquetas,
+      ),
+    ];
   }
 
   /// El trofeo (o el candado) en la figura de la identidad. Conseguido lleva

@@ -44,6 +44,18 @@ no salen de `IdentidadPaleta` ni de los tokens. `ColoresMedalla.metal` es el
 del icono de `MedallaLogro` (bronce `#B0703A`, plata `#9A9A96`, oro `#D99A1E`,
 diamante `#3D8FD9`).
 
+### Etiquetas de origen por app (T-164)
+
+Cada logro lleva **una etiqueta por app** (un `Wrap`), no una «Las dos».
+`CatalogosCore.origenesDeLogro(logro)`: `origenApp` conocido → esa app; `null`
+(compartido) → `appsConLogros` (`habitos`, `enfoque`; al tener Conocimiento
+logros, se añade `conocimiento`); desconocido → ninguna. El nombre sale de
+`etiquetaApp` y el color de `colorDeApp` (`theme/colores_app.dart`), fijos y
+iguales en las tres identidades: Habits `#5FA84A`, Focus `#8C7BD6`, Conocimiento
+`#D9663F`. Fondo al 16 %, borde al 55 %, texto `t.text`, en la forma de la
+identidad. Sin color conocido, la etiqueta gris de antes.
+`etiquetaOrigenLogro` y `logroOrigenAmbas` siguen, pero Logros no los usa.
+
 ### La fila de «Tus series» (T-162)
 
 De izquierda a derecha: `MedallaLogro` (48), y una columna con el nombre

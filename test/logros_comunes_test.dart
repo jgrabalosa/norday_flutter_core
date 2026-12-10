@@ -238,6 +238,37 @@ void main() {
     });
   });
 
+  group('origenesDeLogro y etiquetaApp', () {
+    test('origenesDeLogro', () {
+      expect(CatalogosCore.origenesDeLogro({'origenApp': 'habitos'}), [
+        'habitos',
+      ]);
+      expect(CatalogosCore.origenesDeLogro({'origenApp': null}), [
+        'habitos',
+        'enfoque',
+      ]);
+      expect(CatalogosCore.origenesDeLogro({'origenApp': 'otra'}), isEmpty);
+    });
+
+    testWidgets('etiquetaApp en es, en y pt', (tester) async {
+      await montar(tester, 'es');
+      expect(CatalogosCore.etiquetaApp(contexto, 'habitos'), 'Habits');
+      expect(CatalogosCore.etiquetaApp(contexto, 'enfoque'), 'Focus');
+      expect(
+        CatalogosCore.etiquetaApp(contexto, 'conocimiento'),
+        'Conocimiento',
+      );
+      expect(CatalogosCore.etiquetaApp(contexto, 'otra'), isNull);
+      await montar(tester, 'en');
+      expect(CatalogosCore.etiquetaApp(contexto, 'conocimiento'), 'Knowledge');
+      await montar(tester, 'pt');
+      expect(
+        CatalogosCore.etiquetaApp(contexto, 'conocimiento'),
+        'Conhecimiento',
+      );
+    });
+  });
+
   group('etiqueta de origen', () {
     testWidgets('en es: Habits, Focus y Las dos; un valor desconocido no tiene '
         'etiqueta', (tester) async {

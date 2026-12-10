@@ -3757,6 +3757,12 @@ abstract class NordayCoreLocalizations {
   /// **'Las dos'**
   String get logroOrigenAmbas;
 
+  /// Etiqueta de un logro de Norday Conocimiento
+  ///
+  /// In es, this message translates to:
+  /// **'Conocimiento'**
+  String get logroOrigenConocimiento;
+
   /// Título del aviso de la primera vez que Nori estrena su cuarto, en la hoja de Nori
   ///
   /// In es, this message translates to:
