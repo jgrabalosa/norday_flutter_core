@@ -20,7 +20,7 @@ Los genera `tool/nori_canonica/separar_brote.py`. Solo se vuelve a lanzar si
 cambian los 12 originales. `--solo-pantallas` rehace solo las máscaras y su
 caja, sin tocar cuerpos ni brotes (así se añadieron, el 16-nov).
 
-**Los 12 originales, a todo color desde el 9-dic-2026 (T-144).** El 18-nov
+**Las caras de comer (10-dic-2026, marketing):** `Nori_<fase>_comiendo_bocado.png` y `…_comiendo_mastica.png`, seis más (las tres fases), hechas sobre `sonriente`: la misma transparencia al píxel, solo cambia la pantalla; su canónica sale igual (`ESTADOS_COMER` en `separar_brote.py`) y su geometría es la de `sonriente`. No las manda el backend: las pone la pantalla de Nori al comer (`estadoComiendoBocado` y `estadoComiendoMastica` en `mascota_assets.dart`), y la ropa usa el arte de `sonriente` (`capasNori`). **Los 12 originales, a todo color desde el 9-dic-2026 (T-144).** El 18-nov
 pasaron los 4 huevos y la cría triste y la dormida; los otros 6 (la cría
 sonriente y la exultante y los 4 adultos), de paleta (256 colores) desde el
 7-sep, el 9-dic, con el alfa idéntico al de antes. Al volver a separarlos,

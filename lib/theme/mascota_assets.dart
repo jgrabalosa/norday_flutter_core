@@ -14,7 +14,24 @@ const Map<String, String> _sufijoDeEstado = {
   'triste': 'triste',
   'dormida': 'dormido',
   'exultante': 'exultante',
+  // Las dos caras de comer (marketing, 10-dic): estados de la app, no del
+  // backend. La pantalla de Nori las alterna al dar una comida.
+  estadoComiendoBocado: estadoComiendoBocado,
+  estadoComiendoMastica: estadoComiendoMastica,
 };
+
+/// Cara de comer «bocado» (boca abierta). No la manda el backend: la pone la
+/// pantalla de Nori al dar una comida, alternándola con [estadoComiendoMastica].
+const String estadoComiendoBocado = 'comiendo_bocado';
+
+/// Cara de comer «masticando» (boca «ω» y moflete). Con «reducir movimiento»
+/// es la única que sale.
+const String estadoComiendoMastica = 'comiendo_mastica';
+
+/// Si [sufijo] es una de las caras de comer. Tienen la misma silueta que
+/// `sonriente`, así que la ropa usa el arte de `sonriente`.
+bool esCaraDeComer(String sufijo) =>
+    sufijo == estadoComiendoBocado || sufijo == estadoComiendoMastica;
 
 const Set<String> _fasesConocidas = {'huevo', 'cria', 'adulto'};
 

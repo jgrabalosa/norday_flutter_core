@@ -320,6 +320,14 @@ su icono (`DibujoComida`). La tarjeta «Comprar más» ya no existe.
 
 ## La reacción a cada comida (T-079b)
 
+**Primero come** (`MascotaScreen._comer`, marketing, 10-dic): unos 2 s
+alternando las caras «bocado» y «masticando» cada 0,3 s (con «reducir
+movimiento», fija la de masticar), en `MascotaAnimadaViva.estadoCara` (solo
+cambia el dibujo; cómo se mueve lo sigue diciendo el ánimo; la imagen cambia sin
+parpadeo, `gaplessPlayback`). **Después**, la cara `feliz` (sonriente) mientras
+salen las partículas y la frase; a los 4 s, su ánimo de siempre. La pantalla de
+hoy (sin `disenoZona`) reacciona como siempre, sin caras de comer.
+
 Al dar una comida en la pantalla de Nori nueva (modo zona), Nori reacciona con
 las partículas de esa comida y con su frase (`MascotaScreen._reaccionarA`):
 

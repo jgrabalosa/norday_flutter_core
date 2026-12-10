@@ -64,7 +64,11 @@ CapasNori capasNori({
     if (codigo == null) continue;
     final prenda = manifiesto.prendas[codigo];
     if (prenda == null || !prenda.fases.contains(f.fase)) continue;
-    final ruta = prenda.imagenPara(f.fase, f.sufijo);
+    // Las caras de comer tienen la silueta de `sonriente`: la ropa, la suya.
+    final ruta = prenda.imagenPara(
+      f.fase,
+      esCaraDeComer(f.sufijo) ? 'sonriente' : f.sufijo,
+    );
     if (ruta == null) continue;
     if (disponible != null && !disponible(ruta)) continue;
     prendas.add(

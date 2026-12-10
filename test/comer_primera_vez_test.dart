@@ -158,7 +158,7 @@ void main() {
 
   Future<void> comer(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
-    await tester.pump(const Duration(seconds: 1));
+    await masticar(tester);
   }
 
   testWidgets('comer con primeraVez: true enseña la tarjetita y manda '
@@ -259,4 +259,11 @@ void main() {
     expect(find.byKey(const ValueKey('hoja_titulo')), findsOneWidget);
     expect(find.textContaining('probadas'), findsNothing);
   });
+}
+
+/// Da tiempo a que Nori coma (las caras de comer, unos 2 s) y reaccione: la
+/// frase y las partículas salen después de masticar (marketing, 10-dic).
+Future<void> masticar(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 2100));
 }

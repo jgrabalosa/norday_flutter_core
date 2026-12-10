@@ -36,6 +36,31 @@ void main() {
   );
 
   group('capasNori', () {
+    test(
+      'las caras de comer usan la ropa de «sonriente» y su propio cuerpo',
+      () {
+        const conEstado = PrendaArte(
+          sitio: 'cabeza',
+          fases: ['cria'],
+          imagenes: {'cria_sonriente': 'prendas/gorro_cria_sonriente.webp'},
+        );
+        const m = ManifiestoArte(version: 1, prendas: {'GORRO_E': conEstado});
+        final c = capasNori(
+          fase: 'CRIA',
+          estado: estadoComiendoBocado,
+          puestas: const {'Cabeza': 'GORRO_E'},
+          manifiesto: m,
+        );
+        expect(c.prendas.map((p) => p.ruta), [
+          'prendas/gorro_cria_sonriente.webp',
+        ]);
+        expect(
+          c.cuerpo,
+          assetCuerpoMascota(fase: 'CRIA', estado: estadoComiendoBocado),
+        );
+      },
+    );
+
     test('sin prendas devuelve el dibujo de siempre', () {
       final c = capasNori(
         fase: 'CRIA',

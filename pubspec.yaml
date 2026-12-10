@@ -82,6 +82,18 @@ flutter:
     - assets/mascota/canonica/Nori_adulto_dormido_brote.png
     - assets/mascota/canonica/Nori_adulto_exultante_cuerpo.png
     - assets/mascota/canonica/Nori_adulto_exultante_brote.png
+    - assets/mascota/canonica/Nori_huevo_comiendo_bocado_cuerpo.png
+    - assets/mascota/canonica/Nori_huevo_comiendo_bocado_brote.png
+    - assets/mascota/canonica/Nori_huevo_comiendo_mastica_cuerpo.png
+    - assets/mascota/canonica/Nori_huevo_comiendo_mastica_brote.png
+    - assets/mascota/canonica/Nori_cria_comiendo_bocado_cuerpo.png
+    - assets/mascota/canonica/Nori_cria_comiendo_bocado_brote.png
+    - assets/mascota/canonica/Nori_cria_comiendo_mastica_cuerpo.png
+    - assets/mascota/canonica/Nori_cria_comiendo_mastica_brote.png
+    - assets/mascota/canonica/Nori_adulto_comiendo_bocado_cuerpo.png
+    - assets/mascota/canonica/Nori_adulto_comiendo_bocado_brote.png
+    - assets/mascota/canonica/Nori_adulto_comiendo_mastica_cuerpo.png
+    - assets/mascota/canonica/Nori_adulto_comiendo_mastica_brote.png
     - assets/avatares/
     - assets/cuarto/
     # El arte de la tienda y del cuarto (marketing, 9-dic-2026; T-138 a T-141):

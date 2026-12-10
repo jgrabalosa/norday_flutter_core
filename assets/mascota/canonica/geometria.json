@@ -114,6 +114,62 @@
         628
       ]
     },
+    "huevo_comiendo_bocado": {
+      "cuerpo": [
+        264,
+        257,
+        757,
+        853
+      ],
+      "brote": [
+        392,
+        132,
+        636,
+        275
+      ],
+      "anclajeBrote": [
+        511,
+        275
+      ],
+      "cabezaArriba": [
+        511,
+        264
+      ],
+      "pantalla": [
+        350,
+        421,
+        675,
+        628
+      ]
+    },
+    "huevo_comiendo_mastica": {
+      "cuerpo": [
+        264,
+        257,
+        757,
+        853
+      ],
+      "brote": [
+        392,
+        132,
+        636,
+        275
+      ],
+      "anclajeBrote": [
+        511,
+        275
+      ],
+      "cabezaArriba": [
+        511,
+        264
+      ],
+      "pantalla": [
+        350,
+        421,
+        675,
+        628
+      ]
+    },
     "cria_sonriente": {
       "cuerpo": [
         295,
@@ -226,6 +282,62 @@
         566
       ]
     },
+    "cria_comiendo_bocado": {
+      "cuerpo": [
+        295,
+        230,
+        728,
+        787
+      ],
+      "brote": [
+        427,
+        132,
+        604,
+        235
+      ],
+      "anclajeBrote": [
+        515,
+        235
+      ],
+      "cabezaArriba": [
+        515,
+        233
+      ],
+      "pantalla": [
+        364,
+        346,
+        671,
+        566
+      ]
+    },
+    "cria_comiendo_mastica": {
+      "cuerpo": [
+        295,
+        230,
+        728,
+        787
+      ],
+      "brote": [
+        427,
+        132,
+        604,
+        235
+      ],
+      "anclajeBrote": [
+        515,
+        235
+      ],
+      "cabezaArriba": [
+        515,
+        233
+      ],
+      "pantalla": [
+        364,
+        346,
+        671,
+        566
+      ]
+    },
     "adulto_sonriente": {
       "cuerpo": [
         258,
@@ -311,6 +423,62 @@
       ]
     },
     "adulto_exultante": {
+      "cuerpo": [
+        258,
+        271,
+        765,
+        894
+      ],
+      "brote": [
+        339,
+        91,
+        682,
+        274
+      ],
+      "anclajeBrote": [
+        510,
+        274
+      ],
+      "cabezaArriba": [
+        510,
+        271
+      ],
+      "pantalla": [
+        360,
+        341,
+        668,
+        562
+      ]
+    },
+    "adulto_comiendo_bocado": {
+      "cuerpo": [
+        258,
+        271,
+        765,
+        894
+      ],
+      "brote": [
+        339,
+        91,
+        682,
+        274
+      ],
+      "anclajeBrote": [
+        510,
+        274
+      ],
+      "cabezaArriba": [
+        510,
+        271
+      ],
+      "pantalla": [
+        360,
+        341,
+        668,
+        562
+      ]
+    },
+    "adulto_comiendo_mastica": {
       "cuerpo": [
         258,
         271,

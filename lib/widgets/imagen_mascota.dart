@@ -50,6 +50,9 @@ class ImagenMascota extends StatelessWidget {
       package: 'norday_flutter_core',
       width: tamano,
       height: tamano,
+      // Al cambiar de cara (comiendo, cada 0,3 s), se queda la anterior hasta
+      // que la nueva está lista: sin parpadeo.
+      gaplessPlayback: true,
       cacheWidth: anchoDescodificado(
         tamano: tamano,
         densidad: densidad,

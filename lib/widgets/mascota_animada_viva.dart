@@ -61,6 +61,11 @@ class MascotaAnimadaViva extends StatefulWidget {
   final ValueListenable<ManifiestoArte>? manifiesto;
   final Future<File?> Function(String ruta)? imagen;
 
+  /// La cara que se pinta, si no es la de [estado]: las caras de comer
+  /// (`estadoComiendoBocado`, `estadoComiendoMastica`) o `feliz` justo después.
+  /// Solo cambia el dibujo; cómo se mueve Nori lo sigue diciendo [estado].
+  final String? estadoCara;
+
   /// El estado de juego que deja una comida (T-080): hipo o mimoso. Null, nada
   /// cambia. Es un juego encima: no toca el ánimo ni la cara de Nori.
   final EstadoComida? estadoComida;
@@ -74,6 +79,7 @@ class MascotaAnimadaViva extends StatefulWidget {
     super.key,
     this.fase,
     this.estado,
+    this.estadoCara,
     required this.tamano,
     this.permiteToque = false,
     this.onToque,
@@ -370,7 +376,8 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
   @override
   Widget build(BuildContext context) {
     final p = _perfil;
-    final imagen = assetMascota(fase: widget.fase, estado: widget.estado);
+    final cara = widget.estadoCara ?? widget.estado;
+    final imagen = assetMascota(fase: widget.fase, estado: cara);
     final e = widget.estadoComida;
 
     final cuerpo = AnimatedBuilder(
@@ -426,7 +433,7 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
       child: widget.vestida
           ? NoriVestida(
               fase: widget.fase,
-              estado: widget.estado,
+              estado: cara,
               tamano: widget.tamano,
               margen: _margenAnimacion,
               prendas: widget.prendas,

@@ -17,6 +17,7 @@ import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/casa_nori.dart';
+import 'package:norday_flutter_core/theme/mascota_assets.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/theme/identidad_paleta.dart';
@@ -255,6 +256,7 @@ void main() {
     Size pantalla = const Size(520, 900),
     ValueChanged<bool>? alCambiarHojaAbierta,
     bool activa = true,
+    bool sinAnimar = true,
   }) async {
     tester.view.physicalSize = pantalla;
     tester.view.devicePixelRatio = 1;
@@ -265,7 +267,7 @@ void main() {
         localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
         supportedLocales: NordayCoreLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          data: MediaQuery.of(context).copyWith(disableAnimations: sinAnimar),
           child: child!,
         ),
         home: Scaffold(
@@ -1093,7 +1095,7 @@ void main() {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
       await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
-      await tester.pump(const Duration(seconds: 1));
+      await masticar(tester);
       expect(
         backend.peticiones,
         contains('POST /gamificacion/productos/usar/7/1'),
@@ -1324,7 +1326,7 @@ void main() {
         await entrarEnLaPantalla(tester);
         await abrir(tester, 'Comer');
         await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
-        await tester.pump(const Duration(seconds: 1));
+        await masticar(tester);
 
         expect(
           backend.peticiones,
@@ -1341,7 +1343,7 @@ void main() {
         await entrarEnLaPantalla(tester);
         await abrir(tester, 'Comer');
         await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
-        await tester.pump(const Duration(milliseconds: 400));
+        await masticar(tester);
 
         expect(backend.peticiones.where((p) => p.contains('/usar/')), isEmpty);
         expect(
@@ -1364,7 +1366,7 @@ void main() {
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
           await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
-          await tester.pump(const Duration(milliseconds: 300));
+          await masticar(tester);
 
           expect(find.text(fraseMiel), findsOneWidget);
           expect(
@@ -1386,7 +1388,7 @@ void main() {
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
           await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
-          await tester.pump(const Duration(milliseconds: 300));
+          await masticar(tester);
 
           final burbuja = find.byType(BurbujaContexto);
           expect(tester.widget<BurbujaContexto>(burbuja).grande, isTrue);
@@ -1405,7 +1407,7 @@ void main() {
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
           await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
-          await tester.pump(const Duration(milliseconds: 300));
+          await masticar(tester);
           await tester.pump(const Duration(seconds: 3));
           expect(find.text(fraseMiel), findsOneWidget);
           await tester.pump(const Duration(seconds: 2));
@@ -1419,7 +1421,7 @@ void main() {
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
           await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
-          await tester.pump(const Duration(milliseconds: 300));
+          await masticar(tester);
 
           expect(find.text(fraseGas), findsOneWidget);
           expect(
@@ -1440,7 +1442,7 @@ void main() {
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
           await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
-          await tester.pump(const Duration(milliseconds: 300));
+          await masticar(tester);
 
           expect(find.byType(BurbujaContexto), findsNothing);
           expect(
@@ -1453,6 +1455,53 @@ void main() {
           reiniciarEstadoComidaParaTest();
         });
 
+        /// La cara que pinta Nori en el cuarto (la de comer, o null).
+        String? caraDeNori(WidgetTester tester) => tester
+            .widget<MascotaAnimadaViva>(find.byType(MascotaAnimadaViva))
+            .estadoCara;
+
+        testWidgets('Nori come: alterna bocado y masticando unos 2 s, luego '
+            'feliz con la frase y a los 4 s su ánimo', (tester) async {
+          backend.codigoConsumido = 'COMIDA_MIEL';
+          backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
+          await montar(tester, sinAnimar: false);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
+          await tester.pump();
+          await tester.pump();
+          expect(caraDeNori(tester), estadoComiendoBocado);
+          expect(find.text(fraseMiel), findsNothing);
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(caraDeNori(tester), estadoComiendoMastica);
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(caraDeNori(tester), estadoComiendoBocado);
+          await tester.pump(const Duration(milliseconds: 1500));
+          expect(caraDeNori(tester), 'feliz');
+          expect(find.text(fraseMiel), findsOneWidget);
+          await tester.pump(const Duration(seconds: 4));
+          expect(caraDeNori(tester), isNull);
+          await tester.pumpWidget(const SizedBox());
+          reiniciarEstadoComidaParaTest();
+        });
+
+        testWidgets('con «reducir movimiento», Nori come con la cara de '
+            'masticar fija', (tester) async {
+          backend.codigoConsumido = 'COMIDA_MIEL';
+          backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
+          await entrarEnLaPantalla(tester);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
+          await tester.pump();
+          await tester.pump();
+          for (var i = 0; i < 6; i++) {
+            expect(caraDeNori(tester), estadoComiendoMastica);
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(caraDeNori(tester), 'feliz');
+          reiniciarEstadoComidaParaTest();
+        });
+
         testWidgets('con «reducir movimiento» la frase sale y las partículas '
             'no pintan', (tester) async {
           backend.codigoConsumido = 'COMIDA_MIEL';
@@ -1460,7 +1509,7 @@ void main() {
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
           await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
-          await tester.pump(const Duration(milliseconds: 300));
+          await masticar(tester);
 
           expect(find.text(fraseMiel), findsOneWidget);
           expect(
@@ -1483,7 +1532,7 @@ void main() {
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
           await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
-          await tester.pump(const Duration(milliseconds: 300));
+          await masticar(tester);
           await cerrar(tester);
 
           expect(find.text('Con hipo'), findsOneWidget);
@@ -1505,7 +1554,7 @@ void main() {
           await entrarEnLaPantalla(tester);
           await abrir(tester, 'Comer');
           await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
-          await tester.pump(const Duration(milliseconds: 300));
+          await masticar(tester);
           await cerrar(tester);
 
           // El guardado en SharedPreferences va en tiempo real: se deja acabar.
@@ -2567,4 +2616,11 @@ void main() {
       }
     }
   });
+}
+
+/// Da tiempo a que Nori coma (las caras de comer, unos 2 s) y reaccione: la
+/// frase y las partículas salen después de masticar (marketing, 10-dic).
+Future<void> masticar(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 2100));
 }

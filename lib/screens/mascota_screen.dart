@@ -234,6 +234,17 @@ class _MascotaScreenState extends State<MascotaScreen> {
   String? _fraseComida;
   Timer? _timerFrase;
 
+  /// La cara de Nori mientras come (marketing, 10-dic): unos 2 s alternando
+  /// `estadoComiendoBocado` y `estadoComiendoMastica` cada 0,3 s (con «reducir
+  /// movimiento», fija la de masticar); después `feliz` mientras salen las
+  /// partículas y la frase, y luego null (su ánimo de siempre).
+  String? _caraComer;
+  Timer? _timerComer;
+
+  /// Cuánto dura cada cara de comer y cuántas veces cambia (7 × 0,3 ≈ 2 s).
+  static const pasoCaraComer = Duration(milliseconds: 300);
+  static const pasosCaraComer = 7;
+
   /// Modo zona (T-111c): las casillas del cuarto (null mientras no cargan o si
   /// fallan: entonces sale el esqueleto) y el reloj que da el exterior.
   CasillasCuarto? _casillas;
@@ -343,6 +354,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     _reaccion.dispose();
     _disparoParticulas.dispose();
     _timerFrase?.cancel();
+    _timerComer?.cancel();
     _timerAnimo?.cancel();
     _reloj?.dispose();
     _timerRecetario?.cancel();
@@ -655,6 +667,46 @@ class _MascotaScreenState extends State<MascotaScreen> {
     }
   }
 
+  /// Nori come: las dos caras de comer alternadas unos 2 s (con «reducir
+  /// movimiento», fija la de masticar) y después `feliz` mientras salen las
+  /// partículas y la frase ([_reaccionarA]); a los 4 s, su ánimo. Solo en el
+  /// modo zona; en la pantalla de hoy, la reacción de siempre.
+  void _comer(String? codigoConsumido) {
+    if (!widget.disenoZona) {
+      _reaccionarA(codigoConsumido);
+      return;
+    }
+    _timerComer?.cancel();
+    final fija = MediaQuery.disableAnimationsOf(context);
+    var paso = 0;
+    setState(
+      () => _caraComer = fija ? estadoComiendoMastica : estadoComiendoBocado,
+    );
+    _timerComer = Timer.periodic(pasoCaraComer, (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      paso++;
+      if (paso < pasosCaraComer) {
+        if (!fija) {
+          setState(
+            () => _caraComer = paso.isOdd
+                ? estadoComiendoMastica
+                : estadoComiendoBocado,
+          );
+        }
+        return;
+      }
+      t.cancel();
+      setState(() => _caraComer = 'feliz');
+      _reaccionarA(codigoConsumido);
+      _timerComer = Timer(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _caraComer = null);
+      });
+    });
+  }
+
   /// La comida de la pantalla de hoy (`disenoZona: false`): la de siempre.
   Future<void> _alimentar() async {
     final productoId = _comidaProductoId;
@@ -679,8 +731,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
         productoId,
       );
       if (!mounted) return;
-      // Nori reacciona a lo que el backend dice que se comió (T-079b).
-      _reaccionarA(resultado['codigoConsumido'] as String?);
+      // Nori come (unos 2 s) y después reacciona a lo que el backend dice que
+      // se comió (T-079b).
+      _comer(resultado['codigoConsumido'] as String?);
       // La primera vez que come esa comida: una tarjetita al recetario (T-108b).
       if (widget.disenoZona && resultado['primeraVez'] == true) {
         _avisarRecetarioNuevo(resultado['codigoConsumido'] as String?);
@@ -1452,6 +1505,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       vestida: true,
                       prendas: prendasEquipadasNotifier,
                       estadoComida: estadoComida,
+                      estadoCara: _caraComer,
                       // De pie en el suelo: solo respira, no flota.
                       soloRespira: true,
                     ),

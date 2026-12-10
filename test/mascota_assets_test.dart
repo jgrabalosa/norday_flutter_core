@@ -76,4 +76,24 @@ void main() {
       'assets/mascota/Nori_huevo_triste.png',
     );
   });
+
+  test('las caras de comer: su fichero en cada fase', () {
+    for (final fase in ['HUEVO', 'CRIA', 'ADULTO']) {
+      final f = fase.toLowerCase();
+      expect(
+        assetMascota(fase: fase, estado: estadoComiendoBocado),
+        'assets/mascota/Nori_${f}_comiendo_bocado.png',
+      );
+      expect(
+        assetMascota(fase: fase, estado: estadoComiendoMastica),
+        'assets/mascota/Nori_${f}_comiendo_mastica.png',
+      );
+      expect(
+        assetCuerpoMascota(fase: fase, estado: estadoComiendoMastica),
+        'assets/mascota/canonica/Nori_${f}_comiendo_mastica_cuerpo.png',
+      );
+    }
+    expect(esCaraDeComer('comiendo_bocado'), isTrue);
+    expect(esCaraDeComer('sonriente'), isFalse);
+  });
 }
