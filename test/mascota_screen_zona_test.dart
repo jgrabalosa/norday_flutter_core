@@ -335,6 +335,69 @@ void main() {
       },
     );
 
+    testWidgets('los botones miden 60 y su icono 32 (T-158)', (tester) async {
+      await montar(
+        tester,
+        alCompartir: (d) async {},
+        pantalla: const Size(411, 914),
+      );
+      for (final texto in [
+        'Comer',
+        'Vestir',
+        'Decorar',
+        'Tienda',
+        'Compartir',
+      ]) {
+        final boton = find.ancestor(
+          of: find.text(texto),
+          matching: find.byType(Column),
+        );
+        final caja = find.descendant(
+          of: find.descendant(of: boton.first, matching: find.byType(Material)),
+          matching: find.byType(SizedBox),
+        );
+        final lado = tester.getSize(
+          find
+              .ancestor(
+                of: find.descendant(
+                  of: boton.first,
+                  matching: find.byType(Image),
+                ),
+                matching: find.byType(SizedBox),
+              )
+              .first,
+        );
+        expect(caja, findsWidgets, reason: texto);
+        expect(lado, const Size(60, 60), reason: texto);
+        final imagen = tester.getSize(
+          find.descendant(of: boton.first, matching: find.byType(Image)).first,
+        );
+        expect(imagen, const Size(32, 32), reason: texto);
+      }
+    });
+
+    testWidgets('en 320 × 568 y letra a 1,3 los cinco caben (T-158)', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await montar(
+        tester,
+        alCompartir: (d) async {},
+        pantalla: const Size(320, 568),
+      );
+      for (final texto in [
+        'Comer',
+        'Vestir',
+        'Decorar',
+        'Tienda',
+        'Compartir',
+      ]) {
+        expect(find.text(texto), findsOneWidget, reason: texto);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     for (final e in {
       'TEMA_PROFUNDIDAD': 'glass',
       'TEMA_NEOTOKYO_PLUS': 'chamfer',

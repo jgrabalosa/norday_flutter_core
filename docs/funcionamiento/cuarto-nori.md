@@ -12,8 +12,10 @@ cinco botones y la hoja plegada (ver `casa-nori.md`, «La pantalla»). Sin
 Compartir ya no son Lucide sino el arte de marketing
 (`assets/tienda/boton_comer|vestir|decorar|tienda|compartir.png`, 144 px,
 blanco puro). Se pintan con `Image.asset(..., package: 'norday_flutter_core',
-width: 26, height: 26, color: t.text, colorBlendMode: BlendMode.srcIn)`, es
-decir, teñidos con el color de texto de la identidad. `_botonCuarto` recibe la
+width: 32, height: 32, color: t.text, colorBlendMode: BlendMode.srcIn)`, es
+decir, teñidos con el color de texto de la identidad. Desde T-158 el botón mide
+60 dp y el icono 32 (`_ladoBotonCuarto`, `_ladoIconoBotonCuarto`; antes 56 y
+26); el `FittedBox` los encoge si no caben. `_botonCuarto` recibe la
 ruta del PNG, no un `IconData`.
 
 ## Qué es
