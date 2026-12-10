@@ -2215,4 +2215,13 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get objetoNada => 'Nada';
+
+  @override
+  String get bienvenidaEntrarCorreo => 'Entrar con mi correo';
+
+  @override
+  String get bienvenidaSinCuenta => 'Empezar sin cuenta';
+
+  @override
+  String get bienvenidaSinCuentaNota => 'Podrás guardar a Nori cuando quieras';
 }

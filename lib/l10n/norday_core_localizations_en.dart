@@ -2196,4 +2196,13 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get objetoNada => 'None';
+
+  @override
+  String get bienvenidaEntrarCorreo => 'Sign in with my email';
+
+  @override
+  String get bienvenidaSinCuenta => 'Start without an account';
+
+  @override
+  String get bienvenidaSinCuentaNota => 'You can save Nori whenever you want';
 }

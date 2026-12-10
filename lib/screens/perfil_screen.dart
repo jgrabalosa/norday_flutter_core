@@ -14,6 +14,7 @@ import '../widgets/fondo_identidad.dart';
 import '../widgets/guarda_a_nori.dart';
 import '../widgets/selector_preferencias.dart';
 import '../widgets/superficie_identidad.dart';
+import 'bienvenida_screen.dart';
 import 'login_screen.dart';
 
 class PerfilScreen extends StatefulWidget {
@@ -229,7 +230,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           context,
           MaterialPageRoute(
             builder: (_) =>
-                LoginScreen(destinoTrasLogin: widget.destinoTrasLogin),
+                BienvenidaScreen(destinoTrasLogin: widget.destinoTrasLogin),
           ),
           (route) => false,
         );
