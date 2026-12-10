@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Widget de Nori: varios receptores, hábitos de hoy y el cuarto dibujado (T-165)**: para los tres widgets (2×1, 2×2 y 4×2) del diseño nuevo. `WidgetNori.iniciar` acepta `nombresAndroid` (lista; manda sobre `nombreAndroid`, que sigue valiendo) y cada repintado avisa a todos. `ProgresoDia` gana `habitos` (`HabitoDelDia(nombre, hecho)`, exportado) y `publicarProgresoDia(habitos:)`; `WidgetNori` escribe `nori_habitos_hoy` (JSON `[{"n","h"}]`, como mucho 4, `[]` sin hábitos). Servicio nuevo `CuartoWidgetNori` (`services/cuarto_widget_nori.dart`): compone con `dart:ui` el cuarto sin techo y sin Nori (640 × 640, con lo puesto y el exterior del momento) en `widget_nori/cuarto.png` y escribe `nori_imagen_cuarto`; se rehace al cambiar la casa o el manifiesto y se borra al cerrar sesión. Las claves que ya existían no cambian.
+
 - **Logros: la etiqueta de origen pasa a ser una por app y de su color (T-164)**: un logro compartido enseña «Habits» y «Focus» en vez de «Las dos». Colores fijos en todas las identidades: Habits `#5FA84A`, Focus `#8C7BD6`, Conocimiento `#D9663F` (`colorDeApp`, `theme/colores_app.dart`). Nuevos `CatalogosCore.appsConLogros`, `origenesDeLogro` y `etiquetaApp`, y el texto `logroOrigenConocimiento`. `etiquetaOrigenLogro` y `logroOrigenAmbas` se quedan, pero Logros ya no los usa.
 
 - T-163: en lo que se gasta (comidas y pausas), la cantidad se dice «×N» en

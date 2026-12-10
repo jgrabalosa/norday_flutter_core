@@ -224,7 +224,11 @@ void main() {
     const mascota = {'fase': 'CRIA', 'animo': 'feliz', 'nombre': 'Brote'};
 
     List<String> clavesImagen() =>
-        guardado.keys.where((k) => k.startsWith('nori_imagen_')).toList()
+        guardado.keys
+            .where(
+              (k) => k.startsWith('nori_imagen_') && k != 'nori_imagen_cuarto',
+            )
+            .toList()
           ..sort();
 
     test('tras leer la mascota escribe las cinco claves y repinta', () async {

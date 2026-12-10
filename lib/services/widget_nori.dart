@@ -9,12 +9,15 @@ import 'package:path_provider/path_provider.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../models/manifiesto_arte.dart';
 import '../theme/capas_nori.dart';
+import '../theme/casa_nori.dart';
+import '../theme/exterior_cuarto.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/mascota_assets.dart';
 import '../theme/prendas.dart';
 import '../theme/progreso_dia.dart';
 import 'idioma_service.dart';
 import 'manifiesto_compartido.dart';
+import 'cuarto_widget_nori.dart';
 import 'retrato_widget_nori.dart';
 
 /// Los datos que el widget nativo de Nori lee sin abrir la app (T-008).
@@ -50,6 +53,15 @@ class WidgetNori {
 
   /// La fase con la que se dibujaron los `nori_imagen_<ánimo>`.
   static const String claveImagenFase = 'nori_imagen_fase';
+
+  /// Ruta absoluta del PNG del cuarto (sin techo y sin Nori).
+  static const String claveImagenCuarto = 'nori_imagen_cuarto';
+
+  /// JSON con los hábitos de hoy (como mucho [maxHabitosHoy]).
+  static const String claveHabitosHoy = 'nori_habitos_hoy';
+
+  /// Cuántos hábitos se dejan en [claveHabitosHoy].
+  static const int maxHabitosHoy = 4;
 
   /// Los cuatro ánimos del backend: de cada uno hay un dibujo y una frase.
   static const List<String> _animos = [
@@ -92,6 +104,8 @@ class WidgetNori {
     for (final a in _animos) 'nori_asset_$a',
     for (final a in _animos) 'nori_imagen_$a',
     claveImagenFase,
+    claveImagenCuarto,
+    claveHabitosHoy,
     claveHechos,
     claveTotal,
     claveAvance,
@@ -143,6 +157,16 @@ class WidgetNori {
   })
   componerRetratos = _componerReal;
 
+  /// Compone el PNG del cuarto (ver [CuartoWidgetNori.componer]). Lanza si
+  /// falla.
+  @visibleForTesting
+  static Future<CuartoComponido> Function({
+    required Map<String, String> casa,
+    required ManifiestoArte manifiesto,
+    required EstadoExterior exterior,
+  })
+  componerCuarto = _componerCuartoReal;
+
   /// La carpeta donde se guardan los PNG (`widget_nori`).
   @visibleForTesting
   static Future<Directory> Function() carpetaRetratos = _carpetaReal;
@@ -158,9 +182,11 @@ class WidgetNori {
     esAndroid = _esAndroidReal;
     ahora = DateTime.now;
     componerRetratos = _componerReal;
+    componerCuarto = _componerCuartoReal;
     carpetaRetratos = _carpetaReal;
     _fase = null;
     _firma = null;
+    _firmaCuarto = null;
     _cola = Future<void>.value();
   }
 
@@ -170,17 +196,24 @@ class WidgetNori {
 
   // ── Estado ──────────────────────────────────────────────
 
-  static String? _nombreAndroid;
+  /// Los receptores del widget (uno por tamaño); el primero es el principal.
+  static List<String> _nombres = const [];
 
   /// La fase de la última lectura de la mascota, para dibujar el retrato.
   static String? _fase;
 
   /// La firma de lo último dibujado (fase, prendas puestas y rutas pintadas).
   static String? _firma;
+
+  /// La firma de lo último dibujado del cuarto (lo puesto, exterior y rutas).
+  static String? _firmaCuarto;
   static Future<void> _cola = Future<void>.value();
 
   /// Si la app ya ha llamado a [iniciar].
-  static bool get iniciado => _nombreAndroid != null;
+  static bool get iniciado => _nombres.isNotEmpty;
+
+  /// El receptor principal (con el que se ancla y se busca el widget).
+  static String? get _nombreAndroid => _nombres.isEmpty ? null : _nombres.first;
 
   /// Arranca el servicio: desde aquí escucha el progreso, la identidad y el
   /// idioma, y recibe las lecturas de la mascota. [nombreAndroid] es el nombre
@@ -193,10 +226,20 @@ class WidgetNori {
   /// Escribe ya la identidad y los textos del idioma actual, que no dependen
   /// de la sesión: así el widget puede pintarse, con su «Inicia sesión», antes
   /// del primer login. Llamarlo otra vez no duplica las escuchas.
-  static void iniciar({required String nombreAndroid}) {
+  ///
+  /// Con [nombresAndroid] (varios receptores: un widget por tamaño) manda sobre
+  /// [nombreAndroid] y cada repintado avisa a todos; anclar y [tieneWidget]
+  /// usan el primero. Hace falta uno de los dos.
+  static void iniciar({String? nombreAndroid, List<String>? nombresAndroid}) {
     try {
       _detener();
-      _nombreAndroid = nombreAndroid;
+      final nombres = (nombresAndroid != null && nombresAndroid.isNotEmpty)
+          ? List<String>.of(nombresAndroid)
+          : <String>[?nombreAndroid];
+      if (nombres.isEmpty) return;
+      _nombres = nombres;
+      casaEquipadaNotifier.addListener(_alCambiarCuarto);
+      manifiestoArteNotifier.addListener(_alCambiarCuarto);
       progresoDiaNotifier.addListener(_alCambiarProgreso);
       identidadEquipadaNotifier.addListener(_alCambiarIdentidad);
       IdiomaService.localeNotifier.addListener(_alCambiarIdioma);
@@ -214,7 +257,9 @@ class WidgetNori {
     IdiomaService.localeNotifier.removeListener(_alCambiarIdioma);
     prendasEquipadasNotifier.removeListener(_alCambiarRetrato);
     manifiestoArteNotifier.removeListener(_alCambiarRetrato);
-    _nombreAndroid = null;
+    casaEquipadaNotifier.removeListener(_alCambiarCuarto);
+    manifiestoArteNotifier.removeListener(_alCambiarCuarto);
+    _nombres = const [];
   }
 
   /// Lo llama `ApiServiceCore.getMascota` con cada lectura correcta.
@@ -227,7 +272,8 @@ class WidgetNori {
         // Una sola escritura y un solo repintado: los datos y, si toca, el
         // retrato.
         final retrato = await _datosRetrato();
-        await _guardar({...datos, ...?retrato});
+        final cuarto = await _datosCuarto();
+        await _guardar({...datos, ...?retrato, ...?cuarto});
       });
     } catch (e) {
       debugPrint('WidgetNori.alLeerMascota: $e');
@@ -240,6 +286,7 @@ class WidgetNori {
     if (!iniciado) return;
     _fase = null;
     _firma = null;
+    _firmaCuarto = null;
     try {
       await _encolar(
         () => _guardar({
@@ -272,6 +319,66 @@ class WidgetNori {
     } catch (e) {
       debugPrint('WidgetNori retrato: $e');
     }
+  }
+
+  // ── El cuarto del widget ────────────────────────────────
+
+  /// Cambia lo puesto en la casa o el manifiesto: vuelve a dibujar el cuarto
+  /// si hace falta (ya hay fase, es decir, sesión).
+  static void _alCambiarCuarto() {
+    try {
+      if (_fase == null) return;
+      _encolar(() async {
+        final cuarto = await _datosCuarto();
+        if (cuarto != null) await _guardar(cuarto);
+      });
+    } catch (e) {
+      debugPrint('WidgetNori cuarto: $e');
+    }
+  }
+
+  /// La clave del cuarto, o `null` si no hay nada que hacer (sin sesión o misma
+  /// firma). Si componer falla, la clave con `null`: el widget usa su fondo.
+  /// Nunca lanza.
+  static Future<Map<String, Object?>?> _datosCuarto() async {
+    if (_fase == null) return null;
+    try {
+      final casa = Map<String, String>.of(casaEquipadaNotifier.value);
+      final manifiesto = manifiestoArteNotifier.value;
+      final exterior = estadoExterior(ahora());
+      final tocan = CuartoWidgetNori.rutasDe(casa, manifiesto);
+      if (_firmaCuartoDe(casa, exterior, tocan) == _firmaCuarto) return null;
+      final r = await componerCuarto(
+        casa: casa,
+        manifiesto: manifiesto,
+        exterior: exterior,
+      );
+      _firmaCuarto = _firmaCuartoDe(casa, exterior, r.pintadas);
+      return {claveImagenCuarto: r.ruta};
+    } catch (e) {
+      debugPrint('WidgetNori cuarto: $e');
+      _firmaCuarto = null;
+      return {claveImagenCuarto: null};
+    }
+  }
+
+  static String _firmaCuartoDe(
+    Map<String, String> casa,
+    EstadoExterior exterior,
+    Iterable<String> rutas,
+  ) => '${exterior.name}|${_firmaDe('', casa, rutas)}';
+
+  static Future<CuartoComponido> _componerCuartoReal({
+    required Map<String, String> casa,
+    required ManifiestoArte manifiesto,
+    required EstadoExterior exterior,
+  }) async {
+    return CuartoWidgetNori.componer(
+      casa: casa,
+      manifiesto: manifiesto,
+      exterior: exterior,
+      carpeta: await carpetaRetratos(),
+    );
   }
 
   /// Las claves del retrato, o `null` si no hay nada que hacer (sin fase o
@@ -408,6 +515,10 @@ class WidgetNori {
       claveTotal: p.total,
       claveAvance: p.avance,
       claveProgresoFecha: _fecha(f),
+      claveHabitosHoy: jsonEncode([
+        for (final h in p.habitos.take(maxHabitosHoy))
+          {'n': h.nombre, 'h': h.hecho},
+      ]),
     };
   }
 
@@ -486,12 +597,12 @@ class WidgetNori {
         debugPrint('WidgetNori: no se pudo guardar ${e.key}: $err');
       }
     }
-    final nombre = _nombreAndroid;
-    if (nombre == null) return;
-    try {
-      await repintar(nombre);
-    } catch (err) {
-      debugPrint('WidgetNori: no se pudo repintar: $err');
+    for (final nombre in List<String>.of(_nombres)) {
+      try {
+        await repintar(nombre);
+      } catch (err) {
+        debugPrint('WidgetNori: no se pudo repintar $nombre: $err');
+      }
     }
   }
 
