@@ -137,8 +137,9 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   se prepara la postal). Círculo de 56 con icono Lucide y el nombre debajo; se
   encogen (`FittedBox`) antes que desbordar. Iconos: `utensils`, `shirt`,
   `sofa`, `shoppingBag`, `share2`.
-- **La hoja plegada** (`_hojaPlegada`): llena la zona `hoja` del cuarto, con el
-  asa y nada más (`Key('hoja_plegada')`). Desde T-118 (4-dic-2026) **no lleva
+- **La hoja plegada** (`_hojaPlegada`): una tira de 40 dp (más el margen de
+  abajo del sistema; T-154a, `altoHojaFijo`) con el asa y nada más
+  (`Key('hoja_plegada')`); los cinco botones y el suelo van pegados a ella. Desde T-118 (4-dic-2026) **no lleva
   la franja del día** (la frase del momento y «Ver mis hábitos»): decidido por
   Quim, «fuera de la pantalla de Nori lo que lleva a Hábitos, y la frase
   también, por ahora» (cambia D-89). `alVerHabitos` salió de
@@ -148,8 +149,9 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   abierta, porque se come desde ella) o, si no hay, la de ánimo, 8 s cada vez
   que `_cargarDatos` termina con la pantalla activa (con una hoja abierta, no).
 - **Con una hoja abierta**, los botones y la hoja plegada desaparecen y el cuarto
-  sube (250 ms, sin animar con «reducir movimiento») lo justo para que el borde
-  de abajo de Nori quede 16 px por encima del de arriba de la hoja.
+  se aleja entero (T-154a: escala desde arriba al centro, 250 ms, sin animar con
+  «reducir movimiento») hasta caber, con 16 px de margen, encima de la hoja
+  abierta; ya no sube. Ver «Cómo se aleja» en `cuarto-nori.md`.
 - **El exterior** lo da un `RelojExterior()` (sin ubicación ni lluvia) que crea
   y libera la pantalla.
 - **Quitado** del modo zona: las píldoras Casa y Jardín, el botón de compartir
@@ -157,11 +159,9 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   «Luego». Los textos siguen en los `.arb`.
 - **Decorar en el cuarto** (T-111e2): el cuarto pinta lo puesto y, con Decorar
   abierta, marca la casilla elegida y deja tocar las casillas con pestaña
-  (ver «Las casillas»). Con Decorar, el cuarto sube lo justo para que se vean
-  Nori **y** la casilla elegida por encima de la hoja:
-  `max(0, max(nori.bottom, elegida.bottom) + 16 - arribaDeLaHoja)`; con otra
-  hoja, solo Nori. Una casilla de fondo (pared, suelo, techo) no cuenta para
-  la subida: llega hasta abajo.
+  (ver «Las casillas»). Con Decorar, el cuarto se aleja entero (no sube): caben
+  encima de la hoja Nori y todas las casillas, así que no salta al cambiar de
+  pestaña. Los toques de las casillas se transforman con la escala.
 - **Saldo**: se pide al cargar y al volver de la tienda; si falla, no se pinta.
 
 ## Las hojas (T-065a2)

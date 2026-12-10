@@ -638,6 +638,183 @@ void main() {
     });
   });
 
+  group('la hoja plegada fina y el cuarto que se aleja (T-154a)', () {
+    Future<void> montarA(
+      WidgetTester tester, {
+      Size pantalla = const Size(520, 900),
+      bool sinAnimar = true,
+      double letra = 1,
+    }) async {
+      tester.view.physicalSize = pantalla;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: sinAnimar,
+              textScaler: TextScaler.linear(letra),
+            ),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: MascotaScreen(
+              usuarioId: _usuarioId,
+              embebida: true,
+              disenoZona: true,
+            ),
+          ),
+        ),
+      );
+      await asentar(tester);
+    }
+
+    Future<void> abrirA(WidgetTester tester, String boton) async {
+      await tester.tap(find.text(boton));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    /// Los `Transform` por encima del cuarto.
+    Iterable<Transform> transformsDelCuarto(WidgetTester tester) =>
+        tester.widgetList<Transform>(
+          find.ancestor(
+            of: find.byType(CuartoNori),
+            matching: find.byType(Transform),
+          ),
+        );
+
+    Transform? escalaDelCuarto(WidgetTester tester) {
+      for (final t in transformsDelCuarto(tester)) {
+        if (t.alignment == Alignment.topCenter) return t;
+      }
+      return null;
+    }
+
+    double escala(Transform t) => t.transform.storage[0];
+
+    for (final pantalla in const [Size(520, 900), Size(360, 640)]) {
+      testWidgets('la hoja plegada mide 40 y los botones quedan justo encima '
+          '(${pantalla.width.toInt()} × ${pantalla.height.toInt()})', (
+        tester,
+      ) async {
+        await montarA(tester, pantalla: pantalla);
+        final hoja = tester.getRect(find.byKey(const ValueKey('hoja_plegada')));
+        expect(hoja.height, closeTo(40, 0.01));
+        final comer = tester.getRect(find.text('Comer'));
+        expect(comer.bottom, lessThanOrEqualTo(hoja.top));
+        expect(hoja.top - comer.bottom, lessThan(40));
+      });
+    }
+
+    for (final boton in ['Comer', 'Vestir', 'Decorar']) {
+      testWidgets('$boton: el cuarto se aleja, sin traslación, y cabe encima '
+          'de la hoja', (tester) async {
+        // Un alto corto: con 900 el cuarto ya cabe y no hace falta alejarlo.
+        await montarA(tester, pantalla: const Size(520, 600));
+        await abrirA(tester, boton);
+        for (final t in transformsDelCuarto(tester)) {
+          final m = t.transform.getTranslation();
+          expect(m.x.abs() + m.y.abs(), lessThan(0.001));
+        }
+        final t = escalaDelCuarto(tester)!;
+        expect(escala(t), lessThan(1));
+        final cuarto = tester.getRect(find.byType(CuartoNori));
+        // Origen arriba al centro: sigue en y = 0 y centrado.
+        expect(cuarto.top, closeTo(0, 0.01));
+        expect(cuarto.center.dx, closeTo(260, 0.5));
+        expect(cuarto.width, lessThan(520));
+        final hojaTop = tester.getRect(find.byType(HojaNori)).top;
+        final nori = tester.getRect(find.byType(MascotaAnimadaViva));
+        expect(nori.bottom, lessThan(hojaTop));
+        if (boton == 'Decorar') {
+          expect(
+            tester
+                .getRect(find.byKey(const ValueKey('casilla_alfombra')))
+                .bottom,
+            lessThan(hojaTop),
+          );
+        }
+        // Al cerrar, vuelve a 1.
+        await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(escala(escalaDelCuarto(tester)!), closeTo(1, 1e-9));
+        expect(tester.getRect(find.byType(CuartoNori)).width, 520);
+      });
+    }
+
+    testWidgets('la burbuja no cuelga del Transform del cuarto', (
+      tester,
+    ) async {
+      await montarA(tester);
+      final burbuja = find.byType(BurbujaContexto);
+      expect(burbuja, findsOneWidget);
+      final escalados = tester.widgetList<Transform>(
+        find.ancestor(of: burbuja, matching: find.byType(Transform)),
+      );
+      expect(
+        escalados.where((t) => t.alignment == Alignment.topCenter),
+        isEmpty,
+      );
+    });
+
+    testWidgets('con animaciones: a los 100 ms va a medias y a los 300 ms ha '
+        'llegado; sin animaciones, en el acto', (tester) async {
+      await montarA(tester, pantalla: const Size(520, 600), sinAnimar: false);
+      await tester.tap(find.text('Comer'));
+      // La hoja entra (280 ms) y se mide en el frame siguiente.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump(const Duration(milliseconds: 100));
+      final medio = escala(escalaDelCuarto(tester)!);
+      expect(medio, lessThan(1));
+      await tester.pump(const Duration(milliseconds: 300));
+      final fin = escala(escalaDelCuarto(tester)!);
+      expect(fin, lessThan(medio));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(escala(escalaDelCuarto(tester)!), closeTo(fin, 1e-9));
+    });
+
+    for (final identidad in [
+      'TEMA_PROFUNDIDAD',
+      'TEMA_NEOTOKYO',
+      'TEMA_DULCE',
+    ]) {
+      testWidgets('360 × 640 con letra ×2 ($identidad): sin desbordes, plegada '
+          'y con cada hoja', (tester) async {
+        aplicarIdentidadEquipada(identidad);
+        // La barra de arriba (que esta tarjeta no toca) ya desborda con letra
+        // ×2 y la fuente de los tests: se recogen los errores y se exige que
+        // ninguno sea de los botones ni de la hoja.
+        final errores = <String>[];
+        final anterior = FlutterError.onError;
+        FlutterError.onError = (d) => errores.add(d.toString());
+        addTearDown(() => FlutterError.onError = anterior);
+        await montarA(tester, pantalla: const Size(360, 640), letra: 2);
+        for (final boton in ['Comer', 'Vestir', 'Decorar']) {
+          await abrirA(tester, boton);
+          await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        final propios = errores.where(
+          (e) => e.contains('capa_botones') || e.contains('HojaNori'),
+        );
+        expect(propios, isEmpty);
+        expect(
+          errores.where((e) => !e.contains('overflowed')),
+          isEmpty,
+          reason: 'solo se toleran desbordes de la barra',
+        );
+      });
+    }
+  });
+
   group('las hojas (T-065a2)', () {
     final hojaNori = find.byType(HojaNori);
 
@@ -647,6 +824,8 @@ void main() {
 
     Future<void> abrir(WidgetTester tester, String boton) async {
       await tester.tap(find.text(boton));
+      await tester.pump(const Duration(milliseconds: 400));
+      // La medida de la hoja llega en el frame siguiente (T-154a).
       await tester.pump(const Duration(milliseconds: 400));
     }
 

@@ -303,6 +303,82 @@ void main() {
       expect(corta.hoja.height, closeTo(kPestanaMinimaHoja * corta.k, 1e-6));
     });
 
+    test('con altoHojaFijo la hoja mide exacto y botones y suelo bajan', () {
+      const p = Size(411, 770);
+      final g = GeometriaCuarto.calcular(c, p, altoHojaFijo: 40);
+      final antes = GeometriaCuarto.calcular(c, p);
+      expect(g.k, closeTo(411 / 1080, 1e-9));
+      expect(g.hoja.height, closeTo(40, 1e-9));
+      expect(g.hoja.top, closeTo(730, 1e-9));
+      expect(g.botones.bottom + 4 * g.k, closeTo(g.hoja.top, 1e-9));
+      expect(g.botones.height, closeTo(176 * g.k, 1e-9));
+      expect(g.botones.top, greaterThan(antes.botones.top));
+      expect(g.fondos['suelo']!.bottom, closeTo(g.hoja.top + 640 * g.k, 1e-9));
+      // El cuarto se ancla arriba: la cama no se mueve.
+      expect(
+        g.casillas['cama']!.top,
+        closeTo(antes.casillas['cama']!.top, 1e-9),
+      );
+    });
+
+    test('con altoHojaFijo en 360 x 640, k = 360/1080 y la hoja asoma 40', () {
+      final g = GeometriaCuarto.calcular(
+        c,
+        const Size(360, 640),
+        altoHojaFijo: 40,
+      );
+      expect(g.k, closeTo(360 / 1080, 1e-9));
+      expect(g.hoja.height, closeTo(40, 1e-9));
+    });
+
+    test('con altoHojaFijo en un alto muy corto, k se limita', () {
+      final g = GeometriaCuarto.calcular(
+        c,
+        const Size(1080, 900),
+        altoHojaFijo: 40,
+      );
+      expect(g.hoja.top, greaterThanOrEqualTo(1700 * g.k - 1e-9));
+      expect(g.hoja.height, closeTo(40, 1e-9));
+    });
+
+    test('altoHojaFijo: 0 da lo mismo que sin el parámetro', () {
+      for (final p in const [
+        Size(411, 770),
+        Size(1080, 2340),
+        Size(1080, 900),
+      ]) {
+        final a = GeometriaCuarto.calcular(c, p);
+        final b = GeometriaCuarto.calcular(c, p, altoHojaFijo: 0);
+        expect(b.k, a.k);
+        expect(b.casillas, a.casillas);
+        expect(b.fondos, a.fondos);
+        expect(b.botones, a.botones);
+        expect(b.hoja, a.hoja);
+      }
+    });
+
+    test('un área absurda con altoHojaFijo tampoco da tamaños negativos', () {
+      for (final p in const [
+        Size.zero,
+        Size(10, 10),
+        Size(1080, 50),
+        Size(0, 2340),
+        Size(-5, -5),
+      ]) {
+        final g = GeometriaCuarto.calcular(c, p, altoHojaFijo: 40);
+        expect(g.k, greaterThanOrEqualTo(0), reason: '$p');
+        for (final r in [
+          ...g.casillas.values,
+          ...g.fondos.values,
+          g.botones,
+          g.hoja,
+        ]) {
+          expect(r.width, greaterThanOrEqualTo(0), reason: '$p');
+          expect(r.height, greaterThanOrEqualTo(0), reason: '$p');
+        }
+      }
+    });
+
     test(
       'en una tablet 1600 x 2560 manda el alto, centrado, y los fondos llegan a los bordes',
       () {

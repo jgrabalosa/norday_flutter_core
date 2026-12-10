@@ -252,8 +252,29 @@ class _MascotaScreenState extends State<MascotaScreen> {
   CasillasCuarto? _casillas;
   RelojExterior? _reloj;
 
-  /// Lo que asoma como mínimo la hoja plegada, en píxeles de pantalla.
-  static const double _altoHojaPlegada = 96;
+  /// Lo que asoma la hoja plegada (una tira con el asa), en píxeles de
+  /// pantalla, sin el margen de abajo del sistema.
+  static const double _altoHojaPlegada = 40;
+
+  /// Para medir la hoja abierta y cuánto mide (`null` sin medir o sin hoja):
+  /// con ello el cuarto se aleja hasta caber encima.
+  final GlobalKey _claveHojaZona = GlobalKey();
+  double? _altoHojaAbierta;
+
+  void _medirHojaAbierta() {
+    if (!mounted) return;
+    final caja = _claveHojaZona.currentContext?.findRenderObject();
+    final medida =
+        (_hojaAbierta != _Hoja.ninguna && caja is RenderBox && caja.hasSize)
+        ? caja.size.height
+        : null;
+    final actual = _altoHojaAbierta;
+    if (medida == null && actual == null) return;
+    if (medida != null && actual != null && (medida - actual).abs() <= 0.5) {
+      return;
+    }
+    setState(() => _altoHojaAbierta = medida);
+  }
 
   /// La burbuja de ánimo encima de Nori: sale 8 s al cargar la pantalla.
   bool _animoVisible = false;
@@ -1114,8 +1135,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   /// La pantalla de Nori en modo zona (T-111c): el cuarto de Nori a pantalla
   /// completa, una barra fina arriba, la frase sobre Nori y, abajo, los cinco
-  /// botones y la hoja plegada con la franja del día. Con una hoja abierta, el
-  /// cuarto sube para que Nori se vea por encima de ella.
+  /// botones y la hoja plegada (una tira fina con el asa). Con una hoja
+  /// abierta, el cuarto se aleja entero (escala desde arriba al centro) hasta
+  /// caber encima de ella.
   Widget _pantallaZona(BuildContext context, double pct) {
     final l = NordayCoreLocalizations.of(context)!;
     final casillas = _casillas!;
@@ -1125,10 +1147,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
       builder: (context, restricciones) {
         final ancho = restricciones.maxWidth;
         final alto = restricciones.maxHeight;
+        final altoTira =
+            _altoHojaPlegada + MediaQuery.paddingOf(context).bottom;
         final g = GeometriaCuarto.calcular(
           casillas,
           Size(ancho, alto),
-          altoMinimoHoja: _altoHojaPlegada,
+          altoHojaFijo: altoTira,
         );
         final nori = g.casillas['nori']!;
         final hoja = _hojaAbierta != _Hoja.ninguna;
@@ -1142,37 +1166,61 @@ class _MascotaScreenState extends State<MascotaScreen> {
         final elegida = decorando
             ? _pestanaDecorarActual(pestanasDecorar)
             : null;
-        // Cuánto sube el cuarto para que Nori (y, con Decorar, la casilla
-        // elegida) quede por encima de la hoja. Un fondo (pared, suelo, techo)
-        // no cuenta: llega hasta abajo.
-        final abajo = math.max(
-          nori.bottom,
-          elegida == null ? 0.0 : (g.casillas[elegida]?.bottom ?? 0.0),
-        );
-        final subida = hoja
-            ? math.max(
-                0.0,
-                abajo +
-                    16 -
-                    (alto -
-                        HojaNori.alturaMaxima(
-                          MediaQuery.sizeOf(context).height,
-                        )),
-              )
-            : 0.0;
+        // Con una hoja abierta el cuarto ENTERO se aleja (escala con el origen
+        // arriba al centro) hasta caber encima de ella. Manda lo más bajo del
+        // cuarto (la alfombra), no la casilla elegida: no salta al cambiar de
+        // pestaña. Sin medir aún la hoja, escala 1.
+        final altoHoja = hoja ? _altoHojaAbierta : null;
+        var escala = 1.0;
+        if (altoHoja != null) {
+          var abajoCuarto = g.cuarto.bottom;
+          for (final c in g.casillas.values) {
+            abajoCuarto = math.max(abajoCuarto, c.bottom);
+          }
+          // También el cuadro con el que se pinta a Nori, que pasa un poco de
+          // su casilla.
+          abajoCuarto = math.max(abajoCuarto, cajaNori(nori, _fase).bottom);
+          abajoCuarto += 16;
+          if (abajoCuarto > 0) {
+            escala = (math.max(0.0, alto - altoHoja) / abajoCuarto).clamp(
+              0.0,
+              1.0,
+            );
+          }
+        }
+        if (hoja || _altoHojaAbierta != null) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _medirHojaAbierta(),
+          );
+        }
         final sinAnimar = MediaQuery.disableAnimationsOf(context);
         return Stack(
           fit: StackFit.expand,
           children: [
             TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: subida),
+              tween: Tween<double>(begin: 1, end: escala),
               duration: sinAnimar
                   ? Duration.zero
                   : const Duration(milliseconds: 250),
               curve: Curves.easeOut,
-              builder: (context, valor, hijo) =>
-                  Transform.translate(offset: Offset(0, -valor), child: hijo),
-              // La burbuja sube con el cuarto: va pegada a Nori.
+              builder: (context, valor, hijo) => Stack(
+                fit: StackFit.expand,
+                children: [
+                  Transform.scale(
+                    scale: valor,
+                    alignment: Alignment.topCenter,
+                    child: hijo,
+                  ),
+                  // La burbuja va fuera de la escala (su letra no encoge) y
+                  // pegada a Nori, que está en y·escala.
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: alto - nori.top * valor + 4,
+                    child: _burbujaNori(context, l, hoja),
+                  ),
+                ],
+              ),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -1181,7 +1229,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     builder: (context, exterior, _) => CuartoNori(
                       casillas: casillas,
                       exterior: exterior,
-                      altoMinimoHoja: _altoHojaPlegada,
+                      altoHojaFijo: altoTira,
                       nori: _noriCuarto(),
                       piezas: _piezasCuarto(),
                       formas: _formasCuarto(nori),
@@ -1197,12 +1245,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
                           : _botonesCuarto(context, l),
                       hoja: (hoja || aviso) ? null : _hojaPlegada(context, l),
                     ),
-                  ),
-                  Positioned(
-                    left: 16,
-                    right: 16,
-                    bottom: alto - nori.top + 4,
-                    child: _burbujaNori(context, l, hoja),
                   ),
                 ],
               ),
@@ -1227,14 +1269,27 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: _hojaZona(context, l),
+                child: KeyedSubtree(
+                  key: _claveHojaZona,
+                  child: _hojaZona(context, l),
+                ),
               ),
             if (aviso)
               Positioned(
                 key: const ValueKey('aviso_cuarto'),
                 left: 0,
                 right: 0,
-                top: g.botones.top,
+                // Con la tira fina los botones bajan y la tarjeta quedaría
+                // corta (y su botón fuera de la pantalla): arranca donde lo
+                // hacía antes. Lo rehace T-154c.
+                top: math.min(
+                  g.botones.top,
+                  GeometriaCuarto.calcular(
+                    casillas,
+                    Size(ancho, alto),
+                    altoMinimoHoja: 96,
+                  ).botones.top,
+                ),
                 bottom: 0,
                 child: _hojaAviso(context, l),
               ),
@@ -1605,52 +1660,56 @@ class _MascotaScreenState extends State<MascotaScreen> {
           ? filoNeotokyo(t)
           : BorderSide(color: t.textMuted.withValues(alpha: 0.3)),
     );
-    return Semantics(
-      key: clave,
-      button: true,
-      label: texto,
-      excludeSemantics: true,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        // Tocar el nombre también cuenta: todo el botón es el área táctil.
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: alPulsar,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Material(
-                color: t.surface,
-                shape: forma,
-                child: InkWell(
-                  customBorder: forma,
-                  onTap: alPulsar,
-                  child: SizedBox(
-                    width: 56,
-                    height: 56,
-                    child: Center(
-                      child: Image.asset(
-                        ruta,
-                        package: 'norday_flutter_core',
-                        width: 26,
-                        height: 26,
-                        color: t.text,
-                        colorBlendMode: BlendMode.srcIn,
-                        excludeFromSemantics: true,
+    // `Flexible` suelto: con letra grande el botón se encoge al ancho que le
+    // toca en vez de desbordar la fila; si cabe, mide lo de siempre.
+    return Flexible(
+      child: Semantics(
+        key: clave,
+        button: true,
+        label: texto,
+        excludeSemantics: true,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          // Tocar el nombre también cuenta: todo el botón es el área táctil.
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: alPulsar,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Material(
+                  color: t.surface,
+                  shape: forma,
+                  child: InkWell(
+                    customBorder: forma,
+                    onTap: alPulsar,
+                    child: SizedBox(
+                      width: 56,
+                      height: 56,
+                      child: Center(
+                        child: Image.asset(
+                          ruta,
+                          package: 'norday_flutter_core',
+                          width: 26,
+                          height: 26,
+                          color: t.text,
+                          colorBlendMode: BlendMode.srcIn,
+                          excludeFromSemantics: true,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                texto,
-                maxLines: 1,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(color: t.text),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  texto,
+                  maxLines: 1,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelMedium?.copyWith(color: t.text),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1658,8 +1717,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
   }
 
   /// La hoja de Nori plegada: llena la zona `hoja` del cuarto, solo con su
-  /// fondo y el asa (T-118: sin la franja del día). No se arrastra ni se
-  /// despliega (eso vendrá).
+  /// fondo y el asa (T-118: sin la franja del día), una tira de 40 dp (T-154a).
+  /// No se arrastra ni se despliega (eso vendrá).
   Widget _hojaPlegada(BuildContext context, NordayCoreLocalizations l) {
     return _hojaBase(
       context,

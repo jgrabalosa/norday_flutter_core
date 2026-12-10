@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **El cuarto de Nori: la hoja plegada, una tira fina, y el cuarto que se aleja (T-154a)**: la hoja plegada pasa a ser una tira de 40 dp con el asa (más el margen de abajo del sistema); los cinco botones y el suelo bajan con ella y el cuarto gana alto. Con una hoja abierta (Comer, Vestir, Decorar) el cuarto ya no sube y se corta: se aleja entero (`Transform.scale` desde arriba al centro, 250 ms, en el acto con «reducir movimiento») hasta caber encima de la hoja, midiendo su alto real; la burbuja de Nori va fuera de la escala. Nuevo `altoHojaFijo` (por defecto 0; con 0 todo sale como antes) en `GeometriaCuarto.calcular` y en `CuartoNori`; `altoMinimoHoja` no cambia. Cambia D-89 («el cuarto sube con la hoja»). Los botones del cuarto se encogen al ancho que les toca con letra grande.
+
 - **Las sombras del cuarto salen también con Impeller (T-152)**: cada elipse se pinta directamente en su color, con su alfa y su desenfoque, sin capa aparte ni `BlendMode.lighten` (con Impeller no salía nada). `pintarSombraMaximo` pasa a llamarse `pintarSombras`; donde se pisan dos elipses, la sombra queda algo más oscura que con el máximo.
 
 - **`publicar_arte.py --comidas` (T-134)**: publica el arte de las 6 comidas de marketing (la carpeta `para-la-app/`, RGBA de 512 × 512) en `arte/comidas/` y en el apartado `comidas` del manifiesto, sin tocar lo demás. Solo la herramienta: la app no cambia. Ver `docs/funcionamiento/arte-prendas.md`.

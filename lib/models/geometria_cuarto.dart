@@ -70,10 +70,14 @@ class GeometriaCuarto {
   /// - La hoja asoma siempre `alto_ref − hoja_desde` (·k) si sobra alto: su
   ///   borde sube, los botones suben con ella y el suelo la acompaña.
   /// - Si falta alto, la hoja asoma menos, nunca menos de su pestaña.
+  /// - Con [altoHojaFijo] > 0 la hoja asoma exactamente eso (px de pantalla),
+  ///   `k` se limita también a `(alto − altoHojaFijo) / hoja_desde`, y los
+  ///   botones y el suelo bajan con ella. Con 0 todo sale como antes.
   static GeometriaCuarto calcular(
     CasillasCuarto casillas,
     Size pantalla, {
     double altoMinimoHoja = 0,
+    double altoHojaFijo = 0,
   }) {
     final ancho = math.max(0.0, pantalla.width);
     final alto = math.max(0.0, pantalla.height);
@@ -85,11 +89,17 @@ class GeometriaCuarto {
     if (altoMinimoHoja > 0) {
       k = math.min(k, (alto - altoMinimoHoja) / desde);
     }
+    if (altoHojaFijo > 0) {
+      k = math.min(k, math.max(0.0, alto - altoHojaFijo) / desde);
+    }
     k = math.max(0.0, k);
     final despX = math.max(0.0, (ancho - refAncho * k) / 2);
 
     // La hoja asoma lo de la referencia si sobra alto; si no, desde su sitio.
-    final hojaArriba = math.max(desde * k, alto - (refAlto - desde) * k);
+    // Con [altoHojaFijo] asoma exactamente eso, en píxeles de pantalla.
+    final hojaArriba = altoHojaFijo > 0
+        ? math.max(desde * k, alto - altoHojaFijo)
+        : math.max(desde * k, alto - (refAlto - desde) * k);
     final subida = hojaArriba - desde * k;
 
     final cuartoAncho = casillas.cuartoPx.width;

@@ -260,6 +260,11 @@ class CuartoNori extends StatelessWidget {
   /// normal) no cuenta; con más, el cuarto se encoge lo justo para que quepa.
   final double altoMinimoHoja;
 
+  /// Lo que asoma la hoja plegada, exacto, en píxeles de pantalla. Con 0 (lo
+  /// normal) no cuenta; con más, la hoja mide eso, los botones y el suelo bajan
+  /// con ella y `k` se limita para que el cuarto quepa encima.
+  final double altoHojaFijo;
+
   /// Con `true`, una casilla (también la ventana) sin pieza en [piezas] se
   /// pinta con su rectángulo provisional y su id (el ejemplo lo usa). Con
   /// `false` (por defecto), una casilla vacía no pinta nada: ni rectángulo, ni
@@ -297,6 +302,7 @@ class CuartoNori extends StatelessWidget {
     this.nombreCasilla,
     this.depuracion,
     this.altoMinimoHoja = 0,
+    this.altoHojaFijo = 0,
     this.provisionales = false,
     this.mascaraCristal,
     this.cajaCristal,
@@ -334,6 +340,7 @@ class CuartoNori extends StatelessWidget {
           casillas,
           tamano,
           altoMinimoHoja: altoMinimoHoja,
+          altoHojaFijo: altoHojaFijo,
         );
         final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         final hijos = <Widget>[];

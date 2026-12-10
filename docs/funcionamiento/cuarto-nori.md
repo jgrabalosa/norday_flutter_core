@@ -26,7 +26,7 @@ Una pantalla de referencia de **1080 × 2340** (vertical):
 | Botones redondos (5)  | 1520-1696 (con su nombre debajo)                  |
 | La hoja               | desde 1700 hasta abajo                            |
 
-`CuartoNori(casillas, nori, piezas, botones, hoja, exterior, depuracion, altoMinimoHoja, provisionales, mascaraCristal)`
+`CuartoNori(casillas, nori, piezas, botones, hoja, exterior, depuracion, altoMinimoHoja, altoHojaFijo, provisionales, mascaraCristal)`
 (`lib/widgets/cuarto_nori.dart`, exportado). El core no sabe qué son los botones
 ni la hoja (Motor vs Disparadores): los pone quien lo monta. `nori` es lo que se
 pone en la casilla «nori» (llena su rectángulo; el ejemplo lo alinea abajo).
@@ -90,7 +90,7 @@ desconocidos; si falta uno necesario lanza `FormatException` con su nombre
 (`casillas.cama.lienzo_px`). `CasillasCuarto.cargar()` lee el asset una vez con
 `rootBundle` y lo guarda (`CasillasCuarto.cargadas`).
 
-## La geometría: `GeometriaCuarto.calcular(casillas, pantalla, {altoMinimoHoja})`
+## La geometría: `GeometriaCuarto.calcular(casillas, pantalla, {altoMinimoHoja, altoHojaFijo})`
 
 Función pura (`lib/models/geometria_cuarto.dart`) que da, en px de pantalla, el
 rectángulo de cada casilla, de los fondos, del cristal (`exterior`), de la zona
@@ -103,6 +103,14 @@ de botones y de la hoja.
   si es > 0, `k` también se limita a `(alto − altoMinimoHoja) / hoja_desde_px`,
   así la hoja asoma al menos esos píxeles de PANTALLA (no de referencia). Nunca
   negativo. `MascotaScreen` pasa 96, lo que mide la hoja plegada (asa + franja).
+  Con 0, todo sale como antes.
+- **`altoHojaFijo`** (por defecto 0; `CuartoNori` lo recibe y lo pasa; T-154a):
+  si es > 0, la hoja asoma EXACTAMENTE eso en px de pantalla
+  (`hojaArriba = alto − altoHojaFijo`), `k` también se limita a
+  `max(0, alto − altoHojaFijo) / hoja_desde_px`, y los botones (pegados encima,
+  4 px de referencia·k) y el suelo (`hojaArriba + 640·k`) bajan con ella.
+  `MascotaScreen` pasa 40 más el `padding.bottom` del sistema. Ejemplo, 411 × 770
+  con 40: `k = 411/1080`, hoja en 730, botones unos 83 dp más abajo que antes.
   Con 0, todo sale como antes.
 - El cuarto se ancla arriba (y = 0). Si manda el alto (tablet, plegable), el
   cuarto queda centrado en horizontal y el techo, la pared y el suelo llegan a los
@@ -248,10 +256,20 @@ La marca y las áreas van en la capa `casillas_tocables`, entre `luces` y
 `botones`: encima de piezas, tinte y luces, debajo de botones y hoja. La marca
 no recibe toques.
 
-**Cómo sube con Decorar** (lo hace `MascotaScreen`, no el widget): el cuarto se
-desplaza hacia arriba `max(0, max(nori.bottom, elegida.bottom) + 16 -
-arribaDeLaHoja)`, para que se vean Nori y la casilla elegida; con otra hoja,
-solo Nori.
+**Cómo se aleja** (T-154a; lo hace `MascotaScreen`, no el widget; antes el
+cuarto subía, D-89): con una hoja abierta el cuarto ENTERO se encoge con
+`Transform.scale(alignment: topCenter)` hasta caber encima de ella, sin
+recortarse; a los lados se ve el fondo de la pantalla.
+- `s = clamp((alto − altoHoja) / abajoCuarto, 0, 1)`, con `abajoCuarto` = lo más
+  bajo de `g.cuarto`, de TODAS las casillas y del cuadro con el que se pinta a
+  Nori (`cajaNori`, que pasa un poco de su casilla), más 16. No depende de la
+  casilla elegida: el cuarto no salta al cambiar de pestaña en Decorar.
+- `altoHoja` es el alto real de la hoja abierta, medido tras el frame con una
+  `GlobalKey` (`_claveHojaZona`); mientras no se mide, `s = 1`.
+- 250 ms `easeOut`, en el acto con «reducir movimiento».
+- Los toques de las casillas de Decorar y la marca van dentro del `Transform` y
+  se transforman con él. La burbuja va FUERA (su letra no encoge), en
+  `bottom: alto − nori.top·s + 4`.
 
 ## El exterior y la luz
 
