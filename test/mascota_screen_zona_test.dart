@@ -37,7 +37,6 @@ import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/objeto/dibujo_objeto.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
-import 'package:norday_flutter_core/widgets/lapiz.dart';
 import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -367,7 +366,7 @@ void main() {
       'los cinco botones llevan su PNG, teñido con el texto (T-139)',
       (tester) async {
         await montar(tester, alCompartir: (d) async {});
-        final color = tokens(tester.element(find.byType(MascotaScreen))).text;
+        const color = PaletaCuarto.tinta;
         const botones = {
           'Comer': 'boton_comer',
           'Vestir': 'boton_vestir',
@@ -466,61 +465,106 @@ void main() {
       'TEMA_NEOTOKYO_PLUS': 'chamfer',
       'TEMA_DULCE': 'pill',
     }.entries) {
-      testWidgets('los botones siguen la forma de ${e.key} (T-146)', (
-        tester,
-      ) async {
-        aplicarIdentidadEquipada(e.key);
-        await montar(tester, alCompartir: (d) async {});
-        final contexto = tester.element(find.byType(MascotaScreen));
-        final id = identidad(contexto);
+      testWidgets(
+        'los botones van con la paleta del cuarto en ${e.key} (T-175)',
+        (tester) async {
+          aplicarIdentidadEquipada(e.key);
+          await montar(tester, alCompartir: (d) async {});
 
-        void compruebaForma(ShapeBorder forma, String que) {
-          switch (e.value) {
-            case 'chamfer':
-              expect(forma, isA<BordeChaflan>(), reason: que);
-              expect((forma as BordeChaflan).chaflan, id.chaflan);
-            case 'pill':
-              expect(forma, isA<BordeLapiz>(), reason: que);
-            default:
-              expect(forma, isA<RoundedRectangleBorder>(), reason: que);
-          }
-        }
+          // Sin hoja plegada (T-173).
+          expect(find.byKey(const ValueKey('hoja_plegada')), findsNothing);
 
-        // Sin hoja plegada (T-173).
-        expect(find.byKey(const ValueKey('hoja_plegada')), findsNothing);
-
-        // Los cinco botones.
-        for (final texto in [
-          'Comer',
-          'Vestir',
-          'Decorar',
-          'Tienda',
-          'Compartir',
-        ]) {
-          final material = tester.widget<Material>(
-            find
-                .descendant(
-                  of: find
-                      .ancestor(
-                        of: find.text(texto),
-                        matching: find.byType(Column),
-                      )
-                      .first,
-                  matching: find.byType(Material),
-                )
-                .first,
-          );
-          compruebaForma(material.shape!, texto);
-          expect(material.shape, isNot(isA<CircleBorder>()), reason: texto);
-          if (e.value == 'glass') {
+          // Los cinco botones.
+          for (final texto in [
+            'Comer',
+            'Vestir',
+            'Decorar',
+            'Tienda',
+            'Compartir',
+          ]) {
+            final material = tester.widget<Material>(
+              find
+                  .descendant(
+                    of: find
+                        .ancestor(
+                          of: find.text(texto),
+                          matching: find.byType(Column),
+                        )
+                        .first,
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            );
+            expect(material.color, PaletaCuarto.cremaOpaca, reason: texto);
             expect(
-              (material.shape! as RoundedRectangleBorder).borderRadius,
-              BorderRadius.circular(id.radioSecundario),
+              material.shape,
+              isA<RoundedRectangleBorder>(),
+              reason: texto,
+            );
+            final forma = material.shape! as RoundedRectangleBorder;
+            expect(
+              forma.borderRadius,
+              BorderRadius.circular(PaletaCuarto.radio),
+              reason: texto,
+            );
+            expect(forma.side.color, PaletaCuarto.borde, reason: texto);
+            expect(forma.side.width, 1, reason: texto);
+            final columna = find
+                .ancestor(of: find.text(texto), matching: find.byType(Column))
+                .first;
+            final imagen = tester.widget<Image>(
+              find.descendant(of: columna, matching: find.byType(Image)).first,
+            );
+            expect(imagen.color, PaletaCuarto.tinta, reason: texto);
+            final letra = tester.widget<Text>(find.text(texto));
+            expect(letra.style?.color, PaletaCuarto.tinta, reason: texto);
+            final capsula = tester.widget<DecoratedBox>(
+              find
+                  .ancestor(
+                    of: find.text(texto),
+                    matching: find.byType(DecoratedBox),
+                  )
+                  .first,
+            );
+            final deco = capsula.decoration as BoxDecoration;
+            expect(deco.color, PaletaCuarto.cremaOpaca, reason: texto);
+            expect(
+              deco.borderRadius,
+              BorderRadius.circular(AppRadius.capsula),
+              reason: texto,
             );
           }
-        }
-      });
+        },
+      );
     }
+
+    testWidgets('a letra 2,0 no desborda y el nombre no se encoge (T-175)', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await montar(
+        tester,
+        alCompartir: (d) async {},
+        pantalla: const Size(360, 640),
+      );
+      expect(tester.takeException(), isNull);
+      for (final texto in [
+        'Comer',
+        'Vestir',
+        'Decorar',
+        'Tienda',
+        'Compartir',
+      ]) {
+        final contexto = tester.element(find.text(texto));
+        expect(MediaQuery.textScalerOf(contexto).scale(10), 20, reason: texto);
+        expect(
+          find.ancestor(of: find.text(texto), matching: find.byType(FittedBox)),
+          findsNothing,
+          reason: texto,
+        );
+      }
+    });
 
     testWidgets('con alCompartir sale Compartir y llama a alCompartir', (
       tester,
