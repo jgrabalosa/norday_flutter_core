@@ -461,13 +461,49 @@ void main() {
       );
     });
 
-    testWidgets('la burbuja de ánimo sale al cargar y se va a los 8 s', (
+    // T-157: antes salía sola al cargar; ahora, al tocar a Nori.
+    testWidgets('al cargar el cuarto no sale la burbuja de ánimo', (
       tester,
     ) async {
       await montar(tester);
+      expect(find.byType(BurbujaContexto), findsNothing);
+    });
+
+    testWidgets('tocar a Nori enseña la burbuja y a los 8 s se va', (
+      tester,
+    ) async {
+      await montar(tester);
+      await tester.tap(find.byKey(const ValueKey('casilla_nori')));
+      await tester.pump();
       expect(find.byType(BurbujaContexto), findsOneWidget);
       await tester.pump(const Duration(seconds: 9));
       expect(find.byType(BurbujaContexto), findsNothing);
+    });
+
+    testWidgets('un segundo toque a Nori esconde la burbuja', (tester) async {
+      await montar(tester);
+      await tester.tap(find.byKey(const ValueKey('casilla_nori')));
+      await tester.pump();
+      expect(find.byType(BurbujaContexto), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('casilla_nori')));
+      await tester.pump();
+      expect(find.byType(BurbujaContexto), findsNothing);
+    });
+
+    testWidgets('TalkBack: el área de Nori es un botón «Nori: cómo está»', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await montar(tester);
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('casilla_nori'))),
+        matchesSemantics(
+          isButton: true,
+          hasTapAction: true,
+          label: 'Nori: cómo está',
+        ),
+      );
+      semantica.dispose();
     });
 
     testWidgets('los objetos puestos salen en su casilla', (tester) async {
@@ -900,6 +936,15 @@ void main() {
       await abrir(tester, 'Vestir');
       expect(hojaNori, findsOneWidget);
       expect(enLaHoja('Vestir'), findsOneWidget);
+    });
+
+    testWidgets('con Comer abierta no hay área de Nori ni burbuja (T-157)', (
+      tester,
+    ) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      expect(find.byKey(const ValueKey('casilla_nori')), findsNothing);
+      expect(find.byType(BurbujaContexto), findsNothing);
     });
 
     testWidgets('Comer: tocar la comida la da de comer', (tester) async {

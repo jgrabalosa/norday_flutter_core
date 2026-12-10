@@ -1648,6 +1648,8 @@
   "@cuartoAvisoTexto": {"description": "Texto del aviso del cuarto nuevo: explica Decorar y la tienda"},
   "cuartoAvisoBoton": "¡A verlo!",
   "@cuartoAvisoBoton": {"description": "Botón del aviso del cuarto nuevo: cierra el aviso"},
+  "cuartoTocarNori": "Nori: cómo está",
+  "@cuartoTocarNori": {"description": "Etiqueta para el lector de pantalla del área de Nori en el cuarto: al tocarla sale la burbuja con su ánimo"},
   "objetoEquipado": "Equipado",
   "@objetoEquipado": {"description": "Estado de un objeto: lo que está puesto"},
   "objetoProbando": "Probando",

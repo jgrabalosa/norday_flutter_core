@@ -275,6 +275,9 @@ recortarse; a los lados se ve el fondo de la pantalla.
 - Los toques de las casillas de Decorar y la marca van dentro del `Transform` y
   se transforman con él. La burbuja va FUERA (su letra no encoge), en
   `bottom: alto − nori.top·s + 4`.
+- La burbuja de ánimo sale **al tocar a Nori** (T-157), no al entrar: sin hoja
+  abierta, `casillasTocables` lleva `'nori'` y `_tocarNori()` la enseña 8 s o,
+  si ya se ve, la esconde.
 
 ## El exterior y la luz
 

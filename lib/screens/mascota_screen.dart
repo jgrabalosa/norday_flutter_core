@@ -350,7 +350,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
       if (widget.disenoZona) _cargarCatalogo(),
       if (widget.disenoZona) _cargarCasillas(),
     ]).then((_) {
-      if (widget.disenoZona && widget.activa) _mostrarAnimo();
       if (widget.disenoZona) unawaited(_asegurarBasicas());
       if (widget.disenoZona) unawaited(cargarEstadoComida(widget.usuarioId));
     });
@@ -366,6 +365,18 @@ class _MascotaScreenState extends State<MascotaScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _casillas = null);
+    }
+  }
+
+  /// Se toca a Nori (T-157): si la burbuja de ánimo se ve, la esconde; si no,
+  /// la enseña 8 s. Con una frase de la comida en pantalla, no hace nada.
+  void _tocarNori() {
+    if (!mounted || _fraseComida != null) return;
+    if (_animoVisible) {
+      _timerAnimo?.cancel();
+      setState(() => _animoVisible = false);
+    } else {
+      _mostrarAnimo();
     }
   }
 
@@ -1277,9 +1288,19 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       mascaraCristal: _mascaraCristal,
                       cajaCristal: _cajaCristal(),
                       casillaElegida: elegida,
-                      casillasTocables: pestanasDecorar.toSet(),
-                      alTocarCasilla: decorando ? _tocarSitioDecorar : null,
-                      nombreCasilla: (id) => nombreCasilla(l, id),
+                      casillasTocables: decorando
+                          ? pestanasDecorar.toSet()
+                          : hoja
+                          ? const <String>{}
+                          : const {'nori'},
+                      alTocarCasilla: decorando
+                          ? _tocarSitioDecorar
+                          : (id) {
+                              if (id == 'nori') _tocarNori();
+                            },
+                      nombreCasilla: (id) => id == 'nori'
+                          ? l.cuartoTocarNori
+                          : nombreCasilla(l, id),
                       botones: hoja ? null : _botonesCuarto(context, l),
                       hoja: hoja ? null : _hojaPlegada(context, l),
                     ),
