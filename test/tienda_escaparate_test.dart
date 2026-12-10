@@ -326,7 +326,7 @@ void main() {
       expect(ficha(1), findsNothing);
     });
 
-    testWidgets('lo consumible se vuelve a comprar: «Tienes N» y el botón de '
+    testWidgets('lo consumible se vuelve a comprar: «×N» y el botón de '
         'precio en la ficha', (tester) async {
       inventario = [
         {
@@ -336,7 +336,16 @@ void main() {
         },
       ];
       await montar(tester, pestanaInicial: PestanaTienda.comida);
-      expect(find.text('Tienes 2'), findsOneWidget);
+      expect(find.text('×2'), findsOneWidget);
+      expect(find.text('Tienes 2'), findsNothing);
+      final semantica = tester.ensureSemantics();
+      expect(
+        tester
+            .getSemantics(find.byKey(const ValueKey('tarjeta_tienda_6')))
+            .label,
+        contains('Tienes 2'),
+      );
+      semantica.dispose();
 
       await abrirFicha(tester, 6);
 
@@ -345,7 +354,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: ficha(6), matching: find.text('Tienes 2')),
+        find.descendant(of: ficha(6), matching: find.text('×2')),
         findsOneWidget,
       );
     });

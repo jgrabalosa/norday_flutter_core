@@ -2153,6 +2153,11 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get objetoTuyo => 'Teu';
 
   @override
+  String objetoPor(int n) {
+    return '×$n';
+  }
+
+  @override
   String objetoTienes(int n) {
     return 'Tens $n';
   }

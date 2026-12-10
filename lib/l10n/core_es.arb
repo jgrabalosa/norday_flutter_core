@@ -1670,6 +1670,8 @@
   "@objetoProbando": {"description": "Estado de un objeto: lo que se prueba sin tenerlo"},
   "objetoTuyo": "Tuyo",
   "@objetoTuyo": {"description": "Estado de un objeto: lo que tienes sin ponerlo"},
+  "objetoPor": "×{n}",
+  "@objetoPor": {"description": "Cantidad de algo que se gasta: ×2", "placeholders": {"n":{"type":"int"}}},
   "objetoTienes": "Tienes {n}",
   "@objetoTienes": {"description": "Estado de un objeto del que tienes varios", "placeholders": {"n":{"type":"int"}}},
   "objetoPrecio": "{n, plural, =1{1 moneda} other{{n} monedas}}",

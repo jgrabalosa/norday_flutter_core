@@ -21,6 +21,9 @@ class TarjetaObjeto extends StatelessWidget {
   final EstadoObjeto estado;
   final String? detalle;
 
+  /// Si viene, TalkBack lo lee en lugar de [detalle].
+  final String? detalleLector;
+
   /// Lleva el punto de «nuevo».
   final bool nueva;
 
@@ -35,6 +38,7 @@ class TarjetaObjeto extends StatelessWidget {
     required this.dibujo,
     required this.estado,
     this.detalle,
+    this.detalleLector,
     this.nueva = false,
     this.ocupada = false,
     this.alTocar,
@@ -50,13 +54,17 @@ class TarjetaObjeto extends StatelessWidget {
       l,
       Localizations.localeOf(context).toString(),
     );
+    final textoLector = estado.textoLector(
+      l,
+      Localizations.localeOf(context).toString(),
+    );
     final destacada = estado.destacado;
     final discontinuo = estado.filoDiscontinuo;
     final toque = ocupada ? null : alTocar;
     final etiqueta = [
       nombre,
-      textoEstado,
-      ?detalle,
+      textoLector,
+      ?(detalleLector ?? detalle),
       if (nueva) l.hojaNuevo,
     ].join(', ');
     return Semantics(

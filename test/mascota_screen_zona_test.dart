@@ -1311,12 +1311,38 @@ void main() {
         ]);
       });
 
-      testWidgets('«Tienes 2» en una comida que tienes dos', (tester) async {
+      testWidgets('«×2» en una comida que tienes dos', (tester) async {
         backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
         await entrarEnLaPantalla(tester);
         await abrir(tester, 'Comer');
 
-        expect(enLaHoja('Tienes 2'), findsOneWidget);
+        expect(enLaHoja('×2'), findsOneWidget);
+        expect(enLaHoja('Tienes 2'), findsNothing);
+      });
+
+      testWidgets('con 3 de COMIDA_BASICA: «×3» y TalkBack lee «Tienes 3»', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Comer');
+
+        expect(enLaHoja('×3'), findsOneWidget);
+        expect(
+          tester
+              .getSemantics(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')))
+              .label,
+          contains('Tienes 3'),
+        );
+        semantica.dispose();
+      });
+
+      testWidgets('con 1: «×1»', (tester) async {
+        backend.cantidadComida = 1;
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Comer');
+
+        expect(enLaHoja('×1'), findsOneWidget);
       });
 
       testWidgets('tocar una tuya la da de comer con SU productoId', (
