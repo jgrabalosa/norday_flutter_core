@@ -1602,7 +1602,10 @@ class _MascotaScreenState extends State<MascotaScreen> {
   Widget _barraPlegada(BuildContext context, NordayCoreLocalizations l) {
     final estilo = Theme.of(context).textTheme;
     final nombre = _nombre.isEmpty ? l.cuartoBarraNori : _nombre;
+    // `spaceBetween` y no un `Spacer`: el `Flexible` suelto se quedaba con la
+    // mitad del hueco y lo que no usaba quedaba detrás de las monedas (H24).
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Flexible(
           child: Semantics(
@@ -1650,7 +1653,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
             ),
           ),
         ),
-        const Spacer(),
         if (_saldo != null) ...[
           const SizedBox(width: 8),
           DecoratedBox(
