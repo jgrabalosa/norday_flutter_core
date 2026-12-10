@@ -33,11 +33,18 @@ class ProgresoDia {
   /// mientras no se ha cargado nada.
   final DateTime? fecha;
 
+  /// Los hábitos de ese día, con su nombre ya resuelto y si están hechos, en el
+  /// orden en que los quiera enseñar la app. Solo los lee el widget de Nori
+  /// (`nori_habitos_hoy`): los fondos no los miran. Vacío si la app no los
+  /// publica.
+  final List<HabitoDelDia> habitos;
+
   const ProgresoDia({
     this.hechos = 0,
     this.total = 0,
     this.avance = 0.0,
     this.fecha,
+    this.habitos = const [],
   });
 
   /// Estado de partida y de salida: nada cargado, nada que dibujar.
@@ -67,13 +74,36 @@ class ProgresoDia {
           other.hechos == hechos &&
           other.total == total &&
           other.avance == avance &&
-          other.fecha == fecha;
+          other.fecha == fecha &&
+          listEquals(other.habitos, habitos);
 
   @override
-  int get hashCode => Object.hash(hechos, total, avance, fecha);
+  int get hashCode =>
+      Object.hash(hechos, total, avance, fecha, Object.hashAll(habitos));
 
   @override
   String toString() => 'ProgresoDia($hechos/$total, $avance, $fecha)';
+}
+
+/// Un hábito del día para el widget de Nori: el nombre que se ve y si está
+/// hecho. El core no sabe qué es un hábito: es un texto y una marca.
+@immutable
+class HabitoDelDia {
+  final String nombre;
+  final bool hecho;
+
+  const HabitoDelDia({required this.nombre, required this.hecho});
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HabitoDelDia && other.nombre == nombre && other.hecho == hecho;
+
+  @override
+  int get hashCode => Object.hash(nombre, hecho);
+
+  @override
+  String toString() => 'HabitoDelDia($nombre, $hecho)';
 }
 
 /// El progreso del día que la app está mostrando ahora mismo.
@@ -96,8 +126,10 @@ void publicarProgresoDia({
   required int total,
   required DateTime fecha,
   double? avance,
+  List<HabitoDelDia> habitos = const [],
 }) {
   progresoDiaNotifier.value = ProgresoDia(
+    habitos: List<HabitoDelDia>.unmodifiable(habitos),
     hechos: hechos,
     total: total,
     avance: (avance ?? (total > 0 ? hechos / total : 0.0)).clamp(0.0, 1.0),

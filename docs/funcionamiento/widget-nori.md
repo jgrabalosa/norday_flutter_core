@@ -15,6 +15,12 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 - `WidgetNori.iniciar(nombreAndroid: '…')` — lo llama la app (T-009) con el
   nombre del proveedor del widget. **Hasta que alguien lo llame no escribe
   nada**: `conocimiento_app_mobile` no lo llama nunca y no se entera.
+- **Varios receptores** (un widget por tamaño: 2×1, 2×2 y 4×2):
+  `WidgetNori.iniciar(nombresAndroid: [...])`. Si viene, manda sobre
+  `nombreAndroid` (que se queda para Focus y Habits de hoy) y cada repintado
+  llama a `HomeWidget.updateWidget` una vez por nombre, con el mismo criterio de
+  nombre completo/corto. `anclar`, `puedeAnclar` y `tieneWidget` usan el primero
+  de la lista.
 - Estático, como `NotificacionesService`. Los seams de test (`guardarClave`,
   `repintar`, `ahora`, `reiniciarParaTest`, `pendiente`) están en la clase.
 - **Nunca lanza.** Cualquier error se traga y se escribe con `debugPrint`.
@@ -40,7 +46,7 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 |---|---|
 | `iniciar` | identidad (`nori_identidad` y colores) y textos/frases, en el idioma actual |
 | Cada lectura correcta de `ApiServiceCore.getMascota` | `nori_sesion`=`true`, `nori_fecha`, `nori_fase`, `nori_nombre`, `nori_animo`, `nori_animos_siguientes`, `nori_asset_*` |
-| Cambia `progresoDiaNotifier` y su `fecha` es **hoy** | `nori_hechos`, `nori_total`, `nori_avance`, `nori_progreso_fecha`. Si no es hoy (el usuario mira otro día de la tira), se ignora |
+| Cambia `progresoDiaNotifier` y su `fecha` es **hoy** | `nori_hechos`, `nori_total`, `nori_avance`, `nori_progreso_fecha`, `nori_habitos_hoy`. Si no es hoy (el usuario mira otro día de la tira), se ignora |
 | Cambia `identidadEquipadaNotifier` | `nori_identidad` y los cinco `nori_color_*` |
 | Cambia `IdiomaService.localeNotifier` | las cinco `nori_frase_*` y los seis `nori_texto_*` |
 | `ApiServiceCore._limpiarSesionLocal` (`logout`, cuenta eliminada, sesión caducada en marcha y token caducado al arrancar) | borra **todas** las claves y deja `nori_sesion`=`false` |
@@ -58,6 +64,8 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 | `nori_asset_dormida`, `_feliz`, `_exultante`, `_triste` | String | La ruta de `assetMascota(fase: …, estado: …)` para la fase guardada |
 | `nori_imagen_dormida`, `_feliz`, `_exultante`, `_triste` | String | Ruta **absoluta** del PNG de Nori vestida y recortada de cada cara (ver «El retrato de Nori»). Si falta, usar `nori_asset_*` |
 | `nori_imagen_fase` | String | La fase (`HUEVO`, `CRIA`, `ADULTO`) con la que se dibujaron los cuatro PNG |
+| `nori_imagen_cuarto` | String | Ruta **absoluta** del PNG (640 × 640) del cuarto sin techo y sin Nori (ver «El cuarto del widget»). Si falta, el widget usa su fondo de siempre |
+| `nori_habitos_hoy` | String (JSON) | Los hábitos de hoy, `[{"n": "Leer 10 min", "h": true}, …]`: como mucho 4, en el orden en que la app los publicó; `[]` sin hábitos. Misma fecha que `nori_progreso_fecha` |
 | `nori_hechos`, `nori_total` | int | Progreso de hoy |
 | `nori_avance` | double | De 0 a 1, el mismo `avance` de `ProgresoDia` |
 | `nori_progreso_fecha` | String `yyyy-MM-dd` | El día del progreso guardado |
@@ -115,6 +123,30 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
   (alfa > 8) de las cuatro caras, cuadrada, centrada, sin salirse del lienzo y
   con un 4 % de margen; las cuatro se recortan con ella, para que Nori no
   cambie de sitio al cambiar de ánimo.
+
+## El cuarto del widget
+
+(`lib/services/cuarto_widget_nori.dart`, T-165.) El widget nuevo pone a Nori en
+un rincón de su cuarto; el Kotlin no ve el cuarto, así que el core lo dibuja.
+
+- **Qué:** el cuarto **sin techo y sin Nori**, con lo puesto en la casa
+  (`casaEquipadaNotifier`) y el exterior del momento (`estadoExterior(ahora)`).
+  Se compone con `dart:ui` como el retrato, con la geometría de la pantalla de
+  referencia (`GeometriaCuarto`): exterior en el hueco del cristal, pared (con el
+  hueco) y suelo, y las piezas de la ventana, cortina, librería, planta, lámpara
+  de leer, sillón, mesilla, despertador, cama y alfombra, de atrás adelante. Sin
+  sombras, sin luces y sin lámpara de techo (cuelga de un techo que no está).
+  Pared o suelo sin arte, color liso.
+- **Recorte:** cuadrado del ancho del cuarto, desde 8 px de referencia sobre la
+  ventana; PNG de **640 × 640**.
+- **Cuándo:** tras `alLeerMascota` (en la misma escritura y repintado) y cuando
+  cambian `casaEquipadaNotifier` o `manifiestoArteNotifier`, siempre por la
+  cola. No se repite si la firma (lo puesto, el exterior y las rutas pintadas)
+  es la misma.
+- **Dónde:** `<getApplicationSupportDirectory()>/widget_nori/cuarto.png`, primero
+  `.part` y luego renombrado. `nori_imagen_cuarto` solo con el fichero escrito;
+  si algo falla, la clave se borra y el widget usa su fondo de hoy.
+  `alCerrarSesion` borra la clave y la carpeta.
 
 ## Qué falta
 
