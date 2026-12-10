@@ -73,6 +73,36 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
+  testWidgets('origen por app: compartido «Habits» y «Focus», cada una de su '
+      'color; ya no sale «Las dos»', (tester) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await montar(
+      tester,
+      catalogo: [
+        {...logro(1), 'origenApp': null},
+        {...logro(2), 'origenApp': 'habitos'},
+      ],
+    );
+    expect(find.text('Las dos'), findsNothing);
+    expect(find.text('Habits'), findsNWidgets(2));
+    expect(find.text('Focus'), findsOneWidget);
+
+    Color? fondo(String app) {
+      final c = tester.widget<Container>(
+        find.byKey(ValueKey('etiquetaOrigen_$app')).first,
+      );
+      return ((c.decoration! as ShapeDecoration).color);
+    }
+
+    expect(fondo('Habits'), const Color(0xFF5FA84A).withValues(alpha: 0.16));
+    expect(fondo('Focus'), const Color(0xFF8C7BD6).withValues(alpha: 0.16));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('sin conseguidos: la frase de Nori y no sale «Conseguido»', (
     tester,
   ) async {
