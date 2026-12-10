@@ -100,3 +100,4 @@ flutter:
     # la moneda, la pausa, «Nada», los cinco botones, la pestaña vacía y las
     # cabeceras de colección. Tal cual, sin recomprimir.
     - assets/tienda/
+    - assets/logros/

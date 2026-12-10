@@ -468,12 +468,24 @@
   "@logrosGrupoAntes": {
     "description": "Subtítulo del grupo de logros conseguidos antes de este mes."
   },
-  "logrosVerAnteriores": "{n, plural, =1{Ver el anterior} other{Ver los {n} anteriores}}",
+  "logrosVerAnteriores": "{n, plural, =1{Ver 1 logro más antiguo} other{Ver {n} logros más antiguos}}",
   "@logrosVerAnteriores": {
     "description": "Botón que despliega el grupo «Antes».",
     "placeholders": {
       "n": {
         "type": "int"
+      }
+    }
+  },
+  "logrosMetalYResto": "{metal} · {resto}",
+  "@logrosMetalYResto": {
+    "description": "Línea de una serie con medalla: el metal y lo que falta para la siguiente («Bronce · Te faltan 2 para la plata»).",
+    "placeholders": {
+      "metal": {
+        "type": "String"
+      },
+      "resto": {
+        "type": "String"
       }
     }
   },

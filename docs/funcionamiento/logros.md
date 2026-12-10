@@ -40,7 +40,24 @@ tests pasan una falsa y prueban la pantalla sin red.
 
 `ColoresMedalla` (`theme/medallas.dart`) son **colores fijos y los mismos en las
 tres identidades**: el oro tiene que leerse como oro en cualquier tema. Por eso
-no salen de `IdentidadPaleta` ni de los tokens.
+no salen de `IdentidadPaleta` ni de los tokens. `ColoresMedalla.metal` es el
+del icono de `MedallaLogro` (bronce `#B0703A`, plata `#9A9A96`, oro `#D99A1E`,
+diamante `#3D8FD9`).
+
+### La fila de «Tus series» (T-162)
+
+De izquierda a derecha: `MedallaLogro` (48), y una columna con el nombre
+(`titleMedium`, `letterSpacing: 0`, «Hábitos activos · 3»; `RITMO` sin valor),
+la línea («Bronce · Te faltan 2 para la plata», `logrosMetalYResto`; sin
+medalla, solo el texto) y la barra, del `primary` de la identidad, con la
+medalla siguiente (`MedallaLogro` de 16) a su derecha. `RITMO` sin medalla
+conserva su icono de actividad en el círculo discontinuo.
+
+**Las medallas son el arte de marketing** (10-dic,
+`encargos/PEDIDO_MARKETING_2026-12-10_medallas.md`): `assets/logros/medalla_<metal>.png`,
+256 × 256 y la misma silueta en las cuatro (`assetMedalla(m)`). Sin medalla,
+`MedallaLogro` pinta la silueta de bronce teñida de `textMuted` (`BlendMode.srcIn`)
+dentro del círculo discontinuo; `RITMO` conserva su icono.
 
 ## La celebración (`CelebracionService`)
 

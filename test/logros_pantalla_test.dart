@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/l10n/catalogos_core.dart';
 import 'package:norday_flutter_core/models/logros_progreso.dart';
-import 'package:norday_flutter_core/theme/medallas.dart';
+import 'package:norday_flutter_core/theme/app_theme.dart';
+import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/widgets/medalla_logro.dart';
 import 'package:norday_flutter_core/screens/logros_screen.dart';
 import 'package:norday_flutter_core/services/fuente_logros.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
@@ -99,10 +101,10 @@ void main() {
     expect(find.text('Esta semana'), findsOneWidget);
     expect(find.text('Este mes'), findsOneWidget);
     expect(find.text('Antes'), findsNothing);
-    expect(find.text('Ver los 2 anteriores'), findsOneWidget);
+    expect(find.text('Ver 2 logros más antiguos'), findsOneWidget);
     expect(find.text('Logro 3'), findsNothing);
 
-    await tester.tap(find.text('Ver los 2 anteriores'));
+    await tester.tap(find.text('Ver 2 logros más antiguos'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Antes'), findsOneWidget);
     expect(find.text('Logro 3'), findsOneWidget);
@@ -122,7 +124,7 @@ void main() {
     expect(find.text('Antes'), findsOneWidget);
     expect(find.text('Logro 3'), findsOneWidget);
     expect(find.text('Logro 4'), findsOneWidget);
-    expect(find.textContaining('anteriores'), findsNothing);
+    expect(find.textContaining('más antiguos'), findsNothing);
   });
 
   testWidgets('la frase usa el «faltan» más pequeño de todas las series', (
@@ -248,29 +250,132 @@ void main() {
     );
 
     expect(find.text('Tus series'), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
-    expect(find.text('oro'), findsOneWidget);
-    expect(find.text('Te faltan 3 para el siguiente'), findsOneWidget);
-    expect(find.text('Te faltan 120 para la plata'), findsOneWidget);
-    expect(find.text('Siguiente: $imparable, el oro'), findsOneWidget);
+    expect(find.text('Días con un mismo hábito · 42'), findsOneWidget);
+    expect(find.text('oro'), findsNothing);
+    expect(find.text('Oro · Te faltan 3 para el siguiente'), findsOneWidget);
+    expect(find.text('Bronce · Te faltan 120 para la plata'), findsOneWidget);
+    expect(find.text('Plata · Siguiente: $imparable, el oro'), findsOneWidget);
     expect(find.textContaining('Siguiente: '), findsOneWidget);
-    expect(find.text('Serie completa'), findsOneWidget);
+    expect(find.text('Plata · Serie completa'), findsOneWidget);
     expect(find.text('Te falta 1 para el bronce'), findsOneWidget);
-    expect(find.text('Días con un mismo hábito'), findsOneWidget);
     expect(find.text('7'), findsNothing);
   });
 
-  testWidgets('el círculo de la medalla de oro lleva su color', (tester) async {
-    await montar(tester, progreso: progresoEjemplo);
-    final circulos = tester.widgetList<Container>(find.byType(Container)).where(
-      (c) {
-        final d = c.decoration;
-        return d is BoxDecoration &&
-            d.shape == BoxShape.circle &&
-            d.color == ColoresMedalla.de(Medalla.oro).fondo;
-      },
+  ProgresoSerie hastaPlata() => ProgresoSerie.fromJson({
+    'serie': 'HABITOS_ACTIVOS',
+    'app': 'habitos',
+    'valor': 3,
+    'medalla': 'BRONCE',
+    'siguiente': {
+      'codigo': 'HABITOS_5',
+      'escalon': 5,
+      'medalla': 'PLATA',
+      'faltan': 2,
+    },
+  });
+
+  testWidgets(
+    'la fila de una serie con bronce: medalla, nombre, línea, barra',
+    (tester) async {
+      await montar(tester, progreso: [hastaPlata()]);
+
+      final medallas = tester
+          .widgetList<MedallaLogro>(find.byType(MedallaLogro))
+          .toList();
+      expect(medallas.length, 2);
+      expect(medallas.first.medalla, Medalla.bronce);
+      expect(medallas.first.lado, 48);
+      expect(medallas.last.medalla, Medalla.plata);
+      expect(medallas.last.lado, 16);
+      expect(find.text('bronce'), findsNothing);
+
+      final nombre = tester.widget<Text>(find.text('Hábitos activos · 3'));
+      expect(nombre.style?.letterSpacing, 0);
+      expect(find.text('Bronce · Te faltan 2 para la plata'), findsOneWidget);
+
+      final barra = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      );
+      final ctx = tester.element(find.byType(LogrosScreen));
+      expect(barra.color, tokens(ctx).primary);
+      // La medalla siguiente va a la derecha de la barra.
+      expect(
+        tester.getTopLeft(find.byWidget(medallas.last)).dx,
+        greaterThan(
+          tester.getTopRight(find.byType(LinearProgressIndicator)).dx,
+        ),
+      );
+    },
+  );
+
+  testWidgets('una serie sin medalla lleva MedallaLogro(medalla: null)', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      progreso: [
+        ProgresoSerie.fromJson({
+          'serie': 'CATEGORIAS',
+          'app': 'habitos',
+          'valor': 2,
+          'medalla': null,
+          'siguiente': {
+            'codigo': 'CATEGORIAS_3',
+            'escalon': 3,
+            'medalla': 'BRONCE',
+            'faltan': 1,
+          },
+        }),
+      ],
     );
-    expect(circulos.length, 1);
+    final medallas = tester
+        .widgetList<MedallaLogro>(find.byType(MedallaLogro))
+        .toList();
+    expect(medallas.first.medalla, isNull);
+    expect(find.text('Te falta 1 para el bronce'), findsOneWidget);
+  });
+
+  testWidgets('el botón dice «Ver 5 logros más antiguos»', (tester) async {
+    await montar(
+      tester,
+      conseguidos: [
+        conseguido(1, '2026-12-15T10:00:00'),
+        for (var i = 0; i < 5; i++) conseguido(10 + i, '2026-10-0${i + 1}'),
+      ],
+    );
+    expect(find.text('Ver 5 logros más antiguos'), findsOneWidget);
+  });
+
+  for (final id in ['TEMA_PROFUNDIDAD', 'TEMA_NEOTOKYO_PLUS', 'TEMA_DULCE']) {
+    testWidgets('sin desbordes con letra ×2 ($id)', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      identidadEquipadaNotifier.value = catalogoIdentidades[id]!;
+      addTearDown(() {
+        tester.view.reset();
+        tester.platformDispatcher.clearAllTestValues();
+        identidadEquipadaNotifier.value =
+            catalogoIdentidades['TEMA_PROFUNDIDAD']!;
+      });
+      await montar(tester, progreso: [hastaPlata(), ...progresoEjemplo]);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  test('textos nuevos en los tres idiomas', () {
+    final es = lookupNordayCoreLocalizations(const Locale('es'));
+    final en = lookupNordayCoreLocalizations(const Locale('en'));
+    final pt = lookupNordayCoreLocalizations(const Locale('pt'));
+    expect(es.logrosVerAnteriores(1), 'Ver 1 logro más antiguo');
+    expect(es.logrosVerAnteriores(5), 'Ver 5 logros más antiguos');
+    expect(en.logrosVerAnteriores(1), 'Show 1 older achievement');
+    expect(en.logrosVerAnteriores(5), 'Show 5 older achievements');
+    expect(pt.logrosVerAnteriores(1), 'Ver 1 conquista mais antiga');
+    expect(pt.logrosVerAnteriores(5), 'Ver 5 conquistas mais antigas');
+    for (final l in [es, en, pt]) {
+      expect(l.logrosMetalYResto('A', 'B'), 'A · B');
+    }
   });
 
   testWidgets('con progreso null no sale «Tus series»', (tester) async {
