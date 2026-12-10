@@ -641,6 +641,7 @@
   "objetoEquipado": "Equipped",
   "objetoProbando": "Trying on",
   "objetoTuyo": "Yours",
+  "objetoPor": "×{n}",
   "objetoTienes": "You have {n}",
   "objetoPrecio": "{n, plural, =1{1 coin} other{{n} coins}}",
   "objetoGratis": "Free",

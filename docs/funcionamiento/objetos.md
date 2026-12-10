@@ -13,7 +13,7 @@ saldo o es gratis) > te faltan.
 | nada | Nada | `textMuted` |
 | equipado | Equipado | `primary` |
 | probando | Probando | `primary` |
-| tuyo | Tuyo (con más de 1: «Tienes N») | `textMuted` |
+| tuyo | Tuyo (con cantidad, en lo que se gasta: «×N»; TalkBack lee «Tienes N» vía `textoLector`) | `textMuted` |
 | aLaVenta | «350 monedas» / «Gratis» | `pointsText` / `successText` (gratis) |
 | teFaltan | «Te faltan N monedas» | `textMuted` |
 

@@ -7,6 +7,11 @@ está en `git log`.
 
 ### Cambios
 
+- T-163: en lo que se gasta (comidas y pausas), la cantidad se dice «×N» en
+  lugar de «Tuyo»/«Tienes N» (texto nuevo `objetoPor`; `EstadoObjeto.textoLector`
+  y `TarjetaObjeto.detalleLector` mantienen «Tienes N» para TalkBack). Lo que
+  se tiene una sola vez sigue con «Tuyo»; la tienda de siempre no cambia.
+
 - **«Tus series» de Logros, más clara (T-162, H17)**: nuevo `MedallaLogro({medalla, lado = 48})` (provisional: un icono Lucide del color del metal, `ColoresMedalla.metal`; sin medalla, círculo discontinuo; cambiará por los PNG de marketing). La fila lleva el nombre en `titleMedium` sin separación de letras con el valor («Hábitos activos · 3»), la línea «Bronce · Te faltan 2 para la plata» (texto nuevo `logrosMetalYResto`), la barra del `primary` de la identidad y la medalla siguiente a su derecha. `logrosVerAnteriores` pasa a «Ver N logros más antiguos» (es/en/pt). Se quita el círculo con número y palabra.
 - **Con una hoja abierta, la app esconde sus pestañas; y la burbuja de Nori se lee (T-160)**: `MascotaScreen` gana `alCambiarHojaAbierta` (`ValueChanged<bool>?`): avisa `true` al abrir Comer, Vestir o Decorar y `false` al cerrarla (solo al pasar de ninguna a alguna y al revés, y solo con `disenoZona`). Al dejar de estar `activa` con una hoja abierta, la cierra y avisa `false`. **La app tiene que esconder sus pestañas** con ese aviso; el core no esconde nada. `BurbujaContexto` gana `grande` (por defecto `false`): letra de 16, color `t.text` y fondo opaco sin degradado; las dos burbujas del cuarto lo usan, fuera del cuarto nada cambia. Sin textos nuevos.
 - **La hoja Comer, una bandeja (T-159)**: la hoja baja y Nori queda más grande encima. Las comidas van en una sola fila que se desliza de lado (tarjetas de 96 × 112) y «Comprar comida» va debajo, a todo el ancho. El título pasa a ser «El libro de comidas de Nori», centrado y tocable (con `›`): abre el libro, y el botón del recetario del pie desaparece. La cabecera, centrada, dice «Hoy: 1 de 3 · 2 de 6 probadas». Solo cambia Comer: Vestir, Decorar y la pantalla de Nori de siempre siguen igual. `HojaNori` gana `enFila` y `alTocarTitulo` (sin ellos, todo como antes). Textos: cambian `recetarioTitulo` y `recetarioNuevo` («libro de comidas», en es, en y pt); nuevo `comerProbadas`. `recetarioEntrada` queda sin uso, sin borrar.

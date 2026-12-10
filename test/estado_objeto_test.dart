@@ -93,7 +93,7 @@ void main() {
       expect(texto(const EstadoObjeto(TipoEstadoObjeto.tuyo)), l.objetoTuyo);
       expect(
         texto(const EstadoObjeto(TipoEstadoObjeto.tuyo, cantidad: 3)),
-        l.objetoTienes(3),
+        l.objetoPor(3),
       );
       expect(
         texto(const EstadoObjeto(TipoEstadoObjeto.aLaVenta, precio: 350)),
@@ -115,8 +115,27 @@ void main() {
       expect(l.objetoProbando, 'Probando');
       expect(
         texto(const EstadoObjeto(TipoEstadoObjeto.tuyo, cantidad: 3)),
+        '×3',
+      );
+      expect(
+        texto(const EstadoObjeto(TipoEstadoObjeto.tuyo, cantidad: 1)),
+        '×1',
+      );
+      expect(texto(const EstadoObjeto(TipoEstadoObjeto.tuyo)), 'Tuyo');
+      expect(
+        const EstadoObjeto(
+          TipoEstadoObjeto.tuyo,
+          cantidad: 3,
+        ).textoLector(l, 'es'),
         'Tienes 3',
       );
+      expect(
+        const EstadoObjeto(TipoEstadoObjeto.tuyo).textoLector(l, 'es'),
+        'Tuyo',
+      );
+      for (final c in ['es', 'en', 'pt']) {
+        expect(lookupNordayCoreLocalizations(Locale(c)).objetoPor(2), '×2');
+      }
       expect(
         texto(const EstadoObjeto(TipoEstadoObjeto.aLaVenta, precio: 1)),
         '1 moneda',

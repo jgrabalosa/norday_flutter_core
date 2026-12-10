@@ -910,11 +910,22 @@ class _TiendaScreenState extends State<TiendaScreen>
     );
   }
 
-  /// «Tienes N» de lo consumible que ya tienes; `null` en lo demás.
+  /// «×N» de lo consumible que ya tienes; `null` en lo demás.
   String? _detalleDe(NordayCoreLocalizations l, Map producto) {
+    final cantidad = _cantidadDe(producto);
+    return cantidad == null ? null : l.objetoPor(cantidad);
+  }
+
+  /// Lo mismo para TalkBack: «Tienes N».
+  String? _detalleLectorDe(NordayCoreLocalizations l, Map producto) {
+    final cantidad = _cantidadDe(producto);
+    return cantidad == null ? null : l.objetoTienes(cantidad);
+  }
+
+  int? _cantidadDe(Map producto) {
     if (!_esConsumible(producto)) return null;
     final cantidad = _inventario[producto['productoId']]?['cantidad'];
-    return cantidad is int && cantidad > 0 ? l.objetoTienes(cantidad) : null;
+    return cantidad is int && cantidad > 0 ? cantidad : null;
   }
 
   String _nombreDe(Map producto) => CatalogosCore.producto(
@@ -937,6 +948,7 @@ class _TiendaScreenState extends State<TiendaScreen>
       ),
       estado: _estadoDe(producto),
       detalle: _detalleDe(l, producto),
+      detalleLector: _detalleLectorDe(l, producto),
       ocupada: _procesando == productoId,
       alTocar: () => _abrirFicha(producto),
     );

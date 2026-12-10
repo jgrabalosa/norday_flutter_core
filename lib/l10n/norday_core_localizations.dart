@@ -3799,6 +3799,12 @@ abstract class NordayCoreLocalizations {
   /// **'Tuyo'**
   String get objetoTuyo;
 
+  /// Cantidad de algo que se gasta: ×2
+  ///
+  /// In es, this message translates to:
+  /// **'×{n}'**
+  String objetoPor(int n);
+
   /// Estado de un objeto del que tienes varios
   ///
   /// In es, this message translates to:
