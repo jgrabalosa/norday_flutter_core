@@ -82,7 +82,8 @@ abstract class NordayCoreLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -90,7 +91,9 @@ abstract class NordayCoreLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3759,6 +3762,12 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'¡A verlo!'**
   String get cuartoAvisoBoton;
+
+  /// Etiqueta para el lector de pantalla del área de Nori en el cuarto: al tocarla sale la burbuja con su ánimo
+  ///
+  /// In es, this message translates to:
+  /// **'Nori: cómo está'**
+  String get cuartoTocarNori;
 
   /// Estado de un objeto: lo que está puesto
   ///

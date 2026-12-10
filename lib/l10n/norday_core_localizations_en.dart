@@ -2117,6 +2117,9 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get cuartoAvisoBoton => 'Let\'s see!';
 
   @override
+  String get cuartoTocarNori => 'Nori: how it\'s doing';
+
+  @override
   String get objetoEquipado => 'Equipped';
 
   @override

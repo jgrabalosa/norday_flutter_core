@@ -490,15 +490,6 @@ void main() {
       expect(find.byType(BurbujaContexto), findsNothing);
     });
 
-    testWidgets('con Comer abierta no hay área de Nori ni burbuja', (
-      tester,
-    ) async {
-      await entrarEnLaPantalla(tester);
-      await abrir(tester, 'Comer');
-      expect(find.byKey(const ValueKey('casilla_nori')), findsNothing);
-      expect(find.byType(BurbujaContexto), findsNothing);
-    });
-
     testWidgets('TalkBack: el área de Nori es un botón «Nori: cómo está»', (
       tester,
     ) async {
@@ -945,6 +936,15 @@ void main() {
       await abrir(tester, 'Vestir');
       expect(hojaNori, findsOneWidget);
       expect(enLaHoja('Vestir'), findsOneWidget);
+    });
+
+    testWidgets('con Comer abierta no hay área de Nori ni burbuja (T-157)', (
+      tester,
+    ) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      expect(find.byKey(const ValueKey('casilla_nori')), findsNothing);
+      expect(find.byType(BurbujaContexto), findsNothing);
     });
 
     testWidgets('Comer: tocar la comida la da de comer', (tester) async {
