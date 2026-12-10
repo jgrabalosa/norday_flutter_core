@@ -160,8 +160,11 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   `MascotaScreen` en T-142 (9-dic-2026); los textos `momento*` siguen en el
   `.arb`. No se arrastra ni se despliega (vendrá).
 - **La burbuja** sobre Nori: la frase de la comida (4 s, también con una hoja
-  abierta, porque se come desde ella) o, si no hay, la de ánimo, 8 s cada vez
-  que `_cargarDatos` termina con la pantalla activa (con una hoja abierta, no).
+  abierta, porque se come desde ella) o, si no hay, la de ánimo, 8 s **al tocar
+  a Nori** (T-157, cambia D-89: ya no sale sola al entrar, tapaba la cama). Un
+  segundo toque mientras se ve la esconde. Con una hoja abierta no hay área de
+  Nori ni burbuja de ánimo; en Decorar las casillas se tocan como siempre.
+  El área de Nori (`casilla_nori`) es un botón con la etiqueta `cuartoTocarNori`.
 - **Con una hoja abierta**, los botones y la hoja plegada desaparecen y el cuarto
   se aleja entero (T-154a: escala desde arriba al centro, 250 ms, sin animar con
   «reducir movimiento») hasta caber, con 16 px de margen, encima de la hoja
