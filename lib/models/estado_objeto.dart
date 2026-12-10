@@ -16,7 +16,7 @@ class EstadoObjeto {
   /// Con aLaVenta y teFaltan: el precio (0 = gratis).
   final int precio;
 
-  /// Con tuyo: cuántos tiene (con más de 1, «Tienes N»).
+  /// Con tuyo: cuántos tiene (con 1 o más, «×N»; el lector dice «Tienes N»).
   final int cantidad;
 
   /// Con teFaltan: cuántas monedas faltan.
@@ -64,13 +64,27 @@ class EstadoObjeto {
   }
 
   /// El texto del estado, en el idioma [locale].
-  String texto(NordayCoreLocalizations l, String locale) {
+  String texto(NordayCoreLocalizations l, String locale) =>
+      _texto(l, locale, lector: false);
+
+  /// El texto para el lector de pantalla: igual que [texto], pero con una
+  /// cantidad dice «Tienes N» (un «por dos» no se entiende).
+  String textoLector(NordayCoreLocalizations l, String locale) =>
+      _texto(l, locale, lector: true);
+
+  String _texto(
+    NordayCoreLocalizations l,
+    String locale, {
+    required bool lector,
+  }) {
     final base = switch (tipo) {
       TipoEstadoObjeto.nada => l.objetoNada,
       TipoEstadoObjeto.equipado => l.objetoEquipado,
       TipoEstadoObjeto.probando => l.objetoProbando,
       TipoEstadoObjeto.tuyo =>
-        cantidad > 1 ? l.objetoTienes(cantidad) : l.objetoTuyo,
+        cantidad >= 1
+            ? (lector ? l.objetoTienes(cantidad) : l.objetoPor(cantidad))
+            : l.objetoTuyo,
       TipoEstadoObjeto.aLaVenta =>
         precio == 0 ? l.objetoGratis : l.objetoPrecio(precio),
       TipoEstadoObjeto.teFaltan => l.objetoTeFaltan(faltan),

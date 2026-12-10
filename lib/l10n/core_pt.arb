@@ -641,6 +641,7 @@
   "objetoEquipado": "Equipado",
   "objetoProbando": "A experimentar",
   "objetoTuyo": "Teu",
+  "objetoPor": "×{n}",
   "objetoTienes": "Tens {n}",
   "objetoPrecio": "{n, plural, =1{1 moeda} other{{n} moedas}}",
   "objetoGratis": "Grátis",
