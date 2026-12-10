@@ -29,7 +29,6 @@ import '../theme/comidas.dart';
 import '../theme/estado_comida.dart';
 import '../theme/exterior_cuarto.dart';
 import '../theme/equipamiento.dart';
-import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/prendas.dart';
 import '../theme/mascota_assets.dart';
@@ -1842,43 +1841,59 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// Los cinco botones redondos del cuarto, con su nombre debajo. Compartir
   /// solo sale si la app enchufa `alCompartir`.
   Widget _botonesCuarto(BuildContext context, NordayCoreLocalizations l) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        _botonCuarto(
-          context,
-          'assets/tienda/boton_comer.png',
-          l.casaComer,
-          () => _abrirHoja(_Hoja.comer),
-          clave: widget.anclaAlimentar,
-        ),
-        _botonCuarto(
-          context,
-          'assets/tienda/boton_vestir.png',
-          l.casaVestir,
-          () => _abrirHoja(_Hoja.vestir),
-        ),
-        _botonCuarto(
-          context,
-          'assets/tienda/boton_decorar.png',
-          l.casaDecorar,
-          () => _abrirHoja(_Hoja.decorar),
-        ),
-        _botonCuarto(
-          context,
-          'assets/tienda/boton_tienda.png',
-          l.tiendaTitulo,
-          _abrirTiendaZona,
-        ),
-        if (widget.alCompartir != null)
-          _botonCuarto(
-            context,
-            'assets/tienda/boton_compartir.png',
-            l.casaCompartir,
-            _compartiendo ? null : _compartir,
-          ),
-      ],
+    // La zona de los botones mide un alto fijo; con la cápsula del nombre (y
+    // más con letra grande, a dos líneas) la fila crece hacia arriba, desde el
+    // borde de abajo, en vez de desbordar.
+    return OverflowBox(
+      alignment: Alignment.bottomCenter,
+      minHeight: 0,
+      maxHeight: double.infinity,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [..._botonesCuartoHijos(context, l)],
+      ),
     );
+  }
+
+  List<Widget> _botonesCuartoHijos(
+    BuildContext context,
+    NordayCoreLocalizations l,
+  ) {
+    return [
+      _botonCuarto(
+        context,
+        'assets/tienda/boton_comer.png',
+        l.casaComer,
+        () => _abrirHoja(_Hoja.comer),
+        clave: widget.anclaAlimentar,
+      ),
+      _botonCuarto(
+        context,
+        'assets/tienda/boton_vestir.png',
+        l.casaVestir,
+        () => _abrirHoja(_Hoja.vestir),
+      ),
+      _botonCuarto(
+        context,
+        'assets/tienda/boton_decorar.png',
+        l.casaDecorar,
+        () => _abrirHoja(_Hoja.decorar),
+      ),
+      _botonCuarto(
+        context,
+        'assets/tienda/boton_tienda.png',
+        l.tiendaTitulo,
+        _abrirTiendaZona,
+      ),
+      if (widget.alCompartir != null)
+        _botonCuarto(
+          context,
+          'assets/tienda/boton_compartir.png',
+          l.casaCompartir,
+          _compartiendo ? null : _compartir,
+        ),
+    ];
   }
 
   /// Lado del botón del cuarto y de su icono (T-158; antes 56 y 26).
@@ -1894,40 +1909,40 @@ class _MascotaScreenState extends State<MascotaScreen> {
     VoidCallback? alPulsar, {
     Key? clave,
   }) {
-    final t = tokens(context);
-    final id = identidad(context);
-    // La misma forma en el `Material` y en la tinta. El borde de hoy, salvo en
-    // Neotokyo+, que lleva el filo de neón como el resto de sus botones.
-    final forma = formaIdentidad(
-      id,
-      radio: id.radioSecundario,
-      lado: id.forma == FormaIdentidad.chamfer
-          ? filoNeotokyo(t)
-          : BorderSide(color: t.textMuted.withValues(alpha: 0.3)),
+    // Regla del cuarto (D-107, T-175): crema, tinta marrón y radio 20 en las
+    // tres identidades.
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+      side: const BorderSide(color: PaletaCuarto.borde),
     );
-    // `Flexible` suelto: con letra grande el botón se encoge al ancho que le
-    // toca en vez de desbordar la fila; si cabe, mide lo de siempre.
+    final tintaPulsar = PaletaCuarto.tinta.withValues(
+      alpha: AppOpacidad.bordeSuave,
+    );
+    // `Flexible` suelto: con letra grande el botón se reparte la fila en vez
+    // de desbordar; el nombre pasa a dos líneas.
     return Flexible(
       child: Semantics(
         key: clave,
         button: true,
         label: texto,
         excludeSemantics: true,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          // Tocar el nombre también cuenta: todo el botón es el área táctil.
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: alPulsar,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Material(
-                  color: t.surface,
-                  shape: forma,
-                  child: InkWell(
-                    customBorder: forma,
-                    onTap: alPulsar,
+        // Tocar el nombre también cuenta: todo el botón es el área táctil.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: alPulsar,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Material(
+                color: PaletaCuarto.cremaOpaca,
+                shape: forma,
+                child: InkWell(
+                  customBorder: forma,
+                  splashColor: tintaPulsar,
+                  highlightColor: tintaPulsar,
+                  onTap: alPulsar,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 48),
                     child: SizedBox(
                       width: _ladoBotonCuarto,
                       height: _ladoBotonCuarto,
@@ -1937,7 +1952,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                           package: 'norday_flutter_core',
                           width: _ladoIconoBotonCuarto,
                           height: _ladoIconoBotonCuarto,
-                          color: t.text,
+                          color: PaletaCuarto.tinta,
                           colorBlendMode: BlendMode.srcIn,
                           excludeFromSemantics: true,
                         ),
@@ -1945,16 +1960,29 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  texto,
-                  maxLines: 1,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelMedium?.copyWith(color: t.text),
+              ),
+              const SizedBox(height: 4),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: PaletaCuarto.cremaOpaca,
+                  borderRadius: BorderRadius.circular(AppRadius.capsula),
                 ),
-              ],
-            ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    texto,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    style: PaletaCuarto.textoCuarto().labelMedium?.copyWith(
+                      color: PaletaCuarto.tinta,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
