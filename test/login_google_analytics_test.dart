@@ -8,6 +8,7 @@ import 'package:norday_flutter_core/screens/login_screen.dart';
 import 'package:norday_flutter_core/services/analytics_service.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
+import 'package:norday_flutter_core/widgets/boton_google.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Entrar o registrarse con Google se mide igual que con correo (T-107j).
@@ -82,6 +83,11 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     final boton = find.text(l.loginContinuarGoogle);
+    // T-168: el login usa el botón único de Google.
+    expect(
+      find.widgetWithText(BotonGoogle, l.loginContinuarGoogle),
+      findsOneWidget,
+    );
     await tester.ensureVisible(boton);
     await tester.tap(boton);
     for (var i = 0; i < 50 && fin.evaluate().isEmpty; i++) {

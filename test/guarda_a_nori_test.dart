@@ -14,6 +14,7 @@ import 'package:norday_flutter_core/services/analytics_service.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/arte_prendas_service.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
+import 'package:norday_flutter_core/widgets/boton_google.dart';
 import 'package:norday_flutter_core/widgets/campo_identidad.dart';
 import 'package:norday_flutter_core/widgets/guarda_a_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -149,10 +150,7 @@ void main() {
 
     expect(find.text(l.guardaTitulo), findsOneWidget);
     expect(find.text(l.guardaTexto), findsOneWidget);
-    expect(
-      find.widgetWithText(FilledButton, l.guardaConGoogle),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(BotonGoogle, l.guardaConGoogle), findsOneWidget);
     expect(eventos, hasLength(1));
     expect(eventos.single.$1, 'muro_visto');
     expect(eventos.single.$2, {'origen': 'menu'});
@@ -186,7 +184,7 @@ void main() {
       token: 'tok-local',
     );
     await abrir(tester);
-    await tester.tap(find.widgetWithText(FilledButton, l.guardaConGoogle));
+    await tester.tap(find.widgetWithText(BotonGoogle, l.guardaConGoogle));
     await bombear(tester);
 
     expect(resultado, ResultadoGuardaANori.guardada);
@@ -201,7 +199,7 @@ void main() {
     tester,
   ) async {
     await abrir(tester);
-    await tester.tap(find.widgetWithText(FilledButton, l.guardaConGoogle));
+    await tester.tap(find.widgetWithText(BotonGoogle, l.guardaConGoogle));
     await bombear(tester);
 
     expect(terminado, isFalse);

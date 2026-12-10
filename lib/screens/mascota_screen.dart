@@ -52,6 +52,7 @@ import '../widgets/objeto/dibujo_objeto.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/skeleton.dart';
+import '../theme/paleta_cuarto.dart';
 import '../widgets/tarjeta_nori.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/terrario_identidad.dart';
@@ -61,17 +62,17 @@ import 'tienda_screen.dart';
 
 // La barra de arriba del cuarto (D-89): crema al 60 % que deja ver el cuarto
 // por detrás, igual en las tres identidades. Colores FIJOS, no los tokens.
-/// El fondo de la barra: crema al 60 %.
-const Color colorBarraCuarto = Color(0x99FAF5EE);
+@Deprecated('Usa PaletaCuarto.barra')
+const Color colorBarraCuarto = PaletaCuarto.barra;
 
-/// El nombre y el saldo.
-const Color colorTextoBarraCuarto = Color(0xFF3C2A1E);
+@Deprecated('Usa PaletaCuarto.tinta')
+const Color colorTextoBarraCuarto = PaletaCuarto.tinta;
 
-/// El lápiz, el estado de la comida, el nivel, la XP y el icono de los puntos.
-const Color colorTextoSuaveBarraCuarto = Color(0xFF6E5A48);
+@Deprecated('Usa PaletaCuarto.tintaSuave')
+const Color colorTextoSuaveBarraCuarto = PaletaCuarto.tintaSuave;
 
-/// La barra de experiencia (verde Nori).
-const Color colorXpBarraCuarto = Color(0xFF22B064);
+@Deprecated('Usa PaletaCuarto.verde')
+const Color colorXpBarraCuarto = PaletaCuarto.verde;
 
 class MascotaScreen extends StatefulWidget {
   final int usuarioId;
@@ -1611,7 +1612,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: colorBarraCuarto,
+                    color: PaletaCuarto.barra,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Padding(
@@ -1623,7 +1624,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                           child: Text(
                             nombre,
                             style: estilo.titleMedium?.copyWith(
-                              color: colorTextoBarraCuarto,
+                              color: PaletaCuarto.tinta,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -1633,7 +1634,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                         Icon(
                           LucideIcons.chevronDown,
                           size: 16,
-                          color: colorTextoSuaveBarraCuarto,
+                          color: PaletaCuarto.tintaSuave,
                         ),
                       ],
                     ),
@@ -1648,7 +1649,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           const SizedBox(width: 8),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: colorBarraCuarto,
+              color: PaletaCuarto.barra,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Padding(
@@ -1673,7 +1674,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final estilo = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colorBarraCuarto,
+        color: PaletaCuarto.barra,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Padding(
@@ -1707,7 +1708,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                                       child: Text(
                                         _nombreVisible(l),
                                         style: estilo.titleMedium?.copyWith(
-                                          color: colorTextoBarraCuarto,
+                                          color: PaletaCuarto.tinta,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -1717,7 +1718,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                                     Icon(
                                       LucideIcons.pencil,
                                       size: 16,
-                                      color: colorTextoSuaveBarraCuarto,
+                                      color: PaletaCuarto.tintaSuave,
                                     ),
                                   ],
                                 ),
@@ -1741,7 +1742,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                                 child: Icon(
                                   LucideIcons.chevronUp,
                                   size: 16,
-                                  color: colorTextoSuaveBarraCuarto,
+                                  color: PaletaCuarto.tintaSuave,
                                 ),
                               ),
                             ),
@@ -1755,7 +1756,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                                 Text(
                                   ' · ',
                                   style: estilo.bodyMedium?.copyWith(
-                                    color: colorTextoSuaveBarraCuarto,
+                                    color: PaletaCuarto.tintaSuave,
                                   ),
                                 ),
                                 Flexible(
@@ -1764,7 +1765,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                                         ? l.estadoComidaHipo
                                         : l.estadoComidaMimoso,
                                     style: estilo.bodyMedium?.copyWith(
-                                      color: colorTextoSuaveBarraCuarto,
+                                      color: PaletaCuarto.tintaSuave,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1792,7 +1793,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   child: Text(
                     l.mascotaNivel(_nivel),
                     style: estilo.labelLarge?.copyWith(
-                      color: colorTextoSuaveBarraCuarto,
+                      color: PaletaCuarto.tintaSuave,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1803,8 +1804,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   child: LinearProgressIndicator(
                     value: pct,
                     minHeight: 6,
-                    color: colorXpBarraCuarto,
-                    backgroundColor: colorTextoSuaveBarraCuarto.withValues(
+                    color: PaletaCuarto.verde,
+                    backgroundColor: PaletaCuarto.tintaSuave.withValues(
                       alpha: 0.2,
                     ),
                   ),
@@ -1814,7 +1815,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   child: Text(
                     l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
                     style: estilo.bodyMedium?.copyWith(
-                      color: colorTextoSuaveBarraCuarto,
+                      color: PaletaCuarto.tintaSuave,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../widgets/lapiz.dart';
+import '../widgets/superficie_identidad.dart';
 import 'identidad_paleta.dart';
+import 'identidades_paleta.dart';
 
 /// ── Design Tokens — Identidad oficial Norday ──
 class AppColors {
@@ -83,6 +85,46 @@ class AppRadius {
   static const double md = 16; // chips, sheets
   static const double lg = 20; // cards
   static const double xl = 24; // overlays, diálogos
+
+  /// La cápsula: el radio de lo que es del todo redondo (la forma de botón de
+  /// Dulce, un chip, una barra).
+  static const double capsula = 999;
+}
+
+/// ── Opacidades con nombre ──
+///
+/// Una opacidad nueva sale de aquí; las sueltas que ya existen se irán pasando
+/// a estos valores al tocar cada pieza.
+class AppOpacidad {
+  /// Lo que está ahí pero se apaga: un asa, un icono secundario.
+  static const double apagado = 0.4;
+
+  /// Lo que no se puede pulsar.
+  static const double deshabilitado = 0.5;
+
+  /// El borde que apenas se nota, el filo claro de una superficie.
+  static const double bordeSuave = 0.12;
+
+  /// El fondo de lo seleccionado (un segmento, una fila elegida).
+  static const double seleccion = 0.16;
+
+  /// El filo de una pieza que tiene que verse (un contorno, un trazo).
+  static const double filo = 0.45;
+
+  /// El velo que atenúa lo de detrás de algo que se abre encima.
+  static const double velo = 0.54;
+}
+
+/// ── Movimiento con nombre ──
+class AppMovimiento {
+  /// Un cambio de estado pequeño: un check, un color, un asa.
+  static const Duration corto = Duration(milliseconds: 200);
+
+  /// Un cambio que mueve algo de sitio: una hoja, una tarjeta que entra.
+  static const Duration medio = Duration(milliseconds: 280);
+
+  /// La curva de todo lo que entra o se mueve.
+  static const Curve curva = Curves.easeOutCubic;
 }
 
 /// Colores que cambian según el tema equipado — úsalos con tokens(context)
@@ -402,6 +444,18 @@ class AppTheme {
       fuentes,
     ).apply(bodyColor: t.text, displayColor: t.text);
 
+    // La forma de los botones sale de `formaBotonIdentidad`; en Dulce lleva el
+    // trazo de 1,4.
+    final id = identidadEquipadaNotifier.value;
+    BorderSide trazoDulce(double grosor) => pill
+        ? BorderSide(color: t.primaryTrazo, width: grosor)
+        : BorderSide.none;
+    final formaBoton = formaBotonIdentidad(id, lado: trazoDulce(1.4));
+    const relleno = EdgeInsets.symmetric(
+      horizontal: AppSpacing.md,
+      vertical: 14,
+    );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -432,6 +486,7 @@ class AppTheme {
       // colores y fuentes, y este fichero es la capa de abajo, que no puede
       // importar el catálogo sin montar un ciclo.
       dialogTheme: DialogThemeData(
+        shape: formaIdentidad(id, radio: id.radioHero, lado: trazoDulce(1.6)),
         // La capa elevada: en Profundidad, `surfaceAlta`; en las demás es
         // `surface`. Sin esto Material la sacaba de un esquema oscuro y en
         // Dulce el diálogo salía negro con el título a 1.36.
@@ -439,23 +494,28 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         titleTextStyle: tipografia.headlineSmall?.copyWith(color: t.text),
         contentTextStyle: tipografia.bodyMedium?.copyWith(color: t.text),
-        shape: pill
-            ? BordeLapiz(
-                radio: 26,
-                side: BorderSide(color: t.primaryTrazo, width: 1.6),
-              )
-            : null,
       ),
+      // La hoja: la forma de la identidad, sólo arriba, y el mismo fondo en
+      // las tres. El asa, a `apagado`.
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: t.surface,
         modalBackgroundColor: t.surface,
         surfaceTintColor: Colors.transparent,
-        shape: pill
-            ? BordeLapiz(
-                radio: 26,
-                side: BorderSide(color: t.primaryTrazo, width: 1.6),
-              )
-            : null,
+        showDragHandle: true,
+        dragHandleColor: t.textMuted.withValues(alpha: AppOpacidad.apagado),
+        dragHandleSize: const Size(32, 4),
+        shape: switch (id.forma) {
+          FormaIdentidad.glass => RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(id.radioHero),
+            ),
+          ),
+          FormaIdentidad.chamfer => BordeChaflan(chaflan: id.chaflan),
+          FormaIdentidad.pill => BordeLapiz(
+            radio: id.radioHero,
+            side: trazoDulce(1.6),
+          ),
+        },
       ),
       // El aviso va invertido: el color del texto de fondo y la superficie
       // como letra. Así se separa de la pantalla en las tres identidades.
@@ -481,19 +541,43 @@ class AppTheme {
                 borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
       ),
+      // Una sola forma de botón por identidad (`formaBotonIdentidad`), 48 de
+      // alto y la letra de `labelLarge` de la identidad.
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: t.primary,
           foregroundColor: t.tinta,
-          shape: pill
-              ? BordeLapiz(
-                  radio: 999,
-                  side: BorderSide(color: t.primaryTrazo, width: 1.4),
-                )
-              : RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          minimumSize: const Size(48, 48),
+          padding: relleno,
+          shape: formaBoton,
+          textStyle: tipografia.labelLarge,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: t.primary,
+          foregroundColor: t.tinta,
+          minimumSize: const Size(48, 48),
+          padding: relleno,
+          shape: formaBoton,
+          textStyle: tipografia.labelLarge,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+          padding: WidgetStatePropertyAll(relleno),
+          shape: WidgetStatePropertyAll(formaBotonIdentidad(id)),
+          textStyle: WidgetStatePropertyAll(tipografia.labelLarge),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (estados) => estados.contains(WidgetState.selected)
+                ? t.primary.withValues(alpha: AppOpacidad.seleccion)
+                : null,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (estados) =>
+                estados.contains(WidgetState.selected) ? t.successText : t.text,
+          ),
         ),
       ),
       // El acento ESCRITO: un botón de texto o de contorno es texto, 4.5:1.
@@ -505,13 +589,11 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: t.successText,
-          shape: pill
-              ? BordeLapiz(
-                  radio: 999,
-                  side: BorderSide(color: t.primaryTrazo, width: 1.4),
-                )
-              : null,
-          side: pill ? BorderSide(color: t.primaryTrazo, width: 1.4) : null,
+          minimumSize: const Size(48, 48),
+          padding: relleno,
+          shape: formaBoton,
+          textStyle: tipografia.labelLarge,
+          side: pill ? trazoDulce(1.4) : null,
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: t.primaryTrazo),
@@ -557,6 +639,9 @@ class AppTheme {
   /// Neotokyo+ las aplica cada pantalla donde tienen sentido —el titular, un
   /// chip, una cifra—: metidas en el tema global,
   /// Neotokyo+ pondría en mayúsculas hasta el cuerpo de un artículo.
+  static TextTheme tipografiaDe(FuentesIdentidad fuentes) =>
+      _tipografia(fuentes);
+
   static TextTheme _tipografia(FuentesIdentidad fuentes) {
     final base = ThemeData.dark().textTheme;
     // El tamaño de un rol de lectura, por la escala de la identidad.

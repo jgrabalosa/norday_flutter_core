@@ -11,6 +11,7 @@ import '../models/forma_pieza.dart';
 import '../models/geometria_cuarto.dart';
 import '../theme/app_theme.dart';
 import '../theme/exterior_cuarto.dart';
+import '../theme/paleta_cuarto.dart';
 import 'depuracion_cuarto.dart';
 import 'objeto/tarjeta_objeto.dart' show PintorFiloDiscontinuo;
 import 'sombras_cuarto.dart';
@@ -63,9 +64,9 @@ const Set<String> _capasConSemantica = {
 };
 
 // ── Colores provisionales (relleno de desarrollo, no son de la app) ──────
-const Color _colorPared = Color(0xFFF3E7CF);
-const Color _colorSuelo = Color(0xFFD9B98A);
-const Color _colorTecho = Color(0xFFF7EFE0);
+const Color _colorPared = PaletaCuarto.pared;
+const Color _colorSuelo = PaletaCuarto.suelo;
+const Color _colorTecho = PaletaCuarto.techo;
 const Color _colorViga = Color(0xFF9B6B3F);
 const Color _colorMarco = Color(0xFFFFFFFF);
 const Color _colorTextoProvisional = Color(0xFF4A4034);

@@ -31,7 +31,9 @@ class PastillaSaldo extends StatelessWidget {
   /// identidades.
   static const ColoresPastillaSaldo barraCuarto = ColoresPastillaSaldo(
     fondo: Color(0x29BA7517), // el ámbar de la moneda al 16 %
-    texto: Color(0xFF633806),
+    texto: Color(
+      0xFF633806,
+    ), // ámbar oscuro de la cifra, sin hermano en la paleta
   );
 
   @override

@@ -19,6 +19,7 @@ import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/mascota_assets.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
+import 'package:norday_flutter_core/theme/paleta_cuarto.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/theme/identidad_paleta.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
@@ -634,7 +635,7 @@ void main() {
             (w) =>
                 w is DecoratedBox &&
                 w.decoration is BoxDecoration &&
-                (w.decoration as BoxDecoration).color == colorBarraCuarto,
+                (w.decoration as BoxDecoration).color == PaletaCuarto.barra,
           ),
         ),
       );
@@ -642,7 +643,7 @@ void main() {
         (caja.decoration as BoxDecoration).borderRadius,
         BorderRadius.circular(20),
       );
-      expect(colorBarraCuarto, const Color(0x99FAF5EE));
+      expect(PaletaCuarto.barra, const Color(0x99FAF5EE));
     });
 
     group('la máscara del cristal (T-112d1b)', () {

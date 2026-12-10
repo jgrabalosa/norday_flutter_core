@@ -99,3 +99,24 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
   ahora, sin cambios.
 - **Colección se borrará después de la salida**: cuando Apariencia esté en
   producción, `ColeccionScreen` se retira. No se toca ni se borra antes.
+
+## Tokens y piezas comunes (T-168)
+
+- **`PaletaCuarto`** (`theme/paleta_cuarto.dart`): la paleta con nombre del
+  cuarto, radio 20, `estiloBoton()` y `textoCuarto()` (la letra de Profundidad,
+  sea cual sea la identidad). **Regla (D-107): «el cuarto es un lugar, no una
+  pantalla».** Todo lo que vive en el cuarto (barra, botones, burbuja, hojas,
+  avisos, ayudas, la tarjeta de estreno, su esqueleto) va con esta paleta, radio
+  20 y la letra fija del cuarto, igual en las tres identidades; lo que se abre
+  encima (celebraciones, diálogos) y las pantallas a las que se navega siguen la
+  identidad. `verde` es relleno, nunca texto; los aros del cuarto y el texto
+  verde van en `verdeTexto`.
+- **`AppOpacidad`**, **`AppMovimiento`** y **`AppRadius.capsula`**
+  (`theme/app_theme.dart`): las opacidades y duraciones con nombre. Lo nuevo sale
+  de ahí; los usos viejos se irán pasando.
+- **`formaBotonIdentidad(id, {lado})`** (`widgets/superficie_identidad.dart`):
+  la única forma de botón por identidad. `deTema` la usa en elevated, filled,
+  outlined y segmented (48 de alto, `labelLarge` de la identidad). Diálogo con la
+  forma de la identidad en las tres; hoja con la forma solo arriba y asa 32 × 4.
+- **`BotonGoogle`** (`widgets/boton_google.dart`): el único botón de Google
+  (fondo blanco, borde #747775, texto #1F1F1F, según las guías de marca).

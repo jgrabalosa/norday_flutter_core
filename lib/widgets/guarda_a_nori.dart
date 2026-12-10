@@ -15,7 +15,7 @@ import '../theme/avatares.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';
 import 'campo_identidad.dart';
-import 'logo_google.dart';
+import 'boton_google.dart';
 import 'superficie_identidad.dart';
 
 /// Cómo se cerró la hoja «Guarda a Nori».
@@ -276,22 +276,10 @@ class _HojaState extends State<_Hoja> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              FilledButton(
-                onPressed: _ocupada ? null : _conGoogle,
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: forma,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _convirtiendo == _Via.google
-                        ? _cargando(Theme.of(context).colorScheme.onPrimary)
-                        : const LogoGoogle(lado: 18),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(l.guardaConGoogle),
-                  ],
-                ),
+              BotonGoogle(
+                alPulsar: _ocupada ? null : _conGoogle,
+                texto: l.guardaConGoogle,
+                cargando: _convirtiendo == _Via.google,
               ),
               const SizedBox(height: AppSpacing.sm),
               if (!_formularioAbierto)

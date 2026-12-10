@@ -89,6 +89,20 @@ ShapeBorder formaIdentidad(
   ),
 };
 
+/// La forma de un botón en esta identidad: una sola, para que el login, el
+/// perfil, el tema de Material y el botón de Google no diverjan.
+OutlinedBorder formaBotonIdentidad(
+  IdentidadPaleta id, {
+  BorderSide lado = BorderSide.none,
+}) => switch (id.forma) {
+  FormaIdentidad.glass => RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(id.radioSecundario),
+    side: lado,
+  ),
+  FormaIdentidad.chamfer => BordeChaflan(chaflan: id.chaflan, side: lado),
+  FormaIdentidad.pill => BordeLapiz(radio: AppRadius.capsula, side: lado),
+};
+
 /// Cómo luce el filo de neón de Neotokyo+. En las demás identidades no
 /// tiene efecto.
 enum FiloNeon {

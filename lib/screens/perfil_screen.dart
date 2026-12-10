@@ -353,7 +353,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
               backgroundColor: t.primary,
               foregroundColor: t.tinta,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: _formaBoton(id),
+              shape: formaBotonIdentidad(id),
             ),
             child: Text(l.perfilInvitadoGuardar),
           ),
@@ -407,7 +407,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                 backgroundColor: t.primary,
                 foregroundColor: t.tinta,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: _formaBoton(id),
+                shape: formaBotonIdentidad(id),
               ),
               child: _guardando
                   ? SizedBox(
@@ -484,7 +484,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                 foregroundColor: t.text,
                 side: BorderSide(color: t.textMuted.withValues(alpha: 0.45)),
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: _formaBoton(id),
+                shape: formaBotonIdentidad(id),
               ),
               child: _cambiandoContrasena
                   ? const SizedBox(
@@ -523,7 +523,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
               foregroundColor: tono.texto,
               side: BorderSide(color: tono.borde),
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: _formaBoton(id),
+              shape: formaBotonIdentidad(id),
             ),
             onPressed: _eliminando ? null : _confirmarEliminarCuenta,
             icon: _eliminando
@@ -544,14 +544,4 @@ class _PerfilScreenState extends State<PerfilScreen> {
       ),
     );
   }
-
-  /// La forma de los botones, del mismo lenguaje que la tarjeta que los lleva.
-  /// Mismo criterio que en Login.
-  OutlinedBorder _formaBoton(IdentidadPaleta id) => switch (id.forma) {
-    FormaIdentidad.chamfer => BordeChaflan(chaflan: id.chaflan),
-    FormaIdentidad.pill => const StadiumBorder(),
-    _ => RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(id.radioSecundario),
-    ),
-  };
 }

@@ -19,7 +19,7 @@ import '../services/sesion_invitado.dart';
 import '../theme/equipamiento.dart';
 import '../widgets/campo_identidad.dart';
 import '../widgets/fondo_identidad.dart';
-import '../widgets/logo_google.dart';
+import '../widgets/boton_google.dart';
 import '../widgets/nori_marca.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/wordmark_identidad.dart';
@@ -591,20 +591,9 @@ class _LoginScreenState extends State<LoginScreen> {
     TokensContextuales t,
     NordayCoreLocalizations l,
   ) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        onPressed: _loading ? null : _loginConGoogle,
-        icon: const LogoGoogle(lado: 18),
-        label: Text(l.loginContinuarGoogle),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: t.text,
-          side: BorderSide(color: t.textMuted.withValues(alpha: 0.45)),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: _formaBoton(id),
-          textStyle: Theme.of(context).textTheme.labelLarge,
-        ),
-      ),
+    return BotonGoogle(
+      alPulsar: _loading ? null : _loginConGoogle,
+      texto: l.loginContinuarGoogle,
     );
   }
 
@@ -703,7 +692,7 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: t.primary,
           foregroundColor: t.tinta,
           padding: const EdgeInsets.symmetric(vertical: 15),
-          shape: _formaBoton(id),
+          shape: formaBotonIdentidad(id),
         ),
         child: _loading
             ? SizedBox(
@@ -727,14 +716,4 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-
-  /// La forma de los botones, del mismo lenguaje que la tarjeta: sería raro
-  /// un panel achaflanado con los botones redondeados.
-  OutlinedBorder _formaBoton(IdentidadPaleta id) => switch (id.forma) {
-    FormaIdentidad.glass => RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(id.radioSecundario),
-    ),
-    FormaIdentidad.chamfer => BordeChaflan(chaflan: id.chaflan),
-    FormaIdentidad.pill => const StadiumBorder(),
-  };
 }
