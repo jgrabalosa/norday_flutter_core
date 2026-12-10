@@ -319,14 +319,14 @@ void main() {
       expect(hoja.side, BorderSide(color: lapiz, width: 1.6));
     });
 
-    test('Profundidad y Neotokyo+ siguen con las formas de antes', () {
+    test('Profundidad y Neotokyo+: los botones con la forma de su identidad '
+        '(T-168), la tarjeta como antes', () {
       for (final codigo in ['TEMA_PROFUNDIDAD', 'TEMA_NEOTOKYO_PLUS']) {
         final tema = temaDe(codigo);
+        final id = identidadEquipadaNotifier.value;
         expect(
           tema.elevatedButtonTheme.style!.shape!.resolve(const <WidgetState>{}),
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
+          formaBotonIdentidad(id),
           reason: codigo,
         );
         expect(
@@ -336,11 +336,23 @@ void main() {
           ),
           reason: codigo,
         );
-        expect(tema.dialogTheme.shape, isNull, reason: codigo);
-        expect(tema.bottomSheetTheme.shape, isNull, reason: codigo);
-        expect(tema.outlinedButtonTheme.style!.shape, isNull, reason: codigo);
+        expect(
+          tema.dialogTheme.shape,
+          formaIdentidad(id, radio: id.radioHero),
+          reason: codigo,
+        );
+        expect(tema.bottomSheetTheme.shape, isNotNull, reason: codigo);
       }
     });
+
+    test(
+      'dos temas de la misma identidad son iguales (sin animar el tema)',
+      () {
+        for (final codigo in catalogoIdentidades.keys) {
+          expect(temaDe(codigo), temaDe(codigo), reason: codigo);
+        }
+      },
+    );
   });
 
   group('campo de Dulce', () {
