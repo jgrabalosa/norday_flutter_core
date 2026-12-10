@@ -2131,6 +2131,9 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get logroOrigenAmbas => 'Ambas';
 
   @override
+  String get logroOrigenConocimiento => 'Conhecimiento';
+
+  @override
   String get cuartoAvisoTitulo => 'O Nori tem um quarto novo!';
 
   @override

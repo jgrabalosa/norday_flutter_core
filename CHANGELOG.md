@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Logros: la etiqueta de origen pasa a ser una por app y de su color (T-164)**: un logro compartido enseña «Habits» y «Focus» en vez de «Las dos». Colores fijos en todas las identidades: Habits `#5FA84A`, Focus `#8C7BD6`, Conocimiento `#D9663F` (`colorDeApp`, `theme/colores_app.dart`). Nuevos `CatalogosCore.appsConLogros`, `origenesDeLogro` y `etiquetaApp`, y el texto `logroOrigenConocimiento`. `etiquetaOrigenLogro` y `logroOrigenAmbas` se quedan, pero Logros ya no los usa.
+
 - T-163: en lo que se gasta (comidas y pausas), la cantidad se dice «×N» en
   lugar de «Tuyo»/«Tienes N» (texto nuevo `objetoPor`; `EstadoObjeto.textoLector`
   y `TarjetaObjeto.detalleLector` mantienen «Tienes N» para TalkBack). Lo que

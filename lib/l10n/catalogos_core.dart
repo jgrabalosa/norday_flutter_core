@@ -168,6 +168,32 @@ class CatalogosCore {
     };
   }
 
+  /// Las apps cuyos logros cuentan en los compartidos, en este orden. Al salir
+  /// Conocimiento con logros, se añade `'conocimiento'`.
+  static const appsConLogros = ['habitos', 'enfoque'];
+
+  /// Apps a las que pertenece un logro: la suya si `origenApp` es conocido,
+  /// todas las de [appsConLogros] si es `null` (compartido), ninguna si es
+  /// desconocido.
+  static List<String> origenesDeLogro(Map<dynamic, dynamic> logro) {
+    final origen = origenDeLogro(logro);
+    if (origen == null) return appsConLogros;
+    return appsConLogros.contains(origen) || origen == 'conocimiento'
+        ? [origen]
+        : [];
+  }
+
+  /// Nombre de una app para su etiqueta; `null` si no se conoce.
+  static String? etiquetaApp(BuildContext context, String app) {
+    final l = NordayCoreLocalizations.of(context)!;
+    return switch (app) {
+      'habitos' => l.logroOrigenHabits,
+      'enfoque' => l.logroOrigenFocus,
+      'conocimiento' => l.logroOrigenConocimiento,
+      _ => null,
+    };
+  }
+
   /// La caída de siempre, expuesta para que los catálogos de dominio de cada
   /// app la reutilicen en vez de repetirla.
   static String traducir(
