@@ -184,6 +184,63 @@ void main() {
     expect(aplastamiento(tester).abs(), greaterThan(0.01));
   });
 
+  Widget montarQuieta({Listenable? reaccion, bool sinAnimaciones = false}) =>
+      MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: sinAnimaciones),
+          child: Center(
+            child: MascotaAnimadaViva(
+              fase: 'CRIA',
+              estado: 'feliz',
+              tamano: 100,
+              reaccion: reaccion,
+              quieta: true,
+            ),
+          ),
+        ),
+      );
+
+  testWidgets('quieta: escala y posición no cambian con el tiempo', (
+    tester,
+  ) async {
+    await tester.pumpWidget(montarQuieta());
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+      final l = lectura(tester);
+      expect(l.y, 0);
+      expect(l.giro, 0);
+      expect(l.escala, 1);
+    }
+  });
+
+  testWidgets('quieta: la reacción sigue aplastándola', (tester) async {
+    final reaccion = ValueNotifier(0);
+    addTearDown(reaccion.dispose);
+    await tester.pumpWidget(montarQuieta(reaccion: reaccion));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(aplastamiento(tester), moreOrLessEquals(0));
+
+    reaccion.value++;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(aplastamiento(tester).abs(), greaterThan(0.01));
+  });
+
+  testWidgets('quieta con «reducir movimiento»: ni se mueve ni se aplasta', (
+    tester,
+  ) async {
+    final reaccion = ValueNotifier(0);
+    addTearDown(reaccion.dispose);
+    await tester.pumpWidget(
+      montarQuieta(reaccion: reaccion, sinAnimaciones: true),
+    );
+    reaccion.value++;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(aplastamiento(tester), moreOrLessEquals(0));
+    expect(lectura(tester).escala, 1);
+  });
+
   testWidgets('al desmontarse se da de baja', (tester) async {
     final reaccion = ValueNotifier(0);
     addTearDown(reaccion.dispose);
