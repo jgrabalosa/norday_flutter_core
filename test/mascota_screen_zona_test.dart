@@ -1008,29 +1008,34 @@ void main() {
       testWidgets('360 × 640 con letra ×2 ($identidad): sin desbordes, plegada '
           'y con cada hoja', (tester) async {
         aplicarIdentidadEquipada(identidad);
-        // La barra de arriba (que esta tarjeta no toca) ya desborda con letra
-        // ×2 y la fuente de los tests: se recogen los errores y se exige que
-        // ninguno sea de los botones ni de la hoja.
+        // Se recogen los errores de pintado y se exige que no haya ninguno.
         final errores = <String>[];
         final anterior = FlutterError.onError;
         FlutterError.onError = (d) => errores.add(d.toString());
         addTearDown(() => FlutterError.onError = anterior);
         await montarA(tester, pantalla: const Size(360, 640), letra: 2);
+        final cerrarFuera = <String>[];
         for (final boton in ['Comer', 'Vestir', 'Decorar']) {
           await abrirA(tester, boton);
+          // La ✕ dentro de la hoja y de la pantalla (antes, con letra ×2, el
+          // título se partía letra a letra y la echaba fuera).
+          final hoja = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+          final cerrar = tester.getRect(
+            find.byKey(const ValueKey('hoja_cerrar')),
+          );
+          if (!hoja.contains(cerrar.center) || cerrar.bottom > 640) {
+            cerrarFuera.add('$boton: hoja $hoja, ✕ $cerrar');
+          }
           await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
           await tester.pump(const Duration(milliseconds: 400));
           await tester.pump(const Duration(milliseconds: 400));
         }
-        final propios = errores.where(
-          (e) => e.contains('capa_botones') || e.contains('HojaNori'),
-        );
-        expect(propios, isEmpty);
-        expect(
-          errores.where((e) => !e.contains('overflowed')),
-          isEmpty,
-          reason: 'solo se toleran desbordes de la barra',
-        );
+        // Se devuelve el manejador antes de los `expect`, para que un fallo
+        // se cuente como fallo y no como error del propio test.
+        FlutterError.onError = anterior;
+        expect(cerrarFuera, isEmpty);
+        // Ni la hoja (Comer, con su fila, ya se desplaza) ni nada desborda.
+        expect(errores, isEmpty);
       });
     }
   });

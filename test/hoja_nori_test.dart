@@ -41,7 +41,8 @@ void main() {
     VoidCallback? alTocar,
   }) => TarjetaHoja(
     codigo: codigo,
-    nombre: 'N $codigo',
+    // «Nada» se llama así en la app (T-177: el nombre, una sola vez).
+    nombre: estado == EstadoTarjeta.nada ? 'Nada' : 'N $codigo',
     dibujo: const SizedBox(width: 24, height: 24),
     estado: estado,
     nueva: nueva,
@@ -56,6 +57,7 @@ void main() {
     Size pantalla = const Size(360, 640),
     GlobalKey? clave,
     Widget? fondo,
+    EdgeInsets margenSistema = EdgeInsets.zero,
   }) async {
     tester.view.physicalSize = pantalla;
     tester.view.devicePixelRatio = 1;
@@ -70,6 +72,7 @@ void main() {
           data: MediaQueryData(
             size: pantalla,
             disableAnimations: sinMovimiento,
+            padding: margenSistema,
           ),
           child: Scaffold(
             body: RepaintBoundary(
@@ -280,17 +283,17 @@ void main() {
         semantica.dispose();
       });
 
-      testWidgets('alTocarTitulo: título centrado, botón y un toque (T-159)', (
-        tester,
-      ) async {
+      testWidgets('alTocarTitulo: título a la izquierda (T-177), botón y un '
+          'toque (T-159)', (tester) async {
         final semantica = tester.ensureSemantics();
         var toques = 0;
         await montar(tester, [hoja(alTocarTitulo: () => toques++)]);
         final titulo = find.byKey(const ValueKey('hoja_titulo'));
         final hojaR = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+        // Pegado al relleno de la izquierda (14 + el borde).
         expect(
-          (tester.getCenter(titulo).dx - hojaR.center.dx).abs(),
-          lessThan(24),
+          tester.getTopLeft(titulo).dx - hojaR.left,
+          lessThanOrEqualTo(16),
         );
         expect(tester.getSize(titulo).height, greaterThanOrEqualTo(48));
         expect(
@@ -436,9 +439,10 @@ void main() {
   testWidgets('la tarjeta flotante: 12 de los lados, 12 sobre el margen del '
       'sistema, sin asa ni sombra, radio 20 (T-177)', (tester) async {
     for (final sistema in [0.0, 48.0]) {
-      tester.view.padding = FakeViewPadding(bottom: sistema);
-      addTearDown(tester.view.resetPadding);
-      await montar(tester, [hoja()]);
+      // `montar` pone su propio MediaQuery: el margen va por ahí.
+      await montar(tester, [
+        hoja(),
+      ], margenSistema: EdgeInsets.only(bottom: sistema));
       final r = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
       expect(r.left, 12);
       expect(360 - r.right, 12);

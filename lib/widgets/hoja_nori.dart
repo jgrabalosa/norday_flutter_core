@@ -347,14 +347,33 @@ class _HojaNoriState extends State<HojaNori>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _titulo(context, texto, pestana?.tienda),
-                        if (widget.cabecera != null) widget.cabecera!,
-                        _pestanas(context, texto),
-                        if (pestana?.aviso != null)
-                          _aviso(context, texto, pestana!.aviso!),
                         if (widget.enFila)
-                          ..._fila(context, pestana)
-                        else
+                          // En fila (Comer) todo mide fijo: con letra grande
+                          // no cabía y se cortaba por abajo. Lo de debajo del
+                          // título se desplaza si no cabe.
+                          Flexible(
+                            child: SingleChildScrollView(
+                              key: const ValueKey('hoja_cuerpo'),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (widget.cabecera != null) widget.cabecera!,
+                                  _pestanas(context, texto),
+                                  if (pestana?.aviso != null)
+                                    _aviso(context, texto, pestana!.aviso!),
+                                  ..._fila(context, pestana),
+                                ],
+                              ),
+                            ),
+                          )
+                        else ...[
+                          if (widget.cabecera != null) widget.cabecera!,
+                          _pestanas(context, texto),
+                          if (pestana?.aviso != null)
+                            _aviso(context, texto, pestana!.aviso!),
                           Flexible(child: _rejilla(context, pestana)),
+                        ],
                         if (widget.pie != null) widget.pie!,
                       ],
                     ),
@@ -377,65 +396,115 @@ class _HojaNoriState extends State<HojaNori>
     final l = NordayCoreLocalizations.of(context)!;
     final tocable = widget.alTocarTitulo != null;
     final titulo = Text(widget.titulo, style: texto.titleLarge);
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (tocable)
-                Semantics(
-                  button: true,
-                  excludeSemantics: true,
-                  label: widget.titulo,
-                  onTap: widget.alTocarTitulo,
-                  child: InkWell(
-                    key: const ValueKey('hoja_titulo'),
-                    onTap: widget.alTocarTitulo,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(child: titulo),
-                          const SizedBox(width: AppSpacing.xs),
-                          const Icon(
-                            LucideIcons.chevronRight,
-                            size: 20,
-                            color: PaletaCuarto.tintaSuave,
+    // Si título, enlace y ✕ no caben en una fila (letra grande, un enlace
+    // largo), el título se quedaba en una franja, se partía letra a letra y
+    // empujaba la ✕ fuera de la hoja. Entonces el enlace baja a su línea,
+    // bajo el título, y la ✕ se queda arriba a la derecha.
+    final escala = MediaQuery.textScalerOf(context);
+    final double anchoEnlace;
+    if (tienda == null) {
+      anchoEnlace = 0;
+    } else {
+      final medida = TextPainter(
+        text: TextSpan(text: tienda.texto, style: texto.labelLarge),
+        textDirection: Directionality.of(context),
+        textScaler: escala,
+        maxLines: 1,
+      )..layout();
+      anchoEnlace =
+          medida.width +
+          16 + // la flecha
+          AppSpacing.sm +
+          (tienda.destacada ? 2 * AppSpacing.md : 0);
+      medida.dispose();
+    }
+    return LayoutBuilder(
+      builder: (context, caja) {
+        // Lo mínimo que se deja al título: unas diez letras de las suyas.
+        final debajo =
+            tienda != null &&
+            caja.maxWidth - 48 - anchoEnlace < escala.scale(120);
+        final enlace = tienda == null
+            ? null
+            : _enlaceTienda(texto, tienda, debajo: debajo);
+        return Row(
+          crossAxisAlignment: debajo
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (tocable)
+                    Semantics(
+                      button: true,
+                      excludeSemantics: true,
+                      label: widget.titulo,
+                      onTap: widget.alTocarTitulo,
+                      child: InkWell(
+                        key: const ValueKey('hoja_titulo'),
+                        onTap: widget.alTocarTitulo,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(child: titulo),
+                              const SizedBox(width: AppSpacing.xs),
+                              const Icon(
+                                LucideIcons.chevronRight,
+                                size: 20,
+                                color: PaletaCuarto.tintaSuave,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
+                      ),
+                    )
+                  else
+                    titulo,
+                  if (widget.subtitulo != null)
+                    Text(
+                      widget.subtitulo!,
+                      style: texto.bodyMedium?.copyWith(
+                        color: PaletaCuarto.tintaSuave,
                       ),
                     ),
-                  ),
-                )
-              else
-                titulo,
-              if (widget.subtitulo != null)
-                Text(
-                  widget.subtitulo!,
-                  style: texto.bodyMedium?.copyWith(
-                    color: PaletaCuarto.tintaSuave,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (tienda != null) _enlaceTienda(texto, tienda),
-        IconButton(
-          key: const ValueKey('hoja_cerrar'),
-          tooltip: l.comunCerrar,
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          icon: const Icon(LucideIcons.x, color: PaletaCuarto.tintaSuave),
-          onPressed: _cerrar,
-        ),
-      ],
+                  if (debajo && enlace != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: enlace,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (!debajo && enlace != null) enlace,
+            IconButton(
+              key: const ValueKey('hoja_cerrar'),
+              tooltip: l.comunCerrar,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(LucideIcons.x, color: PaletaCuarto.tintaSuave),
+              onPressed: _cerrar,
+            ),
+          ],
+        );
+      },
     );
   }
 
   /// «Comprar ›» / «Tienda ›»: texto en `verdeTexto`; destacado, cápsula
   /// rellena con el texto en crema.
-  Widget _enlaceTienda(TextTheme texto, TarjetaATienda tienda) {
+  /// Con [debajo] (letra grande) va en su línea, bajo el título, sin el aire
+  /// de la izquierda.
+  Widget _enlaceTienda(
+    TextTheme texto,
+    TarjetaATienda tienda, {
+    bool debajo = false,
+  }) {
     final color = tienda.destacada
         ? PaletaCuarto.crema
         : PaletaCuarto.verdeTexto;
@@ -452,7 +521,7 @@ class _HojaNoriState extends State<HojaNori>
       onTap: tienda.alTocar,
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.only(left: AppSpacing.sm),
+        padding: EdgeInsets.only(left: debajo ? 0 : AppSpacing.sm),
         child: tienda.destacada
             ? Material(
                 color: PaletaCuarto.verdeTexto,
