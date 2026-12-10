@@ -3864,6 +3864,24 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Nada'**
   String get objetoNada;
+
+  /// Bienvenida: botón que abre el login con correo
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar con mi correo'**
+  String get bienvenidaEntrarCorreo;
+
+  /// Bienvenida: enlace que entra como invitado
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar sin cuenta'**
+  String get bienvenidaSinCuenta;
+
+  /// Bienvenida: nota bajo «Empezar sin cuenta»
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás guardar a Nori cuando quieras'**
+  String get bienvenidaSinCuentaNota;
 }
 
 class _NordayCoreLocalizationsDelegate

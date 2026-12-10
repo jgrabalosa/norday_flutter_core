@@ -14,12 +14,12 @@ import '../widgets/fondo_identidad.dart';
 import '../widgets/guarda_a_nori.dart';
 import '../widgets/selector_preferencias.dart';
 import '../widgets/superficie_identidad.dart';
-import 'login_screen.dart';
+import 'bienvenida_screen.dart';
 
 class PerfilScreen extends StatefulWidget {
   final int usuarioId;
 
-  /// Se reenvía al [LoginScreen] al que se vuelve tras eliminar la cuenta:
+  /// Se reenvía al [BienvenidaScreen] al que se vuelve tras eliminar la cuenta:
   /// el paquete no sabe cuál es la pantalla principal de esta app.
   final Widget Function(BuildContext context, bool mostrarOnboarding)
   destinoTrasLogin;
@@ -229,7 +229,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           context,
           MaterialPageRoute(
             builder: (_) =>
-                LoginScreen(destinoTrasLogin: widget.destinoTrasLogin),
+                BienvenidaScreen(destinoTrasLogin: widget.destinoTrasLogin),
           ),
           (route) => false,
         );

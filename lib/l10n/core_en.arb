@@ -651,5 +651,8 @@
   "objetoComprarPor": "Buy for {precio}",
   "objetoConseguirGratis": "Get it free",
   "objetoConFecha": "{texto} · until {fecha}",
-  "objetoNada": "None"
+  "objetoNada": "None",
+  "bienvenidaEntrarCorreo": "Sign in with my email",
+  "bienvenidaSinCuenta": "Start without an account",
+  "bienvenidaSinCuentaNota": "You can save Nori whenever you want"
 }

@@ -135,6 +135,7 @@ export 'widgets/wordmark_identidad.dart';
 
 // ── Pantallas ────────────────────────────────────────────
 export 'screens/eleccion_identidad_screen.dart';
+export 'screens/bienvenida_screen.dart';
 export 'screens/login_screen.dart';
 export 'screens/recuperacion_screen.dart';
 export 'screens/tienda_screen.dart';

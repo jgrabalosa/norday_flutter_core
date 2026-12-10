@@ -8,21 +8,20 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
-import '../theme/tono_error.dart';
 import '../services/api_service_core.dart';
 import '../services/api_error.dart';
 import '../services/analytics_service.dart';
 import '../services/manifiesto_compartido.dart';
 import '../services/notificaciones_service.dart';
 import '../services/origen_instalacion_service.dart';
+import '../services/sesion_google.dart';
 import '../services/sesion_invitado.dart';
+import '../widgets/piezas_entrada.dart';
 import '../theme/equipamiento.dart';
 import '../widgets/campo_identidad.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/logo_google.dart';
-import '../widgets/nori_marca.dart';
 import '../widgets/superficie_identidad.dart';
-import '../widgets/wordmark_identidad.dart';
 import 'eleccion_identidad_screen.dart';
 import 'recuperacion_screen.dart';
 
@@ -240,12 +239,14 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-      final esNuevo = await LoginScreen.entrarConGoogle();
+      final r = await entrarConGoogleEnLaApp(
+        (() => LoginScreen.entrarConGoogle()),
+      );
       // El flujo no llegó a completarse. Puede ser que el usuario cancelara
       // el selector, o que Google lo abortara por un fallo de configuración
       // que llega indistinguible de una cancelación. En ambos casos se
       // avisa: quedarse en silencio deja al usuario ante una pantalla muerta.
-      if (esNuevo == null) {
+      if (r == null) {
         if (mounted) {
           setState(() {
             _error = l.loginCancelado;
@@ -253,27 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
         return;
       }
-      final usuarioLocal = await ApiServiceCore.getUsuarioLocal();
-      int? usuarioId;
-      bool? posee;
-      if (usuarioLocal != null && usuarioLocal['usuarioId'] != null) {
-        usuarioId = usuarioLocal['usuarioId'] as int;
-        if (esNuevo) {
-          await AnalyticsCore.registro(usuarioId, metodo: 'google');
-        } else {
-          await AnalyticsCore.login(usuarioId, metodo: 'google');
-        }
-        await NotificacionesService.registrarSiHayPermiso(
-          usuarioId,
-          forzar: true,
-        );
-        unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuarioId));
-        await sincronizarPreferenciasTrasEntrar(usuarioId);
-        posee = await Equipamiento.cargarDeUsuarioSiSePuede(usuarioId);
-      }
-      // Sin usuarioId no se puede elegir identidad: se deja pasar y ya lo
-      // resolverá el siguiente arranque.
-      _irADestino(usuarioId ?? 0, esNuevo, usuarioId == null ? null : posee);
+      _irADestino(r.usuarioId, r.esNuevo, r.posee);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -365,25 +346,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// de texto de cada identidad el problema no existe en ninguna de las
   /// cuatro.
   Widget _cabecera(TokensContextuales t, NordayCoreLocalizations l) {
-    return Column(
-      children: [
-        const NoriMarca(tamano: _ladoNori, intensidadHalo: 0.7, vestida: true),
-        const SizedBox(height: 8),
-        WordmarkIdentidad(
-          texto: TextosApp.nombreDe(context),
-          tamano: 26,
-          color: t.text,
-        ),
-        const SizedBox(height: 6),
-        Text(
-          TextosApp.lemaLoginDe(context),
-          textAlign: TextAlign.center,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
-        ),
-      ],
-    );
+    return const CabeceraEntrada(lado: _ladoNori);
   }
 
   Widget _formulario(
@@ -629,63 +592,9 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// El aviso de que algo ha ido mal, con el tono de la identidad equipada —
-  /// nunca un rojo fijo. Ver `tonoError`.
-  Widget _banderaError(IdentidadPaleta id, String mensaje) {
-    final tono = tonoError(context);
-    final texto = Text(
-      mensaje,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: tono.texto, height: 1.35),
-    );
-    final icono = Icon(LucideIcons.circleAlert, size: 18, color: tono.borde);
-    final fila = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        icono,
-        const SizedBox(width: 10),
-        Expanded(child: texto),
-      ],
-    );
-    const relleno = EdgeInsets.all(12);
-
-    return switch (id.forma) {
-      FormaIdentidad.glass => Container(
-        width: double.infinity,
-        padding: relleno,
-        decoration: BoxDecoration(
-          color: tono.fondo,
-          borderRadius: BorderRadius.circular(id.radioSecundario),
-          border: Border.all(color: tono.borde.withValues(alpha: 0.55)),
-        ),
-        child: fila,
-      ),
-
-      FormaIdentidad.chamfer => Container(
-        width: double.infinity,
-        padding: relleno,
-        decoration: ShapeDecoration(
-          color: tono.fondo,
-          shape: BordeChaflan(
-            chaflan: id.chaflan,
-            side: BorderSide(color: tono.borde),
-          ),
-        ),
-        child: fila,
-      ),
-
-      FormaIdentidad.pill => Container(
-        width: double.infinity,
-        padding: relleno,
-        decoration: BoxDecoration(
-          color: tono.fondo,
-          borderRadius: BorderRadius.circular(id.radioSecundario),
-        ),
-        child: fila,
-      ),
-    };
-  }
+  /// El aviso de que algo ha ido mal (ver `banderaError`).
+  Widget _banderaError(IdentidadPaleta id, String mensaje) =>
+      banderaError(context, id, mensaje);
 
   Widget _botonPrincipal(
     IdentidadPaleta id,
@@ -728,13 +637,5 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// La forma de los botones, del mismo lenguaje que la tarjeta: sería raro
-  /// un panel achaflanado con los botones redondeados.
-  OutlinedBorder _formaBoton(IdentidadPaleta id) => switch (id.forma) {
-    FormaIdentidad.glass => RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(id.radioSecundario),
-    ),
-    FormaIdentidad.chamfer => BordeChaflan(chaflan: id.chaflan),
-    FormaIdentidad.pill => const StadiumBorder(),
-  };
+  OutlinedBorder _formaBoton(IdentidadPaleta id) => formaBoton(id);
 }

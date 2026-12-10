@@ -1,0 +1,238 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/models/usuario.dart';
+import 'package:norday_flutter_core/screens/bienvenida_screen.dart';
+import 'package:norday_flutter_core/screens/eleccion_identidad_screen.dart';
+import 'package:norday_flutter_core/screens/login_screen.dart';
+import 'package:norday_flutter_core/services/analytics_service.dart';
+import 'package:norday_flutter_core/services/api_error.dart';
+import 'package:norday_flutter_core/services/api_service_core.dart';
+import 'package:norday_flutter_core/theme/equipamiento.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
+
+  const canalPermisos = MethodChannel(
+    'flutter.baseflow.com/permissions/methods',
+  );
+
+  final eventos = <(String, Map<String, Object>)>[];
+  final l = lookupNordayCoreLocalizations(const Locale('es'));
+  final originalEnviar = AnalyticsCore.enviarEvento;
+  final originalFijar = AnalyticsCore.fijarUsuario;
+  final originalInvitado = BienvenidaScreen.entrarComoInvitado;
+
+  Usuario usuario() => Usuario(
+    usuarioId: 55,
+    nombre: 'n',
+    username: 'u',
+    email: 'e@e.es',
+    token: 't',
+  );
+
+  setUp(() {
+    eventos.clear();
+    AnalyticsCore.enviarEvento = (n, p) async => eventos.add((n, p));
+    AnalyticsCore.fijarUsuario = (id) async {};
+    SharedPreferences.setMockInitialValues({'usuarioId': 55});
+    FlutterSecureStorage.setMockInitialValues({'token': 'tok'});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(canalPermisos, (call) async {
+          if (call.method == 'checkPermissionStatus') return 0;
+          return null;
+        });
+    Equipamiento.reiniciarParaTest();
+    Equipamiento.obtenerInventario = (_) async => [
+      {
+        'equipado': true,
+        'producto': {'codigo': 'TEMA_PROFUNDIDAD'},
+      },
+    ];
+    BienvenidaScreen.entrarComoInvitado = () async =>
+        (usuario: usuario(), esNuevo: true, posee: true);
+  });
+
+  tearDown(() {
+    AnalyticsCore.enviarEvento = originalEnviar;
+    AnalyticsCore.fijarUsuario = originalFijar;
+    BienvenidaScreen.entrarComoInvitado = originalInvitado;
+    LoginScreen.entrarConGoogle = ApiServiceCore.loginConGoogle;
+    Equipamiento.reiniciarParaTest();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(canalPermisos, null);
+  });
+
+  Future<void> abrir(
+    WidgetTester tester, {
+    Widget Function(BuildContext, bool, bool?, int)? destinoTrasInvitado,
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+        supportedLocales: NordayCoreLocalizations.supportedLocales,
+        home: BienvenidaScreen(
+          destinoTrasLogin: (_, nuevo) => Text('destino $nuevo'),
+          destinoTrasInvitado: destinoTrasInvitado,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  Future<void> tocar(WidgetTester tester, String texto) async {
+    final f = find.text(texto);
+    await tester.ensureVisible(f);
+    await tester.tap(f);
+  }
+
+  /// Vueltas reales hasta que aparece [fin] (las preferencias van por HTTP).
+  Future<void> esperar(WidgetTester tester, Finder fin) async {
+    for (var i = 0; i < 50 && fin.evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(fin, findsOneWidget);
+  }
+
+  testWidgets('se ven los tres en orden y la nota', (tester) async {
+    await abrir(tester);
+    final g = tester.getTopLeft(find.text(l.loginContinuarGoogle)).dy;
+    final c = tester.getTopLeft(find.text(l.bienvenidaEntrarCorreo)).dy;
+    final s = tester.getTopLeft(find.text(l.bienvenidaSinCuenta)).dy;
+    expect(g < c && c < s, isTrue);
+    expect(find.text(l.bienvenidaSinCuentaNota), findsOneWidget);
+  });
+
+  testWidgets('Google bueno va al destino', (tester) async {
+    LoginScreen.entrarConGoogle = () async => true;
+    await abrir(tester);
+    await tocar(tester, l.loginContinuarGoogle);
+    await esperar(tester, find.text('destino true'));
+  });
+
+  testWidgets('Google cancelado: aviso y sigue en la bienvenida', (
+    tester,
+  ) async {
+    LoginScreen.entrarConGoogle = () async => null;
+    await abrir(tester);
+    await tocar(tester, l.loginContinuarGoogle);
+    await esperar(tester, find.text(l.loginCancelado));
+    expect(find.text(l.bienvenidaSinCuenta), findsOneWidget);
+  });
+
+  testWidgets('Entrar con mi correo abre el login y atrás vuelve', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await tocar(tester, l.bienvenidaEntrarCorreo);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(LoginScreen), findsOneWidget);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    nav.pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(find.byType(BienvenidaScreen), findsOneWidget);
+  });
+
+  testWidgets('invitado bueno va a destinoTrasInvitado con esNuevo y posee', (
+    tester,
+  ) async {
+    await abrir(
+      tester,
+      destinoTrasInvitado: (_, nuevo, posee, id) =>
+          Text('inv $nuevo $posee $id'),
+    );
+    await tocar(tester, l.bienvenidaSinCuenta);
+    await esperar(tester, find.text('inv true true 55'));
+  });
+
+  testWidgets('invitado sin destino y posee false: elección de identidad', (
+    tester,
+  ) async {
+    BienvenidaScreen.entrarComoInvitado = () async =>
+        (usuario: usuario(), esNuevo: true, posee: false);
+    await abrir(tester);
+    await tocar(tester, l.bienvenidaSinCuenta);
+    await esperar(tester, find.byType(EleccionIdentidadScreen));
+  });
+
+  testWidgets('invitado con ApiException: aviso y se puede reintentar', (
+    tester,
+  ) async {
+    var llamadas = 0;
+    BienvenidaScreen.entrarComoInvitado = () async {
+      llamadas++;
+      throw const ApiException(TipoErrorApi.sinConexion);
+    };
+    await abrir(tester);
+    await tocar(tester, l.bienvenidaSinCuenta);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byIcon(LucideIcons.circleAlert), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(find.text(l.bienvenidaSinCuenta), findsOneWidget);
+    expect(llamadas, 1);
+    await tocar(tester, l.bienvenidaSinCuenta);
+    await tester.pump();
+    await tester.pump();
+    expect(llamadas, 2);
+  });
+
+  testWidgets('eventos: bienvenida_vista una vez y bienvenida_opcion', (
+    tester,
+  ) async {
+    LoginScreen.entrarConGoogle = () async => null;
+    BienvenidaScreen.entrarComoInvitado = () async =>
+        throw const ApiException(TipoErrorApi.sinConexion);
+    await abrir(tester);
+    expect(eventos.where((e) => e.$1 == 'bienvenida_vista').length, 1);
+    await tocar(tester, l.loginContinuarGoogle);
+    await esperar(tester, find.text(l.loginCancelado));
+    await tocar(tester, l.bienvenidaSinCuenta);
+    await tester.pump();
+    await tester.pump();
+    await tocar(tester, l.bienvenidaEntrarCorreo);
+    await tester.pump(const Duration(seconds: 1));
+    expect(eventos.where((e) => e.$1 == 'bienvenida_vista').length, 1);
+    final opciones = eventos
+        .where((e) => e.$1 == 'bienvenida_opcion')
+        .map((e) => e.$2['opcion'])
+        .toList();
+    expect(opciones, ['google', 'invitado', 'correo']);
+  });
+
+  testWidgets('mientras entra, los tres están desactivados', (tester) async {
+    final espera = Completer<bool?>();
+    LoginScreen.entrarConGoogle = () => espera.future;
+    await abrir(tester);
+    await tocar(tester, l.loginContinuarGoogle);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(
+      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+      isNull,
+    );
+    expect(
+      tester.widget<OutlinedButton>(find.byType(OutlinedButton)).onPressed,
+      isNull,
+    );
+    expect(
+      tester.widget<TextButton>(find.byType(TextButton)).onPressed,
+      isNull,
+    );
+    espera.complete(null);
+    await esperar(tester, find.text(l.loginCancelado));
+  });
+}
