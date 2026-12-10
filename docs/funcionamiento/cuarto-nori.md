@@ -33,8 +33,8 @@ pone en la casilla «nori» (llena su rectángulo; el ejemplo lo alinea abajo).
 
 ## La hoja y los botones siguen la identidad (T-146)
 
-- **La hoja plegada** (`_hojaBase` de `MascotaScreen`, que también usa el aviso
-  «¡Nori estrena cuarto!») es una `SuperficieIdentidad` protagonista, la misma
+- **La hoja plegada** (`_hojaBase` de `MascotaScreen`; el aviso «¡Nori estrena
+  cuarto!» ya no la usa: es una tarjeta, T-154c) es una `SuperficieIdentidad` protagonista, la misma
   que la hoja abierta (`HojaNori`): Profundidad, radio `radioHero` (24);
   Neotokyo+, achaflanada con su filo; Dulce, con el borde a lápiz. No hay un
   `BorderRadius` fijo: si cambia una, cambia la otra.
@@ -186,7 +186,8 @@ nunca lanza. La resolución del proveedor va en un `StatefulWidget` privado
 - **La habitación básica de serie y el aviso (T-112e)**: al abrir el cuarto la
   app consigue sola las nueve piezas de `piezasBasicasCuarto` (a 0 puntos) y
   pone las que falten, una vez por cuenta; después, una vez por cuenta, el aviso
-  «¡Nori estrena cuarto!» tapa los botones y la hoja plegada hasta «¡A verlo!».
+  «¡Nori estrena cuarto!» sale como tarjeta (diálogo) sobre la pantalla, con los
+  botones y la hoja plegada debajo, oscurecidos, hasta «¡A verlo!» (T-154c).
   Reglas y marcas en `casa-nori.md` («La alfombra de regalo y la habitación
   básica de serie»).
 

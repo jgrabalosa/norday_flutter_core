@@ -251,17 +251,27 @@ librería, lámpara de techo y alfombra.
   logros que devuelve la compra se ignoran. La marca vieja
   `casa_alfombra_regalo_<usuarioId>` ya no se mira (y no se borra).
 
-### El aviso «¡Nori estrena cuarto!» (T-112e)
+### El aviso «¡Nori estrena cuarto!» (T-112e, T-154c)
 
-Sale UNA vez por cuenta (marca `cuarto_aviso_<usuarioId>`), solo en el modo
-zona, con la pantalla activa, cuando ya está la marca de las básicas y no la del
-aviso; se mira al acabar `_asegurarBasicas`. Mientras sale, `CuartoNori` recibe
-`botones: null` y `hoja: null` y encima va una hoja con el aspecto de la plegada
-(desde `g.botones.top` hasta abajo): título (header para el lector de pantalla),
-texto y un botón «¡A verlo!» a todo el ancho, sin la franja del día debajo
-(T-118). «¡A verlo!» pone la marca y lo quita (vuelven los cinco botones y
-la hoja plegada); si guardar la marca falla, se quita igual. Con una hoja abierta
-(Comer, Vestir, Decorar) el aviso no se ve, y abrirla no lo marca como visto.
+Es una **tarjeta de novedad** como la del gorro de Papá Noel: un diálogo
+(`showGeneralDialog`) centrado sobre una barrera `Colors.black54`, con escala y
+fundido de 300 ms (sin transición con «reducir movimiento»). Dentro, una
+`SuperficieIdentidad` protagonista (clave `aviso_cuarto`) con el cuarto en
+pequeño (`CuartoEnPequeno`, 160 dp, con lo que tiene puesto; sin casillas, Nori
+sola), el título (header para el lector de pantalla), el texto y «¡A verlo!» a
+todo el ancho. **No se cierra tocando fuera ni con «atrás»**: solo con «¡A
+verlo!», que pone la marca `cuarto_aviso_<usuarioId>` (si guardar falla, se
+cierra igual; un segundo toque no hace nada). Debajo, la pantalla se ve tal
+cual, oscurecida: los botones y la hoja plegada están en el árbol, sin hueco.
+
+Sale UNA vez por cuenta. `_revisarAviso` (al acabar `_asegurarBasicas`) lo deja
+pendiente (`_avisoPendiente`) con el modo zona, la marca de las básicas y sin la
+del aviso; `_intentarAviso` lo enseña (`_avisoMostrando`) solo si, además, la
+pantalla está activa, no hay hoja abierta y la ruta de la pantalla es la de
+arriba (`ModalRoute.isCurrent`: no cae sobre la Tienda, el renombrado, una
+celebración u otra tarjeta). Si no puede, queda pendiente y se reintenta al
+cerrar una hoja y cada vez que `_asegurarBasicas` acaba (al volver a la
+pestaña o de la Tienda). El core no se coordina con las tarjetas de Habits.
 Textos: `cuartoAvisoTitulo`, `cuartoAvisoTexto`, `cuartoAvisoBoton` (es, en, pt).
 
 La cabecera `X-Norday-Core` la lleva también `elegirIdentidad`, por lo mismo:

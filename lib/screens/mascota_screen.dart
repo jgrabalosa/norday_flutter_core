@@ -415,8 +415,10 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   bool _basicasEnMarcha = false;
 
-  /// Si se ve el aviso «¡Nori estrena cuarto!» (T-112e).
-  bool _avisoVisible = false;
+  /// El aviso «¡Nori estrena cuarto!» (T-112e, T-154c): `_avisoPendiente` =
+  /// toca enseñarlo; `_avisoMostrando` = el diálogo está abierto.
+  bool _avisoPendiente = false;
+  bool _avisoMostrando = false;
 
   /// El `productoId` de [codigo] en el inventario, o `null` si no lo tiene.
   int? _productoIdEnInventario(String codigo) {
@@ -483,22 +485,71 @@ class _MascotaScreenState extends State<MascotaScreen> {
     }
   }
 
-  /// El aviso sale solo en el modo zona, con la pantalla activa, con la marca
-  /// de las básicas y sin la del aviso.
+  /// Toca enseñar el aviso: modo zona, con la marca de las básicas y sin la del
+  /// aviso. Si ahora no puede salir (hoja abierta, otra ruta encima…), queda
+  /// pendiente y se reintenta.
   void _revisarAviso(SharedPreferences prefs) {
-    if (!mounted || !widget.disenoZona || !widget.activa || _avisoVisible) {
-      return;
-    }
+    if (!mounted || !widget.disenoZona || _avisoMostrando) return;
     final id = widget.usuarioId;
     if (!(prefs.getBool('cuarto_basicas_$id') ?? false)) return;
     if (prefs.getBool('cuarto_aviso_$id') ?? false) return;
-    setState(() => _avisoVisible = true);
+    _avisoPendiente = true;
+    _intentarAviso();
   }
 
-  /// «¡A verlo!»: quita el aviso y deja la marca. Si guardar falla, se quita
-  /// igual (puede volver a salir otro día).
+  /// Enseña la tarjeta solo si está pendiente, la pantalla está activa, no hay
+  /// hoja abierta y la ruta de la pantalla es la de arriba (no cae encima de la
+  /// Tienda, de un diálogo ni de otra tarjeta).
+  void _intentarAviso() {
+    if (!_avisoPendiente || _avisoMostrando) return;
+    if (!mounted || !widget.activa || !widget.disenoZona) return;
+    if (_hojaAbierta != _Hoja.ninguna) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _mostrarAvisoCuarto();
+  }
+
+  /// La tarjeta de novedad «¡Nori estrena cuarto!» (T-154c), como la del gorro:
+  /// un diálogo centrado sobre el fondo oscurecido. Solo se cierra con «¡A
+  /// verlo!».
+  void _mostrarAvisoCuarto() {
+    _avisoMostrando = true;
+    final casillas = _casillas;
+    final casa = {...casaEquipadaNotifier.value};
+    final fase = _fase;
+    final sinAnimar = MediaQuery.disableAnimationsOf(context);
+    unawaited(
+      showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        barrierLabel: '',
+        barrierColor: Colors.black54,
+        transitionDuration: sinAnimar
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        pageBuilder: (ctx, _, _) => _TarjetaCuartoNuevo(
+          casa: casa,
+          casillas: casillas,
+          fase: fase,
+          imagen: widget.imagenArte,
+          alVerlo: _cerrarAviso,
+        ),
+        transitionBuilder: (ctx, anim, _, child) => FadeTransition(
+          opacity: anim,
+          child: ScaleTransition(
+            scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
+            child: child,
+          ),
+        ),
+      ).whenComplete(() => _avisoMostrando = false),
+    );
+  }
+
+  /// «¡A verlo!»: cierra la tarjeta y deja la marca. Si guardar falla, se cierra
+  /// igual (puede volver a salir otro día). Un segundo toque no hace nada.
   Future<void> _cerrarAviso() async {
-    setState(() => _avisoVisible = false);
+    if (!_avisoPendiente) return;
+    _avisoPendiente = false;
+    Navigator.of(context).pop();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('cuarto_aviso_${widget.usuarioId}', true);
@@ -1182,9 +1233,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
         );
         final nori = g.casillas['nori']!;
         final hoja = _hojaAbierta != _Hoja.ninguna;
-        // El aviso del cuarto nuevo tapa botones y hoja plegada; con una hoja
-        // abierta no se ve.
-        final aviso = _avisoVisible && !hoja;
         final decorando = _hojaAbierta == _Hoja.decorar;
         final pestanasDecorar = decorando
             ? _casillasDecorar(DateTime.now())
@@ -1266,10 +1314,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       casillasTocables: pestanasDecorar.toSet(),
                       alTocarCasilla: decorando ? _tocarSitioDecorar : null,
                       nombreCasilla: (id) => nombreCasilla(l, id),
-                      botones: (hoja || aviso)
-                          ? null
-                          : _botonesCuarto(context, l),
-                      hoja: (hoja || aviso) ? null : _hojaPlegada(context, l),
+                      botones: hoja ? null : _botonesCuarto(context, l),
+                      hoja: hoja ? null : _hojaPlegada(context, l),
                     ),
                   ),
                 ],
@@ -1284,25 +1330,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   key: _claveHojaZona,
                   child: _hojaZona(context, l),
                 ),
-              ),
-            if (aviso)
-              Positioned(
-                key: const ValueKey('aviso_cuarto'),
-                left: 0,
-                right: 0,
-                // Con la tira fina los botones bajan y la tarjeta quedaría
-                // corta (y su botón fuera de la pantalla): arranca donde lo
-                // hacía antes. Lo rehace T-154c.
-                top: math.min(
-                  g.botones.top,
-                  GeometriaCuarto.calcular(
-                    casillas,
-                    Size(ancho, alto),
-                    altoMinimoHoja: 96,
-                  ).botones.top,
-                ),
-                bottom: 0,
-                child: _hojaAviso(context, l),
               ),
             // La barra (plegable, T-154b) y, debajo en la misma columna, la
             // comida nueva en el recetario (T-108b, T-133): encima de todo,
@@ -1912,42 +1939,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// El aviso «¡Nori estrena cuarto!» (T-112e): con el aspecto de la hoja
-  /// plegada, título, texto y botón a todo el ancho; sin la franja del día
-  /// debajo (T-118).
-  Widget _hojaAviso(BuildContext context, NordayCoreLocalizations l) {
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
-    return _hojaBase(
-      context,
-      SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l.cuartoAvisoTitulo,
-                style: estilo.headlineSmall?.copyWith(color: t.text),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l.cuartoAvisoTexto,
-              style: estilo.bodyLarge?.copyWith(color: t.textMuted),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _cerrarAviso,
-              child: Text(l.cuartoAvisoBoton),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   /// La tienda, y al volver se recargan los datos y el saldo. Con el escaparate,
   /// «Probar» de lo que no es tuyo vuelve aquí y la hoja se abre con la prueba
   /// (T-069a2).
@@ -2098,6 +2089,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
       _prueba = null;
     });
     _alPrendasCambian();
+    if (_avisoPendiente) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _intentarAviso());
+    }
   }
 
   /// Lo que lleva Nori: lo puesto, con la prenda que se prueba encima.
@@ -2661,6 +2655,106 @@ class _MascotaScreenState extends State<MascotaScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// El contenido de la tarjeta «¡Nori estrena cuarto!» (T-154c), con la
+/// estructura de la del gorro: el cuarto en pequeño (o Nori sola, si no hay
+/// casillas), título, texto y «¡A verlo!» a todo el ancho. Ni «atrás» ni
+/// tocar fuera la cierran.
+class _TarjetaCuartoNuevo extends StatelessWidget {
+  final Map<String, String> casa;
+  final CasillasCuarto? casillas;
+  final String fase;
+  final Future<File?> Function(String ruta)? imagen;
+  final VoidCallback alVerlo;
+
+  const _TarjetaCuartoNuevo({
+    required this.casa,
+    required this.casillas,
+    required this.fase,
+    required this.imagen,
+    required this.alVerlo,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = NordayCoreLocalizations.of(context)!;
+    final t = tokens(context);
+    final estilo = Theme.of(context).textTheme;
+    final cas = casillas;
+    return PopScope(
+      canPop: false,
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+                ),
+                child: SingleChildScrollView(
+                  child: SuperficieIdentidad(
+                    key: const ValueKey('aviso_cuarto'),
+                    protagonista: true,
+                    relleno: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: ExcludeSemantics(
+                            child: cas == null
+                                ? NoriVestida(
+                                    fase: fase,
+                                    estado: 'feliz',
+                                    tamano: 128,
+                                    prendas: prendasEquipadasNotifier,
+                                  )
+                                : CuartoEnPequeno(
+                                    casa: casa,
+                                    anchoMaximo: 160,
+                                    cargarCasillas: () async => cas,
+                                    imagen: imagen,
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            l.cuartoAvisoTitulo,
+                            textAlign: TextAlign.center,
+                            style: estilo.headlineMedium?.copyWith(
+                              color: t.text,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          l.cuartoAvisoTexto,
+                          textAlign: TextAlign.center,
+                          style: estilo.bodyMedium?.copyWith(
+                            color: t.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        FilledButton(
+                          onPressed: alVerlo,
+                          child: Text(l.cuartoAvisoBoton),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
