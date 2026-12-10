@@ -428,76 +428,60 @@ void main() {
       'TEMA_NEOTOKYO_PLUS': 'chamfer',
       'TEMA_DULCE': 'pill',
     }.entries) {
-      testWidgets(
-        'la hoja plegada y los botones siguen la forma de ${e.key} (T-146)',
-        (tester) async {
-          aplicarIdentidadEquipada(e.key);
-          await montar(tester, alCompartir: (d) async {});
-          final contexto = tester.element(find.byType(MascotaScreen));
-          final id = identidad(contexto);
+      testWidgets('los botones siguen la forma de ${e.key} (T-146)', (
+        tester,
+      ) async {
+        aplicarIdentidadEquipada(e.key);
+        await montar(tester, alCompartir: (d) async {});
+        final contexto = tester.element(find.byType(MascotaScreen));
+        final id = identidad(contexto);
 
-          void compruebaForma(ShapeBorder forma, String que) {
-            switch (e.value) {
-              case 'chamfer':
-                expect(forma, isA<BordeChaflan>(), reason: que);
-                expect((forma as BordeChaflan).chaflan, id.chaflan);
-              case 'pill':
-                expect(forma, isA<BordeLapiz>(), reason: que);
-              default:
-                expect(forma, isA<RoundedRectangleBorder>(), reason: que);
-            }
+        void compruebaForma(ShapeBorder forma, String que) {
+          switch (e.value) {
+            case 'chamfer':
+              expect(forma, isA<BordeChaflan>(), reason: que);
+              expect((forma as BordeChaflan).chaflan, id.chaflan);
+            case 'pill':
+              expect(forma, isA<BordeLapiz>(), reason: que);
+            default:
+              expect(forma, isA<RoundedRectangleBorder>(), reason: que);
           }
+        }
 
-          // La hoja plegada: la superficie de la identidad, como la abierta.
-          final plegada = find.byKey(const ValueKey('hoja_plegada'));
-          expect(plegada, findsOneWidget);
-          expect(tester.widget(plegada), isA<SuperficieIdentidad>());
-          final caja = tester.widget<Container>(
+        // Sin hoja plegada (T-173).
+        expect(find.byKey(const ValueKey('hoja_plegada')), findsNothing);
+
+        // Los cinco botones.
+        for (final texto in [
+          'Comer',
+          'Vestir',
+          'Decorar',
+          'Tienda',
+          'Compartir',
+        ]) {
+          final material = tester.widget<Material>(
             find
-                .descendant(of: plegada, matching: find.byType(Container))
+                .descendant(
+                  of: find
+                      .ancestor(
+                        of: find.text(texto),
+                        matching: find.byType(Column),
+                      )
+                      .first,
+                  matching: find.byType(Material),
+                )
                 .first,
           );
-          final forma = (caja.decoration! as ShapeDecoration).shape;
-          compruebaForma(forma, 'hoja plegada');
+          compruebaForma(material.shape!, texto);
+          expect(material.shape, isNot(isA<CircleBorder>()), reason: texto);
           if (e.value == 'glass') {
             expect(
-              (forma as RoundedRectangleBorder).borderRadius,
-              BorderRadius.circular(id.radioHero),
+              (material.shape! as RoundedRectangleBorder).borderRadius,
+              BorderRadius.circular(id.radioSecundario),
             );
           }
-
-          // Los cinco botones.
-          for (final texto in [
-            'Comer',
-            'Vestir',
-            'Decorar',
-            'Tienda',
-            'Compartir',
-          ]) {
-            final material = tester.widget<Material>(
-              find
-                  .descendant(
-                    of: find
-                        .ancestor(
-                          of: find.text(texto),
-                          matching: find.byType(Column),
-                        )
-                        .first,
-                    matching: find.byType(Material),
-                  )
-                  .first,
-            );
-            compruebaForma(material.shape!, texto);
-            expect(material.shape, isNot(isA<CircleBorder>()), reason: texto);
-            if (e.value == 'glass') {
-              expect(
-                (material.shape! as RoundedRectangleBorder).borderRadius,
-                BorderRadius.circular(id.radioSecundario),
-              );
-            }
-          }
-        },
-      );
+        }
+      });
     }
 
     testWidgets('con alCompartir sale Compartir y llama a alCompartir', (
@@ -835,18 +819,33 @@ void main() {
     double escala(Transform t) => t.transform.storage[0];
 
     for (final pantalla in const [Size(520, 900), Size(360, 640)]) {
-      testWidgets('la hoja plegada mide 40 y los botones quedan justo encima '
-          '(${pantalla.width.toInt()} × ${pantalla.height.toInt()})', (
+      testWidgets('sin hoja plegada: los botones quedan a 12 dp del borde de '
+          'abajo (${pantalla.width.toInt()} × ${pantalla.height.toInt()})', (
         tester,
       ) async {
         await montarA(tester, pantalla: pantalla);
-        final hoja = tester.getRect(find.byKey(const ValueKey('hoja_plegada')));
-        expect(hoja.height, closeTo(40, 0.01));
-        final comer = tester.getRect(find.text('Comer'));
-        expect(comer.bottom, lessThanOrEqualTo(hoja.top));
-        expect(hoja.top - comer.bottom, lessThan(40));
+        expect(find.byKey(const ValueKey('hoja_plegada')), findsNothing);
+        final boton = tester.getRect(
+          find
+              .ancestor(of: find.text('Comer'), matching: find.byType(Column))
+              .first,
+        );
+        expect(pantalla.height - boton.bottom, closeTo(12, 0.01));
       });
     }
+
+    testWidgets('con margen del sistema de 48, los botones quedan a 12 dp por '
+        'encima', (tester) async {
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      addTearDown(tester.view.resetPadding);
+      await montarA(tester, pantalla: const Size(520, 900));
+      final boton = tester.getRect(
+        find
+            .ancestor(of: find.text('Comer'), matching: find.byType(Column))
+            .first,
+      );
+      expect(900 - 48 - boton.bottom, closeTo(12, 0.01));
+    });
 
     for (final boton in ['Comer', 'Vestir', 'Decorar']) {
       testWidgets('$boton: el cuarto se aleja, sin traslación, y cabe encima '
@@ -1001,7 +1000,7 @@ void main() {
         publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 30));
         await entrarEnLaPantalla(tester);
         expect(find.text('Tienda'), findsOneWidget);
-        expect(plegada, findsOneWidget);
+        expect(plegada, findsNothing);
         await abrir(tester, boton);
         expect(hojaNori, findsOneWidget);
         // El título de Comer es el del libro de comidas (T-159).
@@ -1019,7 +1018,7 @@ void main() {
         await cerrar(tester);
         expect(hojaNori, findsNothing);
         expect(find.text('Tienda'), findsOneWidget);
-        expect(plegada, findsOneWidget);
+        expect(plegada, findsNothing);
       });
     }
 
@@ -2178,11 +2177,11 @@ void main() {
           ),
           findsOneWidget,
         );
-        // Debajo siguen los botones y la hoja plegada, pero no se tocan.
+        // Debajo siguen los botones, pero no se tocan; ya no hay hoja plegada.
         // (El cuarto en pequeño de la tarjeta lleva otro CuartoNori dentro.)
         final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori).first);
         expect(cuarto.botones, isNotNull);
-        expect(cuarto.hoja, isNotNull);
+        expect(cuarto.hoja, isNull);
         for (final b in botonesCuarto) {
           expect(find.text(b), findsOneWidget, reason: b);
           expect(find.text(b).hitTestable(), findsNothing, reason: b);
@@ -2522,9 +2521,8 @@ void main() {
             find.text('Hoy no tienes hábitos. Nori descansa contigo.'),
             findsNothing,
           );
-          final hoja = find.byKey(const ValueKey('hoja_plegada'));
-          expect(hoja, findsOneWidget);
-          expect(tester.getSize(hoja).height, greaterThan(0));
+          expect(find.byKey(const ValueKey('hoja_plegada')), findsNothing);
+          expect(find.text('Comer'), findsOneWidget);
         });
       }
     }
