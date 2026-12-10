@@ -37,7 +37,7 @@ Map<String, Widget> piezasDelCuarto(
   final piezas = <String, Widget>{};
   for (final c in casillasCasa) {
     final codigo = mapa[c];
-    if (codigo == null) continue;
+    if (codigo == null || !casillaDisponible(c, mapa)) continue;
     final Widget pieza;
     if (ficheros != null) {
       final fichero = ficheros[c];

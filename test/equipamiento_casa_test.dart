@@ -113,6 +113,29 @@ void main() {
       expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_B'});
     });
 
+    test('quitar varias a la vez: backend por orden y la casa se publica una '
+        'sola vez (T-176)', () async {
+      aplicarCasaEquipada({
+        'mesilla': 'OBJETO_MESILLA_A',
+        'despertador': 'OBJETO_DESPERTADOR_A',
+        'planta': 'OBJETO_PLANTA_A',
+      });
+      var avisos = 0;
+      void alAvisar() => avisos++;
+      casaEquipadaNotifier.addListener(alAvisar);
+      addTearDown(() => casaEquipadaNotifier.removeListener(alAvisar));
+
+      await Equipamiento.desequiparCasaVarios(7, {
+        'mesilla': 50,
+        'despertador': 51,
+      });
+
+      expect(llamadas, ['desequipar 7 50', 'desequipar 7 51']);
+      expect(casaEquipadaNotifier.value, {'planta': 'OBJETO_PLANTA_A'});
+      expect(avisos, 1);
+      expect(await _copiaCasa(7), {'planta': 'OBJETO_PLANTA_A'});
+    });
+
     test('equipar un objeto no toca las prendas ni la identidad', () async {
       aplicarPrendasEquipadas({'Cabeza': 'PRENDA_GORRO_LANA'});
       aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');

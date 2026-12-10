@@ -83,7 +83,7 @@ Future<PreparacionTarjetaNori> prepararTarjetaNori(
     final rutaCristal = rutaCristalDelCuarto(puesta);
     final sitios = [
       for (final c in casillasCasa)
-        if (puesta[c] != null) c,
+        if (puesta[c] != null && casillaDisponible(c, puesta)) c,
     ];
     final resultados = await Future.wait([
       for (final c in sitios) bajar(objetos[puesta[c]]?.imagen),

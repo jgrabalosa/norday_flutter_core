@@ -19,6 +19,14 @@ producto es la casilla, en minúscula, igual que los ids de
   `lampara_techo`, `cortina`, `pared`, `suelo`, `techo`. Ese orden es el de la
   tienda y el de las pestañas de Decorar. Pared, suelo y techo no tienen caja
   en el JSON. `sitiosCasa` ya no existe.
+- `casillaNecesita` y `casillaDisponible(casilla, casa)` (T-176): una casilla
+  que necesita otra puesta (hoy `despertador` → `mesilla`; sin ella flotaría en
+  la pared). Es la única regla; nada repite los nombres. Sin la necesaria:
+  no se pinta (`piezasDelCuarto`, la postal y el cuarto del widget); Decorar la
+  enseña no disponible con «Necesita una mesilla» y el enlace «Ir a Mesilla ›»
+  (`AvisoPestana`); la Tienda no la pone (`SnackBar`, sin backend; comprar sí);
+  y al quitar la necesaria en Decorar se quita también la dependiente
+  (`Equipamiento.desequiparCasaVarios`, la casa se actualiza una vez).
 - `nombreCasilla(l, id)`: el nombre traducido (`casilla*` en los `.arb`); un id
   desconocido se ve tal cual.
 - `casaEquipadaNotifier` (casilla → código), `aplicarCasaEquipada` y

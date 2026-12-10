@@ -2178,7 +2178,15 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final id = _productoIdDe(casaEquipadaNotifier.value[sitio]);
     if (id == null) return;
     try {
-      await Equipamiento.desequiparCasa(widget.usuarioId, id, sitio);
+      // Lo que necesitaba esta casilla se quita con ella (T-176), y la casa
+      // se actualiza una sola vez al final.
+      final piezas = <String, int>{sitio: id};
+      for (final e in casillaNecesita.entries) {
+        if (e.value != sitio) continue;
+        final idDependiente = _productoIdDe(casaEquipadaNotifier.value[e.key]);
+        if (idDependiente != null) piezas[e.key] = idDependiente;
+      }
+      await Equipamiento.desequiparCasaVarios(widget.usuarioId, piezas);
     } catch (e) {
       _mostrarErrorZona(e);
     }
@@ -2433,7 +2441,15 @@ class _MascotaScreenState extends State<MascotaScreen> {
   List<String> _casillasDecorar(DateTime ahora) {
     final casillas = [
       for (final c in casillasCasa)
-        if (_casillaConAlgo(c, ahora)) c,
+        if (_casillaConAlgo(c, ahora) ||
+            // La que otra necesita y aún falta: para que el enlace lleve a ella.
+            casillaNecesita.entries.any(
+              (e) =>
+                  e.value == c &&
+                  _casillaConAlgo(e.key, ahora) &&
+                  !casillaDisponible(e.key, casaEquipadaNotifier.value),
+            ))
+          c,
     ];
     if (casillas.isEmpty) casillas.add('alfombra');
     return casillas;
@@ -2464,6 +2480,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
           alQuitar: () => _quitarCasaZona(casilla),
           alPoner: (productoId, codigo) =>
               _equiparCasaZona(productoId, codigo, casilla),
+          aviso: casillaDisponible(casilla, casaEquipadaNotifier.value)
+              ? null
+              : AvisoPestana(
+                  texto: l.casaNecesitaMesilla,
+                  enlace: l.casaIrAMesilla,
+                  alTocarEnlace: () =>
+                      _tocarSitioDecorar(casillaNecesita[casilla]!),
+                ),
           tienda: TarjetaATienda(
             texto: l.hojaMasEnTienda,
             alTocar: () =>

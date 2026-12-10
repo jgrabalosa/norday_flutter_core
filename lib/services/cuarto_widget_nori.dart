@@ -61,7 +61,7 @@ class CuartoWidgetNori {
   ) {
     final r = <String>{};
     for (final c in casillasCasa) {
-      final codigo = casa[c];
+      final codigo = casillaDisponible(c, casa) ? casa[c] : null;
       final ruta = codigo == null ? null : manifiesto.objetos[codigo]?.imagen;
       if (ruta != null) r.add(ruta);
     }
@@ -104,7 +104,7 @@ class CuartoWidgetNori {
       }
 
       Future<ui.Image?> pieza(String casilla) async {
-        final codigo = casa[casilla];
+        final codigo = casillaDisponible(casilla, casa) ? casa[casilla] : null;
         final ruta = codigo == null ? null : manifiesto.objetos[codigo]?.imagen;
         if (ruta == null) return null;
         final i = await deRuta(ruta);

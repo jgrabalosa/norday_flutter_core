@@ -457,6 +457,18 @@ abstract class NordayCoreLocalizations {
   /// **'Vestir'**
   String get casaVestir;
 
+  /// El despertador sin mesilla: aviso de Decorar y de la Tienda (T-176)
+  ///
+  /// In es, this message translates to:
+  /// **'Necesita una mesilla'**
+  String get casaNecesitaMesilla;
+
+  /// Enlace junto a «Necesita una mesilla» en Decorar: cambia a la pestaña Mesilla; el › lo pone el widget (T-176)
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Mesilla'**
+  String get casaIrAMesilla;
+
   /// Botón de la pantalla de Nori: decorar la casa
   ///
   /// In es, this message translates to:
