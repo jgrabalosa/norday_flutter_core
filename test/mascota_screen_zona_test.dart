@@ -538,6 +538,46 @@ void main() {
       );
     }
 
+    for (final escala in [1.0, 2.0]) {
+      testWidgets('a letra $escala, el botón entero se puede tocar, también '
+          'arriba (revisión de T-175)', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await montar(
+          tester,
+          alCompartir: (d) async {},
+          pantalla: const Size(360, 640),
+        );
+        for (final texto in [
+          'Comer',
+          'Vestir',
+          'Decorar',
+          'Tienda',
+          'Compartir',
+        ]) {
+          final columna = find
+              .ancestor(of: find.text(texto), matching: find.byType(Column))
+              .first;
+          final boton = find
+              .descendant(of: columna, matching: find.byType(Material))
+              .first;
+          final r = tester.getRect(boton);
+          for (final punto in [
+            Offset(r.center.dx, r.top + 4),
+            r.center,
+            Offset(r.center.dx, r.bottom - 4),
+          ]) {
+            final golpe = tester.hitTestOnBinding(punto);
+            expect(
+              golpe.path.any((e) => e.target == tester.renderObject(boton)),
+              isTrue,
+              reason: '$texto en $punto',
+            );
+          }
+        }
+      });
+    }
+
     testWidgets('a letra 2,0 no desborda y el nombre no se encoge (T-175)', (
       tester,
     ) async {

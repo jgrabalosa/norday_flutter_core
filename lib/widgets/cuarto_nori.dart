@@ -219,7 +219,9 @@ class CuartoNori extends StatelessWidget {
   /// Casilla o fondo → lo que se pinta. Si falta, la pieza provisional.
   final Map<String, Widget> piezas;
 
-  /// Va en la zona de los botones (un rectángulo de ancho de pantalla).
+  /// Va en la zona de los botones (un rectángulo de ancho de pantalla): la
+  /// llena como mínimo y, si necesita más alto, crece hacia arriba desde su
+  /// borde de abajo, sin perder el toque.
   final Widget? botones;
 
   /// Va desde el borde de arriba de la hoja hasta abajo.
@@ -478,7 +480,7 @@ class CuartoNori extends StatelessWidget {
       case 'botones':
         final b = botones;
         if (b == null) return null;
-        return _en(g.botones, b);
+        return _enDesdeAbajo(g.botones, b);
       case 'hoja':
         final h = hoja;
         if (h == null) return null;
@@ -794,6 +796,31 @@ class CuartoNori extends StatelessWidget {
       children: hijos,
     );
   }
+
+  /// Como [_en], pero sin tope arriba: [hijo] mide al menos [r] y, si
+  /// necesita más alto (los botones con su nombre, y más con letra grande),
+  /// crece hacia arriba desde el borde de abajo de [r] sin salirse de su zona
+  /// táctil (antes se salía con un `OverflowBox` y lo de arriba no se podía
+  /// tocar). Lo que no ocupa deja pasar los toques.
+  Widget _enDesdeAbajo(Rect r, Widget hijo) => Stack(
+    fit: StackFit.expand,
+    clipBehavior: Clip.none,
+    children: [
+      Positioned(
+        left: r.left,
+        top: 0,
+        width: r.width,
+        height: r.bottom,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: r.width, minHeight: r.height),
+            child: hijo,
+          ),
+        ),
+      ),
+    ],
+  );
 
   /// [hijo] en el rectángulo [r] de una capa que ocupa toda la pantalla.
   Widget _en(Rect r, Widget hijo) => Stack(
