@@ -1552,8 +1552,14 @@ abstract class NordayCoreLocalizations {
   /// Botón que despliega el grupo «Antes».
   ///
   /// In es, this message translates to:
-  /// **'{n, plural, =1{Ver el anterior} other{Ver los {n} anteriores}}'**
+  /// **'{n, plural, =1{Ver 1 logro más antiguo} other{Ver {n} logros más antiguos}}'**
   String logrosVerAnteriores(int n);
+
+  /// Línea de una serie con medalla: el metal y lo que falta para la siguiente («Bronce · Te faltan 2 para la plata»).
+  ///
+  /// In es, this message translates to:
+  /// **'{metal} · {resto}'**
+  String logrosMetalYResto(String metal, String resto);
 
   /// Fecha de un logro conseguido hoy.
   ///
