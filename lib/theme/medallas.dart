@@ -25,6 +25,15 @@ class ColoresMedalla {
     Medalla.diamante => _diamante,
   };
 
+  /// El color del metal (el icono de `MedallaLogro`): más metálico que
+  /// `fondo`/`texto`, y el mismo en todas las identidades.
+  static Color metal(Medalla m) => switch (m) {
+    Medalla.bronce => const Color(0xFFB0703A),
+    Medalla.plata => const Color(0xFF9A9A96),
+    Medalla.oro => const Color(0xFFD99A1E),
+    Medalla.diamante => const Color(0xFF3D8FD9),
+  };
+
   /// El color de la barra de progreso hacia esa medalla.
   static Color barra(Medalla m) => switch (m) {
     Medalla.bronce => const Color(0xFFD85A30),

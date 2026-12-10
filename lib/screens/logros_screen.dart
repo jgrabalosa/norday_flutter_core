@@ -10,8 +10,8 @@ import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/mascota_refresh.dart';
-import '../theme/medallas.dart';
 import '../widgets/fondo_identidad.dart';
+import '../widgets/medalla_logro.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/skeleton.dart';
@@ -379,49 +379,15 @@ class _LogrosScreenState extends State<LogrosScreen> {
     Medalla.diamante => l.medallaDiamante,
   };
 
+  String _conMayuscula(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
   String _articulo(NordayCoreLocalizations l, Medalla? m) => switch (m) {
     Medalla.plata => l.medallaConArticuloPlata,
     Medalla.oro => l.medallaConArticuloOro,
     Medalla.diamante => l.medallaConArticuloDiamante,
     Medalla.bronce || null => l.medallaConArticuloBronce,
   };
-
-  /// La medalla de una serie: un círculo de 44.
-  Widget _medallaSerie(
-    NordayCoreLocalizations l,
-    TokensContextuales t,
-    ProgresoSerie p,
-  ) {
-    final estilos = Theme.of(context).textTheme;
-    final m = p.medalla;
-    final colores = m == null ? null : ColoresMedalla.de(m);
-    final color = colores?.texto ?? t.textMuted;
-    final Widget contenido = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (p.serie == 'RITMO')
-          Icon(LucideIcons.activity, size: 18, color: color)
-        else
-          Text('${p.valor}', style: estilos.labelLarge?.copyWith(color: color)),
-        if (m != null)
-          Text(_metal(l, m), style: estilos.labelSmall?.copyWith(color: color)),
-      ],
-    );
-
-    return Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: colores?.fondo ?? t.textMuted.withValues(alpha: 0.08),
-        border: colores == null
-            ? Border.all(color: t.textMuted.withValues(alpha: 0.35))
-            : null,
-      ),
-      child: FittedBox(fit: BoxFit.scaleDown, child: contenido),
-    );
-  }
 
   /// Una fila de «Tus series»: medalla, nombre, lo que falta y la barra.
   Widget _filaSerie(
@@ -433,6 +399,7 @@ class _LogrosScreenState extends State<LogrosScreen> {
     final estilos = Theme.of(context).textTheme;
     final sig = p.siguiente;
     final faltan = sig?.faltan;
+    final medalla = p.medalla;
 
     String texto;
     if (sig == null) {
@@ -462,35 +429,52 @@ class _LogrosScreenState extends State<LogrosScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _medallaSerie(l, t, p),
+            MedallaLogro(
+              medalla: p.medalla,
+              iconoSinMedalla: p.serie == 'RITMO' ? LucideIcons.activity : null,
+            ),
             const SizedBox(width: AppSpacing.ms),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    nombre,
-                    style: estilos.titleSmall?.copyWith(color: t.text),
+                    p.serie == 'RITMO' ? nombre : '$nombre · ${p.valor}',
+                    style: estilos.titleMedium?.copyWith(
+                      color: t.text,
+                      letterSpacing: 0,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    texto,
+                    medalla == null
+                        ? texto
+                        : l.logrosMetalYResto(
+                            _conMayuscula(_metal(l, medalla)),
+                            texto,
+                          ),
                     style: estilos.bodySmall?.copyWith(color: t.textMuted),
                   ),
                   if (faltan != null) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppSpacing.xs),
-                      child: LinearProgressIndicator(
-                        minHeight: 6,
-                        value: sig!.escalon > 0
-                            ? (p.valor / sig.escalon).clamp(0.0, 1.0)
-                            : 1.0,
-                        color: ColoresMedalla.barra(
-                          sig.medalla ?? Medalla.bronce,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(AppSpacing.xs),
+                            child: LinearProgressIndicator(
+                              minHeight: 6,
+                              value: sig!.escalon > 0
+                                  ? (p.valor / sig.escalon).clamp(0.0, 1.0)
+                                  : 1.0,
+                              color: t.primary,
+                              backgroundColor: t.inactivo,
+                            ),
+                          ),
                         ),
-                        backgroundColor: t.inactivo,
-                      ),
+                        const SizedBox(width: AppSpacing.sm),
+                        MedallaLogro(medalla: sig.medalla, lado: 16),
+                      ],
                     ),
                   ],
                 ],

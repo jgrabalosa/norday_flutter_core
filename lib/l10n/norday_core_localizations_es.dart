@@ -894,10 +894,15 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Ver los $n anteriores',
-      one: 'Ver el anterior',
+      other: 'Ver $n logros más antiguos',
+      one: 'Ver 1 logro más antiguo',
     );
     return '$_temp0';
+  }
+
+  @override
+  String logrosMetalYResto(String metal, String resto) {
+    return '$metal · $resto';
   }
 
   @override
