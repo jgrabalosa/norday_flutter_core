@@ -315,6 +315,44 @@ void main() {
       expect(find.textContaining('sitios'), findsNothing);
     });
 
+    testWidgets('barra plegada: las monedas pegadas a 12 dp del borde (H24)', (
+      tester,
+    ) async {
+      backend.nombre = 'Nori';
+      await montar(tester);
+      final monedas = tester.getRect(find.byType(PastillaSaldo));
+      final pastilla = tester.getRect(
+        find
+            .ancestor(
+              of: find.byType(PastillaSaldo),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(find.text('Nori'), findsOneWidget);
+      expect(520 - pastilla.right, closeTo(12, 1));
+      expect(monedas.right, lessThanOrEqualTo(pastilla.right));
+    });
+
+    testWidgets('barra plegada con nombre larguísimo: sin pisar ni desbordar', (
+      tester,
+    ) async {
+      backend.nombre = 'N' * 80;
+      await montar(tester);
+      expect(tester.takeException(), isNull);
+      final pastilla = tester.getRect(
+        find
+            .ancestor(
+              of: find.byType(PastillaSaldo),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final nombre = tester.getRect(find.textContaining('NNN'));
+      expect(520 - pastilla.right, closeTo(12, 1));
+      expect(nombre.right, lessThanOrEqualTo(pastilla.left));
+    });
+
     testWidgets('los cinco botones por su texto (cuatro sin alCompartir)', (
       tester,
     ) async {
