@@ -198,6 +198,41 @@ void main() {
     expect(tester.getRect(tarjeta).top, greaterThan(barra.bottom));
   });
 
+  testWidgets('la tarjetita queda bajo la barra desplegada (T-154b)', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      MascotaScreen.claveBarraDesplegada: true,
+    });
+    await abrirComer(tester);
+    await comer(tester);
+
+    final tarjeta = find.byKey(const ValueKey('tarjeta_recetario_nuevo'));
+    expect(find.text('Nivel 2'), findsOneWidget);
+    expect(tarjeta.hitTestable(), findsOneWidget);
+    expect(
+      tester.getRect(tarjeta).top,
+      greaterThan(tester.getRect(find.text('Nivel 2')).bottom),
+    );
+  });
+
+  testWidgets('si se despliega la barra con la tarjetita, sigue debajo '
+      '(T-154b)', (tester) async {
+    await abrirComer(tester);
+    await comer(tester);
+
+    final tarjeta = find.byKey(const ValueKey('tarjeta_recetario_nuevo'));
+    final antes = tester.getRect(tarjeta).top;
+    await tester.tap(find.text('Pepa').first);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Nivel 2'), findsOneWidget);
+    expect(tarjeta.hitTestable(), findsOneWidget);
+    final despues = tester.getRect(tarjeta).top;
+    expect(despues, greaterThan(antes));
+    expect(despues, greaterThan(tester.getRect(find.text('Nivel 2')).bottom));
+  });
+
   testWidgets('con primeraVez: false no sale nada nuevo', (tester) async {
     primeraVez = false;
     await abrirComer(tester);

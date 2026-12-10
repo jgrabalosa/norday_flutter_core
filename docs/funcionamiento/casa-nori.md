@@ -128,10 +128,24 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   su casilla, los botones y la hoja plegada); la barra fina arriba; la burbuja
   encima de Nori; y, con una hoja abierta, la hoja.
 - **La barra fina** (`_barraCuarto`; opción 1 de las tres, las otras dos están
-  en el encargo cuarto-integracion): fila 1, el nombre con el lápiz (editar),
-  « · Con hipo» o « · Mimoso» si hay estado de comida, y a la derecha el saldo;
-  fila 2, «Nivel N», la barra de XP y «X / Y XP». Si se cambia de opción, solo
-  cambia ese método y la burbuja.
+  en el encargo cuarto-integracion), **plegable (T-154b)**:
+  - **Plegada** (al arrancar): a la izquierda una pastilla crema con el nombre
+    (el apodo o «Nori», `cuartoBarraNori`) y `chevronDown`, y a la derecha las
+    monedas sobre otra pastilla crema. Tocar la pastilla despliega; **no**
+    renombra. Sin estado de comida, nivel ni XP.
+  - **Desplegada**: fila 1, el nombre con el lápiz (editar), el botón `chevronUp`
+    (48 × 48, recoge), « · Con hipo» o « · Mimoso» si hay estado de comida, y a
+    la derecha el saldo; fila 2, «Nivel N», la barra de XP y «X / Y XP». El
+    renombrado está solo aquí.
+  - **Se recuerda**: `MascotaScreen.claveBarraDesplegada`
+    (`cuarto_barra_desplegada`, `bool` en `SharedPreferences`; sin valor,
+    plegada). Es del móvil, no de la cuenta.
+  - **Lector de pantalla**: botón con `expanded`, «Mostrar nivel»
+    (`cuartoBarraMostrarNivel`) o «Ocultar nivel» (`cuartoBarraOcultarNivel`).
+  - El cambio anima con `AnimatedSize` (200 ms); con «reducir movimiento» es en
+    el acto.
+
+  Si se cambia de opción, solo cambia ese método y la burbuja.
 - **Los cinco botones** (`_botonesCuarto`): Comer (con el ancla del recorrido),
   Vestir, Decorar, Tienda y Compartir (solo con `alCompartir`; apagado mientras
   se prepara la postal). Círculo de 56 con icono Lucide y el nombre debajo; se

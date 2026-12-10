@@ -473,6 +473,15 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   }
 
   @override
+  String get cuartoBarraMostrarNivel => 'Mostrar nível';
+
+  @override
+  String get cuartoBarraOcultarNivel => 'Ocultar nível';
+
+  @override
+  String get cuartoBarraNori => 'Nori';
+
+  @override
   String mascotaNivel(int n) {
     return 'Nível $n';
   }

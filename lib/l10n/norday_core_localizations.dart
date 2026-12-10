@@ -889,6 +889,24 @@ abstract class NordayCoreLocalizations {
   /// **'¡Nori está lleno! Hoy ya ha comido {n} veces y no le cabe ni una baya más. Mañana, más.'**
   String mascotaLleno(int n);
 
+  /// Etiqueta para el lector de pantalla de la pastilla del nombre en la barra plegada del cuarto: despliega el nivel y la experiencia
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar nivel'**
+  String get cuartoBarraMostrarNivel;
+
+  /// Etiqueta para el lector de pantalla del botón que recoge la barra desplegada del cuarto
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar nivel'**
+  String get cuartoBarraOcultarNivel;
+
+  /// Nombre en la pastilla de la barra plegada del cuarto cuando la mascota no tiene apodo
+  ///
+  /// In es, this message translates to:
+  /// **'Nori'**
+  String get cuartoBarraNori;
+
   /// No description provided for @mascotaNivel.
   ///
   /// In es, this message translates to:

@@ -208,6 +208,18 @@
       }
     }
   },
+  "cuartoBarraMostrarNivel": "Mostrar nivel",
+  "@cuartoBarraMostrarNivel": {
+    "description": "Etiqueta para el lector de pantalla de la pastilla del nombre en la barra plegada del cuarto: despliega el nivel y la experiencia"
+  },
+  "cuartoBarraOcultarNivel": "Ocultar nivel",
+  "@cuartoBarraOcultarNivel": {
+    "description": "Etiqueta para el lector de pantalla del botón que recoge la barra desplegada del cuarto"
+  },
+  "cuartoBarraNori": "Nori",
+  "@cuartoBarraNori": {
+    "description": "Nombre en la pastilla de la barra plegada del cuarto cuando la mascota no tiene apodo"
+  },
   "mascotaNivel": "Nivel {n}",
   "@mascotaNivel": {
     "placeholders": {

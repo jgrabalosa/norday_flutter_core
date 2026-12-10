@@ -197,6 +197,10 @@ nunca lanza. La resolución del proveedor va en un `StatefulWidget` privado
   techo 1080 × 205, pared 1080 × 1052, suelo 1080 × 1288), que es el hijo con
   tamaño propio que necesita el `FittedBox` de `CuartoNori`. Si el fondo no está
   en el JSON, esa pieza no entra.
+- **La barra de arriba se pliega (T-154b)**: arranca plegada (pastilla del
+  nombre y monedas) y se despliega con la barra de siempre; ver `casa-nori.md`.
+  Como su alto cambia, la tarjetita del recetario va **debajo de la barra, en la
+  misma `Column`** (ya no se mide la barra) y la sigue al plegar o desplegar.
 - **La máscara del cristal sale del manifiesto**: la ruta es
   `manifiestoArteNotifier.value.objetos[<código en «ventana», con la prueba
   encima>]?.cristal`. Cuando cambia (otra ventana, llega o cambia el manifiesto)

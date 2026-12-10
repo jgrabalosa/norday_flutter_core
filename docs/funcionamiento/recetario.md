@@ -32,7 +32,8 @@ Completarlo es un objetivo **sin obligar a nada**: sin rachas, sin avisos y sin
 
 Solo en el modo zona (`disenoZona: true`). Al comer, si la respuesta trae
 `primeraVez: true`, además de la reacción de siempre (partículas, frase, XP y
-nivel, sin cambios) sale **una tarjetita** arriba, bajo la barra, con el dibujo
+nivel, sin cambios) sale **una tarjetita** arriba, bajo la barra (en la misma columna, así que sigue
+a la barra plegada o desplegada, T-154b), con el dibujo
 de la comida, «¡Nuevo en el recetario!» y la frase de recuerdo. Dura unos 4 s y,
 al tocarla, abre `RecetarioScreen`.
 
