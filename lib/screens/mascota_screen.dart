@@ -528,7 +528,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
         transitionDuration: sinAnimar
             ? Duration.zero
             : const Duration(milliseconds: 300),
-        pageBuilder: (ctx, _, _) => _TarjetaCuartoNuevo(
+        pageBuilder: (ctx, _, _) => TarjetaCuartoNuevo(
           casa: casa,
           casillas: casillas,
           fase: fase,
@@ -2519,14 +2519,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
 /// estructura de la del gorro: el cuarto en pequeño (o Nori sola, si no hay
 /// casillas), título, texto y «¡A verlo!» a todo el ancho. Ni «atrás» ni
 /// tocar fuera la cierran.
-class _TarjetaCuartoNuevo extends StatelessWidget {
+@visibleForTesting
+class TarjetaCuartoNuevo extends StatelessWidget {
   final Map<String, String> casa;
   final CasillasCuarto? casillas;
   final String fase;
   final Future<File?> Function(String ruta)? imagen;
   final VoidCallback alVerlo;
 
-  const _TarjetaCuartoNuevo({
+  const TarjetaCuartoNuevo({
+    super.key,
     required this.casa,
     required this.casillas,
     required this.fase,
@@ -2537,8 +2539,8 @@ class _TarjetaCuartoNuevo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = NordayCoreLocalizations.of(context)!;
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
+    final estilo = PaletaCuarto.textoCuarto();
+    final radio = BorderRadius.circular(PaletaCuarto.radio);
     final cas = casillas;
     return PopScope(
       canPop: false,
@@ -2553,54 +2555,83 @@ class _TarjetaCuartoNuevo extends StatelessWidget {
                   maxHeight: MediaQuery.sizeOf(context).height * 0.85,
                 ),
                 child: SingleChildScrollView(
-                  child: SuperficieIdentidad(
+                  child: Container(
                     key: const ValueKey('aviso_cuarto'),
-                    protagonista: true,
-                    relleno: const EdgeInsets.all(AppSpacing.lg),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: PaletaCuarto.crema,
+                      borderRadius: radio,
+                    ),
+                    // El borde va encima de la imagen a sangre.
+                    foregroundDecoration: BoxDecoration(
+                      borderRadius: radio,
+                      border: Border.all(color: PaletaCuarto.borde),
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Center(
-                          child: ExcludeSemantics(
+                        ExcludeSemantics(
+                          child: AspectRatio(
+                            aspectRatio: 4 / 3,
                             child: cas == null
-                                ? NoriVestida(
-                                    fase: fase,
-                                    estado: 'feliz',
-                                    tamano: 128,
-                                    prendas: prendasEquipadasNotifier,
+                                ? ColoredBox(
+                                    key: const ValueKey('aviso_cuarto_pared'),
+                                    color: PaletaCuarto.pared,
+                                    child: Center(
+                                      child: NoriVestida(
+                                        fase: fase,
+                                        estado: 'feliz',
+                                        tamano: 128,
+                                        prendas: prendasEquipadasNotifier,
+                                      ),
+                                    ),
                                   )
                                 : CuartoEnPequeno(
                                     casa: casa,
-                                    anchoMaximo: 160,
+                                    aSangre: true,
                                     cargarCasillas: () async => cas,
                                     imagen: imagen,
                                   ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            l.cuartoAvisoTitulo,
-                            textAlign: TextAlign.center,
-                            style: estilo.headlineMedium?.copyWith(
-                              color: t.text,
-                            ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.lg,
+                            AppSpacing.md,
+                            AppSpacing.lg,
+                            AppSpacing.lg,
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          l.cuartoAvisoTexto,
-                          textAlign: TextAlign.center,
-                          style: estilo.bodyMedium?.copyWith(
-                            color: t.textMuted,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  l.cuartoAvisoTitulo,
+                                  textAlign: TextAlign.center,
+                                  style: estilo.headlineSmall?.copyWith(
+                                    color: PaletaCuarto.tinta,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                l.cuartoAvisoTexto,
+                                textAlign: TextAlign.center,
+                                style: estilo.bodyMedium?.copyWith(
+                                  color: PaletaCuarto.tintaSuave,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              FilledButton(
+                                style: PaletaCuarto.estiloBoton(),
+                                onPressed: alVerlo,
+                                child: Text(l.cuartoAvisoBoton),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        FilledButton(
-                          onPressed: alVerlo,
-                          child: Text(l.cuartoAvisoBoton),
                         ),
                       ],
                     ),

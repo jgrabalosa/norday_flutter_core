@@ -2149,8 +2149,6 @@ void main() {
 
         final tarjeta = find.byKey(const ValueKey('aviso_cuarto'));
         expect(tarjeta, findsOneWidget);
-        final superficie = tester.widget<SuperficieIdentidad>(tarjeta);
-        expect(superficie.protagonista, isTrue);
         final cuartito = find.descendant(
           of: tarjeta,
           matching: find.byType(CuartoEnPequeno),
@@ -2195,6 +2193,91 @@ void main() {
         final semantica = tester.getSemantics(find.text(titulo));
         expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);
       });
+
+      testWidgets('el cuarto va a sangre: ancho de la tarjeta, alto 4:3', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+        await entrar(tester);
+        final tarjeta = find.byKey(const ValueKey('aviso_cuarto'));
+        final cuartito = find.descendant(
+          of: tarjeta,
+          matching: find.byType(CuartoEnPequeno),
+        );
+        expect(tester.widget<CuartoEnPequeno>(cuartito).aSangre, isTrue);
+        final ancho = tester.getSize(tarjeta).width;
+        final caja = tester.getSize(cuartito);
+        expect(caja.width, ancho);
+        expect(caja.height, closeTo(ancho * 3 / 4, 0.01));
+        expect(tester.getTopLeft(cuartito), tester.getTopLeft(tarjeta));
+      });
+
+      testWidgets('sin casillas, Nori sola en una caja 4:3 del color de la '
+          'pared', (tester) async {
+        // La tarjeta sola, como la saca la pantalla cuando las casillas no
+        // han llegado.
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates:
+                NordayCoreLocalizations.localizationsDelegates,
+            supportedLocales: NordayCoreLocalizations.supportedLocales,
+            home: TarjetaCuartoNuevo(
+              casa: const {},
+              casillas: null,
+              fase: 'CRIA',
+              imagen: null,
+              alVerlo: () {},
+            ),
+          ),
+        );
+        await tester.pump();
+        final tarjeta = find.byKey(const ValueKey('aviso_cuarto'));
+        expect(tarjeta, findsOneWidget);
+        expect(
+          find.descendant(of: tarjeta, matching: find.byType(CuartoEnPequeno)),
+          findsNothing,
+        );
+        final pared = find.byKey(const ValueKey('aviso_cuarto_pared'));
+        expect(tester.widget<ColoredBox>(pared).color, PaletaCuarto.pared);
+        final ancho = tester.getSize(tarjeta).width;
+        expect(tester.getSize(pared).width, ancho);
+        expect(tester.getSize(pared).height, closeTo(ancho * 3 / 4, 0.01));
+      });
+
+      for (final codigo in [
+        'TEMA_PROFUNDIDAD',
+        'TEMA_NEOTOKYO_PLUS',
+        'TEMA_DULCE',
+      ]) {
+        testWidgets('la tarjeta y el botón llevan la paleta del cuarto con '
+            '$codigo', (tester) async {
+          SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+          aplicarIdentidadEquipada(codigo);
+          await entrar(tester);
+          final tarjeta = find.byKey(const ValueKey('aviso_cuarto'));
+          final deco =
+              tester.widget<Container>(tarjeta).decoration! as BoxDecoration;
+          expect(deco.color, PaletaCuarto.crema);
+          expect(deco.borderRadius, BorderRadius.circular(PaletaCuarto.radio));
+          final borde =
+              tester.widget<Container>(tarjeta).foregroundDecoration!
+                  as BoxDecoration;
+          expect((borde.border! as Border).top.color, PaletaCuarto.borde);
+          final boton = tester.widget<FilledButton>(
+            find.descendant(of: tarjeta, matching: find.byType(FilledButton)),
+          );
+          final estilo = PaletaCuarto.estiloBoton();
+          expect(
+            boton.style!.backgroundColor!.resolve({}),
+            estilo.backgroundColor!.resolve({}),
+          );
+          expect(
+            boton.style!.backgroundColor!.resolve({}),
+            PaletaCuarto.verdeTexto,
+          );
+          expect(boton.style!.foregroundColor!.resolve({}), PaletaCuarto.crema);
+        });
+      }
 
       testWidgets(
         '«¡A verlo!» la cierra, deja la marca y los botones se pueden tocar',
