@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:norday_flutter_core/theme/identidad_paleta.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
@@ -77,6 +78,37 @@ void main() {
       await tester.pump();
       expect(find.byType(Text), findsOneWidget, reason: codigo);
     }
+  });
+
+  testWidgets('la burbuja sin grande: 14 y textMuted; con grande: 16 y text, '
+      'sin degradado (T-160)', (tester) async {
+    aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+    await tester.pumpWidget(montar(const BurbujaContexto(texto: 'buen ritmo')));
+    await tester.pump();
+    final ctx = tester.element(find.byType(BurbujaContexto));
+    var texto = tester.widget<Text>(find.byType(Text));
+    expect(texto.style?.fontSize, tamanoLectura(identidad(ctx), 14));
+    expect(texto.style?.color, tokens(ctx).textMuted);
+    expect(
+      tester
+          .widgetList<Container>(find.byType(Container))
+          .any((c) => (c.decoration as BoxDecoration?)?.gradient != null),
+      isTrue,
+    );
+
+    await tester.pumpWidget(
+      montar(const BurbujaContexto(texto: 'buen ritmo', grande: true)),
+    );
+    await tester.pump();
+    texto = tester.widget<Text>(find.byType(Text));
+    expect(texto.style?.fontSize, tamanoLectura(identidad(ctx), 16));
+    expect(texto.style?.color, tokens(ctx).text);
+    expect(
+      tester
+          .widgetList<Container>(find.byType(Container))
+          .any((c) => (c.decoration as BoxDecoration?)?.gradient != null),
+      isFalse,
+    );
   });
 
   testWidgets('la burbuja usa el color que le pasan, en las cuatro formas', (
