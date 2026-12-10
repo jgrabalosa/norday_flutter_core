@@ -9,9 +9,16 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/services/novedades_nori.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/theme/paleta_cuarto.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
-import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// El contraste WCAG entre dos colores.
+double _contraste(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  final claro = la > lb ? la : lb, oscuro = la > lb ? lb : la;
+  return (claro + 0.05) / (oscuro + 0.05);
+}
 
 /// T-066: la hoja común de Nori y «Nuevo». Además, un test que sólo corre a
 /// petición exporta la hoja abierta, con la franja de prueba, en las tres
@@ -132,7 +139,8 @@ void main() {
         expect(reales, orden);
         expect(find.text('Nada'), findsOneWidget);
         expect(find.text('Equipado'), findsOneWidget);
-        expect(find.text('Tuyo'), findsOneWidget);
+        // T-177: lo tuyo no lleva texto de estado.
+        expect(find.text('Tuyo'), findsNothing);
       });
 
       testWidgets('tocar llama a alTocar una vez; ocupada, no', (tester) async {
@@ -160,9 +168,8 @@ void main() {
         expect(ocupadas, 0);
       });
 
-      testWidgets('«a la tienda» sale la última, es un botón y se toca', (
-        tester,
-      ) async {
+      testWidgets('el enlace a la Tienda va en la cabecera, es un botón y se '
+          'toca (T-177)', (tester) async {
         final semantica = tester.ensureSemantics();
         var toques = 0;
         await montar(tester, [
@@ -186,18 +193,23 @@ void main() {
         ]);
         final ir = find.byKey(const ValueKey('hoja_ir_tienda'));
         expect(ir, findsOneWidget);
-        double pos(Finder f) {
-          final p = tester.getTopLeft(f);
-          return p.dy * 1000 + p.dx;
-        }
-
+        // Ya no hay celda al final: el enlace está por encima de los objetos.
         for (final c in ['nada', 'tuya1', 'puesta1']) {
           expect(
-            pos(ir),
-            greaterThan(pos(find.byKey(ValueKey('tarjeta_$c')))),
-            reason: '«a la tienda» va después de $c',
+            tester.getRect(ir).bottom,
+            lessThanOrEqualTo(
+              tester.getRect(find.byKey(ValueKey('tarjeta_$c'))).top,
+            ),
+            reason: 'el enlace va antes de $c',
           );
         }
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('hoja_rejilla')),
+            matching: find.byKey(const ValueKey('hoja_ir_tienda')),
+          ),
+          findsNothing,
+        );
         expect(
           tester.getSemantics(find.bySemanticsLabel('Más en la tienda')),
           matchesSemantics(
@@ -214,8 +226,8 @@ void main() {
         semantica.dispose();
       });
 
-      testWidgets('enFila: una fila que se desliza y la tienda debajo, a '
-          'todo el ancho (T-159)', (tester) async {
+      testWidgets('enFila: una fila que se desliza y el enlace a la Tienda '
+          'en la cabecera (T-159, T-177)', (tester) async {
         final semantica = tester.ensureSemantics();
         var toques = 0;
         await montar(tester, [
@@ -245,7 +257,7 @@ void main() {
         expect(r[2].top, r[0].top);
         expect(r[1].left, greaterThan(r[0].left));
         expect(r[2].left, greaterThan(r[1].left));
-        expect(r[0].width, 96);
+        expect(r[0].width, HojaNori.anchoCeldaFila);
         final filaRect = tester.getRect(fila);
         for (final x in r) {
           expect(filaRect.contains(x.center), isTrue);
@@ -253,11 +265,7 @@ void main() {
 
         final ir = find.byKey(const ValueKey('hoja_ir_tienda'));
         final t = tester.getRect(ir);
-        expect(t.top, greaterThanOrEqualTo(filaRect.bottom));
-        expect(t.width, greaterThan(r[0].width));
-        // 12 de margen a cada lado; la superficie de cada identidad resta
-        // algún píxel de borde.
-        expect(t.width, closeTo(360 - 24, 6));
+        expect(t.bottom, lessThanOrEqualTo(filaRect.top));
         expect(t.height, greaterThanOrEqualTo(48));
         expect(
           tester.getSemantics(find.bySemanticsLabel('Comprar comida')),
@@ -296,9 +304,8 @@ void main() {
     });
   }
 
-  testWidgets('sin enFila, la rejilla de siempre con la tienda dentro', (
-    tester,
-  ) async {
+  testWidgets('sin enFila, la rejilla sin celda de Tienda: el enlace va '
+      'en la cabecera (T-177)', (tester) async {
     await montar(tester, [
       hoja(
         pestanas: [
@@ -319,8 +326,9 @@ void main() {
         of: rejilla,
         matching: find.byKey(const ValueKey('hoja_ir_tienda')),
       ),
-      findsOneWidget,
+      findsNothing,
     );
+    expect(find.byKey(const ValueKey('hoja_ir_tienda')), findsOneWidget);
   });
 
   testWidgets('sin alTocarTitulo, el título va a la izquierda y no es botón', (
@@ -369,10 +377,9 @@ void main() {
     expect(find.byKey(const ValueKey('hoja_ir_tienda')), findsNothing);
   });
 
-  testWidgets('«destacada» pinta el filo de primary; sin destacar, no', (
-    tester,
-  ) async {
-    Future<BorderSide?> filo({required bool destacada}) async {
+  testWidgets('«destacada» es la cápsula rellena de verdeTexto con texto '
+      'crema; sin destacar, solo texto verdeTexto', (tester) async {
+    Future<void> montarEnlace({required bool destacada}) async {
       await montar(tester, [
         hoja(
           pestanas: [
@@ -389,18 +396,259 @@ void main() {
           ],
         ),
       ]);
-      return tester
-          .widget<SuperficieIdentidad>(
-            find.byKey(const ValueKey('hoja_ir_tienda')),
-          )
-          .filo;
     }
 
-    final destacado = await filo(destacada: true);
-    final ctx = tester.element(find.byKey(const ValueKey('hoja_ir_tienda')));
-    expect(destacado?.color, tokens(ctx).primary);
-    expect(destacado?.width, 2);
-    expect(await filo(destacada: false), isNull);
+    final ir = find.byKey(const ValueKey('hoja_ir_tienda'));
+    Color? colorDelTexto() => tester
+        .widget<Text>(
+          find.descendant(of: ir, matching: find.text('Comprar comida')),
+        )
+        .style
+        ?.color;
+
+    await montarEnlace(destacada: true);
+    expect(
+      tester
+          .widget<Material>(
+            find.ancestor(of: ir, matching: find.byType(Material)).first,
+          )
+          .color,
+      PaletaCuarto.verdeTexto,
+    );
+    expect(colorDelTexto(), PaletaCuarto.crema);
+    expect(
+      _contraste(PaletaCuarto.crema, PaletaCuarto.verdeTexto),
+      greaterThanOrEqualTo(4.5),
+    );
+
+    await montarEnlace(destacada: false);
+    expect(
+      find.descendant(of: ir, matching: find.byType(Material)),
+      findsNothing,
+    );
+    expect(colorDelTexto(), PaletaCuarto.verdeTexto);
+    expect(
+      _contraste(PaletaCuarto.verdeTexto, PaletaCuarto.crema),
+      greaterThanOrEqualTo(4.5),
+    );
+  });
+
+  testWidgets('la tarjeta flotante: 12 de los lados, 12 sobre el margen del '
+      'sistema, sin asa ni sombra, radio 20 (T-177)', (tester) async {
+    for (final sistema in [0.0, 48.0]) {
+      tester.view.padding = FakeViewPadding(bottom: sistema);
+      addTearDown(tester.view.resetPadding);
+      await montar(tester, [hoja()]);
+      final r = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+      expect(r.left, 12);
+      expect(360 - r.right, 12);
+      expect(640 - r.bottom, closeTo(12 + sistema, 0.5));
+      expect(find.byKey(const ValueKey('hoja_asa')), findsNothing);
+      final d =
+          tester
+                  .widget<Container>(find.byKey(const ValueKey('hoja_nori')))
+                  .decoration!
+              as BoxDecoration;
+      expect(d.color, PaletaCuarto.cremaOpaca);
+      expect(d.boxShadow, isNull);
+      expect(d.borderRadius, BorderRadius.circular(20));
+      expect(d.border, Border.all(color: PaletaCuarto.borde));
+    }
+  });
+
+  testWidgets('cantidad: pastilla tinta con el número; sin cantidad, ninguna '
+      '(T-177)', (tester) async {
+    await montar(tester, [
+      hoja(
+        pestanas: [
+          PestanaHoja(
+            id: 'a',
+            nombre: 'Comida',
+            tarjetas: [
+              const TarjetaHoja(
+                codigo: 'c3',
+                nombre: 'Tres',
+                dibujo: SizedBox(width: 24, height: 24),
+                cantidad: 3,
+              ),
+              tarjeta('sin'),
+            ],
+          ),
+        ],
+      ),
+    ]);
+    final pastilla = find.byKey(const ValueKey('cantidad_c3'));
+    expect(pastilla, findsOneWidget);
+    expect(
+      (tester.widget<Container>(pastilla).decoration! as BoxDecoration).color,
+      PaletaCuarto.tinta,
+    );
+    expect(
+      find.descendant(of: pastilla, matching: find.text('3')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('cantidad_sin')), findsNothing);
+  });
+
+  testWidgets('puesta: anillo de 2 en verdeTexto y su texto; nada, borde '
+      'discontinuo y «Nada» una sola vez (T-177)', (tester) async {
+    await montar(tester, [
+      hoja(
+        pestanas: [
+          PestanaHoja(
+            id: 'a',
+            nombre: 'Cabeza',
+            tarjetas: [
+              tarjeta('nada', estado: EstadoTarjeta.nada),
+              tarjeta('puesta', estado: EstadoTarjeta.puesta),
+              tarjeta('tuya'),
+            ],
+          ),
+        ],
+      ),
+    ]);
+    BoxDecoration? anillo(String c) =>
+        tester
+                .widget<Container>(find.byKey(ValueKey('circulo_$c')))
+                .foregroundDecoration
+            as BoxDecoration?;
+    final borde = anillo('puesta')!.border! as Border;
+    expect(borde.top.color, PaletaCuarto.verdeTexto);
+    expect(borde.top.width, 2);
+    expect(anillo('tuya'), isNull);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('circulo_puesta'))),
+      const Size(64, 64),
+    );
+    expect(find.text('Equipado'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('Equipado')).style?.color,
+      PaletaCuarto.verdeTexto,
+    );
+    expect(find.text('Nada'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('circulo_nada')),
+        matching: find.byType(CustomPaint),
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('ocupada y no disponible: el círculo, a su opacidad (T-177)', (
+    tester,
+  ) async {
+    await montar(tester, [
+      hoja(
+        pestanas: [
+          PestanaHoja(
+            id: 'a',
+            nombre: 'Mesilla',
+            aviso: AvisoPestana(
+              texto: 'Necesita una mesilla',
+              enlace: 'Ir a Mesilla',
+              alTocarEnlace: () {},
+            ),
+            tarjetas: [tarjeta('o', ocupada: true), tarjeta('p')],
+          ),
+        ],
+      ),
+    ]);
+    double opacidad(String c) => tester
+        .widget<Opacity>(
+          find.ancestor(
+            of: find.byKey(ValueKey('circulo_$c')),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .opacity;
+    expect(opacidad('o'), AppOpacidad.deshabilitado);
+    expect(opacidad('p'), AppOpacidad.apagado);
+  });
+
+  testWidgets('los colores no dependen de la identidad (T-177)', (
+    tester,
+  ) async {
+    final vistos = <Color?>{};
+    for (final codigo in codigos) {
+      aplicarIdentidadEquipada(codigo);
+      await montar(tester, [hoja()]);
+      vistos.add(
+        (tester
+                    .widget<Container>(find.byKey(const ValueKey('hoja_nori')))
+                    .decoration!
+                as BoxDecoration)
+            .color,
+      );
+      vistos.add(
+        (tester
+                    .widget<Container>(find.byKey(const ValueKey('circulo_x')))
+                    .decoration!
+                as BoxDecoration)
+            .color,
+      );
+    }
+    expect(vistos, {PaletaCuarto.cremaOpaca, PaletaCuarto.hueco});
+  });
+
+  testWidgets('a escala de texto 2,0 no hay desborde (T-177)', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final enFila in [true, false]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(360, 640),
+              disableAnimations: true,
+              textScaler: TextScaler.linear(2),
+            ),
+            child: Scaffold(
+              body: Stack(
+                children: [
+                  HojaNori(
+                    enFila: enFila,
+                    titulo: 'Vestir',
+                    alCerrar: () {},
+                    pestanas: [
+                      PestanaHoja(
+                        id: 'a',
+                        nombre: 'Cabeza',
+                        tienda: TarjetaATienda(texto: 'Tienda', alTocar: () {}),
+                        tarjetas: [
+                          for (var i = 0; i < 6; i++)
+                            TarjetaHoja(
+                              codigo: 'p$i',
+                              nombre: 'Un nombre bastante largo de prenda $i',
+                              dibujo: const SizedBox(width: 24, height: 24),
+                              estado: i == 0
+                                  ? EstadoTarjeta.puesta
+                                  : EstadoTarjeta.tuya,
+                              cantidad: i,
+                            ),
+                        ],
+                      ),
+                      PestanaHoja(
+                        id: 'b',
+                        nombre: 'Cuerpo',
+                        tarjetas: const [],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('Atrás cierra la hoja', (tester) async {
@@ -454,7 +702,7 @@ void main() {
     ]);
     final r = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
     expect(r.height, lessThanOrEqualTo(320.01));
-    expect(r.bottom, closeTo(640, 0.5));
+    expect(r.bottom, closeTo(640 - 12, 0.5));
   });
 
   testWidgets('con «reducir movimiento» aparece sin animar', (tester) async {

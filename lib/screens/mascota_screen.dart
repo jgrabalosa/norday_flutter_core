@@ -2285,8 +2285,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
     final max = _comidasMaxDia;
     final sinComida = tarjetas.isEmpty;
-    final texto = Theme.of(context).textTheme;
-    final apagado = tokens(context).textMuted;
+    final texto = PaletaCuarto.textoCuarto();
+    const apagado = PaletaCuarto.tintaSuave;
     final probadas = _recetarioProbadas;
     final total = _recetarioTotal;
     final linea = [
@@ -2302,23 +2302,42 @@ class _MascotaScreenState extends State<MascotaScreen> {
       cabecera: linea.isEmpty && !sinComida
           ? null
           : Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (max != null && max > 0)
+                    // El progreso del día: hechas / tope.
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: SizedBox(
+                        height: 6,
+                        child: LinearProgressIndicator(
+                          key: const ValueKey('hoja_progreso'),
+                          value: (_comidasHoy / max).clamp(0.0, 1.0).toDouble(),
+                          minHeight: 6,
+                          backgroundColor: PaletaCuarto.pista,
+                          color: PaletaCuarto.verde,
+                        ),
+                      ),
+                    ),
                   if (linea.isNotEmpty)
-                    Text(
-                      linea,
-                      textAlign: TextAlign.center,
-                      style: texto.labelLarge?.copyWith(color: apagado),
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Text(
+                        linea,
+                        style: texto.bodySmall?.copyWith(color: apagado),
+                      ),
                     ),
                   if (sinComida)
-                    Text(
-                      l.hojaSinComida,
-                      key: const ValueKey('hoja_sin_comida'),
-                      textAlign: TextAlign.center,
-                      style: texto.bodyMedium?.copyWith(color: apagado),
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Text(
+                        l.hojaSinComida,
+                        key: const ValueKey('hoja_sin_comida'),
+                        style: texto.bodyMedium?.copyWith(color: apagado),
+                      ),
                     ),
                 ],
               ),
@@ -2329,7 +2348,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           nombre: l.hojaComida,
           tarjetas: tarjetas,
           tienda: TarjetaATienda(
-            texto: l.hojaComprarComida,
+            texto: l.hojaComprar,
             alTocar: () => _abrirTiendaZona(pestana: PestanaTienda.comida),
             destacada: sinComida,
           ),
@@ -2369,7 +2388,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 : l.mascotaSitioCuerpo,
             tarjetas: _tarjetasPrendas(context, l, sitio),
             tienda: TarjetaATienda(
-              texto: l.hojaMasEnTienda,
+              texto: l.hojaTienda,
               alTocar: () => _abrirTiendaZona(pestana: PestanaTienda.nori),
             ),
           ),
@@ -2489,7 +2508,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       _tocarSitioDecorar(casillaNecesita[casilla]!),
                 ),
           tienda: TarjetaATienda(
-            texto: l.hojaMasEnTienda,
+            texto: l.hojaTienda,
             alTocar: () =>
                 _abrirTiendaZona(pestana: PestanaTienda.casa, casilla: casilla),
           ),

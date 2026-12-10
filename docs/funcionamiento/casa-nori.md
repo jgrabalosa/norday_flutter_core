@@ -69,27 +69,43 @@ no tienes se compra en la Tienda (T-155). Una sola pieza para las tres
   pantalla, en un `Stack`, pegado abajo; la escena de encima se sigue viendo y
   tocando. `HojaNori.alturaMaxima(alto)` (la mitad) es lo que la pantalla usa
   para subir el cuarto. Con más tarjetas, se desplazan dentro.
-- **Lleva**: asa, título y subtítulo, botón de cerrar (48 px, tooltip
-  `comunCerrar`), `cabecera` opcional (Vestir pondrá las fases), pestañas,
-  tarjetas en tres columnas y `pie` opcional.
+- **La tarjeta flotante (T-177, H27)**: la hoja es una tarjeta crema separada
+  `HojaNori.margen` (12) de los lados y 12 por encima del margen de abajo del
+  sistema (`MediaQuery.paddingOf(context).bottom`), radio 20, fondo
+  `PaletaCuarto.cremaOpaca`, borde de 1 `PaletaCuarto.borde`, sin sombra, sin
+  asa, relleno 12 × 14. Todo con `PaletaCuarto` y `textoCuarto()`, igual en las
+  tres identidades (D-107). Alto máximo: la mitad de la pantalla (la medida
+  incluye los 12 de abajo). Todo el cambio vive en `HojaNori`; si no gusta,
+  se rehace ahí.
+- **Lleva**: cabecera en una fila (título, enlace a la Tienda y ✕ de 48 px con
+  tooltip `comunCerrar`), subtítulo, `cabecera` opcional (Comer: barra de
+  progreso; Vestir: las fases), pestañas (la elegida en `tinta` sobre cápsula
+  `hueco`), los objetos en círculos y `pie` opcional.
+- **Los objetos (T-177)**: círculo de 64 en `hueco` con el dibujo (44) y el
+  nombre debajo (`labelMedium`, dos líneas con «…»). Cantidad: pastilla `tinta`
+  abajo a la derecha (`cantidad_<codigo>`); la semántica sigue diciendo «Tienes
+  N». Puesta: anillo de 2 `verdeTexto` y su texto de estado. Nada: borde
+  discontinuo y el nombre una sola vez. Ocupada: `AppOpacidad.deshabilitado`;
+  pestaña con aviso (T-176): `AppOpacidad.apagado`. La celda crece con la letra
+  (`HojaNori.altoCelda`).
 - **Datos**: `PestanaHoja(id, nombre, tarjetas, tienda)` y `TarjetaHoja(codigo,
   nombre, dibujo, estado, cantidad, nueva, ocupada, alTocar)`. `EstadoTarjeta`:
   `nada`, `puesta`, `tuya`. La hoja ordena siempre: «Nada» (o lo de serie) y lo
   tuyo (estable dentro de cada grupo). Textos: «Nada», «En uso», «Lo tienes» y
   «Tienes {n}» (`cantidad` > 1).
 - **A la Tienda (T-155)**: con `PestanaHoja.tienda` (`TarjetaATienda(texto,
-  alTocar, destacada)`), la última celda de la rejilla (`hoja_ir_tienda`, después
-  de lo tuyo) lleva el icono del botón Tienda del cuarto y su texto («Más en la
-  tienda» o «Comprar comida»). Es un botón para TalkBack con ese texto, de 48 ×
-  48 como mínimo. `destacada` le pone el filo de `primary` de 2 px (Comer sin
-  comida). Sin `tienda`, no sale.
-- **En fila (T-159)**: con `enFila: true` las tarjetas van en una sola fila que
-  se desliza de lado (`hoja_fila`, tarjetas de 96 × 112, 8 de separación, 12 de
-  margen) y la tarjeta a la tienda va debajo, a todo el ancho, con la misma clave
-  y el mismo botón. Sin tarjetas no se pinta la fila. Sin `enFila`, la rejilla.
-- **Título tocable (T-159)**: con `alTocarTitulo`, el título (con `›`) y el
-  subtítulo van centrados y el título es un botón de 48 de alto como mínimo
-  (`hoja_titulo`); el de cerrar sigue a la derecha.
+  alTocar, destacada)`), el enlace (`hoja_ir_tienda`) va **en la cabecera**, a la
+  derecha del título, en `labelLarge` y `PaletaCuarto.verdeTexto` («Comprar ›» en
+  Comer; «Tienda ›» en Vestir y Decorar; el «›» lo pone el widget). Es un botón
+  para TalkBack con ese texto, de 48 × 48 como mínimo. `destacada` (Comer sin
+  comida) lo pasa a cápsula rellena de `verdeTexto` con el texto en `crema`.
+  Ya no hay celda de Tienda al final de la rejilla. Sin `tienda`, no sale.
+- **En fila (T-159)**: con `enFila: true` los objetos van en una sola fila que
+  se desliza de lado (`hoja_fila`, celdas de `HojaNori.anchoCeldaFila` = 88,
+  `AppSpacing.ms` entre ellas). Sin objetos no se pinta la fila. Sin `enFila`, la
+  rejilla de tres columnas.
+- **Título tocable (T-159)**: con `alTocarTitulo`, el título (con `›`) es un
+  botón de 48 de alto como mínimo (`hoja_titulo`); sigue a la izquierda.
 - **Reglas**: nunca una hoja encima de otra (al abrirse una, la anterior llama a
   su `alCerrar`); Atrás y el botón de cerrar llaman a `alCerrar` (`PopScope`);
   una tarjeta `ocupada` no se puede volver a tocar.

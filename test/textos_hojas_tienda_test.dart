@@ -16,6 +16,8 @@ void main() {
           (l) => l.hojaComprarComida,
           ['Comprar comida', 'Buy food', 'Comprar comida'],
         ),
+        'hojaComprar': ((l) => l.hojaComprar, ['Comprar', 'Buy', 'Comprar']),
+        'hojaTienda': ((l) => l.hojaTienda, ['Tienda', 'Shop', 'Loja']),
         'hojaSinComida': (
           (l) => l.hojaSinComida,
           [

@@ -37,7 +37,6 @@ import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/objeto/dibujo_objeto.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
-import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -1060,8 +1059,8 @@ void main() {
       matching: find.byKey(const ValueKey('hoja_ir_tienda')),
     );
 
-    /// Toca la última tarjeta de la hoja («Más en la tienda» o «Comprar
-    /// comida») y devuelve la Tienda que se abre.
+    /// Toca el enlace de la cabecera de la hoja («Tienda ›» o «Comprar ›»,
+    /// T-177) y devuelve la Tienda que se abre.
     Future<TiendaScreen> tocarIrATienda(WidgetTester tester) async {
       await tester.ensureVisible(irATienda);
       await tester.pump();
@@ -1090,7 +1089,16 @@ void main() {
           enLaHoja(boton == 'Comer' ? 'El libro de comidas de Nori' : boton),
           findsOneWidget,
         );
-        expect(find.text('Tienda'), findsNothing);
+        // El botón del cuarto se esconde; el enlace «Tienda ›» de la
+        // cabecera de Vestir y Decorar (T-177) es otro, y Comer lleva «Comprar».
+        expect(
+          find.text('Tienda'),
+          boton == 'Comer' ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.descendant(of: hojaNori, matching: find.text('Tienda')),
+          boton == 'Comer' ? findsNothing : findsOneWidget,
+        );
         expect(plegada, findsNothing);
 
         // Nori se ve por encima de la hoja.
@@ -1202,11 +1210,19 @@ void main() {
       expect(find.byType(RecetarioScreen), findsOneWidget);
     });
 
-    testWidgets('Comer: «Comprar comida» abre la Tienda en «Comida y pausas», '
-        'sin comprar nada', (tester) async {
+    testWidgets('Comer: «Comprar ›» abre la Tienda en «Comida y pausas», '
+        'sin comprar nada y sin celda de Tienda en la fila', (tester) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
-      expect(enLaHoja('Comprar comida'), findsOneWidget);
+      expect(enLaHoja('Comprar'), findsOneWidget);
+      expect(enLaHoja('Comprar comida'), findsNothing);
+      // El enlace está en la cabecera, por encima de la fila.
+      expect(
+        tester.getRect(irATienda).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(const ValueKey('hoja_fila'))).top,
+        ),
+      );
 
       final tienda = await tocarIrATienda(tester);
       expect(tienda.escaparate, isTrue);
@@ -1216,11 +1232,13 @@ void main() {
       expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
     });
 
-    testWidgets('Comer sin comida: la frase sale y «Comprar comida» destaca', (
-      tester,
-    ) async {
-      Future<BorderSide?> filo() async =>
-          tester.widget<SuperficieIdentidad>(irATienda).filo;
+    testWidgets('Comer sin comida: la frase sale y «Comprar ›» es la pastilla '
+        'rellena', (tester) async {
+      Color? relleno() => tester
+          .widget<Material>(
+            find.ancestor(of: irATienda, matching: find.byType(Material)).first,
+          )
+          .color;
 
       backend.cantidadComida = 0;
       await entrarEnLaPantalla(tester);
@@ -1229,16 +1247,66 @@ void main() {
         enLaHoja('No te queda comida. Hay más en la tienda.'),
         findsOneWidget,
       );
-      expect(await filo(), isNotNull);
+      expect(relleno(), PaletaCuarto.verdeTexto);
     });
 
-    testWidgets('Comer con comida: ni la frase ni «Comprar comida» destacada', (
+    testWidgets('Comer con comida: ni la frase ni «Comprar ›» en pastilla', (
       tester,
     ) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
       expect(find.byKey(const ValueKey('hoja_sin_comida')), findsNothing);
-      expect(tester.widget<SuperficieIdentidad>(irATienda).filo, isNull);
+      expect(
+        find.descendant(of: irATienda, matching: find.byType(Material)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('Comer: la barra de progreso mide 2/3 con 2 de 3 (T-177)', (
+      tester,
+    ) async {
+      backend.comidasHoy = 2;
+      backend.comidasMaxDia = 3;
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      final barra = tester.widget<LinearProgressIndicator>(
+        find.byKey(const ValueKey('hoja_progreso')),
+      );
+      expect(barra.value, closeTo(2 / 3, 0.001));
+      expect(barra.minHeight, 6);
+      expect(barra.color, PaletaCuarto.verde);
+      expect(barra.backgroundColor, PaletaCuarto.pista);
+    });
+
+    testWidgets('la tarjeta flotante: 12 dp de los lados y 12 dp por encima '
+        'del margen del sistema, y sin asa (T-177)', (tester) async {
+      Future<void> comprobar({required double sistema}) async {
+        tester.view.padding = FakeViewPadding(bottom: sistema);
+        addTearDown(tester.view.resetPadding);
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Vestir');
+        final r = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+        final pantalla =
+            tester.view.physicalSize / tester.view.devicePixelRatio;
+        expect(r.left, 12);
+        expect(pantalla.width - r.right, 12);
+        expect(pantalla.height - r.bottom, closeTo(12 + sistema, 0.5));
+        expect(find.byKey(const ValueKey('hoja_asa')), findsNothing);
+      }
+
+      await comprobar(sistema: 0);
+    });
+
+    testWidgets('la tarjeta flotante con margen de sistema de 48 (T-177)', (
+      tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      addTearDown(tester.view.resetPadding);
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Vestir');
+      final r = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+      final pantalla = tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(pantalla.height - r.bottom, closeTo(12 + 48, 0.5));
     });
 
     testWidgets('al volver de la Tienda se recarga el inventario y la hoja '
@@ -1393,23 +1461,27 @@ void main() {
         ]);
       });
 
-      testWidgets('«×2» en una comida que tienes dos', (tester) async {
+      Finder pastilla(String codigo, String n) => find.descendant(
+        of: find.byKey(ValueKey('cantidad_$codigo')),
+        matching: find.text(n),
+      );
+
+      testWidgets('pastilla «2» en una comida que tienes dos', (tester) async {
         backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
         await entrarEnLaPantalla(tester);
         await abrir(tester, 'Comer');
 
-        expect(enLaHoja('×2'), findsOneWidget);
+        expect(pastilla('COMIDA_MIEL', '2'), findsOneWidget);
         expect(enLaHoja('Tienes 2'), findsNothing);
       });
 
-      testWidgets('con 3 de COMIDA_BASICA: «×3» y TalkBack lee «Tienes 3»', (
-        tester,
-      ) async {
+      testWidgets('con 3 de COMIDA_BASICA: pastilla «3» y TalkBack lee '
+          '«Tienes 3»', (tester) async {
         final semantica = tester.ensureSemantics();
         await entrarEnLaPantalla(tester);
         await abrir(tester, 'Comer');
 
-        expect(enLaHoja('×3'), findsOneWidget);
+        expect(pastilla('COMIDA_BASICA', '3'), findsOneWidget);
         expect(
           tester
               .getSemantics(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')))
@@ -1419,12 +1491,12 @@ void main() {
         semantica.dispose();
       });
 
-      testWidgets('con 1: «×1»', (tester) async {
+      testWidgets('con 1: pastilla «1»', (tester) async {
         backend.cantidadComida = 1;
         await entrarEnLaPantalla(tester);
         await abrir(tester, 'Comer');
 
-        expect(enLaHoja('×1'), findsOneWidget);
+        expect(pastilla('COMIDA_BASICA', '1'), findsOneWidget);
       });
 
       testWidgets('tocar una tuya la da de comer con SU productoId', (
@@ -1704,12 +1776,12 @@ void main() {
       });
     });
 
-    testWidgets('Vestir: lo que no tienes no sale; «Más en la tienda» abre la '
+    testWidgets('Vestir: lo que no tienes no sale; «Tienda ›» abre la '
         'Tienda en Nori', (tester) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Vestir');
       expect(enLaHoja('Gorro de lana'), findsNothing);
-      expect(enLaHoja('Más en la tienda'), findsOneWidget);
+      expect(enLaHoja('Tienda'), findsOneWidget);
 
       final tienda = await tocarIrATienda(tester);
       expect(tienda.escaparate, isTrue);
@@ -1876,7 +1948,7 @@ void main() {
         ),
         findsNothing,
       );
-      expect(enLaHoja('Más en la tienda'), findsOneWidget);
+      expect(enLaHoja('Tienda'), findsOneWidget);
     });
 
     testWidgets('una casilla sin pestaña (cama, sin productos) no se puede '
@@ -1939,7 +2011,7 @@ void main() {
       },
     );
 
-    testWidgets('Decorar → lampara_leer: «Más en la tienda» abre la Tienda en '
+    testWidgets('Decorar → lampara_leer: «Tienda ›» abre la Tienda en '
         'Casa filtrada en lampara_leer', (tester) async {
       backend.extraCatalogo.add(
         enCatalogo(31, 'OBJETO_LAMPARA_PIE', 'lampara_leer', 300),
