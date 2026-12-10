@@ -1803,7 +1803,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// Un botón redondo (56) con su nombre debajo. Se encoge antes que desbordar
+  /// Lado del botón del cuarto y de su icono (T-158; antes 56 y 26).
+  static const double _ladoBotonCuarto = 60;
+  static const double _ladoIconoBotonCuarto = 32;
+
+  /// Un botón (60) con su nombre debajo. Se encoge antes que desbordar
   /// la zona de los botones.
   Widget _botonCuarto(
     BuildContext context,
@@ -1847,14 +1851,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     customBorder: forma,
                     onTap: alPulsar,
                     child: SizedBox(
-                      width: 56,
-                      height: 56,
+                      width: _ladoBotonCuarto,
+                      height: _ladoBotonCuarto,
                       child: Center(
                         child: Image.asset(
                           ruta,
                           package: 'norday_flutter_core',
-                          width: 26,
-                          height: 26,
+                          width: _ladoIconoBotonCuarto,
+                          height: _ladoIconoBotonCuarto,
                           color: t.text,
                           colorBlendMode: BlendMode.srcIn,
                           excludeFromSemantics: true,
