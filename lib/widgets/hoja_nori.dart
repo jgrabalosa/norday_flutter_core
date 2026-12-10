@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../models/estado_objeto.dart';
 import '../theme/app_theme.dart';
-import 'objeto/boton_precio.dart';
-import 'objeto/pastilla_saldo.dart';
 import 'objeto/pestanas_objeto.dart';
 import 'objeto/tarjeta_objeto.dart';
 import 'superficie_identidad.dart';
@@ -21,12 +19,6 @@ enum EstadoTarjeta {
 
   /// Lo tiene el usuario y no está puesto.
   tuya,
-
-  /// Está en la tienda y no es suyo: lleva el precio.
-  enTienda,
-
-  /// Lo que se está probando (sin tenerlo).
-  probando,
 }
 
 /// Una tarjeta de la hoja: un objeto, una prenda, un fondo, una comida.
@@ -41,10 +33,7 @@ class TarjetaHoja {
 
   final EstadoTarjeta estado;
 
-  /// El precio, con [EstadoTarjeta.enTienda].
-  final int? precio;
-
-  /// Un texto pequeño bajo el precio, por ejemplo «Hasta el…» (T-079a).
+  /// Un texto pequeño bajo el estado (T-079a).
   final String? detalle;
 
   /// Cuántas tiene (comida): con más de una, «Tienes {n}».
@@ -63,7 +52,6 @@ class TarjetaHoja {
     required this.nombre,
     required this.dibujo,
     this.estado = EstadoTarjeta.tuya,
-    this.precio,
     this.cantidad = 0,
     this.detalle,
     this.nueva = false,
@@ -71,12 +59,29 @@ class TarjetaHoja {
     this.alTocar,
   });
 
-  /// El lugar en la hoja: «Nada», lo tuyo y, al final, lo de la tienda.
+  /// El lugar en la hoja: «Nada» y, después, lo tuyo.
   int get _rango => switch (estado) {
     EstadoTarjeta.nada => 0,
-    EstadoTarjeta.puesta || EstadoTarjeta.tuya || EstadoTarjeta.probando => 1,
-    EstadoTarjeta.enTienda => 2,
+    EstadoTarjeta.puesta || EstadoTarjeta.tuya => 1,
   };
+}
+
+/// La tarjeta del final de una pestaña que lleva a la Tienda (T-155): en las
+/// hojas del cuarto solo sale lo tuyo, y lo demás se compra en la Tienda.
+@immutable
+class TarjetaATienda {
+  /// «Más en la tienda» o «Comprar comida».
+  final String texto;
+  final VoidCallback alTocar;
+
+  /// Destacada: cuando la hoja se queda sin nada que usar (Comer sin comida).
+  final bool destacada;
+
+  const TarjetaATienda({
+    required this.texto,
+    required this.alTocar,
+    this.destacada = false,
+  });
 }
 
 /// Una pestaña de la hoja: un sitio y sus tarjetas.
@@ -86,10 +91,14 @@ class PestanaHoja {
   final String nombre;
   final List<TarjetaHoja> tarjetas;
 
+  /// Si no es `null`, la última celda de la rejilla lleva a la Tienda (T-155).
+  final TarjetaATienda? tienda;
+
   const PestanaHoja({
     required this.id,
     required this.nombre,
     required this.tarjetas,
+    this.tienda,
   });
 
   /// Las tarjetas en el orden de la hoja (estable dentro de cada grupo).
@@ -105,97 +114,6 @@ class PestanaHoja {
   bool get hayNuevas => tarjetas.any((t) => t.nueva);
 }
 
-/// La franja de prueba: lo que cuesta lo que se está probando y qué te
-/// quedaría. La compra es ahí mismo, sin otra hoja.
-class FranjaPrueba extends StatelessWidget {
-  final String nombre;
-  final int precio;
-  final int saldo;
-  final VoidCallback alDejar;
-
-  /// Con saldo suficiente y sin compra en curso, el botón lo llama.
-  final VoidCallback alComprar;
-
-  /// Mientras la compra está en curso: el botón, ocupado.
-  final bool comprando;
-
-  const FranjaPrueba({
-    super.key,
-    required this.nombre,
-    required this.precio,
-    required this.saldo,
-    required this.alDejar,
-    required this.alComprar,
-    this.comprando = false,
-  });
-
-  bool get alcanza => saldo >= precio;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = NordayCoreLocalizations.of(context)!;
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l.hojaPruebaPrecio(nombre, precio),
-                  style: estilo.titleMedium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 8),
-              PastillaSaldo(saldo: saldo),
-            ],
-          ),
-          Text(
-            alcanza
-                ? l.hojaPruebaQuedarian(saldo - precio)
-                : l.tiendaTeFaltan(precio - saldo),
-            style: estilo.bodyMedium?.copyWith(
-              color: alcanza ? t.textMuted : t.streakText,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                  ),
-                  onPressed: comprando ? null : alDejar,
-                  child: Text(l.hojaDejar),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 2,
-                child: BotonPrecio(
-                  key: const ValueKey('hoja_comprar'),
-                  precio: precio,
-                  saldo: saldo,
-                  alComprar: alComprar,
-                  comprando: comprando,
-                  alto: 48,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// La hoja común de Nori: Comer, Vestir y Decorar se hacen igual. Un panel
 /// que sube desde abajo DENTRO de la pantalla (no es un `showModalBottomSheet`:
 /// la escena de encima se sigue viendo y tocando), con pestañas por sitio y
@@ -203,12 +121,12 @@ class FranjaPrueba extends StatelessWidget {
 ///
 /// Se pone en un `Stack`, pegada abajo, y ocupa como mucho la mitad de la
 /// pantalla; con más tarjetas, se desplazan dentro. Quien la monta lleva lo
-/// que hay puesto y lo que se prueba, y le pasa [prueba] cuando hay algo que
-/// comprar.
+/// que hay puesto. Solo enseña lo tuyo: para lo demás, cada pestaña puede
+/// acabar en una tarjeta que lleva a la Tienda ([PestanaHoja.tienda], T-155).
 ///
 /// Reglas: nunca una hoja encima de otra (al abrirse una, la anterior llama a
-/// su [alCerrar]); Atrás cierra la hoja; cerrarla quita la prueba
-/// ([FranjaPrueba.alDejar]). Con «reducir movimiento» aparece sin animar.
+/// su [alCerrar]); Atrás cierra la hoja. Con «reducir movimiento» aparece sin
+/// animar.
 class HojaNori extends StatefulWidget {
   final String titulo;
   final String? subtitulo;
@@ -224,11 +142,8 @@ class HojaNori extends StatefulWidget {
   /// La pestaña que se ve al abrir; la primera por defecto.
   final String? pestanaInicial;
 
-  /// Debajo de las tarjetas, encima de la franja.
+  /// Debajo de las tarjetas.
   final Widget? pie;
-
-  /// La franja de prueba, o null si no se prueba nada.
-  final FranjaPrueba? prueba;
 
   /// Se llama con los códigos de las tarjetas nuevas que se acaban de
   /// enseñar (al abrir y al cambiar de pestaña), para darlas por vistas.
@@ -247,7 +162,6 @@ class HojaNori extends StatefulWidget {
     this.cabecera,
     this.pestanaInicial,
     this.pie,
-    this.prueba,
     this.alVerNuevas,
     this.alCambiarPestana,
   });
@@ -335,10 +249,7 @@ class _HojaNoriState extends State<HojaNori>
     if (nuevas.isNotEmpty) widget.alVerNuevas?.call(nuevas);
   }
 
-  void _cerrar() {
-    widget.prueba?.alDejar();
-    widget.alCerrar();
-  }
+  void _cerrar() => widget.alCerrar();
 
   @override
   Widget build(BuildContext context) {
@@ -389,7 +300,6 @@ class _HojaNoriState extends State<HojaNori>
                       _pestanas(context),
                       Flexible(child: _rejilla(context, pestana)),
                       if (widget.pie != null) widget.pie!,
-                      if (widget.prueba != null) widget.prueba!,
                     ],
                   ),
                 ),
@@ -452,6 +362,7 @@ class _HojaNoriState extends State<HojaNori>
 
   Widget _rejilla(BuildContext context, PestanaHoja? pestana) {
     final tarjetas = pestana?.ordenadas ?? const <TarjetaHoja>[];
+    final tienda = pestana?.tienda;
     return GridView.builder(
       key: const ValueKey('hoja_rejilla'),
       shrinkWrap: true,
@@ -462,8 +373,9 @@ class _HojaNoriState extends State<HojaNori>
         crossAxisSpacing: 8,
         mainAxisExtent: 112,
       ),
-      itemCount: tarjetas.length,
+      itemCount: tarjetas.length + (tienda == null ? 0 : 1),
       itemBuilder: (context, i) {
+        if (i == tarjetas.length) return _CeldaATienda(tienda: tienda!);
         final tarjeta = tarjetas[i];
         return TarjetaObjeto.compacta(
           clave: tarjeta.codigo,
@@ -488,12 +400,62 @@ EstadoObjeto estadoObjetoDeTarjeta(TarjetaHoja t) => switch (t.estado) {
     TipoEstadoObjeto.tuyo,
     cantidad: t.cantidad,
   ),
-  EstadoTarjeta.enTienda => EstadoObjeto(
-    TipoEstadoObjeto.aLaVenta,
-    precio: t.precio ?? 0,
-  ),
-  EstadoTarjeta.probando => const EstadoObjeto(TipoEstadoObjeto.probando),
 };
+
+/// La última celda de una pestaña que lleva a la Tienda (T-155): el icono del
+/// botón Tienda del cuarto y su texto. Destacada, con el filo y la tinta de
+/// `primary`.
+class _CeldaATienda extends StatelessWidget {
+  final TarjetaATienda tienda;
+
+  const _CeldaATienda({required this.tienda});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tokens(context);
+    final estilo = Theme.of(context).textTheme;
+    final tinta = tienda.destacada ? t.primary : t.text;
+    return Semantics(
+      button: true,
+      label: tienda.texto,
+      onTap: tienda.alTocar,
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        child: SuperficieIdentidad(
+          key: const ValueKey('hoja_ir_tienda'),
+          onTap: tienda.alTocar,
+          relleno: const EdgeInsets.all(6),
+          filo: tienda.destacada
+              ? BorderSide(color: t.primary, width: 2)
+              : null,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/tienda/boton_tienda.png',
+                package: 'norday_flutter_core',
+                width: 32,
+                height: 32,
+                color: tinta,
+                colorBlendMode: BlendMode.srcIn,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tienda.texto,
+                style: estilo.labelMedium?.copyWith(color: tinta),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// El texto de estado de una tarjeta, en el idioma activo.
 String textoEstadoTarjeta(

@@ -21,21 +21,6 @@ Map<String, dynamic> _enInventario(
   },
 };
 
-Map<String, dynamic> _enCatalogo(
-  int productoId,
-  String codigo,
-  String? categoria, {
-  int precio = 1000,
-}) => {
-  'productoId': productoId,
-  'codigo': codigo,
-  'categoria': ?categoria,
-  'nombre': 'Nombre $codigo',
-  'precio': precio,
-};
-
-final DateTime _hoy = DateTime(2026, 11, 30, 12);
-
 Widget _dibujo(String? codigo) =>
     SizedBox(key: ValueKey('dibujo_${codigo ?? 'nada'}'), width: 8, height: 8);
 
@@ -45,26 +30,21 @@ String _nombre(String codigo, String nombreBackend) =>
 PestanaHoja _pestana({
   String sitio = 'Suelo',
   List<dynamic> inventario = const [],
-  List<dynamic> catalogo = const [],
   String? puesto,
-  String? probando,
   VoidCallback? alQuitar,
   void Function(int, String)? alPoner,
-  void Function(int, String, int)? alProbar,
+  TarjetaATienda? tienda,
 }) => pestanaObjetosCasa(
   sitio: sitio,
   inventario: inventario,
-  catalogo: catalogo,
   puesto: puesto,
-  probando: probando,
-  ahora: _hoy,
   nombrePestana: sitio,
   nombreNada: 'Nada',
   nombre: _nombre,
   dibujo: _dibujo,
   alQuitar: alQuitar ?? () {},
   alPoner: alPoner ?? (_, _) {},
-  alProbar: alProbar ?? (_, _, _) {},
+  tienda: tienda,
 );
 
 TarjetaHoja _tarjeta(PestanaHoja p, String codigo) =>
@@ -122,45 +102,36 @@ void main() {
       expect(codigo, 'OBJETO_ALFOMBRA_REDONDA');
     });
 
-    test('lo de la tienda va al final, con su precio; tocarla la prueba', () {
-      int? id;
-      int? precio;
+    test('solo sale lo tuyo, cada cosa una vez', () {
       final p = _pestana(
-        inventario: [_enInventario(30, 'OBJETO_COJIN_GRANDE', 'Suelo')],
-        catalogo: [_enCatalogo(40, 'OBJETO_BONSAI', 'Suelo', precio: 250)],
-        alProbar: (productoId, _, pr) {
-          id = productoId;
-          precio = pr;
-        },
+        inventario: [
+          _enInventario(30, 'OBJETO_COJIN_GRANDE', 'Suelo'),
+          _enInventario(40, 'OBJETO_BONSAI', 'Suelo'),
+        ],
       );
-      expect(p.tarjetas.last.codigo, 'OBJETO_BONSAI');
-      expect(p.tarjetas.last.estado, EstadoTarjeta.enTienda);
-      expect(p.tarjetas.last.precio, 250);
-      p.tarjetas.last.alTocar!();
-      expect(id, 40);
-      expect(precio, 250);
-    });
-
-    test('lo que se prueba sale sin precio y sin tocar', () {
-      final p = _pestana(
-        catalogo: [_enCatalogo(40, 'OBJETO_BONSAI', 'Suelo', precio: 250)],
-        probando: 'OBJETO_BONSAI',
-      );
-      final t = _tarjeta(p, 'OBJETO_BONSAI');
-      expect(t.estado, EstadoTarjeta.probando);
-      expect(t.alTocar, isNull);
-    });
-
-    test('un objeto ya tenido no sale como tienda', () {
-      final p = _pestana(
-        inventario: [_enInventario(40, 'OBJETO_BONSAI', 'Suelo')],
-        catalogo: [_enCatalogo(40, 'OBJETO_BONSAI', 'Suelo')],
-      );
+      expect(p.tarjetas.map((t) => t.codigo), [
+        '',
+        'OBJETO_COJIN_GRANDE',
+        'OBJETO_BONSAI',
+      ]);
       expect(
-        p.tarjetas.where((t) => t.codigo == 'OBJETO_BONSAI'),
-        hasLength(1),
+        p.tarjetas.skip(1).map((t) => t.estado),
+        everyElement(EstadoTarjeta.tuya),
       );
-      expect(_tarjeta(p, 'OBJETO_BONSAI').estado, EstadoTarjeta.tuya);
+    });
+
+    test('«tienda» llega a la pestaña; sin ella, no hay', () {
+      var toques = 0;
+      final con = _pestana(
+        tienda: TarjetaATienda(
+          texto: 'Más en la tienda',
+          alTocar: () => toques++,
+        ),
+      );
+      expect(con.tienda?.texto, 'Más en la tienda');
+      con.tienda!.alTocar();
+      expect(toques, 1);
+      expect(_pestana().tienda, isNull);
     });
 
     test('un objeto de otro sitio nunca sale, ni una prenda', () {
@@ -169,7 +140,6 @@ void main() {
           _enInventario(30, 'OBJETO_LAMPARA_PIE', 'Derecha'),
           _enInventario(31, 'PRENDA_GORRO_LANA', 'Cabeza'),
         ],
-        catalogo: [_enCatalogo(40, 'OBJETO_MONSTERA', 'Izquierda')],
       );
       expect(p.tarjetas.map((t) => t.codigo), ['']);
     });
@@ -182,9 +152,6 @@ void main() {
             'producto': {'codigo': 'OBJETO_BONSAI', 'categoria': 'Suelo'},
           },
           _enInventario(31, 'OBJETO_ALFOMBRA_REDONDA', 'Suelo'),
-        ],
-        catalogo: [
-          {'codigo': 'OBJETO_X', 'categoria': 'Suelo'},
           42,
         ],
       );

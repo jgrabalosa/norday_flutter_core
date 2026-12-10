@@ -10,7 +10,6 @@ import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
-import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
@@ -135,7 +134,6 @@ void main() {
 
   tearDown(() {
     TiendaScreen.reiniciarParaTest();
-    peticionHojaNoriNotifier.value = null;
     Equipamiento.reiniciarParaTest();
     reiniciarManifiestoParaTest();
     aplicarPrendasEquipadas(const {});
@@ -155,6 +153,7 @@ void main() {
     bool escaparate = true,
     VoidCallback? alIrANori,
     PestanaTienda? pestanaInicial,
+    String? casillaInicial,
     Size pantalla = const Size(400, 3000),
   }) async {
     tester.view.physicalSize = pantalla;
@@ -167,6 +166,7 @@ void main() {
           escaparate: escaparate,
           alIrANori: alIrANori,
           pestanaInicial: pestanaInicial,
+          casillaInicial: casillaInicial,
         ),
       ),
     );
@@ -277,7 +277,6 @@ void main() {
       );
       expect(find.byKey(const ValueKey('tienda_ficha_1_seguir')), findsNothing);
       expect(find.text('Probar'), findsNothing);
-      expect(peticionHojaNoriNotifier.value, isNull);
     });
 
     testWidgets('la ficha de una prenda enseña a Nori llevándola', (
@@ -648,6 +647,51 @@ void main() {
       // La Básica sigue plegada, con su cuenta de siempre.
       expect(find.text('Tuya entera'), findsOneWidget);
       expect(find.text('Cama básica'), findsNothing);
+    });
+
+    testWidgets('con casillaInicial (T-155), se abre filtrada en esa casilla, '
+        'con sus colecciones abiertas y sin guardarlo', (tester) async {
+      await montar(
+        tester,
+        pestanaInicial: PestanaTienda.casa,
+        casillaInicial: 'cama',
+      );
+
+      final ficha = tester.widget<ChoiceChip>(
+        find.byKey(const ValueKey('tienda_filtro_cama')),
+      );
+      expect(ficha.selected, isTrue);
+      expect(find.text('Cama brote'), findsOneWidget);
+      expect(find.text('Cama básica'), findsOneWidget);
+      expect(find.text('Alfombra brote'), findsNothing);
+      expect(find.text('Sillón brote'), findsNothing);
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getBool(TiendaScreen.claveColeccionAbierta('BROTE')),
+        isNull,
+      );
+
+      // Tocar su cabecera la pliega, aunque la casilla siga elegida.
+      await tester.tap(find.byKey(const ValueKey('tienda_coleccion_BROTE')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Cama brote'), findsNothing);
+    });
+
+    testWidgets('con una casillaInicial sin nada, «Todas»', (tester) async {
+      await montar(
+        tester,
+        pestanaInicial: PestanaTienda.casa,
+        casillaInicial: 'lampara_techo',
+      );
+
+      final todas = tester.widget<ChoiceChip>(
+        find.byKey(const ValueKey('tienda_filtro_todas')),
+      );
+      expect(todas.selected, isTrue);
+      // Como siempre: las dos plegadas de entrada.
+      expect(find.text('Cama brote'), findsNothing);
+      expect(find.text('Alfombra brote'), findsNothing);
     });
   });
 

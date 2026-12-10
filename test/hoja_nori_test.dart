@@ -10,7 +10,7 @@ import 'package:norday_flutter_core/services/novedades_nori.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/hoja_nori.dart';
-import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
+import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// T-066: la hoja común de Nori y «Nuevo». Además, un test que sólo corre a
@@ -29,7 +29,6 @@ void main() {
   TarjetaHoja tarjeta(
     String codigo, {
     EstadoTarjeta estado = EstadoTarjeta.tuya,
-    int? precio,
     bool nueva = false,
     bool ocupada = false,
     VoidCallback? alTocar,
@@ -38,7 +37,6 @@ void main() {
     nombre: 'N $codigo',
     dibujo: const SizedBox(width: 24, height: 24),
     estado: estado,
-    precio: precio,
     nueva: nueva,
     ocupada: ocupada,
     alTocar: alTocar,
@@ -83,7 +81,6 @@ void main() {
   HojaNori hoja({
     List<PestanaHoja>? pestanas,
     VoidCallback? alCerrar,
-    FranjaPrueba? prueba,
     ValueChanged<List<String>>? alVerNuevas,
     Key? key,
   }) => HojaNori(
@@ -96,37 +93,14 @@ void main() {
         [
           PestanaHoja(id: 'a', nombre: 'Cabeza', tarjetas: [tarjeta('x')]),
         ],
-    prueba: prueba,
     alVerNuevas: alVerNuevas,
-  );
-
-  FranjaPrueba franja({
-    int precio = 30,
-    int saldo = 100,
-    VoidCallback? alDejar,
-    VoidCallback? alComprar,
-    bool comprando = false,
-  }) => FranjaPrueba(
-    nombre: 'Gorro',
-    precio: precio,
-    saldo: saldo,
-    alDejar: alDejar ?? () {},
-    alComprar: alComprar ?? () {},
-    comprando: comprando,
-  );
-
-  const botonComprar = ValueKey('hoja_comprar');
-  // La clave está en el BotonPrecio; el FilledButton cuelga de él.
-  final botonRelleno = find.descendant(
-    of: find.byKey(botonComprar),
-    matching: find.byType(FilledButton),
   );
 
   for (final codigo in codigos) {
     group(codigo, () {
       setUp(() => aplicarIdentidadEquipada(codigo));
 
-      testWidgets('las tarjetas salen en su orden: nada, lo tuyo, la tienda', (
+      testWidgets('las tarjetas salen en su orden: nada y lo tuyo', (
         tester,
       ) async {
         await montar(tester, [
@@ -136,21 +110,15 @@ void main() {
                 id: 'a',
                 nombre: 'Cabeza',
                 tarjetas: [
-                  tarjeta(
-                    'tienda1',
-                    estado: EstadoTarjeta.enTienda,
-                    precio: 20,
-                  ),
                   tarjeta('tuya1'),
                   tarjeta('nada', estado: EstadoTarjeta.nada),
                   tarjeta('puesta1', estado: EstadoTarjeta.puesta),
-                  tarjeta('tienda2', estado: EstadoTarjeta.enTienda, precio: 5),
                 ],
               ),
             ],
           ),
         ]);
-        const orden = ['nada', 'tuya1', 'puesta1', 'tienda1', 'tienda2'];
+        const orden = ['nada', 'tuya1', 'puesta1'];
         double pos(String c) {
           final p = tester.getTopLeft(find.byKey(ValueKey('tarjeta_$c')));
           return p.dy * 1000 + p.dx;
@@ -161,7 +129,6 @@ void main() {
         expect(find.text('Nada'), findsOneWidget);
         expect(find.text('Equipado'), findsOneWidget);
         expect(find.text('Tuyo'), findsOneWidget);
-        expect(find.text('20 monedas'), findsOneWidget);
       });
 
       testWidgets('tocar llama a alTocar una vez; ocupada, no', (tester) async {
@@ -189,73 +156,114 @@ void main() {
         expect(ocupadas, 0);
       });
 
-      testWidgets('la franja dice lo que te quedaría; sin saldo, no compra', (
+      testWidgets('«a la tienda» sale la última, es un botón y se toca', (
         tester,
       ) async {
-        var compras = 0;
+        final semantica = tester.ensureSemantics();
+        var toques = 0;
         await montar(tester, [
           hoja(
-            prueba: franja(precio: 30, saldo: 100, alComprar: () => compras++),
+            pestanas: [
+              PestanaHoja(
+                id: 'a',
+                nombre: 'Cabeza',
+                tarjetas: [
+                  tarjeta('nada', estado: EstadoTarjeta.nada),
+                  tarjeta('tuya1'),
+                  tarjeta('puesta1', estado: EstadoTarjeta.puesta),
+                ],
+                tienda: TarjetaATienda(
+                  texto: 'Más en la tienda',
+                  alTocar: () => toques++,
+                ),
+              ),
+            ],
           ),
         ]);
-        expect(find.text('Gorro · 30 monedas'), findsOneWidget);
-        expect(find.text('Te quedarían 70 monedas'), findsOneWidget);
-        final pastilla = tester.widget<PastillaSaldo>(
-          find.byType(PastillaSaldo),
-        );
-        expect(pastilla.saldo, 100);
-        expect(pastilla.colores, isNull);
-        await tester.tap(find.byKey(botonComprar));
-        expect(compras, 1);
+        final ir = find.byKey(const ValueKey('hoja_ir_tienda'));
+        expect(ir, findsOneWidget);
+        double pos(Finder f) {
+          final p = tester.getTopLeft(f);
+          return p.dy * 1000 + p.dx;
+        }
 
-        await montar(tester, [
-          hoja(
-            prueba: franja(precio: 30, saldo: 10, alComprar: () => compras++),
-          ),
-        ]);
-        expect(find.text('Te faltan 20 monedas'), findsOneWidget);
+        for (final c in ['nada', 'tuya1', 'puesta1']) {
+          expect(
+            pos(ir),
+            greaterThan(pos(find.byKey(ValueKey('tarjeta_$c')))),
+            reason: '«a la tienda» va después de $c',
+          );
+        }
         expect(
-          find.descendant(
-            of: find.byKey(botonComprar),
-            matching: find.text('Te faltan 20'),
+          tester.getSemantics(find.bySemanticsLabel('Más en la tienda')),
+          matchesSemantics(
+            label: 'Más en la tienda',
+            isButton: true,
+            hasTapAction: true,
           ),
-          findsOneWidget,
         );
-        expect(tester.widget<FilledButton>(botonRelleno).onPressed, isNull);
-        await tester.tap(find.byKey(botonComprar), warnIfMissed: false);
-        expect(compras, 1);
-      });
-
-      testWidgets('mientras compra, el botón va ocupado', (tester) async {
-        await montar(tester, [hoja(prueba: franja(comprando: true))]);
-        expect(tester.widget<FilledButton>(botonRelleno).onPressed, isNull);
-        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        final r = tester.getRect(ir);
+        expect(r.width, greaterThanOrEqualTo(48));
+        expect(r.height, greaterThanOrEqualTo(48));
+        await tester.tap(ir);
+        expect(toques, 1);
+        semantica.dispose();
       });
     });
   }
 
-  testWidgets('Atrás cierra la hoja y quita la prueba', (tester) async {
-    var cierres = 0, dejadas = 0;
-    await montar(tester, [
-      hoja(
-        alCerrar: () => cierres++,
-        prueba: franja(alDejar: () => dejadas++),
-      ),
-    ]);
+  testWidgets('sin «tienda», no sale la tarjeta de ir a la tienda', (
+    tester,
+  ) async {
+    await montar(tester, [hoja()]);
+    expect(find.byKey(const ValueKey('hoja_ir_tienda')), findsNothing);
+  });
+
+  testWidgets('«destacada» pinta el filo de primary; sin destacar, no', (
+    tester,
+  ) async {
+    Future<BorderSide?> filo({required bool destacada}) async {
+      await montar(tester, [
+        hoja(
+          pestanas: [
+            PestanaHoja(
+              id: 'a',
+              nombre: 'Comida',
+              tarjetas: const [],
+              tienda: TarjetaATienda(
+                texto: 'Comprar comida',
+                alTocar: () {},
+                destacada: destacada,
+              ),
+            ),
+          ],
+        ),
+      ]);
+      return tester
+          .widget<SuperficieIdentidad>(
+            find.byKey(const ValueKey('hoja_ir_tienda')),
+          )
+          .filo;
+    }
+
+    final destacado = await filo(destacada: true);
+    final ctx = tester.element(find.byKey(const ValueKey('hoja_ir_tienda')));
+    expect(destacado?.color, tokens(ctx).primary);
+    expect(destacado?.width, 2);
+    expect(await filo(destacada: false), isNull);
+  });
+
+  testWidgets('Atrás cierra la hoja', (tester) async {
+    var cierres = 0;
+    await montar(tester, [hoja(alCerrar: () => cierres++)]);
     await tester.binding.handlePopRoute();
     await tester.pump();
     expect(cierres, 1);
-    expect(dejadas, 1);
   });
 
-  testWidgets('cerrar con el botón también quita la prueba', (tester) async {
-    var cierres = 0, dejadas = 0;
-    await montar(tester, [
-      hoja(
-        alCerrar: () => cierres++,
-        prueba: franja(alDejar: () => dejadas++),
-      ),
-    ]);
+  testWidgets('cerrar con el botón cierra la hoja', (tester) async {
+    var cierres = 0;
+    await montar(tester, [hoja(alCerrar: () => cierres++)]);
     final boton = find.byKey(const ValueKey('hoja_cerrar'));
     final r = tester.getRect(boton);
     expect(r.width, greaterThanOrEqualTo(48));
@@ -263,7 +271,6 @@ void main() {
     expect(find.byTooltip('Cerrar'), findsOneWidget);
     await tester.tap(boton);
     expect(cierres, 1);
-    expect(dejadas, 1);
   });
 
   testWidgets('abrir una segunda hoja cierra la primera', (tester) async {
@@ -293,7 +300,6 @@ void main() {
             tarjetas: [for (var i = 0; i < 30; i++) tarjeta('t$i')],
           ),
         ],
-        prueba: franja(),
       ),
     ]);
     final r = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
@@ -521,19 +527,17 @@ void main() {
                       dibujo: Icon(iconos[i % 4], size: 32),
                       estado: i == 0
                           ? EstadoTarjeta.puesta
-                          : i < 3
-                          ? EstadoTarjeta.tuya
-                          : i == 3
-                          ? EstadoTarjeta.probando
-                          : EstadoTarjeta.enTienda,
-                      precio: 40,
+                          : EstadoTarjeta.tuya,
                       nueva: i == 2,
                     ),
                 ],
+                tienda: TarjetaATienda(
+                  texto: 'Más en la tienda',
+                  alTocar: () {},
+                ),
               ),
               const PestanaHoja(id: 'cuerpo', nombre: 'Cuerpo', tarjetas: []),
             ],
-            prueba: franja(precio: 40, saldo: 120),
           ),
         ],
         clave: clave,

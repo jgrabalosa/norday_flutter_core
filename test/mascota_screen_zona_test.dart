@@ -10,13 +10,13 @@ import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
 import 'package:norday_flutter_core/screens/mascota_screen.dart';
+import 'package:norday_flutter_core/models/escaparate_tienda.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
-import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
@@ -67,6 +67,9 @@ class _Backend {
   int comidasHoy = 0;
   int? comidasMaxDia;
 
+  /// Cuánta `COMIDA_BASICA` tienes (T-155: con 0, la hoja Comer va vacía).
+  int cantidadComida = 3;
+
   /// La comida que dice la respuesta de usar (T-079b).
   String codigoConsumido = 'COMIDA_BASICA';
 
@@ -95,7 +98,7 @@ class _Backend {
     if (ruta == '/gamificacion/productos/usuario/$_usuarioId') {
       return _json([
         {
-          'cantidad': 3,
+          'cantidad': cantidadComida,
           'producto': {
             'productoId': 1,
             'codigo': 'COMIDA_BASICA',
@@ -211,7 +214,6 @@ void main() {
     limpiarProgresoDia();
     faseMascotaNotifier.value = null;
     reiniciarManifiestoParaTest();
-    peticionHojaNoriNotifier.value = null;
     reiniciarEstadoComidaParaTest();
   });
 
@@ -845,11 +847,20 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
     }
 
-    /// Lo que la escena pinta del vestido: el mapa de la Nori de la escena.
-    Map<String, String> vestidaEnEscena(WidgetTester tester) => tester
-        .widget<MascotaAnimadaViva>(find.byType(MascotaAnimadaViva))
-        .prendas!
-        .value;
+    final irATienda = find.descendant(
+      of: hojaNori,
+      matching: find.byKey(const ValueKey('hoja_ir_tienda')),
+    );
+
+    /// Toca la última tarjeta de la hoja («Más en la tienda» o «Comprar
+    /// comida») y devuelve la Tienda que se abre.
+    Future<TiendaScreen> tocarIrATienda(WidgetTester tester) async {
+      await tester.ensureVisible(irATienda);
+      await tester.pump();
+      await tester.tap(irATienda);
+      await asentar(tester);
+      return tester.widget<TiendaScreen>(find.byType(TiendaScreen));
+    }
 
     Future<void> entrarEnLaPantalla(WidgetTester tester) async {
       await montar(tester);
@@ -902,27 +913,69 @@ void main() {
       );
     });
 
-    testWidgets('Comer: una comida a la venta se prueba, y «Comprar y poner» '
-        'compra sin equipar', (tester) async {
+    testWidgets('Comer: «Comprar comida» abre la Tienda en «Comida y pausas», '
+        'sin comprar nada', (tester) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
-      await tester.tap(
-        find.byKey(const ValueKey('tarjeta_COMIDA_BASICA#comprar')),
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(enLaHoja('Bayas del bosque · 5 monedas'), findsOneWidget);
-      expect(
-        backend.peticiones,
-        isNot(contains('POST /gamificacion/productos/comprar/7/1')),
-      );
+      expect(enLaHoja('Comprar comida'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('hoja_comprar')));
-      await tester.pump(const Duration(seconds: 1));
+      final tienda = await tocarIrATienda(tester);
+      expect(tienda.escaparate, isTrue);
+      expect(tienda.pestanaInicial, PestanaTienda.comida);
+      expect(tienda.casillaInicial, isNull);
+      expect(tienda.alIrANori, isNotNull);
+      expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
+    });
+
+    testWidgets('Comer sin comida: la frase sale y «Comprar comida» destaca', (
+      tester,
+    ) async {
+      Future<BorderSide?> filo() async =>
+          tester.widget<SuperficieIdentidad>(irATienda).filo;
+
+      backend.cantidadComida = 0;
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
       expect(
-        backend.peticiones,
-        contains('POST /gamificacion/productos/comprar/7/1'),
+        enLaHoja('No te queda comida. Hay más en la tienda.'),
+        findsOneWidget,
       );
-      expect(backend.peticiones.where((p) => p.contains('/equipar/')), isEmpty);
+      expect(await filo(), isNotNull);
+    });
+
+    testWidgets('Comer con comida: ni la frase ni «Comprar comida» destacada', (
+      tester,
+    ) async {
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      expect(find.byKey(const ValueKey('hoja_sin_comida')), findsNothing);
+      expect(tester.widget<SuperficieIdentidad>(irATienda).filo, isNull);
+    });
+
+    testWidgets('al volver de la Tienda se recarga el inventario y la hoja '
+        'sigue abierta', (tester) async {
+      // Sin la pista de la primera vez, que sería otra ruta encima.
+      SharedPreferences.setMockInitialValues({
+        TiendaScreen.clavePistaVista: true,
+      });
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      int inventarios() => backend.peticiones
+          .where((p) => p == 'GET /gamificacion/productos/usuario/7')
+          .length;
+      final antes = inventarios();
+
+      final tienda = await tocarIrATienda(tester);
+      // Como «Ponérmelo ahora»: la Tienda se cierra con su alIrANori.
+      tienda.alIrANori!();
+      // La transición de vuelta de la ruta no se apaga con «reducir
+      // movimiento»: se espera algo más que `asentar`.
+      await asentar(tester);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(TiendaScreen), findsNothing);
+      expect(inventarios(), greaterThan(antes));
+      expect(find.byKey(const ValueKey('hoja_zona_comer')), findsOneWidget);
     });
 
     testWidgets('Vestir: tocar una prenda tuya la equipa', (tester) async {
@@ -1036,8 +1089,7 @@ void main() {
         expect(find.text('Hoy: 1 de 3'), findsOneWidget);
       });
 
-      testWidgets('lo tuyo antes que lo de la venta, y cada grupo en el orden '
-          'de la hoja', (tester) async {
+      testWidgets('solo lo tuyo, en el orden de la hoja', (tester) async {
         backend.extraInventario.addAll([comidaTuya(41, 'COMIDA_MIEL', 2)]);
         backend.extraCatalogo.addAll([
           comidaVenta(42, 'COMIDA_TURRON', 9),
@@ -1049,9 +1101,6 @@ void main() {
         expect(tarjetasEnOrden(tester), [
           'tarjeta_COMIDA_BASICA',
           'tarjeta_COMIDA_MIEL',
-          'tarjeta_COMIDA_BASICA#comprar',
-          'tarjeta_COMIDA_TURRON#comprar',
-          'tarjeta_COMIDA_MIEL#comprar',
         ]);
       });
 
@@ -1061,25 +1110,6 @@ void main() {
         await abrir(tester, 'Comer');
 
         expect(enLaHoja('Tienes 2'), findsOneWidget);
-      });
-
-      testWidgets('«Hasta el…» en una comida a la venta con fecha de fin', (
-        tester,
-      ) async {
-        backend.extraCatalogo.add(
-          comidaVenta(
-            42,
-            'COMIDA_TURRON',
-            9,
-            ofertas: [
-              {'desde': '2020-01-01', 'hasta': '2099-12-31', 'precio': 9},
-            ],
-          ),
-        );
-        await entrarEnLaPantalla(tester);
-        await abrir(tester, 'Comer');
-
-        expect(find.textContaining('Hasta el'), findsWidgets);
       });
 
       testWidgets('tocar una tuya la da de comer con SU productoId', (
@@ -1291,47 +1321,18 @@ void main() {
       });
     });
 
-    testWidgets('Vestir: tocar una de la tienda la prueba sin comprarla', (
-      tester,
-    ) async {
+    testWidgets('Vestir: lo que no tienes no sale; «Más en la tienda» abre la '
+        'Tienda en Nori', (tester) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Vestir');
-      await tester.tap(enLaHoja('Gorro de lana'));
-      await tester.pump(const Duration(milliseconds: 400));
+      expect(enLaHoja('Gorro de lana'), findsNothing);
+      expect(enLaHoja('Más en la tienda'), findsOneWidget);
 
-      expect(vestidaEnEscena(tester)['Cabeza'], 'PRENDA_GORRO_LANA');
-      expect(enLaHoja('Gorro de lana · 40 monedas'), findsOneWidget);
+      final tienda = await tocarIrATienda(tester);
+      expect(tienda.escaparate, isTrue);
+      expect(tienda.pestanaInicial, PestanaTienda.nori);
+      expect(tienda.casillaInicial, isNull);
       expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
-    });
-
-    testWidgets('Vestir: «Dejar» quita la prueba', (tester) async {
-      await entrarEnLaPantalla(tester);
-      await abrir(tester, 'Vestir');
-      await tester.tap(enLaHoja('Gorro de lana'));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Dejar'));
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(vestidaEnEscena(tester).containsKey('Cabeza'), isFalse);
-      expect(find.text('Dejar'), findsNothing);
-    });
-
-    testWidgets('Vestir: «Comprar y poner» compra y equipa', (tester) async {
-      await entrarEnLaPantalla(tester);
-      await abrir(tester, 'Vestir');
-      await tester.tap(enLaHoja('Gorro de lana'));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.byKey(const ValueKey('hoja_comprar')));
-      await tester.pump(const Duration(seconds: 1));
-
-      expect(
-        backend.peticiones,
-        contains('POST /gamificacion/productos/comprar/7/10'),
-      );
-      expect(
-        backend.peticiones,
-        contains('POST /gamificacion/productos/equipar/7/10'),
-      );
     });
 
     testWidgets('Vestir: «Nada» desequipa lo puesto en ese sitio', (
@@ -1484,13 +1485,15 @@ void main() {
       expect(tester.widget<HojaNori>(hojaNori).pestanaInicial, 'planta');
       expect(find.byKey(const ValueKey('marca_planta')), findsOneWidget);
       expect(find.byKey(const ValueKey('marca_alfombra')), findsNothing);
+      // La Monstera está a la venta, no es tuya: en la hoja no sale.
       expect(
         find.descendant(
           of: hojaNori,
           matching: find.textContaining('Monstera', findRichText: true),
         ),
-        findsWidgets,
+        findsNothing,
       );
+      expect(enLaHoja('Más en la tienda'), findsOneWidget);
     });
 
     testWidgets('una casilla sin pestaña (cama, sin productos) no se puede '
@@ -1542,35 +1545,8 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Decorar → lampara_leer: tocar uno de la tienda lo prueba en la '
-      'escena sin comprarlo',
-      (tester) async {
-        backend.extraCatalogo.add(
-          enCatalogo(31, 'OBJETO_LAMPARA_PIE', 'lampara_leer', 300),
-        );
-        await entrarEnLaPantalla(tester);
-        await abrir(tester, 'Decorar');
-        await tester.tap(find.byKey(const ValueKey('casilla_lampara_leer')));
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(enLaHoja('Lámpara de pie'));
-        await tester.pump(const Duration(milliseconds: 400));
-
-        final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
-        expect(
-          (cuarto.piezas['lampara_leer'] as ObjetoCasa).codigo,
-          'OBJETO_LAMPARA_PIE',
-        );
-        expect(
-          backend.peticiones.where((p) => p.contains('/comprar/')),
-          isEmpty,
-        );
-      },
-    );
-
-    testWidgets('Decorar → lampara_leer: «Comprar y poner» compra y pone el '
-        'objeto en lampara_leer', (tester) async {
-      backend.saldo = 1000;
+    testWidgets('Decorar → lampara_leer: «Más en la tienda» abre la Tienda en '
+        'Casa filtrada en lampara_leer', (tester) async {
       backend.extraCatalogo.add(
         enCatalogo(31, 'OBJETO_LAMPARA_PIE', 'lampara_leer', 300),
       );
@@ -1578,20 +1554,13 @@ void main() {
       await abrir(tester, 'Decorar');
       await tester.tap(find.byKey(const ValueKey('casilla_lampara_leer')));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(enLaHoja('Lámpara de pie'));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.byKey(const ValueKey('hoja_comprar')));
-      await tester.pump(const Duration(seconds: 1));
+      expect(enLaHoja('Lámpara de pie'), findsNothing);
 
-      expect(
-        backend.peticiones,
-        contains('POST /gamificacion/productos/comprar/7/31'),
-      );
-      expect(
-        backend.peticiones,
-        contains('POST /gamificacion/productos/equipar/7/31'),
-      );
-      expect(casaEquipadaNotifier.value['lampara_leer'], 'OBJETO_LAMPARA_PIE');
+      final tienda = await tocarIrATienda(tester);
+      expect(tienda.escaparate, isTrue);
+      expect(tienda.pestanaInicial, PestanaTienda.casa);
+      expect(tienda.casillaInicial, 'lampara_leer');
+      expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
     });
 
     testWidgets('Decorar → alfombra: «Nada» quita lo puesto en alfombra', (
@@ -2066,15 +2035,14 @@ void main() {
         tester,
       ) async {
         SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
-        peticionHojaNoriNotifier.value = const PeticionHojaNori(
-          hoja: HojaPedida.vestir,
-          sitio: 'Cabeza',
-          codigo: 'PRENDA_GORRO_LANA',
-          productoId: 10,
-          precio: 40,
-          nombre: 'Gorro de lana',
-        );
-        await entrar(tester);
+        // Fuera de la pestaña no sale; se abre Vestir y luego se vuelve.
+        await montarAviso(tester, activa: false);
+        await esperar(tester);
+        expect(find.text(titulo), findsNothing);
+        await tester.tap(find.text('Vestir'));
+        await esperar(tester);
+        await montarAviso(tester);
+        await esperar(tester);
 
         expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
         expect(find.text(titulo), findsNothing);
@@ -2090,155 +2058,7 @@ void main() {
       });
     });
 
-    group('la petición de la tienda (T-069a2)', () {
-      /// La pantalla de Nori sin dejar de ser la pestaña activa o no.
-      Future<void> montarCon(
-        WidgetTester tester, {
-        required bool activa,
-      }) async {
-        tester.view.physicalSize = const Size(520, 900);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('es'),
-            localizationsDelegates:
-                NordayCoreLocalizations.localizationsDelegates,
-            supportedLocales: NordayCoreLocalizations.supportedLocales,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(disableAnimations: true),
-              child: child!,
-            ),
-            home: Scaffold(
-              body: MascotaScreen(
-                usuarioId: _usuarioId,
-                embebida: true,
-                disenoZona: true,
-                activa: activa,
-              ),
-            ),
-          ),
-        );
-        await asentar(tester);
-      }
-
-      testWidgets('una prenda: abre Vestir en su sitio con la prueba puesta, '
-          'sin comprar', (tester) async {
-        peticionHojaNoriNotifier.value = const PeticionHojaNori(
-          hoja: HojaPedida.vestir,
-          sitio: 'Cabeza',
-          codigo: 'PRENDA_GORRO_LANA',
-          productoId: 10,
-          precio: 40,
-          nombre: 'Gorro de lana',
-        );
-        await montar(tester);
-
-        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
-        expect(vestidaEnEscena(tester)['Cabeza'], 'PRENDA_GORRO_LANA');
-        expect(find.byKey(const ValueKey('hoja_comprar')), findsOneWidget);
-        expect(peticionHojaNoriNotifier.value, isNull);
-        expect(
-          backend.peticiones.where((p) => p.contains('/comprar/')),
-          isEmpty,
-        );
-      });
-
-      testWidgets(
-        'un objeto de alfombra: abre Decorar en alfombra con el objeto en '
-        'la escena',
-        (tester) async {
-          peticionHojaNoriNotifier.value = const PeticionHojaNori(
-            hoja: HojaPedida.decorar,
-            sitio: 'alfombra',
-            codigo: 'OBJETO_COJIN_GRANDE',
-            productoId: 30,
-            precio: 300,
-            nombre: 'Cojín grande',
-          );
-          await montar(tester);
-
-          expect(
-            find.byKey(const ValueKey('hoja_zona_decorar')),
-            findsOneWidget,
-          );
-          final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
-          expect(
-            (cuarto.piezas['alfombra'] as ObjetoCasa).codigo,
-            'OBJETO_COJIN_GRANDE',
-          );
-          expect(
-            backend.peticiones.where((p) => p.contains('/comprar/')),
-            isEmpty,
-          );
-        },
-      );
-
-      testWidgets('un objeto de planta: abre Decorar en Planta con la prueba '
-          'puesta', (tester) async {
-        backend.extraCatalogo.add(
-          enCatalogo(31, 'OBJETO_MONSTERA', 'planta', 300),
-        );
-        backend.extraCatalogo.add(enCatalogo(33, 'OBJETO_CAMA', 'cama', 500));
-        peticionHojaNoriNotifier.value = const PeticionHojaNori(
-          hoja: HojaPedida.decorar,
-          sitio: 'planta',
-          codigo: 'OBJETO_MONSTERA',
-          productoId: 31,
-          precio: 300,
-          nombre: 'Monstera',
-        );
-        await montar(tester);
-
-        expect(find.byKey(const ValueKey('hoja_zona_decorar')), findsOneWidget);
-        expect(find.byKey(const ValueKey('hoja_comprar')), findsOneWidget);
-        expect(peticionHojaNoriNotifier.value, isNull);
-        expect(
-          backend.peticiones.where((p) => p.contains('/comprar/')),
-          isEmpty,
-        );
-      });
-
-      testWidgets('con la pantalla inactiva no la atiende; al activarse, sí', (
-        tester,
-      ) async {
-        peticionHojaNoriNotifier.value = const PeticionHojaNori(
-          hoja: HojaPedida.vestir,
-          sitio: 'Cabeza',
-          codigo: 'PRENDA_GORRO_LANA',
-          productoId: 10,
-          precio: 40,
-          nombre: 'Gorro de lana',
-        );
-        await montarCon(tester, activa: false);
-        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsNothing);
-        expect(peticionHojaNoriNotifier.value, isNotNull);
-
-        await montarCon(tester, activa: true);
-        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
-        expect(peticionHojaNoriNotifier.value, isNull);
-      });
-
-      testWidgets('con la pantalla ya abierta, una petición nueva la atiende', (
-        tester,
-      ) async {
-        await montar(tester);
-        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsNothing);
-
-        peticionHojaNoriNotifier.value = const PeticionHojaNori(
-          hoja: HojaPedida.vestir,
-          sitio: 'Cabeza',
-          codigo: 'PRENDA_GORRO_LANA',
-          productoId: 10,
-          precio: 40,
-          nombre: 'Gorro de lana',
-        );
-        await asentar(tester);
-
-        expect(find.byKey(const ValueKey('hoja_zona_vestir')), findsOneWidget);
-        expect(vestidaEnEscena(tester)['Cabeza'], 'PRENDA_GORRO_LANA');
-      });
-
+    group('la Tienda desde el cuarto', () {
       testWidgets('el botón Tienda abre el escaparate, con la vuelta a Nori', (
         tester,
       ) async {

@@ -82,8 +82,7 @@ abstract class NordayCoreLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,9 +90,7 @@ abstract class NordayCoreLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -108,6 +105,24 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Nada'**
   String get hojaNada;
+
+  /// Última tarjeta de Vestir y Decorar en la pantalla de Nori: abre la Tienda (T-155)
+  ///
+  /// In es, this message translates to:
+  /// **'Más en la tienda'**
+  String get hojaMasEnTienda;
+
+  /// Última tarjeta de la hoja Comer: abre la Tienda en «Comida y pausas» (T-155)
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar comida'**
+  String get hojaComprarComida;
+
+  /// Frase de la hoja Comer cuando no te queda comida (T-155)
+  ///
+  /// In es, this message translates to:
+  /// **'No te queda comida. Hay más en la tienda.'**
+  String get hojaSinComida;
 
   /// Pestaña única de la hoja Comer de la pantalla de Nori
   ///

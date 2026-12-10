@@ -60,7 +60,6 @@ export 'theme/prendas.dart';
 export 'theme/medallas.dart';
 export 'theme/comidas.dart';
 export 'theme/estado_comida.dart';
-export 'theme/peticion_hoja_nori.dart';
 export 'theme/mascota_assets.dart';
 export 'theme/mascota_refresh.dart';
 export 'theme/tono_error.dart';

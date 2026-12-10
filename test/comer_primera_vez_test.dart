@@ -15,7 +15,6 @@ import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/estado_comida.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
-import 'package:norday_flutter_core/theme/peticion_hoja_nori.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
@@ -120,7 +119,6 @@ void main() {
     limpiarProgresoDia();
     faseMascotaNotifier.value = null;
     reiniciarManifiestoParaTest();
-    peticionHojaNoriNotifier.value = null;
     reiniciarEstadoComidaParaTest();
   });
 

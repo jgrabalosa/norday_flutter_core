@@ -1,6 +1,9 @@
 {
   "@@locale": "en",
   "hojaNada": "None",
+  "hojaMasEnTienda": "More in the shop",
+  "hojaComprarComida": "Buy food",
+  "hojaSinComida": "You're out of food. There's more in the shop.",
   "hojaComida": "Food",
   "hojaComprarMas": "Buy more",
   "hojaEnUso": "In use",

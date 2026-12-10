@@ -73,13 +73,23 @@ Tests: `test/escaparate_tienda_test.dart` (la regla) y
 ## «Probar» ya no sale en el escaparate (D-98)
 
 Desde T-132 el escaparate no tiene «Probar»: la ficha enseña cómo queda.
-`alIrANori` sigue ahí (lo pasa la pantalla de Nori del modo zona: el botón
-Tienda abre el escaparate con `alIrANori` = volver con `pop`). La petición
-`peticionHojaNoriNotifier` (`lib/theme/peticion_hoja_nori.dart`) la sigue
-atendiendo la pantalla de Nori; desde la tienda ya no se pone. La tienda de
-siempre (sin escaparate) no cambia: `_HojaProbar` para las prendas.
+`alIrANori` solo lo usa «Ponérmelo ahora» (vuelve al cuarto con `pop`); lo pasa
+la pantalla de Nori del modo zona. La petición a la pantalla de Nori
+(`peticionHojaNoriNotifier`) ya no existe (T-155). La tienda de siempre (sin
+escaparate) no cambia: `_HojaProbar` para las prendas.
 
-Cómo lo atiende la pantalla de Nori: en `docs/funcionamiento/casa-nori.md`.
+## Quién abre el escaparate, y dónde (T-155)
+
+- `pestanaInicial`: la pestaña con la que se abre (sin ella, Nori).
+- `casillaInicial`: la casilla del filtro de Casa con la que se abre (solo con
+  el escaparate). Si esa casilla no tiene nada, «Todas». Las colecciones de
+  Casa que tienen algo de esa casilla salen **abiertas** aunque estén plegadas
+  de entrada o guardadas plegadas, sin guardarlo; tocar su cabecera la pliega
+  como siempre y ya manda lo tocado.
+- Las hojas del cuarto: Comer («Comprar comida») en «Comida y pausas»; Vestir
+  («Más en la tienda») en Nori; Decorar («Más en la tienda») en Casa con la
+  casilla de su pestaña. El botón Tienda del cuarto, sin nada (Nori). Ver
+  `docs/funcionamiento/casa-nori.md`.
 
 **Arte de la tienda:** la moneda (`IconoMoneda`, `moneda.png`, a todo color), la
 pausa (`pausa.png`, por categoría `Protección`) y «Nada» (`nada.png`, teñido con

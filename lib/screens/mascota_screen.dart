@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../l10n/mensajes_error.dart';
@@ -12,6 +11,7 @@ import '../l10n/frases_comida.dart';
 import '../l10n/mensajes_mascota.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/cuarto_nori.dart';
+import '../models/escaparate_tienda.dart';
 import '../models/forma_pieza.dart';
 import '../models/geometria_cuarto.dart';
 import '../models/manifiesto_arte.dart';
@@ -31,7 +31,6 @@ import '../theme/exterior_cuarto.dart';
 import '../theme/equipamiento.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
-import '../theme/peticion_hoja_nori.dart';
 import '../theme/prendas.dart';
 import '../theme/mascota_assets.dart';
 import '../theme/mascota_refresh.dart';
@@ -141,32 +140,6 @@ class MascotaScreen extends StatefulWidget {
 
 /// Qué hoja del modo zona está abierta. Nunca hay dos.
 enum _Hoja { ninguna, comer, vestir, decorar }
-
-/// Lo que se prueba en una hoja: una prenda, un objeto de la casa o la comida. Probar no
-/// compra: la franja de abajo es la que compra.
-enum _TipoPrueba { prenda, objeto, comida }
-
-@immutable
-class _Prueba {
-  final _TipoPrueba tipo;
-  final String codigo;
-
-  /// El sitio de una prenda (Cabeza o Cuerpo) o la casilla de un objeto.
-  /// Vacío en la comida.
-  final String sitio;
-  final int productoId;
-  final int precio;
-  final String nombre;
-
-  const _Prueba({
-    required this.tipo,
-    required this.codigo,
-    required this.sitio,
-    required this.productoId,
-    required this.precio,
-    required this.nombre,
-  });
-}
 
 class _MascotaScreenState extends State<MascotaScreen> {
   bool _loading = true;
@@ -296,20 +269,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
   _Hoja _hojaAbierta = _Hoja.ninguna;
   String _pestanaVestir = 'Cabeza';
   String? _pestanaDecorar; // null = la primera pestaña que salga
-  _Prueba? _prueba;
 
-  /// La tienda entera (`/gamificacion/productos/catalogo`). Vacía si no llega:
-  /// entonces las hojas salen sin lo que se vende.
+  /// La tienda entera (`/gamificacion/productos/catalogo`), para las básicas
+  /// de la casa y para saber qué casillas de Decorar tienen algo a la venta.
+  /// Vacía si no llega.
   List<dynamic> _catalogo = const [];
-
-  /// Mientras la compra de la prueba está en curso, la franja va ocupada.
-  bool _comprando = false;
-
-  /// Lo puesto, más la prenda que se prueba (la escena la pinta a ella). Se
-  /// rehace cada vez que cambia lo puesto o lo que se prueba.
-  final ValueNotifier<Map<String, String>> _prendasConPrueba = ValueNotifier(
-    const {},
-  );
 
   /// El inventario entero, tal cual llega: de él salen la comida y el
   /// vestidor (las prendas son tuyas aunque ya no se vendan, así que nunca se
@@ -322,8 +286,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
     prendasEquipadasNotifier.addListener(_alPrendasCambian);
     casaEquipadaNotifier.addListener(_alPrendasCambian);
     manifiestoArteNotifier.addListener(_alCambiarManifiesto);
-    peticionHojaNoriNotifier.addListener(_atenderPeticion);
-    _prendasConPrueba.value = _mapaConPrueba();
     if (widget.disenoZona) {
       _reloj = RelojExterior();
       unawaited(_leerBarraDesplegada());
@@ -366,14 +328,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
     prendasEquipadasNotifier.removeListener(_alPrendasCambian);
     casaEquipadaNotifier.removeListener(_alPrendasCambian);
     manifiestoArteNotifier.removeListener(_alCambiarManifiesto);
-    peticionHojaNoriNotifier.removeListener(_atenderPeticion);
     _reaccion.dispose();
     _disparoParticulas.dispose();
     _timerFrase?.cancel();
     _timerAnimo?.cancel();
     _reloj?.dispose();
     _timerRecetario?.cancel();
-    _prendasConPrueba.dispose();
     super.dispose();
   }
 
@@ -393,7 +353,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
       if (widget.disenoZona && widget.activa) _mostrarAnimo();
       if (widget.disenoZona) unawaited(_asegurarBasicas());
       if (widget.disenoZona) unawaited(cargarEstadoComida(widget.usuarioId));
-      _atenderPeticion();
     });
   }
 
@@ -1374,14 +1333,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// Lo que hay en cada casilla de [casillasCasa]: lo puesto, con el objeto que
-  /// se prueba encima.
-  Map<String, String> _mapaCasaConPrueba() {
-    final mapa = {...casaEquipadaNotifier.value};
-    final p = _prueba;
-    if (p != null && p.tipo == _TipoPrueba.objeto) mapa[p.sitio] = p.codigo;
-    return mapa;
-  }
+  /// Lo que hay puesto en cada casilla de [casillasCasa].
+  Map<String, String> _casaPuesta() => casaEquipadaNotifier.value;
 
   /// La máscara del cristal de la ventana puesta: su ruta en el manifiesto y,
   /// cuando llega, su imagen. `null` sin ruta o sin fichero.
@@ -1394,12 +1347,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   /// La caja del cristal de la ventana puesta en fracciones de su lienzo, o
   /// `null` sin ventana, sin caja en el manifiesto o sin casilla en el JSON.
-  Rect? _cajaCristal() => cajaCristalDelCuarto(_mapaCasaConPrueba(), _casillas);
+  Rect? _cajaCristal() => cajaCristalDelCuarto(_casaPuesta(), _casillas);
 
   /// Mira la ruta del cristal de la ventana puesta y, si cambió, pide el
   /// fichero (sin esperar). Nunca lanza.
   void _sincronizarCristal() {
-    final ruta = rutaCristalDelCuarto(_mapaCasaConPrueba());
+    final ruta = rutaCristalDelCuarto(_casaPuesta());
     if (ruta == _rutaCristal) return;
     _rutaCristal = ruta;
     _mascaraCristal = null;
@@ -1421,17 +1374,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// sin dibujo de reserva. Pared, suelo y techo van en una caja del tamaño de
   /// su fondo (`CuartoNori` los mete en un `FittedBox`); si el fondo no está en
   /// el JSON, esa pieza no entra.
-  Map<String, Widget> _piezasCuarto() => piezasDelCuarto(
-    _mapaCasaConPrueba(),
-    _casillas,
-    imagen: widget.imagenArte,
-  );
+  Map<String, Widget> _piezasCuarto() =>
+      piezasDelCuarto(_casaPuesta(), _casillas, imagen: widget.imagenArte);
 
   /// La forma de cada pieza puesta (silueta, base y patas del manifiesto,
   /// entre el lienzo de su casilla) y la de Nori en [rectNori]. Una pieza a la
   /// que le falte la silueta o la base no lleva forma: sin sombra.
   Map<String, FormaPieza> _formasCuarto(Rect rectNori) => {
-    ...formasDelCuarto(_mapaCasaConPrueba(), _casillas),
+    ...formasDelCuarto(_casaPuesta(), _casillas),
     'nori': formaNori(rectNori, _fase),
   };
 
@@ -1467,7 +1417,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                       permiteToque: true,
                       reaccion: _reaccion,
                       vestida: true,
-                      prendas: _prendasConPrueba,
+                      prendas: prendasEquipadasNotifier,
                       estadoComida: estadoComida,
                       // De pie en el suelo: solo respira, no flota.
                       soloRespira: true,
@@ -1946,10 +1896,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// La tienda, y al volver se recargan los datos y el saldo. Con el escaparate,
-  /// «Probar» de lo que no es tuyo vuelve aquí y la hoja se abre con la prueba
-  /// (T-069a2).
-  void _abrirTiendaZona() {
+  /// La tienda (el escaparate), y al volver se recargan los datos y el saldo.
+  /// Las hojas la abren en su pestaña (T-155): Comer en «Comida y pausas»,
+  /// Vestir en Nori y Decorar en Casa filtrada en su casilla; la hoja se queda
+  /// abierta, para usar enseguida lo comprado. «Ponérmelo ahora» vuelve aquí.
+  void _abrirTiendaZona({PestanaTienda? pestana, String? casilla}) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -1957,49 +1908,17 @@ class _MascotaScreenState extends State<MascotaScreen> {
           usuarioId: widget.usuarioId,
           escaparate: true,
           alIrANori: () => Navigator.of(ctx).pop(),
+          pestanaInicial: pestana,
+          casillaInicial: casilla,
         ),
       ),
     ).then((_) => _cargarDatos());
   }
 
-  /// Atiende la petición de la tienda (T-069a2): abre la hoja pedida con su
-  /// pestaña en el sitio y la prueba puesta. No compra: la franja, sí. Solo en
-  /// el modo zona, con la pantalla activa y ya cargada; si no, se espera a que
-  /// lo esté (la petición se queda puesta).
-  void _atenderPeticion() {
-    if (!widget.disenoZona || !widget.activa || _loading || !mounted) return;
-    final peticion = peticionHojaNoriNotifier.value;
-    if (peticion == null) return;
-    peticionHojaNoriNotifier.value = null;
-    final decorar = peticion.hoja == HojaPedida.decorar;
-    final tipo = decorar ? _TipoPrueba.objeto : _TipoPrueba.prenda;
-    setState(() {
-      _hojaAbierta = decorar ? _Hoja.decorar : _Hoja.vestir;
-      if (decorar) {
-        _pestanaDecorar = peticion.sitio;
-      } else {
-        _pestanaVestir = peticion.sitio;
-      }
-      _prueba = _Prueba(
-        tipo: tipo,
-        codigo: peticion.codigo,
-        sitio: peticion.sitio,
-        productoId: peticion.productoId,
-        precio: peticion.precio,
-        nombre: peticion.nombre,
-      );
-    });
-    _alPrendasCambian();
-  }
-
   // ---- Hojas del modo zona (T-065a2) ---------------------------------------
 
   void _abrirHoja(_Hoja h) {
-    setState(() {
-      _hojaAbierta = h;
-      _prueba = null;
-    });
-    _alPrendasCambian();
+    setState(() => _hojaAbierta = h);
     if (h == _Hoja.comer && widget.disenoZona) unawaited(_cargarRecetario());
   }
 
@@ -2091,49 +2010,20 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// otra, la anterior avisa de que se cierra, y eso no debe tirar la nueva.
   void _cerrarHoja(_Hoja h) {
     if (!mounted || _hojaAbierta != h) return;
-    setState(() {
-      _hojaAbierta = _Hoja.ninguna;
-      _prueba = null;
-    });
-    _alPrendasCambian();
+    setState(() => _hojaAbierta = _Hoja.ninguna);
     if (_avisoPendiente) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _intentarAviso());
     }
   }
 
-  /// Lo que lleva Nori: lo puesto, con la prenda que se prueba encima.
-  Map<String, String> _mapaConPrueba() {
-    final mapa = {...prendasEquipadasNotifier.value};
-    final p = _prueba;
-    if (p != null && p.tipo == _TipoPrueba.prenda) mapa[p.sitio] = p.codigo;
-    return mapa;
-  }
-
-  /// Cambió lo puesto, o lo que se prueba: se rehace lo que pinta Nori y se
-  /// repinta la pantalla (las tarjetas dicen si está puesta o no).
+  /// Cambió lo puesto: se repinta la pantalla (las tarjetas dicen si está
+  /// puesta o no).
   void _alPrendasCambian() {
-    _prendasConPrueba.value = _mapaConPrueba();
     if (mounted) setState(() {});
-  }
-
-  void _probar(_Prueba p) {
-    setState(() => _prueba = p);
-    _alPrendasCambian();
-  }
-
-  void _dejarPrueba() {
-    if (_prueba == null) return;
-    setState(() => _prueba = null);
-    _alPrendasCambian();
   }
 
   void _tocarSitioDecorar(String sitio) {
     setState(() => _pestanaDecorar = sitio);
-  }
-
-  void _avisarZona(String texto) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
   }
 
   void _mostrarErrorZona(Object e) {
@@ -2145,64 +2035,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// Compra lo que se prueba y, si es una prenda o un objeto, lo pone. Como la
-  /// tienda: un 409 avisa de que ya no se puede y deja la prueba; un 400 (el
-  /// saldo cambió) y lo demás, el error de siempre. Luego recarga y celebra los
-  /// logros de la compra y del equipar.
-  Future<void> _comprarPrueba() async {
-    final p = _prueba;
-    if (p == null || _comprando) return;
-    final l = NordayCoreLocalizations.of(context)!;
-    setState(() => _comprando = true);
-    final logros = <String>[];
-    try {
-      logros.addAll(
-        await ApiServiceCore.comprarProducto(widget.usuarioId, p.productoId),
-      );
-      if (p.tipo == _TipoPrueba.prenda) {
-        logros.addAll(
-          await Equipamiento.equiparPrenda(
-            widget.usuarioId,
-            p.productoId,
-            p.codigo,
-            p.sitio,
-          ),
-        );
-      } else if (p.tipo == _TipoPrueba.objeto) {
-        logros.addAll(
-          await Equipamiento.equiparCasa(
-            widget.usuarioId,
-            p.productoId,
-            p.codigo,
-            p.sitio,
-          ),
-        );
-      }
-      _dejarPrueba();
-    } on ApiException catch (e) {
-      if (e.codigoEstado == 409) {
-        _dejarPrueba();
-        _avisarZona(l.tiendaCompraRechazada);
-      } else {
-        _mostrarErrorZona(e);
-      }
-    } catch (e) {
-      _mostrarErrorZona(e);
-    } finally {
-      if (mounted) setState(() => _comprando = false);
-    }
-    await _cargarDatos();
-    if (mounted) await CelebracionService.mostrar(logros);
-  }
-
-  /// Pone una prenda tuya. Lo que se probaba se quita: no se puede ver dos a la
-  /// vez en el mismo sitio.
+  /// Pone una prenda tuya.
   Future<void> _equiparPrendaZona(
     int productoId,
     String codigo,
     String sitio,
   ) async {
-    _dejarPrueba();
     try {
       final logros = await Equipamiento.equiparPrenda(
         widget.usuarioId,
@@ -2220,7 +2058,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
   Future<void> _quitarPrendaZona(String sitio) async {
     final id = _productoIdDe(prendasEquipadasNotifier.value[sitio]);
     if (id == null) return;
-    _dejarPrueba();
     try {
       await Equipamiento.desequiparPrenda(widget.usuarioId, id, sitio);
     } catch (e) {
@@ -2232,7 +2069,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
   Future<void> _quitarCasaZona(String sitio) async {
     final id = _productoIdDe(casaEquipadaNotifier.value[sitio]);
     if (id == null) return;
-    _dejarPrueba();
     try {
       await Equipamiento.desequiparCasa(widget.usuarioId, id, sitio);
     } catch (e) {
@@ -2240,13 +2076,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
     }
   }
 
-  /// Pone un objeto tuyo en su sitio. Lo que se probaba se quita.
+  /// Pone un objeto tuyo en su sitio.
   Future<void> _equiparCasaZona(
     int productoId,
     String codigo,
     String sitio,
   ) async {
-    _dejarPrueba();
     try {
       final logros = await Equipamiento.equiparCasa(
         widget.usuarioId,
@@ -2274,17 +2109,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return null;
   }
 
-  /// Los códigos que el usuario ya tiene, de cualquier categoría.
-  Set<String> get _codigosTenidos {
-    final codigos = <String>{};
-    for (final up in _inventario) {
-      final producto = up is Map ? up['producto'] : null;
-      final codigo = producto is Map ? producto['codigo'] : null;
-      if (codigo is String) codigos.add(codigo);
-    }
-    return codigos;
-  }
-
   /// El producto de la tienda con ese código, o null.
   Map? _enCatalogo(String codigo) {
     for (final p in _catalogo) {
@@ -2293,46 +2117,26 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return null;
   }
 
-  /// La fecha corta en el idioma activo, como en la tienda: «6 ene», «Jan 6».
-  String _fechaCorta(DateTime dia) => DateFormat.MMMd(
-    Localizations.localeOf(context).toLanguageTag(),
-  ).format(dia);
-
   String _nombreDe(Map producto) {
     final nombre = producto['nombre'];
     return nombre is String ? nombre : '';
   }
 
-  /// La hoja abierta, con la franja de prueba si se prueba algo.
+  /// La hoja abierta.
   Widget _hojaZona(BuildContext context, NordayCoreLocalizations l) {
-    final prueba = _prueba;
-    final franja = prueba == null
-        ? null
-        : FranjaPrueba(
-            nombre: prueba.nombre,
-            precio: prueba.precio,
-            saldo: _saldo ?? 0,
-            alDejar: _dejarPrueba,
-            alComprar: _comprarPrueba,
-            comprando: _comprando,
-          );
     return switch (_hojaAbierta) {
-      _Hoja.comer => _hojaComer(context, l, franja),
-      _Hoja.vestir => _hojaVestir(context, l, franja),
-      _Hoja.decorar => _hojaDecorar(context, l, franja),
+      _Hoja.comer => _hojaComer(context, l),
+      _Hoja.vestir => _hojaVestir(context, l),
+      _Hoja.decorar => _hojaDecorar(context, l),
       _Hoja.ninguna => const SizedBox.shrink(),
     };
   }
 
-  /// La hoja Comer (T-079a): las comidas que tienes (con su cantidad) y las
-  /// que están a la venta hoy, las seis en el orden de `codigosComida`. Arriba,
-  /// el tope del día. Lo tuyo se da de comer; lo de la venta se prueba, y la
-  /// franja compra.
-  Widget _hojaComer(
-    BuildContext context,
-    NordayCoreLocalizations l,
-    FranjaPrueba? franja,
-  ) {
+  /// La hoja Comer (T-079a): las comidas que tienes (con su cantidad), en el
+  /// orden de `codigosComida`, y al final «Comprar comida», que abre la Tienda
+  /// en «Comida y pausas» (T-155). Arriba, el tope del día; sin comida, una
+  /// frase lo dice y «Comprar comida» destaca.
+  Widget _hojaComer(BuildContext context, NordayCoreLocalizations l) {
     final tarjetas = <TarjetaHoja>[];
 
     for (final up in _enOrdenDeComida([
@@ -2363,57 +2167,34 @@ class _MascotaScreenState extends State<MascotaScreen> {
       );
     }
 
-    final ahora = DateTime.now();
-    for (final p in _enOrdenDeComida([
-      for (final p in _catalogo)
-        if (p is Map && esComida(p)) p,
-    ], (p) => p['codigo'] as String)) {
-      final codigo = p['codigo'] as String;
-      final id = p['productoId'];
-      final precio = precioEnTienda(p, ahora);
-      if (id is! int || precio == null) continue;
-      final hasta = precio.hasta;
-      final nombre = CatalogosCore.producto(
-        context,
-        codigo,
-        p['nombre'] as String? ?? '',
-      );
-      tarjetas.add(
-        TarjetaHoja(
-          codigo: '$codigo#comprar',
-          nombre: nombre,
-          dibujo: DibujoObjeto(codigo: codigo, categoria: categoriaComida),
-          estado: EstadoTarjeta.enTienda,
-          precio: precio.precio,
-          detalle: hasta == null ? null : l.tiendaHastaEl(_fechaCorta(hasta)),
-          alTocar: () => _probar(
-            _Prueba(
-              tipo: _TipoPrueba.comida,
-              codigo: codigo,
-              sitio: '',
-              productoId: id,
-              precio: precio.precio,
-              nombre: nombre,
-            ),
-          ),
-        ),
-      );
-    }
-
     final max = _comidasMaxDia;
+    final sinComida = tarjetas.isEmpty;
+    final texto = Theme.of(context).textTheme;
+    final apagado = tokens(context).textMuted;
     return HojaNori(
       key: const ValueKey('hoja_zona_comer'),
       titulo: l.casaComer,
       alCerrar: () => _cerrarHoja(_Hoja.comer),
-      cabecera: max == null
+      cabecera: max == null && !sinComida
           ? null
           : Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Text(
-                l.comerHoyDe(_comidasHoy, max),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: tokens(context).textMuted,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (max != null)
+                    Text(
+                      l.comerHoyDe(_comidasHoy, max),
+                      style: texto.labelLarge?.copyWith(color: apagado),
+                    ),
+                  if (sinComida)
+                    Text(
+                      l.hojaSinComida,
+                      key: const ValueKey('hoja_sin_comida'),
+                      style: texto.bodyMedium?.copyWith(color: apagado),
+                    ),
+                ],
               ),
             ),
       pie: TextButton.icon(
@@ -2427,9 +2208,17 @@ class _MascotaScreenState extends State<MascotaScreen> {
         ),
       ),
       pestanas: [
-        PestanaHoja(id: 'comida', nombre: l.hojaComida, tarjetas: tarjetas),
+        PestanaHoja(
+          id: 'comida',
+          nombre: l.hojaComida,
+          tarjetas: tarjetas,
+          tienda: TarjetaATienda(
+            texto: l.hojaComprarComida,
+            alTocar: () => _abrirTiendaZona(pestana: PestanaTienda.comida),
+            destacada: sinComida,
+          ),
+        ),
       ],
-      prueba: franja,
     );
   }
 
@@ -2449,11 +2238,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return [for (final e in con) e.$2];
   }
 
-  Widget _hojaVestir(
-    BuildContext context,
-    NordayCoreLocalizations l,
-    FranjaPrueba? franja,
-  ) {
+  Widget _hojaVestir(BuildContext context, NordayCoreLocalizations l) {
     return HojaNori(
       key: const ValueKey('hoja_zona_vestir'),
       titulo: l.casaVestir,
@@ -2467,17 +2252,21 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 ? l.mascotaSitioCabeza
                 : l.mascotaSitioCuerpo,
             tarjetas: _tarjetasPrendas(context, l, sitio),
+            tienda: TarjetaATienda(
+              texto: l.hojaMasEnTienda,
+              alTocar: () => _abrirTiendaZona(pestana: PestanaTienda.nori),
+            ),
           ),
       ],
       pestanaInicial: _pestanaVestir,
       alCambiarPestana: (id) {
         _pestanaVestir = id;
       },
-      prueba: franja,
     );
   }
 
-  /// Las tarjetas de un sitio de Vestir: «Nada», lo tuyo y lo de la tienda.
+  /// Las tarjetas de un sitio de Vestir: «Nada» y lo tuyo. Lo de la tienda,
+  /// en la Tienda («Más en la tienda», T-155).
   List<TarjetaHoja> _tarjetasPrendas(
     BuildContext context,
     NordayCoreLocalizations l,
@@ -2507,40 +2296,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
           dibujo: DibujoObjeto(codigo: codigo, categoria: sitio),
           estado: esta ? EstadoTarjeta.puesta : EstadoTarjeta.tuya,
           alTocar: esta ? null : () => _equiparPrendaZona(id, codigo, sitio),
-        ),
-      );
-    }
-    final tenidos = _codigosTenidos;
-    final ahora = DateTime.now();
-    for (final p in _catalogo) {
-      if (p is! Map || p['categoria'] != sitio) continue;
-      final id = p['productoId'];
-      final codigo = p['codigo'];
-      if (id is! int || codigo is! String || tenidos.contains(codigo)) continue;
-      final precio = precioEnTienda(p, ahora);
-      if (precio == null) continue;
-      final nombre = CatalogosCore.producto(context, codigo, _nombreDe(p));
-      final probando =
-          _prueba?.tipo == _TipoPrueba.prenda && _prueba?.codigo == codigo;
-      tarjetas.add(
-        TarjetaHoja(
-          codigo: codigo,
-          nombre: nombre,
-          dibujo: DibujoObjeto(codigo: codigo, categoria: sitio),
-          estado: probando ? EstadoTarjeta.probando : EstadoTarjeta.enTienda,
-          precio: probando ? null : precio.precio,
-          alTocar: probando
-              ? null
-              : () => _probar(
-                  _Prueba(
-                    tipo: _TipoPrueba.prenda,
-                    codigo: codigo,
-                    sitio: sitio,
-                    productoId: id,
-                    precio: precio.precio,
-                    nombre: nombre,
-                  ),
-                ),
         ),
       );
     }
@@ -2583,12 +2338,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   /// Decorar: una pestaña por casilla de [casillasCasa] (en ese orden), solo
   /// las que tienen algo; sin ninguna, la de alfombra (la hoja nunca va vacía).
-  Widget _hojaDecorar(
-    BuildContext context,
-    NordayCoreLocalizations l,
-    FranjaPrueba? franja,
-  ) {
-    final prueba = _prueba;
+  Widget _hojaDecorar(BuildContext context, NordayCoreLocalizations l) {
     final ahora = DateTime.now();
     final casillas = _casillasDecorar(ahora);
     final pestanas = [
@@ -2596,13 +2346,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
         pestanaObjetosCasa(
           sitio: casilla,
           inventario: _inventario,
-          catalogo: _catalogo,
           puesto: casaEquipadaNotifier.value[casilla],
-          probando:
-              prueba?.tipo == _TipoPrueba.objeto && prueba?.sitio == casilla
-              ? prueba!.codigo
-              : null,
-          ahora: ahora,
           nombrePestana: nombreCasilla(l, casilla),
           nombreNada: l.hojaNada,
           nombre: (codigo, nombreBackend) =>
@@ -2612,15 +2356,10 @@ class _MascotaScreenState extends State<MascotaScreen> {
           alQuitar: () => _quitarCasaZona(casilla),
           alPoner: (productoId, codigo) =>
               _equiparCasaZona(productoId, codigo, casilla),
-          alProbar: (productoId, codigo, precio) => _probar(
-            _Prueba(
-              tipo: _TipoPrueba.objeto,
-              codigo: codigo,
-              sitio: casilla,
-              productoId: productoId,
-              precio: precio,
-              nombre: CatalogosCore.producto(context, codigo, ''),
-            ),
+          tienda: TarjetaATienda(
+            texto: l.hojaMasEnTienda,
+            alTocar: () =>
+                _abrirTiendaZona(pestana: PestanaTienda.casa, casilla: casilla),
           ),
         ),
     ];
@@ -2631,7 +2370,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
       pestanas: pestanas,
       pestanaInicial: _pestanaDecorarActual(casillas),
       alCambiarPestana: _tocarSitioDecorar,
-      prueba: franja,
     );
   }
 

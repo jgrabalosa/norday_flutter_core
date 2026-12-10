@@ -34,11 +34,12 @@ producto es la casilla, en minúscula, igual que los ids de
 - **Decorar** (`MascotaScreen._hojaDecorar`): sin fondos. Una pestaña
   `pestanaObjetosCasa` por casilla, **solo las que tienen algo** (algo tuyo en
   el inventario, algo a la venta hoy o algo puesto); si no sale ninguna, la de
-  `alfombra`. Empieza en la primera que salga; si la pedida (por la tienda o la
-  guardada) no sale, la primera. Una petición de Decorar es siempre un objeto.
+  `alfombra`. Una casilla con algo solo en la Tienda tiene pestaña, con «Nada»
+  y «Más en la tienda» (T-155). Empieza en la primera que salga; si la guardada
+  no sale, la primera.
 - La alfombra de regalo (una de las nueve básicas) se mira y se pone en `alfombra`.
-- **Decorar en el cuarto (T-111e2)**: `CuartoNori` pinta lo puesto, más lo que
-  se prueba (`_mapaCasaConPrueba`), como un `ObjetoCasa` por casilla de
+- **Decorar en el cuarto (T-111e2)**: `CuartoNori` pinta lo puesto
+  (`_casaPuesta`), como un `ObjetoCasa` por casilla de
   `casillasCasa` (`piezas`). Con Decorar abierta, **solo se marca la casilla de
   la pestaña abierta** (borde `marca_<id>` con su nombre); **tocar una pieza del
   cuarto abre su pestaña** (`casilla_<id>` → `_tocarSitioDecorar`); **solo se
@@ -52,9 +53,9 @@ producto es la casilla, en minúscula, igual que los ids de
 ## La hoja común: `HojaNori` (T-066)
 
 Comer, Vestir y Decorar se hacen igual: una hoja que sube hasta media pantalla,
-con pestañas por sitio y tarjetas, donde tocar pone y tocar lo que no tienes lo
-prueba. Una sola pieza para las tres (`widgets/hoja_nori.dart`, exportada). Nadie
-la monta todavía (T-065).
+con pestañas por sitio y tarjetas, donde tocar pone. Solo enseña lo tuyo: lo que
+no tienes se compra en la Tienda (T-155). Una sola pieza para las tres
+(`widgets/hoja_nori.dart`, exportada).
 
 - **No es un `showModalBottomSheet`**: es un panel que se pinta DENTRO de la
   pantalla, en un `Stack`, pegado abajo; la escena de encima se sigue viendo y
@@ -62,22 +63,21 @@ la monta todavía (T-065).
   para subir el cuarto. Con más tarjetas, se desplazan dentro.
 - **Lleva**: asa, título y subtítulo, botón de cerrar (48 px, tooltip
   `comunCerrar`), `cabecera` opcional (Vestir pondrá las fases), pestañas,
-  tarjetas en tres columnas, `pie` opcional y `prueba` (la franja).
-- **Datos**: `PestanaHoja(id, nombre, tarjetas)` y `TarjetaHoja(codigo, nombre,
-  dibujo, estado, precio, cantidad, nueva, ocupada, alTocar)`. `EstadoTarjeta`:
-  `nada`, `puesta`, `tuya`, `enTienda`, `probando`. La hoja ordena siempre:
-  «Nada» (o lo de serie), lo tuyo y lo de la tienda (estable dentro de cada
-  grupo). Textos: «Nada», «En uso», «Lo tienes», «{n} monedas» (o «Gratis»),
-  «Probando» (`casaProbando`) y «Tienes {n}» (`cantidad` > 1).
-- **`FranjaPrueba(nombre, precio, saldo, alDejar, alComprar, comprando)`**:
-  «{nombre} · {precio} monedas», «Te quedarían {saldo − precio} monedas», «Dejar» y
-  «Comprar y poner». Sin saldo: `tiendaTeFaltan` y «Comprar y poner»
-  desactivado. Con `comprando`, el botón va ocupado. La compra es ahí mismo:
-  quien monta la hoja llama a `TiendaScreen.comprar` y pone `comprando`.
+  tarjetas en tres columnas y `pie` opcional.
+- **Datos**: `PestanaHoja(id, nombre, tarjetas, tienda)` y `TarjetaHoja(codigo,
+  nombre, dibujo, estado, cantidad, nueva, ocupada, alTocar)`. `EstadoTarjeta`:
+  `nada`, `puesta`, `tuya`. La hoja ordena siempre: «Nada» (o lo de serie) y lo
+  tuyo (estable dentro de cada grupo). Textos: «Nada», «En uso», «Lo tienes» y
+  «Tienes {n}» (`cantidad` > 1).
+- **A la Tienda (T-155)**: con `PestanaHoja.tienda` (`TarjetaATienda(texto,
+  alTocar, destacada)`), la última celda de la rejilla (`hoja_ir_tienda`, después
+  de lo tuyo) lleva el icono del botón Tienda del cuarto y su texto («Más en la
+  tienda» o «Comprar comida»). Es un botón para TalkBack con ese texto, de 48 ×
+  48 como mínimo. `destacada` le pone el filo de `primary` de 2 px (Comer sin
+  comida). Sin `tienda`, no sale.
 - **Reglas**: nunca una hoja encima de otra (al abrirse una, la anterior llama a
-  su `alCerrar`); Atrás cierra (`PopScope`) y quita la prueba; el botón de
-  cerrar también quita la prueba (llama a `prueba.alDejar` y luego a
-  `alCerrar`); una tarjeta `ocupada` no se puede volver a tocar.
+  su `alCerrar`); Atrás y el botón de cerrar llaman a `alCerrar` (`PopScope`);
+  una tarjeta `ocupada` no se puede volver a tocar.
 - **Accesibilidad**: cada tarjeta es un botón con «nombre, estado» (y «Nuevo»),
   de 48 px como mínimo. Con «reducir movimiento», la hoja aparece sin animar.
 - Las superficies son `SuperficieIdentidad` y los botones usan los tokens.
@@ -183,25 +183,25 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
 En el modo zona, los botones Comer, Vestir y Decorar abren su hoja (`HojaNori`).
 Solo hay una abierta. Con ella, la tarjeta del momento y el panel no se pintan:
 la escena sube hasta `HojaNori.alturaMaxima` y la hoja va pegada abajo. Cerrarla
-(su X, Atrás o abrir otra) quita la prueba y vuelven la tarjeta y el panel.
+(su X, Atrás o abrir otra) vuelven la tarjeta y el panel. Las hojas no
+compran (T-155): solo enseñan lo tuyo y su última tarjeta abre la Tienda.
 
-- **Comer**: una pestaña. Si tienes comida, su tarjeta (con cuántas tienes) da de
-  comer, con su lleno y su reacción. «Comprar más» sale si la comida está a la
-  venta hoy: tocarla prueba la comida (sin cambiar a Nori) y abre la franja.
+- **Comer**: una pestaña con tus comidas (ver «La hoja Comer…») y al final
+  «Comprar comida», que abre la Tienda en «Comida y pausas».
 - **Vestir**: el selector de fases arriba y una pestaña por sitio (`Cabeza` y
-  `Cuerpo`). «Nada» quita lo puesto en ese sitio. Lo tuyo se pone. Lo de la
-  tienda se PRUEBA: Nori lo lleva puesto en la escena, sin comprarlo, y la
-  franja compra y pone.
+  `Cuerpo`). «Nada» quita lo puesto en ese sitio. Lo tuyo se pone. Al final,
+  «Más en la tienda», que abre la Tienda en Nori.
 - **Decorar**: una pestaña por casilla con algo (ver «Las casillas»). Las
   casillas se marcan en el cuarto; tocar una cambia la pestaña de la hoja (la
-  hoja la sigue por `pestanaInicial`).
-- **La prueba**: `_Prueba` (prenda, objeto o comida). Probar no compra. «Dejar»
-  la quita. «Comprar y poner» compra con `ApiServiceCore.comprarProducto` y, si
-  es una prenda o un objeto, lo pone con `Equipamiento`; luego recarga y celebra
-  los logros. Un 409 avisa y quita la prueba; un 400 (saldo) y otros errores,
-  el aviso de siempre.
-- **El catálogo** (`getCatalogoProductos`) se carga con el saldo en el modo zona.
-  Si falla, las hojas salen sin lo que se vende.
+  hoja la sigue por `pestanaInicial`). Al final, «Más en la tienda», que abre la
+  Tienda en Casa filtrada en esa casilla (`casillaInicial`).
+- **La Tienda desde una hoja**: `_abrirTiendaZona(pestana:, casilla:)` abre el
+  escaparate con `alIrANori` (vuelve con `pop`). **La hoja se queda abierta**:
+  al volver se recargan los datos y el saldo, y ya sale lo comprado para
+  ponerlo o darlo. El botón Tienda del cuarto la abre sin pestaña ni casilla.
+- **El catálogo** (`getCatalogoProductos`) se carga con el saldo en el modo
+  zona: lo usan las básicas de la casa y las casillas de Decorar con algo a la
+  venta. Si falla, esas casillas no salen.
 - **Iconos provisionales** hasta el arte de marketing: comida `apple`; prendas
   `crown` (Cabeza) y `shirt` (Cuerpo); «Comprar más» `plus`; «Nada» `circleOff`.
 
@@ -218,13 +218,10 @@ grises neutras, nunca un hueco. Ver `docs/funcionamiento/arte-prendas.md`
 Cada pestaña de Decorar es `pestanaObjetosCasa`
 (`lib/widgets/decorar_casa.dart`), una función pura: «Nada» primero (siempre con
 estado `nada`; tocarla quita lo puesto si hay algo), lo tuyo de la casilla
-(puesto o tuyo) y lo de la tienda con su precio. Un objeto de otra casilla
-nunca sale.
+(puesto o tuyo) y, con `tienda`, «Más en la tienda» al final. Un objeto de otra
+casilla nunca sale, y lo que no tienes tampoco.
 
 - Tocar un objeto tuyo lo pone (`Equipamiento.equiparCasa` con su casilla).
-- Tocar uno de la tienda lo **prueba**: el cuarto lo pinta en su casilla, en
-  lugar del puesto, y la franja compra y pone (`_comprarPrueba`). Probar no
-  compra.
 
 ### La alfombra de regalo y la habitación básica de serie (T-112e)
 
@@ -277,15 +274,6 @@ Textos: `cuartoAvisoTitulo`, `cuartoAvisoTexto`, `cuartoAvisoBoton` (es, en, pt)
 La cabecera `X-Norday-Core` la lleva también `elegirIdentidad`, por lo mismo:
 el backend solo regala la alfombra a quien elige identidad con este core.
 
-## La petición de la tienda (T-069a2)
-
-`MascotaScreen._atenderPeticion` atiende `peticionHojaNoriNotifier` solo en el
-modo zona, con la pantalla activa y cargada: abre la hoja pedida (Vestir o
-Decorar), pone su pestaña en el sitio y prueba el objeto (prenda, fondo u
-objeto) sin comprarlo. Se llama al cambiar el notifier, al cargar los datos
-(también al volver a la pestaña) y lo vacía al atenderla. Si la pantalla no
-está activa, la petición se queda hasta que lo esté.
-
 ## La hoja Comer con las seis comidas (T-079a)
 
 `MascotaScreen._hojaComer` (modo zona) enseña las seis comidas de
@@ -295,15 +283,15 @@ está activa, la petición se queda hasta que lo esté.
   {n}») y su dibujo. Tocarla da de comer ese producto (`_darComida`, el mismo
   camino que la pantalla de hoy: el tope del día, la XP, la reacción y el
   nivel).
-- **Lo de la venta** (a la venta hoy, lo tengas o no): con su precio y, si su
-  oferta vale hasta una fecha, «Hasta el…». Tocarla la prueba y la franja
-  compra (`<CODIGO>#comprar`).
+- **Al final**, «Comprar comida», que abre la Tienda en «Comida y pausas»
+  (T-155). Lo de la venta ya no sale en la hoja.
 - **Arriba**, «Hoy: {n} de {max}» (si el tope del día viene en `/mascota`).
+  **Sin comida**, debajo, «No te queda comida. Hay más en la tienda.»
+  (`hojaSinComida`, `hoja_sin_comida`) y «Comprar comida» destacada.
 
 La pantalla de hoy (`disenoZona: false`) sigue dando de comer `COMIDA_BASICA`,
 como antes. El dibujo de cada comida es su imagen del manifiesto (`comidas`) o
-su icono (`DibujoComida`). La tarjeta «Comprar más» ya no existe: la sustituyen
-las tarjetas de la venta.
+su icono (`DibujoComida`). La tarjeta «Comprar más» ya no existe.
 
 ## La reacción a cada comida (T-079b)
 
