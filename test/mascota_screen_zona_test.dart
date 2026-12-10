@@ -2194,7 +2194,7 @@ void main() {
         expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);
       });
 
-      testWidgets('el cuarto va a sangre: ancho de la tarjeta, alto 4:3', (
+      testWidgets('el cuarto va a sangre: ancho de la tarjeta, cuadrado y con Nori dentro', (
         tester,
       ) async {
         SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
@@ -2208,11 +2208,23 @@ void main() {
         final ancho = tester.getSize(tarjeta).width;
         final caja = tester.getSize(cuartito);
         expect(caja.width, ancho);
-        expect(caja.height, closeTo(ancho * 3 / 4, 0.01));
+        expect(caja.height, closeTo(ancho, 0.01));
         expect(tester.getTopLeft(cuartito), tester.getTopLeft(tarjeta));
+        // Nori se ve: el centro de su dibujo cae dentro del recorte (en 4:3
+        // quedaba por debajo y solo asomaba la cabeza). El cuadrado de
+        // NoriVestida pasa de los pies, así que se mira el centro.
+        final nori = find.descendant(
+          of: cuartito,
+          matching: find.byType(NoriVestida),
+        );
+        expect(nori, findsOneWidget);
+        final rectCaja = tester.getRect(cuartito);
+        final rectNori = tester.getRect(nori);
+        expect(rectNori.top, greaterThan(rectCaja.top));
+        expect(rectNori.center.dy, lessThan(rectCaja.bottom));
       });
 
-      testWidgets('sin casillas, Nori sola en una caja 4:3 del color de la '
+      testWidgets('sin casillas, Nori sola en una caja cuadrada del color de la '
           'pared', (tester) async {
         // La tarjeta sola, como la saca la pantalla cuando las casillas no
         // han llegado.
@@ -2241,7 +2253,7 @@ void main() {
         expect(tester.widget<ColoredBox>(pared).color, PaletaCuarto.pared);
         final ancho = tester.getSize(tarjeta).width;
         expect(tester.getSize(pared).width, ancho);
-        expect(tester.getSize(pared).height, closeTo(ancho * 3 / 4, 0.01));
+        expect(tester.getSize(pared).height, closeTo(ancho, 0.01));
       });
 
       for (final codigo in [

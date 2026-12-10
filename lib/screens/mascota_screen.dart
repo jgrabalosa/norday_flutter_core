@@ -2571,9 +2571,12 @@ class TarjetaCuartoNuevo extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // Cuadrada, como la postal (T-153a): a sangre, el
+                        // cuarto empieza en la ventana y Nori (con la
+                        // alfombra) queda hacia abajo; en 4:3 se cortaba.
                         ExcludeSemantics(
                           child: AspectRatio(
-                            aspectRatio: 4 / 3,
+                            aspectRatio: 1,
                             child: cas == null
                                 ? ColoredBox(
                                     key: const ValueKey('aviso_cuarto_pared'),
