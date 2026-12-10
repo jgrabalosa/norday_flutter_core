@@ -121,8 +121,15 @@ class MascotaScreen extends StatefulWidget {
   /// `ArtePrendasService().imagen`.
   final Future<File?> Function(String ruta)? imagenArte;
 
+  /// Avisa con `true` al abrir Comer, Vestir o Decorar y con `false` al
+  /// cerrarla, para que la app esconda lo suyo, p. ej. sus pestañas. Solo avisa
+  /// al pasar de «ninguna» a «alguna» hoja y al revés, y solo con `disenoZona`.
+  /// Al dejar de estar `activa` con una hoja abierta, la cierra y avisa `false`.
+  final ValueChanged<bool>? alCambiarHojaAbierta;
+
   const MascotaScreen({
     super.key,
+    this.alCambiarHojaAbierta,
     required this.usuarioId,
     this.embebida = false,
     this.activa = true,
@@ -321,10 +328,15 @@ class _MascotaScreenState extends State<MascotaScreen> {
     super.didUpdateWidget(anterior);
     // Al volver a la pestaña, no al salir de ella.
     if (!anterior.activa && widget.activa) _cargarDatos();
+    // Al dejar la pestaña con una hoja abierta, se cierra (y se avisa).
+    if (anterior.activa && !widget.activa && _hojaAbierta != _Hoja.ninguna) {
+      _ponerHoja(_Hoja.ninguna);
+    }
   }
 
   @override
   void dispose() {
+    if (_hojaAbierta != _Hoja.ninguna) _ponerHoja(_Hoja.ninguna);
     prendasEquipadasNotifier.removeListener(_alPrendasCambian);
     casaEquipadaNotifier.removeListener(_alPrendasCambian);
     manifiestoArteNotifier.removeListener(_alCambiarManifiesto);
@@ -1471,7 +1483,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Flexible(
-            child: IgnorePointer(child: BurbujaContexto(texto: frase)),
+            child: IgnorePointer(
+              child: BurbujaContexto(texto: frase, grande: true),
+            ),
           ),
         ],
       );
@@ -1482,6 +1496,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
       children: [
         Flexible(
           child: BurbujaContexto(
+            grande: true,
             texto: MensajesMascota.contexto(
               l,
               codigoFase: _fase,
@@ -1942,8 +1957,19 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   // ---- Hojas del modo zona (T-065a2) ---------------------------------------
 
+  /// Cambia la hoja abierta y avisa a la app solo al pasar de «ninguna» a
+  /// «alguna» y al revés (y solo en el modo zona).
+  void _ponerHoja(_Hoja h) {
+    final habia = _hojaAbierta != _Hoja.ninguna;
+    _hojaAbierta = h;
+    final hay = h != _Hoja.ninguna;
+    if (habia != hay && widget.disenoZona) {
+      widget.alCambiarHojaAbierta?.call(hay);
+    }
+  }
+
   void _abrirHoja(_Hoja h) {
-    setState(() => _hojaAbierta = h);
+    setState(() => _ponerHoja(h));
     if (h == _Hoja.comer && widget.disenoZona) unawaited(_cargarRecetario());
   }
 
@@ -2035,7 +2061,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// otra, la anterior avisa de que se cierra, y eso no debe tirar la nueva.
   void _cerrarHoja(_Hoja h) {
     if (!mounted || _hojaAbierta != h) return;
-    setState(() => _hojaAbierta = _Hoja.ninguna);
+    setState(() => _ponerHoja(_Hoja.ninguna));
     if (_avisoPendiente) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _intentarAviso());
     }

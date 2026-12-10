@@ -19,6 +19,7 @@ import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
+import 'package:norday_flutter_core/theme/identidad_paleta.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/theme/comidas.dart';
@@ -252,6 +253,8 @@ void main() {
     Future<void> Function(DatosNori)? alCompartir,
     String idioma = 'es',
     Size pantalla = const Size(520, 900),
+    ValueChanged<bool>? alCambiarHojaAbierta,
+    bool activa = true,
   }) async {
     tester.view.physicalSize = pantalla;
     tester.view.devicePixelRatio = 1;
@@ -271,6 +274,8 @@ void main() {
             embebida: true,
             disenoZona: disenoZona,
             alCompartir: alCompartir,
+            activa: activa,
+            alCambiarHojaAbierta: alCambiarHojaAbierta,
           ),
         ),
       ),
@@ -1025,6 +1030,56 @@ void main() {
       expect(enLaHoja('Vestir'), findsOneWidget);
     });
 
+    group('el aviso alCambiarHojaAbierta (T-160)', () {
+      testWidgets('abrir, pasar de una a otra y cerrar con la X', (
+        tester,
+      ) async {
+        final avisos = <bool>[];
+        await montar(tester, alCambiarHojaAbierta: avisos.add);
+        await abrir(tester, 'Comer');
+        expect(avisos, [true]);
+        await cerrar(tester);
+        expect(avisos, [true, false]);
+        await abrir(tester, 'Vestir');
+        expect(avisos, [true, false, true]);
+        await cerrar(tester);
+        expect(avisos, [true, false, true, false]);
+      });
+
+      testWidgets('con Atrás cierra y avisa false', (tester) async {
+        final avisos = <bool>[];
+        await montar(tester, alCambiarHojaAbierta: avisos.add);
+        await abrir(tester, 'Comer');
+        await tester.binding.handlePopRoute();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(hojaNori, findsNothing);
+        expect(avisos, [true, false]);
+      });
+
+      testWidgets('al dejar de estar activa con una hoja, la cierra y avisa', (
+        tester,
+      ) async {
+        final avisos = <bool>[];
+        await montar(tester, alCambiarHojaAbierta: avisos.add);
+        await abrir(tester, 'Decorar');
+        expect(avisos, [true]);
+        await montar(tester, alCambiarHojaAbierta: avisos.add, activa: false);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(hojaNori, findsNothing);
+        expect(avisos, [true, false]);
+      });
+
+      testWidgets('con disenoZona: false nunca avisa', (tester) async {
+        final avisos = <bool>[];
+        await montar(
+          tester,
+          disenoZona: false,
+          alCambiarHojaAbierta: avisos.add,
+        );
+        expect(avisos, isEmpty);
+      });
+    });
+
     testWidgets('con Comer abierta no hay área de Nori ni burbuja (T-157)', (
       tester,
     ) async {
@@ -1320,6 +1375,27 @@ void main() {
                 ?.tipo,
             ParticulaComida.corazones,
           );
+          reiniciarEstadoComidaParaTest();
+        });
+
+        testWidgets('la burbuja del cuarto es grande: 16, t.text (T-160)', (
+          tester,
+        ) async {
+          backend.codigoConsumido = 'COMIDA_MIEL';
+          backend.extraInventario.add(comidaTuya(41, 'COMIDA_MIEL', 2));
+          await entrarEnLaPantalla(tester);
+          await abrir(tester, 'Comer');
+          await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_MIEL')));
+          await tester.pump(const Duration(milliseconds: 300));
+
+          final burbuja = find.byType(BurbujaContexto);
+          expect(tester.widget<BurbujaContexto>(burbuja).grande, isTrue);
+          final texto = tester.widget<Text>(
+            find.descendant(of: burbuja, matching: find.text(fraseMiel)),
+          );
+          final ctx = tester.element(burbuja);
+          expect(texto.style?.fontSize, tamanoLectura(identidad(ctx), 16));
+          expect(texto.style?.color, tokens(ctx).text);
           reiniciarEstadoComidaParaTest();
         });
 

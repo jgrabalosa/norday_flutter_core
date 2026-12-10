@@ -85,6 +85,17 @@ no tienes se compra en la Tienda (T-155). Una sola pieza para las tres
 - **Reglas**: nunca una hoja encima de otra (al abrirse una, la anterior llama a
   su `alCerrar`); Atrás y el botón de cerrar llaman a `alCerrar` (`PopScope`);
   una tarjeta `ocupada` no se puede volver a tocar.
+- **Aviso a la app (T-160)**: `MascotaScreen.alCambiarHojaAbierta`
+  (`ValueChanged<bool>?`) avisa con `true` al abrir Comer, Vestir o Decorar y con
+  `false` al cerrarla, solo al pasar de «ninguna» a «alguna» y al revés, y solo
+  con `disenoZona`. Sirve para que la app esconda sus pestañas y Nori sea el
+  centro; el core no esconde nada. Cierra por la X, Atrás o abriendo otra. Si la
+  pantalla deja de estar `activa` (cambio de pestaña) con una hoja abierta, la
+  cierra y avisa `false`; en `dispose` con una hoja abierta, también.
+- **Burbuja grande en el cuarto (T-160)**: las dos burbujas de Nori (la frase de
+  la comida y la de ánimo) van con `BurbujaContexto(grande: true)`: letra
+  `tamanoLectura(id, 16)`, color `t.text` y fondo opaco `t.surface` sin
+  degradado. Fuera del cuarto (tienda, `AyudaCampo`) no cambia.
 - **Accesibilidad**: cada tarjeta es un botón con «nombre, estado» (y «Nuevo»),
   de 48 px como mínimo. Con «reducir movimiento», la hoja aparece sin animar.
 - Las superficies son `SuperficieIdentidad` y los botones usan los tokens.

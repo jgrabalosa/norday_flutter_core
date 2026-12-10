@@ -23,7 +23,17 @@ class BurbujaContexto extends StatelessWidget {
   /// frase. Sin él, cada forma pinta el suyo, que es lo que hacía siempre.
   final Color? color;
 
-  const BurbujaContexto({super.key, required this.texto, this.color});
+  /// Versión para leer sobre el cuarto de Nori: letra de 16, color `t.text`
+  /// (salvo que venga [color]) y fondo opaco `t.surface`, sin degradado.
+  /// Por defecto `false`: la burbuja de siempre.
+  final bool grande;
+
+  const BurbujaContexto({
+    super.key,
+    required this.texto,
+    this.color,
+    this.grande = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -47,11 +57,14 @@ class BurbujaContexto extends StatelessWidget {
       padding: _relleno,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(id.radioHero),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [t.surface, t.surface2],
-        ),
+        color: grande ? t.surface : null,
+        gradient: grande
+            ? null
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [t.surface, t.surface2],
+              ),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         boxShadow: [
           BoxShadow(
@@ -66,9 +79,9 @@ class BurbujaContexto extends StatelessWidget {
         textAlign: TextAlign.center,
         style: GoogleFonts.getFont(
           id.fontBody,
-          fontSize: tamanoLectura(id, 14),
+          fontSize: tamanoLectura(id, grande ? 16 : 14),
           height: 1.3,
-          color: color ?? t.textMuted,
+          color: color ?? (grande ? t.text : t.textMuted),
         ),
       ),
     );
@@ -115,7 +128,7 @@ class BurbujaContexto extends StatelessWidget {
             height: 1.3,
             letterSpacing: id.espaciadoEtiquetaPara(12),
             fontWeight: FontWeight.w600,
-            color: color ?? t.textMuted,
+            color: color ?? (grande ? t.text : t.textMuted),
           ),
         ),
       ),
