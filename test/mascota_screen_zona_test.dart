@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/models/geometria_cuarto.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
 import 'package:norday_flutter_core/screens/mascota_screen.dart';
 import 'package:norday_flutter_core/models/escaparate_tienda.dart';
@@ -1035,6 +1036,85 @@ void main() {
         expect(tester.getRect(find.byType(CuartoNori)).width, 520);
       });
     }
+
+    Color? colorDe(WidgetTester tester, String clave) => tester
+        .widget<ColoredBox>(
+          find.descendant(
+            of: find.byKey(ValueKey(clave)),
+            matching: find.byType(ColoredBox),
+          ),
+        )
+        .color;
+
+    testWidgets('con Comer abierta, detrás del cuarto alejado hay el fondo '
+        'del cuarto, a todo el ancho', (tester) async {
+      await montarA(tester, pantalla: const Size(520, 600));
+      await abrirA(tester, 'Comer');
+      final k = escala(escalaDelCuarto(tester)!);
+      expect(k, lessThan(1));
+      final fondo = tester.getRect(find.byKey(const ValueKey('fondo_cuarto')));
+      expect(fondo.left, 0);
+      expect(fondo.top, 0);
+      expect(fondo.width, 520);
+      expect(fondo.height, 600);
+      final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
+      final g = GeometriaCuarto.calcular(
+        cuarto.casillas,
+        fondo.size,
+        altoHojaFijo: cuarto.altoHojaFijo,
+      );
+      final pared = tester.getRect(
+        find.byKey(const ValueKey('fondo_cuarto_pared')),
+      );
+      final suelo = tester.getRect(
+        find.byKey(const ValueKey('fondo_cuarto_suelo')),
+      );
+      expect(colorDe(tester, 'fondo_cuarto_pared'), PaletaCuarto.pared);
+      expect(colorDe(tester, 'fondo_cuarto_suelo'), PaletaCuarto.suelo);
+      expect(pared.width, 520);
+      expect(suelo.width, 520);
+      expect(suelo.bottom, closeTo(600, 0.01));
+      expect(pared.bottom, closeTo(g.lineaSuelo * k, 1));
+      expect(suelo.top, closeTo(pared.bottom, 0.01));
+      final techo = find.byKey(const ValueKey('fondo_cuarto_techo'));
+      if (g.fondos['techo'] != null) {
+        expect(colorDe(tester, 'fondo_cuarto_techo'), PaletaCuarto.techo);
+        final r = tester.getRect(techo);
+        expect(r.width, 520);
+        expect(r.top, 0);
+        expect(r.bottom, closeTo(g.fondos['techo']!.bottom * k, 1));
+      } else {
+        expect(techo, findsNothing);
+      }
+    });
+
+    testWidgets(
+      'sin hoja, el fondo del cuarto está pero tapado por el cuarto',
+      (tester) async {
+        await montarA(tester, pantalla: const Size(520, 600));
+        expect(find.byKey(const ValueKey('fondo_cuarto')), findsOneWidget);
+        expect(escala(escalaDelCuarto(tester)!), closeTo(1, 1e-9));
+        expect(tester.getSize(find.byType(CuartoNori)), const Size(520, 600));
+      },
+    );
+
+    testWidgets('el cuarto, la hoja y la barra se mueven con el mismo '
+        'tiempo y curva', (tester) async {
+      await montarA(tester, sinAnimar: false);
+      final cuarto = tester.widget<TweenAnimationBuilder<double>>(
+        find.ancestor(
+          of: find.byType(CuartoNori),
+          matching: find.byType(TweenAnimationBuilder<double>),
+        ),
+      );
+      expect(cuarto.duration, AppMovimiento.medio);
+      expect(cuarto.curve, AppMovimiento.curva);
+      final barra = tester.widget<AnimatedSize>(
+        find.byType(AnimatedSize).first,
+      );
+      expect(barra.duration, AppMovimiento.medio);
+      expect(barra.curve, AppMovimiento.curva);
+    });
 
     testWidgets('la burbuja no cuelga del Transform del cuarto', (
       tester,

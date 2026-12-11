@@ -266,14 +266,18 @@ no recibe toques.
 **Cómo se aleja** (T-154a; lo hace `MascotaScreen`, no el widget; antes el
 cuarto subía, D-89): con una hoja abierta el cuarto ENTERO se encoge con
 `Transform.scale(alignment: topCenter)` hasta caber encima de ella, sin
-recortarse; a los lados se ve el fondo de la pantalla.
+recortarse. Detrás va el fondo del propio cuarto (`fondo_cuarto`, T-178c):
+techo, pared y suelo lisos de `PaletaCuarto` a todo el ancho, con sus bordes en
+`g.fondos['techo'].bottom·s` y `g.lineaSuelo·s`, para que los lados sigan el
+cuarto y no enseñen el fondo de la app (a escala 1 queda tapado).
 - `s = clamp((alto − altoHoja) / abajoCuarto, 0, 1)`, con `abajoCuarto` = lo más
   bajo de `g.cuarto`, de TODAS las casillas y del cuadro con el que se pinta a
   Nori (`cajaNori`, que pasa un poco de su casilla), más 16. No depende de la
   casilla elegida: el cuarto no salta al cambiar de pestaña en Decorar.
 - `altoHoja` es el alto real de la hoja abierta, medido tras el frame con una
   `GlobalKey` (`_claveHojaZona`); mientras no se mide, `s = 1`.
-- 250 ms `easeOut`, en el acto con «reducir movimiento».
+- `AppMovimiento.medio` (280 ms) y `AppMovimiento.curva`, igual que la hoja y
+  la barra desplegable; en el acto con «reducir movimiento».
 - Los toques de las casillas de Decorar y la marca van dentro del `Transform` y
   se transforman con él. La burbuja va FUERA (su letra no encoge), en
   `bottom: alto − nori.top·s + 4`.
