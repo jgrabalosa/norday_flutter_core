@@ -730,13 +730,13 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get guardaCorreoOcupadoTexto =>
-      'Puedes entrar en ella, pero lo que has hecho en este móvil sin cuenta se perderá.';
+      'Entra en ella y lo que has hecho aquí sin cuenta se pasa a tu cuenta.';
 
   @override
-  String get guardaUsarOtro => 'Usar otro';
+  String get guardaUsarOtro => 'Usar otro correo';
 
   @override
-  String get guardaEntrarEnEsa => 'Entrar en esa cuenta';
+  String get guardaEntrarYTraer => 'Entrar y traer lo de aquí';
 
   @override
   String get recTitulo => 'Recuperar contraseña';

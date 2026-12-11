@@ -9,8 +9,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/models/usuario.dart';
-import 'package:norday_flutter_core/screens/login_screen.dart';
 import 'package:norday_flutter_core/services/analytics_service.dart';
+import 'package:norday_flutter_core/services/api_error.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/arte_prendas_service.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
@@ -62,6 +62,8 @@ void main() {
     );
     AnalyticsCore.enviarEvento = (n, p) async => eventos.add((n, p));
     GuardaANori.convertirConGoogle = () async => null;
+    GuardaANori.juntarConCorreo = ApiServiceCore.juntarInvitado;
+    GuardaANori.juntarConGoogle = ApiServiceCore.juntarInvitadoConGoogle;
     SharedPreferences.setMockInitialValues({
       'usuarioId': 123,
       'proveedorAuth': 'INVITADO',
@@ -226,28 +228,125 @@ void main() {
     expect(await almacen.read(key: 'invitado_secreto'), 'secreto-guardado');
   });
 
-  testWidgets('correo con 409: «Entrar en esa cuenta» abre el login', (
+  Usuario ana() => Usuario(
+    usuarioId: 123,
+    nombre: 'Ana',
+    username: 'ana',
+    email: 'ana@example.com',
+    token: 'tok-local',
+  );
+
+  Future<void> escribirContrasenaYEntrar(
+    WidgetTester tester,
+    String clave,
+  ) async {
+    final campo = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(campo, clave);
+    await tester.tap(find.widgetWithText(FilledButton, l.guardaEntrarYTraer));
+    await bombear(tester);
+  }
+
+  testWidgets('correo con 409: el diálogo nuevo pide la contraseña', (
     tester,
   ) async {
     respuesta = () => http.Response('', 409);
     await abrir(tester);
     await rellenarCorreo(tester);
-    await tester.tap(find.text(l.guardaEntrarEnEsa));
+
+    expect(find.text(l.guardaCorreoOcupadoTitulo), findsOneWidget);
+    expect(find.text(l.guardaCorreoOcupadoTexto), findsOneWidget);
+    expect(find.text(l.guardaEntrarYTraer), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextFormField),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('«Entrar y traer…» llama a juntarInvitado y guarda', (
+    tester,
+  ) async {
+    respuesta = () => http.Response('', 409);
+    String? correoJuntado;
+    String? claveJuntada;
+    GuardaANori.juntarConCorreo =
+        ({required String email, required String contrasena}) async {
+          correoJuntado = email;
+          claveJuntada = contrasena;
+          return ana();
+        };
+    await abrir(tester);
+    await rellenarCorreo(tester);
+    await escribirContrasenaYEntrar(tester, 'la-de-esa-cuenta');
+
+    expect(correoJuntado, 'ana@example.com');
+    expect(claveJuntada, 'la-de-esa-cuenta');
+    expect(resultado, ResultadoGuardaANori.guardada);
+    expect(find.text(l.guardaAvisoGuardada), findsOneWidget);
+    expect(eventos.last.$1, 'muro_aceptado');
+    expect(eventos.last.$2, {'origen': 'menu', 'metodo': 'correo'});
+  });
+
+  testWidgets('juntar con contraseña mala (400): error y todo sigue abierto', (
+    tester,
+  ) async {
+    respuesta = () => http.Response('', 409);
+    GuardaANori.juntarConCorreo =
+        ({required String email, required String contrasena}) async =>
+            throw const ApiException(
+              TipoErrorApi.peticionInvalida,
+              codigoEstado: 400,
+            );
+    await abrir(tester);
+    await rellenarCorreo(tester);
+    await escribirContrasenaYEntrar(tester, 'mala');
+
+    expect(terminado, isFalse);
+    expect(find.text(l.guardaCorreoOcupadoTitulo), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(l.loginError),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('409 con Google: sin campo, llama a juntarInvitadoConGoogle', (
+    tester,
+  ) async {
+    var llamadas = 0;
+    GuardaANori.convertirConGoogle = () async => throw const ApiException(
+      TipoErrorApi.peticionInvalida,
+      codigoEstado: 409,
+    );
+    GuardaANori.juntarConGoogle = () async {
+      llamadas++;
+      return ana();
+    };
+    await abrir(tester);
+    await tester.tap(find.widgetWithText(BotonGoogle, l.guardaConGoogle));
     await bombear(tester);
 
-    expect(resultado, ResultadoGuardaANori.otraCuenta);
-    expect(await almacen.read(key: 'invitado_secreto'), isNull);
-    expect(await ApiServiceCore.esInvitado(), isFalse);
-    expect(find.byType(LoginScreen), findsOneWidget);
-    final campo = tester.widget<TextField>(
-      find
-          .descendant(
-            of: find.byType(CampoIdentidad).first,
-            matching: find.byType(TextField),
-          )
-          .first,
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextFormField),
+      ),
+      findsNothing,
     );
-    expect(campo.controller?.text, 'ana@example.com');
+    await tester.tap(find.widgetWithText(FilledButton, l.guardaEntrarYTraer));
+    await bombear(tester);
+
+    expect(llamadas, 1);
+    expect(resultado, ResultadoGuardaANori.guardada);
+    expect(eventos.last.$2, {'origen': 'menu', 'metodo': 'google'});
   });
 
   testWidgets('«Más tarde»: masTarde y muro_mas_tarde', (tester) async {

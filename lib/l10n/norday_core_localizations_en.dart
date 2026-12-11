@@ -727,13 +727,13 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get guardaCorreoOcupadoTexto =>
-      'You can sign in to it, but what you have done on this phone without an account will be lost.';
+      'Sign in to it and what you\'ve done here without an account moves to your account.';
 
   @override
-  String get guardaUsarOtro => 'Use another';
+  String get guardaUsarOtro => 'Use another email';
 
   @override
-  String get guardaEntrarEnEsa => 'Sign in to that account';
+  String get guardaEntrarYTraer => 'Sign in and bring what\'s here';
 
   @override
   String get recTitulo => 'Reset password';
