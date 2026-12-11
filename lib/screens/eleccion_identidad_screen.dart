@@ -315,10 +315,8 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i == _paginaActual
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.25),
+                        ? tokens(context).primaryTrazo
+                        : tokens(context).inactivo,
                   ),
                 ),
             ],

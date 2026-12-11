@@ -84,7 +84,7 @@ class TarjetaObjeto extends StatelessWidget {
                 onTap: toque,
                 relleno: const EdgeInsets.all(6),
                 filo: destacada && !discontinuo
-                    ? BorderSide(color: t.primary, width: 2)
+                    ? BorderSide(color: t.primaryTrazo, width: 2)
                     : null,
                 child: Column(
                   children: [
@@ -120,7 +120,7 @@ class TarjetaObjeto extends StatelessWidget {
                       key: ValueKey('filo_discontinuo_$clave'),
                       painter: PintorFiloDiscontinuo(
                         forma: formaIdentidad(id, radio: id.radioSecundario),
-                        color: t.primary,
+                        color: t.primaryTrazo,
                       ),
                     ),
                   ),
@@ -134,7 +134,7 @@ class TarjetaObjeto extends StatelessWidget {
                     width: 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: t.primary,
+                      color: t.primaryTrazo,
                       shape: BoxShape.circle,
                     ),
                   ),

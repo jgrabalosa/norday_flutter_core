@@ -142,6 +142,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
                       icono: const IconoMoneda(lado: 16),
                       texto: '120',
                       color: p.points,
+                      colorTexto: p.pointsText,
                     ),
                   ],
                 ),
@@ -365,6 +366,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
     required Widget icono,
     required String texto,
     required Color color,
+    required Color colorTexto,
   }) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
@@ -382,7 +384,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
             id.fontDisplay,
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: color,
+            color: colorTexto,
           ),
         ),
       ],
