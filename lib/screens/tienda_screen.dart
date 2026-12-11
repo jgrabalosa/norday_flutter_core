@@ -438,12 +438,14 @@ class _TiendaScreenState extends State<TiendaScreen>
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.tiendaTitulo),
+            Flexible(
+              child: Text(l.tiendaTitulo, overflow: TextOverflow.ellipsis),
+            ),
+            const SizedBox(width: AppSpacing.xs),
             AyudaCampo(
               id: 'tienda',
               texto: l.tiendaAyuda,
               etiquetaSemantica: l.tiendaAyudaEtiqueta,
-              superindice: true,
             ),
           ],
         ),
@@ -648,6 +650,7 @@ class _TiendaScreenState extends State<TiendaScreen>
           animation: pestanas,
           builder: (context, _) => PestanasObjeto(
             prefijoClave: 'tienda_',
+            repartidas: true,
             pestanas: [
               PestanaObjeto(
                 id: PestanaTienda.nori.name,
@@ -1265,6 +1268,7 @@ class _TiendaScreenState extends State<TiendaScreen>
         CabeceraColeccion(
           key: const ValueKey('escaparate_cabecera_temporada'),
           imagen: 'coleccion_temporada.png',
+          integrada: true,
           nombre: l.tiendaTemporada,
           linea: subtitulo,
           abierta: abierta,

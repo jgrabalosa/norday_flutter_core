@@ -8,6 +8,7 @@ import 'package:norday_flutter_core/screens/coleccion_screen.dart';
 import 'package:norday_flutter_core/services/api_error.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/widgets/ayuda_campo.dart';
 import 'package:norday_flutter_core/widgets/barra_progreso.dart';
 import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -144,6 +145,13 @@ void main() {
   }
 
   group('Tema', () {
+    testWidgets('el «?» del título es un icono normal, no un superíndice '
+        '(T-183b)', (tester) async {
+      await montar(tester, catalogo: [_temaNeotokyo], inventario: []);
+      final ayuda = tester.widget<AyudaCampo>(find.byType(AyudaCampo));
+      expect(ayuda.superindice, isFalse);
+    });
+
     testWidgets('el progreso de la sección es una BarraProgreso (T-182b)', (
       tester,
     ) async {

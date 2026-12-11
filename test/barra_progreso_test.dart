@@ -64,7 +64,14 @@ void main() {
       testWidgets('normal: success sobre inactivo', (tester) async {
         await _montar(tester, const BarraProgreso(valor: 0.5));
         final t = tokens(tester.element(find.byType(BarraProgreso)));
-        expect(_color(tester, _relleno.last), t.success);
+        // La clave va en el FractionallySizedBox; el color, en su DecoratedBox.
+        expect(
+          _color(
+            tester,
+            find.descendant(of: _relleno, matching: find.byType(DecoratedBox)),
+          ),
+          t.success,
+        );
         final pista = find
             .descendant(
               of: find.byType(BarraProgreso),

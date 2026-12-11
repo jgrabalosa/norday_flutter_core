@@ -33,11 +33,18 @@ class CabeceraColeccion extends StatelessWidget {
   final String? pistaAbrir;
   final String? pistaPlegar;
 
+  /// Integrada en el fondo (T-183b). En una identidad oscura, la imagen va sin
+  /// caja ni forma, con los bordes fundidos en el fondo, y el texto en los
+  /// colores de la identidad. En una clara, igual que sin ella. Es para una
+  /// imagen que es un objeto sobre nieve clara, no un cuarto entero.
+  final bool integrada;
+
   const CabeceraColeccion({
     super.key,
     required this.imagen,
     required this.nombre,
     required this.linea,
+    this.integrada = false,
     this.alTocar,
     this.abierta,
     this.pistaAbrir,
@@ -62,83 +69,106 @@ class CabeceraColeccion extends StatelessWidget {
     final duracion = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : id.duracionTransicion;
-    final estiloLinea = texto.bodySmall?.copyWith(color: colorLinea);
-    Widget cabecera = ClipPath(
-      clipper: ShapeBorderClipper(shape: forma),
-      child: AspectRatio(
-        aspectRatio: 3,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              'assets/tienda/$imagen',
-              package: 'norday_flutter_core',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-            FractionallySizedBox(
-              alignment: AlignmentDirectional.centerStart,
-              widthFactor: anchoTexto,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: AppSpacing.md,
-                  end: AppSpacing.xs,
-                ),
-                // El texto parte líneas al ancho de la zona y, si aun así no
-                // cabe a lo alto (letra grande), se encoge antes de salirse.
-                child: LayoutBuilder(
-                  builder: (context, caja) => FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: max(0.0, caja.maxWidth),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            nombre,
-                            style: texto.titleLarge?.copyWith(
-                              color: colorNombre,
-                              fontWeight: FontWeight.bold,
-                            ),
+    final t = tokens(context);
+    final fundida =
+        integrada &&
+        ThemeData.estimateBrightnessForColor(t.bg) == Brightness.dark;
+    final colorDeNombre = fundida ? t.text : colorNombre;
+    final colorDeLinea = fundida ? t.textMuted : colorLinea;
+    final estiloLinea = texto.bodySmall?.copyWith(color: colorDeLinea);
+    final dibujo = Image.asset(
+      'assets/tienda/$imagen',
+      package: 'norday_flutter_core',
+      fit: BoxFit.cover,
+      excludeFromSemantics: true,
+    );
+    final contenido = AspectRatio(
+      aspectRatio: 3,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (fundida)
+            // La máscara (negro y transparente) solo recorta la opacidad: el
+            // árbol y los regalos quedan enteros y lo claro de alrededor se
+            // funde con el fondo.
+            ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (r) => const RadialGradient(
+                center: Alignment(0.45, 0.1),
+                radius: 1.2,
+                colors: [Colors.black, Colors.transparent],
+                stops: [0.45, 1.0],
+              ).createShader(r),
+              child: dibujo,
+            )
+          else
+            dibujo,
+          FractionallySizedBox(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: anchoTexto,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: AppSpacing.md,
+                end: AppSpacing.xs,
+              ),
+              // El texto parte líneas al ancho de la zona y, si aun así no
+              // cabe a lo alto (letra grande), se encoge antes de salirse.
+              child: LayoutBuilder(
+                builder: (context, caja) => FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: max(0.0, caja.maxWidth),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          nombre,
+                          style: texto.titleLarge?.copyWith(
+                            color: colorDeNombre,
+                            fontWeight: FontWeight.bold,
                           ),
-                          const SizedBox(height: AppSpacing.xs),
-                          if (estaAbierta == null)
-                            Text(linea, style: estiloLinea)
-                          else
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(linea, style: estiloLinea),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        if (estaAbierta == null)
+                          Text(linea, style: estiloLinea)
+                        else
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(child: Text(linea, style: estiloLinea)),
+                              const SizedBox(width: AppSpacing.xs),
+                              AnimatedRotation(
+                                turns: estaAbierta ? 0.5 : 0,
+                                duration: duracion,
+                                curve: Curves.easeOutCubic,
+                                child: Icon(
+                                  LucideIcons.chevronDown,
+                                  size: 20,
+                                  color: colorDeLinea,
                                 ),
-                                const SizedBox(width: AppSpacing.xs),
-                                AnimatedRotation(
-                                  turns: estaAbierta ? 0.5 : 0,
-                                  duration: duracion,
-                                  curve: Curves.easeOutCubic,
-                                  child: const Icon(
-                                    LucideIcons.chevronDown,
-                                    size: 20,
-                                    color: colorLinea,
-                                  ),
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
+                              ),
+                            ],
+                          ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
+    Widget cabecera = fundida
+        ? contenido
+        : ClipPath(
+            clipper: ShapeBorderClipper(shape: forma),
+            child: contenido,
+          );
     if (alTocar != null) {
       cabecera = GestureDetector(
         behavior: HitTestBehavior.opaque,
