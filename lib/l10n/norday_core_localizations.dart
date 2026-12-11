@@ -2641,6 +2641,18 @@ abstract class NordayCoreLocalizations {
   /// **'{n, plural, =1{Se la ha comido 1 vez} other{Se la ha comido {n} veces}}'**
   String recetarioVeces(int n);
 
+  /// Título del recetario cuando no tiene ninguna entrada
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay comidas'**
+  String get recetarioVacioTitulo;
+
+  /// Texto del recetario cuando no tiene ninguna entrada
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando Nori pruebe una comida, aparecerá aquí.'**
+  String get recetarioVacioTexto;
+
   /// No description provided for @recetarioSinProbar.
   ///
   /// In es, this message translates to:
