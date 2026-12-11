@@ -132,15 +132,29 @@ void main() {
   ) async {
     estado = 500;
     await montar(tester);
+    expect(find.byKey(const ValueKey('estado_error')), findsOneWidget);
+    expect(find.byType(ElevatedButton), findsNothing);
     expect(find.text('Reintentar'), findsOneWidget);
     final antes = llamadas;
 
     estado = 200;
-    await tester.tap(find.text('Reintentar'));
+    await tester.tap(find.byKey(const ValueKey('estado_error_reintentar')));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(llamadas, greaterThan(antes));
     expect(find.text('2 de 6'), findsOneWidget);
+  });
+
+  testWidgets('sin entradas: estado vacío, sin barra ni rejilla', (
+    tester,
+  ) async {
+    lista = [];
+    await montar(tester);
+    expect(find.byKey(const ValueKey('estado_vacio')), findsOneWidget);
+    expect(find.text('Aún no hay comidas'), findsOneWidget);
+    expect(find.byKey(const ValueKey('estado_vacio_accion')), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byKey(const ValueKey('recetario_progreso')), findsNothing);
   });
 }

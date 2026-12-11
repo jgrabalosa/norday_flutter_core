@@ -41,6 +41,7 @@ import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/dibujo_comida.dart';
+import '../widgets/estado_error.dart';
 
 class TiendaScreen extends StatefulWidget {
   final int usuarioId;
@@ -129,6 +130,12 @@ class TiendaScreen extends StatefulWidget {
 class _TiendaScreenState extends State<TiendaScreen>
     with SingleTickerProviderStateMixin {
   bool _loading = true;
+
+  /// Ya cargó bien alguna vez; solo si no, un fallo sale como pantalla de error.
+  bool _cargada = false;
+
+  /// El fallo de la primera carga (T-180a).
+  Object? _errorCarga;
 
   /// Las pestañas del escaparate. Solo existen con `escaparate: true`.
   TabController? _pestanas;
@@ -238,14 +245,33 @@ class _TiendaScreenState extends State<TiendaScreen>
         _catalogo = catalogo;
         _inventario = mapaInventario;
         _loading = false;
+        _cargada = true;
+        _errorCarga = null;
       });
       _cambios.value++;
       await _decidirPista();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _mostrarError(e);
+      if (_cargada) {
+        // Ya había datos (p. ej. la recarga tras comprar): se quedan y se avisa.
+        setState(() => _loading = false);
+        _mostrarError(e);
+      } else {
+        setState(() {
+          _loading = false;
+          _errorCarga = e;
+        });
+      }
     }
+  }
+
+  /// «Reintentar» del error de carga.
+  void _reintentar() {
+    setState(() {
+      _loading = true;
+      _errorCarga = null;
+    });
+    _cargarDatos();
   }
 
   /// Sale si es la primera vez (no hay marca en `SharedPreferences`), y sólo
@@ -439,6 +465,15 @@ class _TiendaScreenState extends State<TiendaScreen>
           SafeArea(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
+                : _errorCarga != null
+                ? EstadoError(
+                    texto: MensajesError.de(
+                      context,
+                      _errorCarga!,
+                      generico: l.tiendaError,
+                    ),
+                    alReintentar: _reintentar,
+                  )
                 : widget.escaparate
                 ? _cuerpoEscaparate(l, t)
                 : RefreshIndicator(

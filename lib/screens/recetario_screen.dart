@@ -11,6 +11,8 @@ import '../services/analytics_service.dart';
 import '../services/api_service_core.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dibujo_comida.dart';
+import '../widgets/estado_error.dart';
+import '../widgets/estado_vacio.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/superficie_identidad.dart';
 
@@ -87,25 +89,19 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
   }
 
   Widget _vistaError(NordayCoreLocalizations l) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              MensajesError.de(context, _error!, generico: l.errorGenerico),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(onPressed: _cargar, child: Text(l.reintentar)),
-          ],
-        ),
-      ),
+    return EstadoError(
+      texto: MensajesError.de(context, _error!, generico: l.errorGenerico),
+      alReintentar: _cargar,
     );
   }
 
   Widget _vistaRecetario(NordayCoreLocalizations l) {
+    if (_entradas.isEmpty) {
+      return EstadoVacio(
+        titulo: l.recetarioVacioTitulo,
+        texto: l.recetarioVacioTexto,
+      );
+    }
     final t = tokens(context);
     final total = _entradas.length;
     final probadas = _entradas.where((e) => e['probada'] == true).length;

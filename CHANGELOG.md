@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Error y vacío comunes (T-180a)**: `EstadoError` (Nori dormida, texto y «Reintentar») y `EstadoVacio` (título, texto y acción opcional), exportados. Tienda, Apariencia, Recetario y Elección de identidad los usan: sin red en la primera carga ya no salen pestañas «vacías» ni una pantalla en blanco, y el recetario sin entradas enseña «Aún no hay comidas». Textos nuevos `recetarioVacioTitulo` y `recetarioVacioTexto`.
 - Nori (modo zona): al cargar sale el esqueleto del cuarto (`EsqueletoCuarto`) y, si falla la mascota o las casillas, el error del cuarto con «Reintentar» (`ErrorCuarto`, texto `cuartoError`), nunca datos falsos (T-179).
 
 - **El cuarto se aleja dentro de un fondo suyo, y un solo movimiento (T-178c, D-107)**: con una hoja abierta, detrás del cuarto alejado van el techo, la pared y el suelo de `PaletaCuarto` a todo el ancho (ya no se ve el fondo de la app a los lados); el cuarto, la hoja y la barra desplegable usan `AppMovimiento.medio` y `AppMovimiento.curva`.

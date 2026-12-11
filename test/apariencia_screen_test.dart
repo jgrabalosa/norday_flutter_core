@@ -167,6 +167,23 @@ void main() {
     expect(find.byType(AparienciaScreen), findsOneWidget);
   });
 
+  testWidgets('si la carga falla: estado de error y «Reintentar» enseña las '
+      'tarjetas', (tester) async {
+    final bueno = AparienciaScreen.obtenerCatalogo;
+    AparienciaScreen.obtenerCatalogo = () async => throw Exception('sin red');
+    await montar(tester);
+
+    expect(find.byKey(const ValueKey('estado_error')), findsOneWidget);
+    expect(tarjeta(20), findsNothing);
+
+    AparienciaScreen.obtenerCatalogo = bueno;
+    await tester.tap(find.byKey(const ValueKey('estado_error_reintentar')));
+    await asentar(tester);
+
+    expect(find.byKey(const ValueKey('estado_error')), findsNothing);
+    expect(tarjeta(20), findsOneWidget);
+  });
+
   testWidgets('en 360 × 640, sin desbordes ni excepciones', (tester) async {
     await montar(tester, pantalla: const Size(360, 640));
 

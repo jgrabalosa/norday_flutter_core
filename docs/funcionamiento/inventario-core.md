@@ -97,6 +97,10 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - datos de la casa (1): `theme/casa_nori.dart` (`casillasCasa`,
     `nombreCasilla`, `casaEquipadaNotifier`, `aplicarCasaEquipada`); ver
     `casa-nori.md`;
+  - error y vacío comunes (T-180a, exportados): `EstadoError`
+    (`widgets/estado_error.dart`) y `EstadoVacio` (`widgets/estado_vacio.dart`);
+    los usan Tienda, Apariencia, Recetario y Elección de identidad (ver
+    `sistema-de-diseno.md`);
   - esqueleto y error del cuarto (T-179, `widgets/esqueleto_cuarto.dart`, sin
     exportar): `EsqueletoCuarto` y `ErrorCuarto`, de `MascotaScreen` en modo
     zona (ver `cuarto-nori.md`);

@@ -448,6 +448,8 @@
   "@recetarioProbo": {"placeholders": {"fecha": {"type": "String"}}},
   "recetarioVeces": "{n, plural, =1{He has eaten it 1 time} other{He has eaten it {n} times}}",
   "@recetarioVeces": {"placeholders": {"n": {"type": "int"}}},
+  "recetarioVacioTitulo": "No foods yet",
+  "recetarioVacioTexto": "When Nori tries a food, it will show up here.",
   "recetarioSinProbar": "???",
   "recetarioPistaTienda": "In the shop",
   "recetarioPistaTemporada": "Back in its season",

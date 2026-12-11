@@ -7,6 +7,7 @@ import '../services/celebracion_service.dart';
 import '../theme/equipamiento.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
+import '../widgets/estado_error.dart';
 import '../widgets/preview_identidad_tienda.dart';
 
 /// Una identidad del catálogo emparejada con el productoId que le asignó el
@@ -206,22 +207,7 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
         ? MensajesError.de(context, fallo, generico: l.identidadErrorCatalogo)
         : l.identidadErrorCatalogo;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(texto, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _cargarCatalogo,
-              child: Text(l.reintentar),
-            ),
-          ],
-        ),
-      ),
-    );
+    return EstadoError(texto: texto, alReintentar: _cargarCatalogo);
   }
 
   Widget _vistaCarrusel(NordayCoreLocalizations l) {
