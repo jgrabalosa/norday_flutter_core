@@ -13,6 +13,8 @@ const _codigos = ['TEMA_PROFUNDIDAD', 'TEMA_NEOTOKYO_PLUS', 'TEMA_DULCE'];
 
 Widget _app(Widget Function(BuildContext) hijo, {bool sinAnimar = true}) =>
     MaterialApp(
+      // El tema de la identidad equipada: el botón coge su forma de aquí.
+      theme: AppTheme.deTema(temaEquipadoNotifier.value),
       localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
       supportedLocales: NordayCoreLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
@@ -199,9 +201,10 @@ void main() {
             dibujo: const SizedBox(key: ValueKey('dib'), height: 80),
           ),
         );
+        // A sangre dentro del filo de la identidad (de 1 a 1,6 dp por lado).
         expect(
           tester.getSize(find.byKey(const ValueKey('dib'))).width,
-          tester.getSize(find.byKey(const ValueKey('sup'))).width,
+          closeTo(tester.getSize(find.byKey(const ValueKey('sup'))).width, 4),
         );
       });
 
