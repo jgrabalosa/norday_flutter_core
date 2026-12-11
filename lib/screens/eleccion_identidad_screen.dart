@@ -8,7 +8,22 @@ import '../theme/equipamiento.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../widgets/estado_error.dart';
+import '../theme/app_theme.dart';
 import '../widgets/preview_identidad_tienda.dart';
+import '../widgets/skeleton.dart';
+
+/// Un punto del esqueleto del carrusel: círculo de 8 con el color de carga.
+class _PuntoEsqueleto extends StatelessWidget {
+  const _PuntoEsqueleto();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4),
+      child: SkeletonBox(width: 8, height: 8, radius: 4),
+    );
+  }
+}
 
 /// Una identidad del catálogo emparejada con el productoId que le asignó el
 /// backend. Los productoId son autogenerados por la base de datos y cambian
@@ -190,10 +205,39 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
           children: [
             SafeArea(
               child: _cargandoCatalogo
-                  ? const Center(child: CircularProgressIndicator())
+                  ? _esqueletoEleccion()
                   : huboFallo
                   ? _vistaErrorCatalogo(l)
                   : _vistaCarrusel(l),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Esqueleto de la carga del catálogo: título, subtítulo, la tarjeta del
+  /// carrusel y los puntos.
+  Widget _esqueletoEleccion() {
+    return const SkeletonPulso(
+      key: Key('esqueleto_eleccion'),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: Column(
+          children: [
+            SkeletonBox(width: 220, height: 28),
+            SizedBox(height: 8),
+            SkeletonBox(width: 260, height: 14),
+            SizedBox(height: 24),
+            Expanded(child: SkeletonBox(height: 0, radius: AppRadius.lg)),
+            SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _PuntoEsqueleto(),
+                _PuntoEsqueleto(),
+                _PuntoEsqueleto(),
+              ],
             ),
           ],
         ),

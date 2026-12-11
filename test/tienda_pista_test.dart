@@ -114,7 +114,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const Key('esqueleto_tienda')), findsOneWidget);
     expect(find.text(pista), findsNothing);
     await tester.pump(const Duration(milliseconds: 100));
   });

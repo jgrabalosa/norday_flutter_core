@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/eleccion_identidad_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
+import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// «Ya tengo cuenta» en la elección de identidad (T-107f).
@@ -16,7 +18,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
 
+  // Si hay puerta, la respuesta espera a que se complete (carga en curso).
+  Completer<void>? puerta;
   final falso = MockClient((p) async {
+    if (puerta != null) await puerta!.future;
     final catalogo = [
       for (final c in ['TEMA_PROFUNDIDAD', 'TEMA_NEOTOKYO_PLUS', 'TEMA_DULCE'])
         {'codigo': c, 'productoId': c.length, 'activo': true},
@@ -26,6 +31,7 @@ void main() {
   http.runWithClient(() => ApiServiceCore.cliente, () => falso);
 
   setUp(() {
+    puerta = null;
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({'token': 'tok'});
   });
@@ -55,6 +61,26 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
+
+  testWidgets(
+    'mientras carga: esqueleto, sin spinner; al llegar, el carrusel',
+    (tester) async {
+      puerta = Completer<void>();
+      await montar(tester);
+      expect(find.byKey(const Key('esqueleto_eleccion')), findsOneWidget);
+      expect(find.byType(SkeletonPulso), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Elegir esta'), findsNothing);
+
+      puerta!.complete();
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const Key('esqueleto_eleccion')), findsNothing);
+      expect(find.text('Elegir esta'), findsOneWidget);
+    },
+  );
 
   testWidgets('sin alTenerCuenta no sale «Ya tengo cuenta»', (tester) async {
     await montar(tester);

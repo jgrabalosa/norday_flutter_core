@@ -8,6 +8,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/perfil_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/widgets/campo_identidad.dart';
+import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// El Perfil de un invitado (T-107f).
@@ -18,7 +19,18 @@ void main() {
   final falso = MockClient((_) async => http.Response('', 500));
   http.runWithClient(() => ApiServiceCore.cliente, () => falso);
 
-  Future<void> montar(WidgetTester tester, String proveedor) async {
+  Future<void> asentar(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> montar(
+    WidgetTester tester,
+    String proveedor, {
+    bool esperar = true,
+  }) async {
     SharedPreferences.setMockInitialValues({
       'usuarioId': 7,
       'nombre': 'Ana',
@@ -41,11 +53,22 @@ void main() {
         ),
       ),
     );
-    for (var i = 0; i < 6; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    if (esperar) await asentar(tester);
   }
+
+  testWidgets('mientras carga: esqueleto, sin spinner; al cargar, el perfil', (
+    tester,
+  ) async {
+    await montar(tester, 'LOCAL', esperar: false);
+    expect(find.byKey(const Key('esqueleto_perfil')), findsOneWidget);
+    expect(find.byType(SkeletonPulso), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Eliminar mi cuenta'), findsNothing);
+
+    await asentar(tester);
+    expect(find.byKey(const Key('esqueleto_perfil')), findsNothing);
+    expect(find.text('Eliminar mi cuenta'), findsOneWidget);
+  });
 
   testWidgets(
     'invitado: sin correo, con Guardar mi cuenta y Borrar mis datos',

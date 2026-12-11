@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,6 +15,7 @@ import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
+import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:norday_flutter_core/widgets/objeto/cabecera_coleccion.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto/pestanas_objeto.dart';
@@ -199,6 +202,58 @@ void main() {
       expect(find.text('Objeto raro'), findsNothing);
       expect(find.text('Temporada'), findsNothing);
       expect(find.byType(TabBar), findsNothing);
+    });
+  });
+
+  group('el esqueleto de la carga inicial (T-180b)', () {
+    for (final escaparate in [true, false]) {
+      testWidgets(
+        'mientras carga (${escaparate ? 'escaparate' : 'tienda de siempre'}): '
+        'esqueleto, sin spinner; al llegar, el contenido',
+        (tester) async {
+          final puerta = Completer<List<dynamic>>();
+          TiendaScreen.obtenerCatalogo = () => puerta.future;
+          await montar(tester, escaparate: escaparate);
+
+          expect(find.byKey(const Key('esqueleto_tienda')), findsOneWidget);
+          expect(find.byType(SkeletonPulso), findsOneWidget);
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+          expect(find.text('Prenda rara'), findsNothing);
+
+          puerta.complete(catalogo);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(find.byKey(const Key('esqueleto_tienda')), findsNothing);
+          expect(find.byType(SkeletonPulso), findsNothing);
+        },
+      );
+    }
+
+    testWidgets('una compra, con su recarga en marcha, no enseña el '
+        'esqueleto', (tester) async {
+      final recarga = Completer<List<dynamic>>();
+      TiendaScreen.comprar = (u, p) async {
+        comprados.add(p);
+        TiendaScreen.obtenerCatalogo = () => recarga.future;
+        return const [];
+      };
+      await montar(tester);
+      await tester.tap(find.byKey(const ValueKey('tarjeta_tienda_1')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byKey(const ValueKey('tienda_ficha_1_comprar')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(comprados, [1]);
+      expect(find.byKey(const Key('esqueleto_tienda')), findsNothing);
+      expect(find.byType(SkeletonPulso), findsNothing);
+      expect(find.text('Prenda rara'), findsWidgets);
+
+      recarga.complete(catalogo);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('esqueleto_tienda')), findsNothing);
     });
   });
 
