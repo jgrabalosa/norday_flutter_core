@@ -3,6 +3,22 @@
 > Nota: el documento de T-168 no estaba en esta rama; este fichero nace con el
 > apartado de T-180a. Al juntar ramas, fusionarlo con el de T-168.
 
+## Barra de progreso (T-182b)
+
+Una sola barra: `BarraProgreso(valor, etiquetaSemantica)`
+(`widgets/barra_progreso.dart`), 6 dp de alto (`BarraProgreso.alto`), radio 3
+(`BarraProgreso.radio`), todo el ancho. Pista y, encima a la izquierda, lo
+hecho (`valor` limitado a 0..1). No usa `LinearProgressIndicator` (el de
+Material 3 deja un hueco y un punto al final).
+
+- **Normal:** relleno `success` sobre la pista `inactivo`. La usan Recetario,
+  Logros y Colección.
+- **`BarraProgreso.cuarto`:** `PaletaCuarto.verde` sobre `PaletaCuarto.pista`,
+  igual en las tres identidades (D-107). La usan la XP del cuarto y la hoja
+  Comer.
+- **Semántica:** `label` = `etiquetaSemantica`, `value` = «67 %» (redondeado).
+- Un `LinearProgressIndicator` sin `value` sigue valiendo como «cargando».
+
 ## Tarjeta de novedad (T-181)
 
 Una sola tarjeta para todo aviso «mira lo nuevo»: `TarjetaNovedad`

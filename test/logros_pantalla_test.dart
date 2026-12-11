@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/l10n/catalogos_core.dart';
 import 'package:norday_flutter_core/models/logros_progreso.dart';
-import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/widgets/barra_progreso.dart';
 import 'package:norday_flutter_core/widgets/medalla_logro.dart';
 import 'package:norday_flutter_core/screens/logros_screen.dart';
 import 'package:norday_flutter_core/services/fuente_logros.dart';
@@ -323,17 +323,12 @@ void main() {
       expect(nombre.style?.letterSpacing, 0);
       expect(find.text('Bronce · Te faltan 2 para la plata'), findsOneWidget);
 
-      final barra = tester.widget<LinearProgressIndicator>(
-        find.byType(LinearProgressIndicator),
-      );
-      final ctx = tester.element(find.byType(LogrosScreen));
-      expect(barra.color, tokens(ctx).primary);
+      expect(find.byType(BarraProgreso), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
       // La medalla siguiente va a la derecha de la barra.
       expect(
         tester.getTopLeft(find.byWidget(medallas.last)).dx,
-        greaterThan(
-          tester.getTopRight(find.byType(LinearProgressIndicator)).dx,
-        ),
+        greaterThan(tester.getTopRight(find.byType(BarraProgreso)).dx),
       );
     },
   );

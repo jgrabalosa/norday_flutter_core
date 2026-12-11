@@ -10,6 +10,7 @@ import '../l10n/norday_core_localizations.dart';
 import '../services/analytics_service.dart';
 import '../services/api_service_core.dart';
 import '../theme/app_theme.dart';
+import '../widgets/barra_progreso.dart';
 import '../widgets/dibujo_comida.dart';
 import '../widgets/estado_error.dart';
 import '../widgets/estado_vacio.dart';
@@ -133,7 +134,6 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
         texto: l.recetarioVacioTexto,
       );
     }
-    final t = tokens(context);
     final total = _entradas.length;
     final probadas = _entradas.where((e) => e['probada'] == true).length;
     return Padding(
@@ -147,12 +147,7 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: total == 0 ? 0.0 : probadas / total,
-            minHeight: 4,
-            color: t.text,
-            backgroundColor: t.textMuted.withValues(alpha: 0.25),
-          ),
+          BarraProgreso(valor: total == 0 ? 0.0 : probadas / total),
           const SizedBox(height: 16),
           Expanded(
             child: GridView.builder(

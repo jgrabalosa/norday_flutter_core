@@ -97,6 +97,9 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - tarjeta de novedad (1): `TarjetaNovedad` y `TarjetaNovedad.enCuarto`
     (`widgets/tarjeta_novedad.dart`), el diálogo único de «mira lo nuevo»
     (T-181). Ver `sistema-de-diseno.md`;
+  - barra de progreso (1): `BarraProgreso` y `BarraProgreso.cuarto`
+    (`widgets/barra_progreso.dart`), la única barra con valor (T-182b). Ver
+    `sistema-de-diseno.md`;
   - datos de la casa (1): `theme/casa_nori.dart` (`casillasCasa`,
     `nombreCasilla`, `casaEquipadaNotifier`, `aplicarCasaEquipada`); ver
     `casa-nori.md`;

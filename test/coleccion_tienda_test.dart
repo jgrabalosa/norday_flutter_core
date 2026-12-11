@@ -8,6 +8,7 @@ import 'package:norday_flutter_core/screens/coleccion_screen.dart';
 import 'package:norday_flutter_core/services/api_error.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/widgets/barra_progreso.dart';
 import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -143,6 +144,14 @@ void main() {
   }
 
   group('Tema', () {
+    testWidgets('el progreso de la sección es una BarraProgreso (T-182b)', (
+      tester,
+    ) async {
+      await montar(tester, catalogo: [_temaNeotokyo], inventario: []);
+      expect(find.byType(BarraProgreso), findsWidgets);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
     testWidgets('no poseído: sale «Conseguir» y no «Equipar»', (tester) async {
       await montar(tester, catalogo: [_temaNeotokyo], inventario: []);
 
