@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/recetario_screen.dart';
 import 'package:norday_flutter_core/services/analytics_service.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
+import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// T-108b: la pantalla del recetario de Nori.
@@ -35,8 +37,11 @@ void main() {
   var estado = 200;
   var lista = <Map<String, dynamic>>[];
   var llamadas = 0;
+  // Si hay puerta, la respuesta espera a que se complete (carga en curso).
+  Completer<void>? puerta;
   final falso = MockClient((peticion) async {
     llamadas++;
+    if (puerta != null) await puerta!.future;
     return http.Response(
       estado == 200 ? jsonEncode(lista) : '',
       estado,
@@ -50,6 +55,7 @@ void main() {
 
   setUp(() {
     estado = 200;
+    puerta = null;
     llamadas = 0;
     eventos.clear();
     SharedPreferences.setMockInitialValues({});
@@ -86,6 +92,25 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
+
+  testWidgets(
+    'mientras carga: esqueleto, sin spinner; al llegar, el contenido',
+    (tester) async {
+      puerta = Completer<void>();
+      await montar(tester);
+      expect(find.byKey(const Key('esqueleto_recetario')), findsOneWidget);
+      expect(find.byType(SkeletonPulso), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('2 de 6'), findsNothing);
+
+      puerta!.complete();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const Key('esqueleto_recetario')), findsNothing);
+      expect(find.text('2 de 6'), findsOneWidget);
+    },
+  );
 
   testWidgets('título, «2 de 6», barra de progreso y evento de apertura', (
     tester,

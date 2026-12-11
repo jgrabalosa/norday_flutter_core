@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,6 +10,7 @@ import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// T-070a: Apariencia, la pantalla para cambiar de identidad.
@@ -97,6 +100,24 @@ void main() {
   Finder tarjeta(int id) => find.byKey(ValueKey('apariencia_$id'));
 
   String textoVerMas() => 'Ver más identidades en la tienda';
+
+  testWidgets('mientras carga: esqueleto, sin spinner; al llegar, las tarjetas '
+      'con el alto del esqueleto', (tester) async {
+    final puerta = Completer<List<dynamic>>();
+    AparienciaScreen.obtenerCatalogo = () => puerta.future;
+    await montar(tester);
+    expect(find.byKey(const Key('esqueleto_apariencia')), findsOneWidget);
+    expect(find.byType(SkeletonPulso), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(tarjeta(20), findsNothing);
+
+    puerta.complete(catalogo);
+    await asentar(tester);
+    expect(find.byKey(const Key('esqueleto_apariencia')), findsNothing);
+    expect(tarjeta(20), findsOneWidget);
+    // El esqueleto imita el alto de una tarjeta de verdad.
+    expect(tester.getSize(tarjeta(20)).height, 428);
+  });
 
   testWidgets('enseña las que tienes, no las que no, y «Equipado» en la '
       'equipada', (tester) async {

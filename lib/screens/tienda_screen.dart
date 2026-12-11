@@ -39,6 +39,7 @@ import '../widgets/objeto/titulo_plegable.dart';
 import '../widgets/objeto/tarjeta_objeto.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/dibujo_comida.dart';
 import '../widgets/estado_error.dart';
@@ -464,7 +465,7 @@ class _TiendaScreenState extends State<TiendaScreen>
           const Positioned.fill(child: FondoIdentidad.habitacion()),
           SafeArea(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? _esqueletoTienda()
                 : _errorCarga != null
                 ? EstadoError(
                     texto: MensajesError.de(
@@ -543,6 +544,73 @@ class _TiendaScreenState extends State<TiendaScreen>
 
   /// El escaparate (T-069a1): la pista, la franja «Temporada» y las cuatro
   /// pestañas. La compra se hace en la pestaña, no en la franja.
+  /// Esqueleto de la carga inicial: imita el escaparate (franja, pestañas y
+  /// rejilla de 3 columnas) o la tienda antigua (saldo y lista).
+  Widget _esqueletoTienda() {
+    if (!widget.escaparate) {
+      return const SkeletonPulso(
+        key: Key('esqueleto_tienda'),
+        child: SingleChildScrollView(
+          physics: NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.all(16),
+          child: Column(
+            children: [
+              SkeletonBox(height: 120, radius: AppRadius.lg),
+              SizedBox(height: 8),
+              SkeletonCard(),
+              SkeletonCard(),
+              SkeletonCard(),
+              SkeletonCard(),
+            ],
+          ),
+        ),
+      );
+    }
+    Widget fila() => const Row(
+      children: [
+        Expanded(child: SkeletonBox(height: 112, radius: AppRadius.lg)),
+        SizedBox(width: 8),
+        Expanded(child: SkeletonBox(height: 112, radius: AppRadius.lg)),
+        SizedBox(width: 8),
+        Expanded(child: SkeletonBox(height: 112, radius: AppRadius.lg)),
+      ],
+    );
+    return SkeletonPulso(
+      key: const Key('esqueleto_tienda'),
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        child: Column(
+          children: [
+            const SkeletonBox(height: 168, radius: AppRadius.lg),
+            const SizedBox(height: 8),
+            // Las pestañas reales se desplazan en horizontal; en 360 de ancho
+            // las cuatro no caben (344 > 328), así que esta fila también.
+            const SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: NeverScrollableScrollPhysics(),
+              child: Row(
+                children: [
+                  SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
+                  SizedBox(width: 8),
+                  SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
+                  SizedBox(width: 8),
+                  SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
+                  SizedBox(width: 8),
+                  SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            fila(),
+            const SizedBox(height: 8),
+            fila(),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _cuerpoEscaparate(NordayCoreLocalizations l, TokensContextuales t) {
     final pestanas = _pestanas!;
     final franja = franjaEscaparate(_catalogo, TiendaScreen.ahora());

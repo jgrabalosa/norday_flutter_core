@@ -13,6 +13,7 @@ import '../widgets/campo_identidad.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/guarda_a_nori.dart';
 import '../widgets/selector_preferencias.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/superficie_identidad.dart';
 import 'bienvenida_screen.dart';
 import 'login_screen.dart';
@@ -259,6 +260,29 @@ class _PerfilScreenState extends State<PerfilScreen> {
     super.dispose();
   }
 
+  /// Esqueleto de la carga: el avatar y las tarjetas de debajo.
+  Widget _esqueletoPerfil() {
+    return const SkeletonPulso(
+      key: Key('esqueleto_perfil'),
+      child: SingleChildScrollView(
+        physics: NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(24, 24, 24, 48),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(child: SkeletonBox(width: 64, height: 64, radius: 32)),
+            SizedBox(height: 16),
+            SkeletonBox(height: 72, radius: AppRadius.lg),
+            SizedBox(height: 12),
+            SkeletonBox(height: 72, radius: AppRadius.lg),
+            SizedBox(height: 12),
+            SkeletonBox(height: 72, radius: AppRadius.lg),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = NordayCoreLocalizations.of(context)!;
@@ -282,7 +306,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
         children: [
           const Positioned.fill(child: FondoIdentidad.habitacion()),
           _cargando
-              ? const Center(child: CircularProgressIndicator())
+              ? SafeArea(child: _esqueletoPerfil())
               : SafeArea(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),

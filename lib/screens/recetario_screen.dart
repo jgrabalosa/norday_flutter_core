@@ -14,6 +14,7 @@ import '../widgets/dibujo_comida.dart';
 import '../widgets/estado_error.dart';
 import '../widgets/estado_vacio.dart';
 import '../widgets/fondo_identidad.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/superficie_identidad.dart';
 
 /// El recetario de Nori (T-108b): cada comida que ha probado, con una frase de
@@ -78,12 +79,42 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
           const Positioned.fill(child: FondoIdentidad.habitacion()),
           SafeArea(
             child: _cargando
-                ? const Center(child: CircularProgressIndicator())
+                ? _esqueletoRecetario()
                 : _error != null
                 ? _vistaError(l)
                 : _vistaRecetario(l),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Esqueleto de la carga: la línea de progreso, la barra y 2 × 2 tarjetas.
+  Widget _esqueletoRecetario() {
+    Widget fila() => const Row(
+      children: [
+        Expanded(child: SkeletonBox(height: 232, radius: AppRadius.lg)),
+        SizedBox(width: 12),
+        Expanded(child: SkeletonBox(height: 232, radius: AppRadius.lg)),
+      ],
+    );
+    return SkeletonPulso(
+      key: const Key('esqueleto_recetario'),
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 56, 16, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SkeletonBox(width: 160, height: 16),
+            const SizedBox(height: 8),
+            const SkeletonBox(height: 6),
+            const SizedBox(height: 16),
+            fila(),
+            const SizedBox(height: 12),
+            fila(),
+          ],
+        ),
       ),
     );
   }
