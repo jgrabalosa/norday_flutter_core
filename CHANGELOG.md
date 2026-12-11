@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Una sola tarjeta de novedad (T-181)**: `TarjetaNovedad` (y su variante `TarjetaNovedad.enCuarto`, con `PaletaCuarto`) sustituye a las copias sueltas; «¡Nori estrena cuarto!» pasa a usarla (`TarjetaCuartoNuevo` desaparece, queda `DibujoCuartoNuevo`). Texto nuevo `novedadAhoraNo`.
 - **Error y vacío comunes (T-180a)**: `EstadoError` (Nori dormida, texto y «Reintentar») y `EstadoVacio` (título, texto y acción opcional), exportados. Tienda, Apariencia, Recetario y Elección de identidad los usan: sin red en la primera carga ya no salen pestañas «vacías» ni una pantalla en blanco, y el recetario sin entradas enseña «Aún no hay comidas». Textos nuevos `recetarioVacioTitulo` y `recetarioVacioTexto`.
 - **Esqueleto en la carga inicial (T-180b)**: Tienda, Recetario, Apariencia, Perfil y Elección de identidad enseñan un esqueleto que imita la pantalla (`SkeletonPulso` y `SkeletonBox`) en lugar de un spinner centrado; los indicadores de los botones en marcha y la recarga tras comprar se quedan como estaban.
 - Nori (modo zona): al cargar sale el esqueleto del cuarto (`EsqueletoCuarto`) y, si falla la mascota o las casillas, el error del cuarto con «Reintentar» (`ErrorCuarto`, texto `cuartoError`), nunca datos falsos (T-179).

@@ -3811,6 +3811,12 @@ abstract class NordayCoreLocalizations {
   /// **'Ya tiene lo básico para empezar. Con Decorar puedes cambiar cada pieza, como la cama o la ventana, y en la tienda hay cosas nuevas.'**
   String get cuartoAvisoTexto;
 
+  /// Botón secundario de las tarjetas de novedad
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get novedadAhoraNo;
+
   /// Botón del aviso del cuarto nuevo: cierra el aviso
   ///
   /// In es, this message translates to:

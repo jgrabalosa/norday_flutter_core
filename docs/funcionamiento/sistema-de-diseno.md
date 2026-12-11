@@ -3,6 +3,33 @@
 > Nota: el documento de T-168 no estaba en esta rama; este fichero nace con el
 > apartado de T-180a. Al juntar ramas, fusionarlo con el de T-168.
 
+## Tarjeta de novedad (T-181)
+
+Una sola tarjeta para todo aviso «mira lo nuevo»: `TarjetaNovedad`
+(`widgets/tarjeta_novedad.dart`), un diálogo centrado (ancho máx. 460, alto máx.
+85 % con scroll) con dibujo, título (`headlineSmall`), texto (`bodyMedium`),
+botón principal y «Ahora no».
+
+- **API:** `titulo`, `texto`, `textoBoton`, `alPulsar` (`null` = botón
+  desactivado), `cargando` (indicador de 20, no se toca), `conAhoraNo` (por
+  defecto `true`), `alAhoraNo` (`null` = cerrar), `dibujo` (`null` = Nori, con
+  la fase de `faseMascotaNotifier` y tamaño 120; el gorro pasa su propio Nori),
+  `dibujoASangre` (arriba, a todo el ancho, sin relleno), `contenido` (algo
+  propio bajo el texto, como las cifras de la semana), `claveSuperficie` y
+  `bloqueante` (atrás no la cierra; sin él, atrás = «Ahora no» o, sin este,
+  cerrar).
+- **Se enseña con** `TarjetaNovedad.mostrar(context, constructor: …)`: velo
+  `AppOpacidad.velo`, entrada de fundido y escala 0,92→1 en
+  `AppMovimiento.medio` (sin movimiento con «reducir movimiento»). Tocar fuera
+  no la cierra salvo `cerrarAlTocarFuera`.
+- **Identidad o cuarto:** `TarjetaNovedad` va con `SuperficieIdentidad`;
+  `TarjetaNovedad.enCuarto` es la variante del cuarto de Nori (D-107): crema,
+  borde y radio de `PaletaCuarto`, letra del cuarto, igual en las tres
+  identidades. Solo se usa para lo que vive en el cuarto («¡Nori estrena
+  cuarto!», con el cuarto a sangre en caja cuadrada 1:1).
+- **Habits** pasará a usarla para la bienvenida, el gorro, el permiso de avisos
+  y «así fue tu semana» (otra tarjeta), en lugar de sus cuatro copias.
+
 ## Error y vacío (T-180a)
 
 Dos vistas comunes, sin superficie propia (van sobre el fondo de la pantalla),

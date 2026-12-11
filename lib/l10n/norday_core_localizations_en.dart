@@ -2146,6 +2146,9 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'It has the basics to get started. With Decorate you can change each piece, like the bed or the window, and there\'s new stuff in the shop.';
 
   @override
+  String get novedadAhoraNo => 'Not now';
+
+  @override
   String get cuartoAvisoBoton => 'Let\'s see!';
 
   @override

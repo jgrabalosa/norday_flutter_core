@@ -94,6 +94,9 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     Nori, con Nori siempre contento; la marca llega por parámetro o por
     `TextosApp`. `DatosNori` (fase, nombre, nivel) es lo que recibe
     `MascotaScreen.alCompartir` (T-063a). Ver `tarjeta-nori.md`;
+  - tarjeta de novedad (1): `TarjetaNovedad` y `TarjetaNovedad.enCuarto`
+    (`widgets/tarjeta_novedad.dart`), el diálogo único de «mira lo nuevo»
+    (T-181). Ver `sistema-de-diseno.md`;
   - datos de la casa (1): `theme/casa_nori.dart` (`casillasCasa`,
     `nombreCasilla`, `casaEquipadaNotifier`, `aplicarCasaEquipada`); ver
     `casa-nori.md`;

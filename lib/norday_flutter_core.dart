@@ -127,6 +127,7 @@ export 'widgets/estado_error.dart';
 export 'widgets/estado_vacio.dart';
 export 'widgets/preparacion_tarjeta_nori.dart';
 export 'widgets/tarjeta_nori.dart';
+export 'widgets/tarjeta_novedad.dart';
 export 'widgets/tarjeta_version_recomendada.dart';
 export 'widgets/terrario_identidad.dart';
 export 'widgets/valoracion_sheet.dart';
