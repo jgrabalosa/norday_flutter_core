@@ -3811,6 +3811,12 @@ abstract class NordayCoreLocalizations {
   /// **'Nori: cómo está'**
   String get cuartoTocarNori;
 
+  /// Texto del error del cuarto de Nori cuando no cargan sus datos, encima de «Reintentar»
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido abrir el cuarto de Nori.'**
+  String get cuartoError;
+
   /// Estado de un objeto: lo que está puesto
   ///
   /// In es, this message translates to:

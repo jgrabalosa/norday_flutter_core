@@ -1676,6 +1676,8 @@
   "@cuartoAvisoBoton": {"description": "Botón del aviso del cuarto nuevo: cierra el aviso"},
   "cuartoTocarNori": "Nori: cómo está",
   "@cuartoTocarNori": {"description": "Etiqueta para el lector de pantalla del área de Nori en el cuarto: al tocarla sale la burbuja con su ánimo"},
+  "cuartoError": "No se ha podido abrir el cuarto de Nori.",
+  "@cuartoError": {"description": "Texto del error del cuarto de Nori cuando no cargan sus datos, encima de «Reintentar»"},
   "objetoEquipado": "Equipado",
   "@objetoEquipado": {"description": "Estado de un objeto: lo que está puesto"},
   "objetoProbando": "Probando",

@@ -97,6 +97,9 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - datos de la casa (1): `theme/casa_nori.dart` (`casillasCasa`,
     `nombreCasilla`, `casaEquipadaNotifier`, `aplicarCasaEquipada`); ver
     `casa-nori.md`;
+  - esqueleto y error del cuarto (T-179, `widgets/esqueleto_cuarto.dart`, sin
+    exportar): `EsqueletoCuarto` y `ErrorCuarto`, de `MascotaScreen` en modo
+    zona (ver `cuarto-nori.md`);
   - cuarto de Nori (1): `CuartoNori` (`widgets/cuarto_nori.dart`), con
     `CasillasCuarto` (`models/cuarto_nori.dart`, lee
     `assets/cuarto/casillas_nori_v1.json`), `GeometriaCuarto`,

@@ -658,5 +658,6 @@
   "objetoNada": "None",
   "bienvenidaEntrarCorreo": "Sign in with my email",
   "bienvenidaSinCuenta": "Start without an account",
-  "bienvenidaSinCuentaNota": "You can save Nori whenever you want"
+  "bienvenidaSinCuentaNota": "You can save Nori whenever you want",
+  "cuartoError": "Nori's room couldn't be opened."
 }

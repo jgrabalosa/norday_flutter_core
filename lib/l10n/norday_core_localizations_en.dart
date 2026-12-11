@@ -2145,6 +2145,9 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get cuartoTocarNori => 'Nori: how it\'s doing';
 
   @override
+  String get cuartoError => 'Nori\'s room couldn\'t be opened.';
+
+  @override
   String get objetoEquipado => 'Equipped';
 
   @override
