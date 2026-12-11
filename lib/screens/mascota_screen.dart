@@ -1952,8 +1952,10 @@ class _MascotaScreenState extends State<MascotaScreen> {
     // Con la cápsula del nombre (y más con letra grande, a dos líneas) la
     // fila es más alta que la zona de los botones: `CuartoNori` la apoya en el
     // borde de abajo y la deja crecer hacia arriba sin perder el toque.
+    // Alineados por arriba (T-200): el cuadrado de cada botón queda a la misma
+    // altura aunque una etiqueta mida más.
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [..._botonesCuartoHijos(context, l)],
     );
@@ -2075,19 +2077,41 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     horizontal: AppSpacing.sm,
                     vertical: AppSpacing.xs,
                   ),
-                  child: Text(
-                    texto,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    style: PaletaCuarto.textoCuarto().labelMedium?.copyWith(
-                      color: PaletaCuarto.tinta,
-                    ),
-                  ),
+                  child: _etiquetaBotonCuarto(context, texto),
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// El nombre del botón (H31, T-200). Con letra normal o poca va en una sola
+  /// línea y, si no cabe en su columna, encoge solo esa etiqueta (así ninguna
+  /// palabra se parte y los cinco botones miden lo mismo). Con letra grande
+  /// (más de 1,3), como antes: hasta dos líneas y sin encoger (T-186a).
+  Widget _etiquetaBotonCuarto(BuildContext context, String texto) {
+    final estilo = PaletaCuarto.textoCuarto().labelMedium?.copyWith(
+      color: PaletaCuarto.tinta,
+    );
+    final letraGrande = MediaQuery.textScalerOf(context).scale(10) > 13;
+    if (letraGrande) {
+      return Text(
+        texto,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        style: estilo,
+      );
+    }
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        texto,
+        maxLines: 1,
+        softWrap: false,
+        textAlign: TextAlign.center,
+        style: estilo,
       ),
     );
   }
