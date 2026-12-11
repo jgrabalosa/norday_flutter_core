@@ -155,6 +155,71 @@ void main() {
     semantica.dispose();
   });
 
+  Future<void> montarAncho(
+    WidgetTester tester, {
+    required bool repartidas,
+    double ancho = 360,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('es'),
+      localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+      supportedLocales: NordayCoreLocalizations.supportedLocales,
+      theme: AppTheme.deTema(temaEquipadoNotifier.value),
+      home: Scaffold(
+        body: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: ancho,
+            child: PestanasObjeto(
+              repartidas: repartidas,
+              elegida: 'a',
+              alElegir: (_) {},
+              pestanas: const [
+                PestanaObjeto(id: 'a', nombre: 'Uno'),
+                PestanaObjeto(id: 'b', nombre: 'Dos', hayNuevas: true),
+                PestanaObjeto(id: 'c', nombre: 'Tres'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('sin repartidas, las posiciones de siempre: la primera a 12 + 4 '
+      'del borde y juntas', (tester) async {
+    await montarAncho(tester, repartidas: false);
+    final a = tester.getRect(find.byKey(const ValueKey('hoja_pestana_a')));
+    final b = tester.getRect(find.byKey(const ValueKey('hoja_pestana_b')));
+    expect(a.left, 16);
+    // 4 de relleno de fuera a cada lado: 8 entre una y otra.
+    expect(b.left - a.right, 8);
+    final c = tester.getRect(find.byKey(const ValueKey('hoja_pestana_c')));
+    expect(c.right, lessThan(300));
+  });
+
+  testWidgets('repartidas: la primera empieza a 8 y la última acaba a 8 del '
+      'borde derecho', (tester) async {
+    await montarAncho(tester, repartidas: true);
+    final a = tester.getRect(find.byKey(const ValueKey('hoja_pestana_a')));
+    final c = tester.getRect(find.byKey(const ValueKey('hoja_pestana_c')));
+    expect(a.left, AppSpacing.sm);
+    expect(c.right, 360 - AppSpacing.sm);
+    // El texto de la primera, a 16 del borde.
+    expect(tester.getTopLeft(find.text('Uno')).dx, closeTo(16, 1));
+  });
+
+  testWidgets('repartidas sin sitio: se desplazan, sin error', (tester) async {
+    await montarAncho(tester, repartidas: true, ancho: 120);
+    expect(tester.takeException(), isNull);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(-200, 0),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('cada pestaña mide al menos 48 × 48', (tester) async {
     await montar(tester, alElegir: (_) {});
     for (final id in ['a', 'b', 'c']) {

@@ -176,3 +176,25 @@ Decidido por Quim el 9-dic (H5 y H6).
   (`escaparate_franja`) es un scroll horizontal con `IntrinsicHeight`: sin alto
   fijo, mide lo que la tarjeta más alta. Sin caja alrededor. Desde el 8-ene (sin cabecera de imagen), el «colección ·
   Hasta el…» y las tarjetas se pliegan con el título.
+
+## La cabecera (T-183b)
+
+- **El «?» del título** (Tienda y Colección) es un `AyudaCampo` normal a la
+  derecha del título: icono de 18 en una caja de 48, centrado en vertical, con
+  `AppSpacing.xs` de separación. El parámetro `superindice` sigue existiendo en
+  `AyudaCampo`, pero hoy no lo usa nadie en el core. El título lleva `Flexible` y
+  puntos suspensivos para no desbordar con letra grande.
+- **`CabeceraColeccion(integrada: true)`**: en una identidad oscura
+  (`estimateBrightnessForColor(t.bg)`), la imagen va sin `ClipPath` ni forma,
+  dentro de un `ShaderMask` (`dstIn`, `RadialGradient` centrado en el árbol) que
+  funde lo claro de alrededor con el fondo; el nombre sale en `t.text` y la línea
+  y la flecha en `t.textMuted`. En una clara (Dulce), igual que sin ella. Solo la
+  pasa la cabecera de temporada: su imagen es un objeto sobre nieve clara; las de
+  Brote y Básica son un cuarto entero y no se pueden fundir.
+- **Comida sin arte** (`DibujoComida`): un círculo de `t.inactivo` con la silueta
+  del cuenco de Comer (`assets/tienda/boton_comer.png`, 60 % del lado, en
+  `t.textMuted`), con o sin `silueta`. `iconoComida` se queda para Colección.
+- **`PestanasObjeto(repartidas: true)`**: las pestañas se reparten a lo ancho
+  (`spaceBetween`) con 8 de relleno dentro de cada una; el texto de la primera
+  queda a 16 del borde. Si no caben (letra muy grande), se desplazan. La Tienda
+  lo activa; las hojas del cuarto, no.

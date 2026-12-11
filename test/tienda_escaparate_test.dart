@@ -15,6 +15,7 @@ import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:norday_flutter_core/widgets/ayuda_campo.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/dibujo_comida.dart';
 import 'package:norday_flutter_core/widgets/objeto/insignia_tienda.dart';
@@ -1532,5 +1533,118 @@ void main() {
       }
       expect(tester.takeException(), isNull);
     });
+  });
+
+  group('la cabecera de la Tienda (T-183b)', () {
+    final cabecera = find.byKey(
+      const ValueKey('escaparate_cabecera_temporada'),
+    );
+
+    setUp(() {
+      catalogo = [
+        _producto(
+          1,
+          'PRENDA_RARA',
+          'Prenda rara',
+          'Cabeza',
+          coleccion: 'COL_RARA',
+          ofertas: [
+            {'desde': '2026-12-01', 'hasta': '2027-01-20', 'precio': 0},
+          ],
+        ),
+      ];
+    });
+
+    testWidgets('el «?» es un icono normal a la derecha del título, de 48 × 48 '
+        'y centrado con él', (tester) async {
+      await montar(tester);
+      final ayuda = tester.widget<AyudaCampo>(find.byType(AyudaCampo));
+      expect(ayuda.superindice, isFalse);
+      final caja = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(AyudaCampo),
+              matching: find.byType(SizedBox),
+            )
+            .first,
+      );
+      expect(caja.width, 48);
+      expect(caja.height, 48);
+      final titulo = tester.getRect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Tienda')),
+      );
+      expect(caja.center.dy, closeTo(titulo.center.dy, 1));
+      expect(caja.left, greaterThanOrEqualTo(titulo.right));
+    });
+
+    testWidgets('en Profundidad, la cabecera de temporada va integrada: '
+        'ShaderMask, sin ClipPath y el nombre en t.text', (tester) async {
+      aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+      await montar(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: cabecera, matching: find.byType(ShaderMask)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: cabecera, matching: find.byType(ClipPath)),
+        findsNothing,
+      );
+      final t = tokens(tester.element(cabecera));
+      final nombre = tester.widget<Text>(
+        find.descendant(of: cabecera, matching: find.text('Temporada')),
+      );
+      expect(nombre.style?.color, t.text);
+    });
+
+    testWidgets('en Dulce, como siempre: sin ShaderMask y con colorNombre', (
+      tester,
+    ) async {
+      aplicarIdentidadEquipada('TEMA_DULCE');
+      await montar(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: cabecera, matching: find.byType(ShaderMask)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: cabecera, matching: find.byType(ClipPath)),
+        findsOneWidget,
+      );
+      final nombre = tester.widget<Text>(
+        find.descendant(of: cabecera, matching: find.text('Temporada')),
+      );
+      expect(nombre.style?.color, CabeceraColeccion.colorNombre);
+    });
+
+    for (final codigo in [
+      'TEMA_PROFUNDIDAD',
+      'TEMA_NEOTOKYO_PLUS',
+      'TEMA_DULCE',
+    ]) {
+      testWidgets('en $codigo, a 360 × 640 las pestañas caben enteras', (
+        tester,
+      ) async {
+        // En test la letra es Ahem (1 em por carácter, el doble de ancha que
+        // la real): con 0,5 mide como la real a letra normal.
+        tester.platformDispatcher.textScaleFactorTestValue = 0.45;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        aplicarIdentidadEquipada(codigo);
+        await montar(tester, pantalla: const Size(360, 640));
+        await tester.pumpAndSettle();
+        final comida = tester.getRect(find.text('Comida y pausas'));
+        expect(comida.right, lessThanOrEqualTo(360 - AppSpacing.sm));
+        // La pestaña empieza a 8; el texto, a 16 (más si es más estrecho que
+        // los 48 mínimos de la pestaña, que lo centran).
+        expect(
+          tester
+              .getRect(find.byKey(const ValueKey('tienda_pestana_nori')))
+              .left,
+          closeTo(AppSpacing.sm, 1),
+        );
+        final nori = tester.getRect(find.text('Nori')).left;
+        expect(nori, inInclusiveRange(15, 21));
+      });
+    }
   });
 }

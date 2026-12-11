@@ -8,10 +8,9 @@ import '../models/manifiesto_arte.dart';
 import '../services/arte_prendas_service.dart';
 import '../services/manifiesto_compartido.dart';
 import '../theme/app_theme.dart';
-import '../theme/comidas.dart';
 
 /// El dibujo de una comida (T-079a): su imagen del manifiesto si ya llegó, y si
-/// no, el icono de [iconoComida] en el color de texto de la identidad. Pide la
+/// no (T-183b), un plato: la silueta del cuenco de Comer en un círculo. Pide la
 /// imagen una sola vez, como `ObjetoCasa`. [manifiesto] e [imagen] son seams
 /// para los tests.
 class DibujoComida extends StatefulWidget {
@@ -130,10 +129,22 @@ class _DibujoComidaState extends State<DibujoComida> {
       height: tamano,
       child: fichero != null
           ? Image.file(fichero, fit: BoxFit.contain, gaplessPlayback: true)
-          : Icon(
-              iconoComida(widget.codigo),
-              size: tamano,
-              color: silueta ? tokens(context).textMuted : tokens(context).text,
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: tokens(context).inactivo,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Image.asset(
+                  'assets/tienda/boton_comer.png',
+                  package: 'norday_flutter_core',
+                  width: tamano * 0.6,
+                  height: tamano * 0.6,
+                  color: tokens(context).textMuted,
+                  colorBlendMode: BlendMode.srcIn,
+                  excludeFromSemantics: true,
+                ),
+              ),
             ),
     );
     // En silueta, la imagen del manifiesto se pinta de un solo color apagado,

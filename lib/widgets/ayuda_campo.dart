@@ -41,6 +41,9 @@ class AyudaCampo extends StatefulWidget {
   /// La zona de toque baja de 48 a 28, por debajo del mínimo recomendado.
   /// Es el precio de que ocupe el sitio de un signo y no el de un botón; la
   /// nota que abre es la misma.
+  ///
+  /// Hoy no lo usa nadie en el core (T-183b): la Tienda y Colección pusieron
+  /// el interrogante como icono normal, a la derecha del título, con 48.
   final bool superindice;
 
   /// Identifica la ayuda en Analytics, en minúsculas y con guiones bajos.

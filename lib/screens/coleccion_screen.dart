@@ -289,12 +289,14 @@ class _ColeccionScreenState extends State<ColeccionScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.navColeccion),
+            Flexible(
+              child: Text(l.navColeccion, overflow: TextOverflow.ellipsis),
+            ),
+            const SizedBox(width: AppSpacing.xs),
             AyudaCampo(
               id: 'coleccion',
               texto: l.colAyuda,
               etiquetaSemantica: l.colAyudaEtiqueta,
-              superindice: true,
             ),
           ],
         ),
