@@ -18,9 +18,14 @@ class AnimacionPuntos {
     final overlay = Overlay.of(context);
     late OverlayEntry entry;
 
+    final reducirMovimiento = MediaQuery.disableAnimationsOf(context);
+
     entry = OverlayEntry(
-      builder: (_) =>
-          _PuntosFlotantes(texto: texto, alTerminar: () => entry.remove()),
+      builder: (_) => _PuntosFlotantes(
+        texto: texto,
+        reducirMovimiento: reducirMovimiento,
+        alTerminar: () => entry.remove(),
+      ),
     );
 
     overlay.insert(entry);
@@ -31,7 +36,14 @@ class _PuntosFlotantes extends StatefulWidget {
   final String texto;
   final VoidCallback alTerminar;
 
-  const _PuntosFlotantes({required this.texto, required this.alTerminar});
+  /// Con «reducir movimiento», ni sube ni crece: solo la opacidad.
+  final bool reducirMovimiento;
+
+  const _PuntosFlotantes({
+    required this.texto,
+    required this.alTerminar,
+    required this.reducirMovimiento,
+  });
 
   @override
   State<_PuntosFlotantes> createState() => _PuntosFlotantesState();
@@ -50,6 +62,9 @@ class _PuntosFlotantesState extends State<_PuntosFlotantes>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
+      // Con «reducir movimiento» el controlador se acortaría solo y el «+X»
+      // desaparecería de golpe: la duración se respeta.
+      animationBehavior: AnimationBehavior.preserve,
     );
 
     // Sube desde el centro hacia arriba
@@ -94,9 +109,9 @@ class _PuntosFlotantesState extends State<_PuntosFlotantes>
         builder: (context, _) {
           return Center(
             child: Transform.translate(
-              offset: Offset(0, _subida.value),
+              offset: Offset(0, widget.reducirMovimiento ? 0 : _subida.value),
               child: Transform.scale(
-                scale: _escala.value,
+                scale: widget.reducirMovimiento ? 1 : _escala.value,
                 child: Opacity(
                   opacity: _opacidad.value,
                   child: Material(

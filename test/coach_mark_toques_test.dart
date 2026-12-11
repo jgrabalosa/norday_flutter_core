@@ -50,6 +50,31 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('sin «reducir movimiento» el velo pulsa (hay animación)', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      alTocarFondo: () {},
+      marca: const CoachMark(foco: _foco, titulo: 'Título', cuerpo: 'Cuerpo'),
+    );
+    expect(tester.hasRunningAnimations, isTrue);
+  });
+
+  testWidgets('con «reducir movimiento» el velo no pulsa (nada se anima)', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await montar(
+      tester,
+      alTocarFondo: () {},
+      marca: const CoachMark(foco: _foco, titulo: 'Título', cuerpo: 'Cuerpo'),
+    );
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('paso con botón: tocar el hueco no llega debajo; el botón sí', (
     tester,
   ) async {

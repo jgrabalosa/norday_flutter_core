@@ -61,7 +61,7 @@ class _CampoIdentidadState extends State<CampoIdentidad> {
 
   /// Lo que tarda el campo en encenderse al recibir el foco. Corto a propósito:
   /// es respuesta a un gesto del usuario, no el ritmo de firma de la identidad.
-  static const _duracionFoco = Duration(milliseconds: 180);
+  static const _duracionFoco = AppMovimiento.corto;
 
   @override
   void initState() {

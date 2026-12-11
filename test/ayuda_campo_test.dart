@@ -44,6 +44,33 @@ void main() {
   });
   tearDown(() => AnalyticsCore.enviarEvento = enviarOriginal);
 
+  testWidgets('con «reducir movimiento» la nota sale sin escala ni rebote', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(montar(ayuda()));
+    await tester.tap(find.byType(InkResponse));
+    await tester.pump(AppMovimiento.corto);
+    expect(find.text('Explicación'), findsOneWidget);
+    // Ni siquiera hay escala (con valor 1 o sin él): solo el fundido.
+    expect(
+      find.ancestor(
+        of: find.text('Explicación'),
+        matching: find.byType(ScaleTransition),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Explicación'),
+        matching: find.byType(FadeTransition),
+      ),
+      findsWidgets,
+    );
+  });
+
   testWidgets('abrir con id registra ayuda_abierta una vez; cerrar no', (
     tester,
   ) async {

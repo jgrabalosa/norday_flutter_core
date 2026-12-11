@@ -99,8 +99,10 @@ class _AyudaCampoState extends State<AyudaCampo>
     // primera vez buscaría un ancestro ya desactivado.
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 220),
-      reverseDuration: const Duration(milliseconds: 150),
+      duration: AppMovimiento.corto,
+      reverseDuration: AppMovimiento.corto,
+      // El fundido corto se mantiene con «reducir movimiento».
+      animationBehavior: AnimationBehavior.preserve,
     );
     _escala = CurvedAnimation(
       parent: _anim,
@@ -201,6 +203,16 @@ class _AyudaCampoState extends State<AyudaCampo>
       -1,
     );
 
+    // Con «reducir movimiento», solo un fundido: sin escala ni rebote.
+    final contenido = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        BurbujaContexto(texto: widget.texto, enCuarto: EnElCuarto.de(context)),
+        if (widget.alSaberMas != null) _saberMas(context),
+      ],
+    );
+    final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
     return Stack(
       children: [
         // Cualquier toque fuera de la nota la cierra. Es transparente: la
@@ -223,20 +235,13 @@ class _AyudaCampoState extends State<AyudaCampo>
             onTap: _cerrar,
             child: FadeTransition(
               opacity: _anim,
-              child: ScaleTransition(
-                scale: _escala,
-                alignment: origen,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    BurbujaContexto(
-                      texto: widget.texto,
-                      enCuarto: EnElCuarto.de(context),
+              child: reducir
+                  ? contenido
+                  : ScaleTransition(
+                      scale: _escala,
+                      alignment: origen,
+                      child: contenido,
                     ),
-                    if (widget.alSaberMas != null) _saberMas(context),
-                  ],
-                ),
-              ),
             ),
           ),
         ),
