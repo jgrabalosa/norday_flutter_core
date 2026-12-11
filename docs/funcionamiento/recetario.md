@@ -83,6 +83,15 @@ En `AnalyticsCore`, que nunca lanzan:
   tarjetita;
 - `recetario_abierto` (`recetarioAbierto`), al abrir la pantalla.
 
+## La disposición (T-184a)
+
+Sin relleno de 56 arriba (la barra ya aparta): `AppSpacing.sm`. Las celdas
+van en un `ListView` de filas de dos (`IntrinsicHeight` + `Row` con
+`stretch`): las dos de una fila miden lo mismo (la más alta) y crecen con la
+letra; no hay alto fijo. Jerarquía: el nombre probado en `titleMedium`
+(`t.text`, hasta 2 líneas), el «???» en `titleSmall` con `t.textMuted`. La
+fecha y las veces quedan abajo (`Spacer`).
+
 ## Los tests
 
 `test/recetario_api_test.dart`, `test/recuerdos_comida_test.dart`,

@@ -173,6 +173,60 @@ void main() {
     expect(find.text('2 de 6'), findsOneWidget);
   });
 
+  testWidgets('jerarquía: el nombre probado pesa más que «???»', (
+    tester,
+  ) async {
+    await montar(tester);
+    final nombre = tester
+        .widget<Text>(find.textContaining('Bayas'))
+        .style!
+        .fontSize!;
+    final sin = tester.widget<Text>(find.text('???').first).style!.fontSize!;
+    expect(nombre, greaterThan(sin));
+  });
+
+  testWidgets('sin los 56 de arriba: el progreso pega con la barra de la app', (
+    tester,
+  ) async {
+    await montar(tester);
+    final finBarra = tester.getBottomLeft(find.byType(AppBar)).dy;
+    final arriba = tester
+        .getTopLeft(find.byKey(const ValueKey('recetario_progreso')))
+        .dy;
+    expect(arriba - finBarra, lessThan(9));
+  });
+
+  testWidgets('una fila probada + no probada: celdas iguales y menos de 232', (
+    tester,
+  ) async {
+    await montar(tester);
+    final a = tester.getSize(
+      find.byKey(const ValueKey('recetario_COMIDA_BASICA')),
+    );
+    final b = tester.getSize(
+      find.byKey(const ValueKey('recetario_COMIDA_AGUA_FRESCA')),
+    );
+    expect(a.height, b.height);
+    expect(a.height, lessThan(232));
+    final c = tester.getSize(
+      find.byKey(const ValueKey('recetario_COMIDA_TURRON')),
+    );
+    final d = tester.getSize(
+      find.byKey(const ValueKey('recetario_COMIDA_MIEL')),
+    );
+    expect(c.height, d.height);
+  });
+
+  testWidgets('letra ×2 en 360 × 640: sin excepciones', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await montar(tester);
+    tester.view.physicalSize = const Size(360, 640);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('recetario_progreso')), findsOneWidget);
+  });
+
   testWidgets('sin entradas: estado vacío, sin barra ni rejilla', (
     tester,
   ) async {

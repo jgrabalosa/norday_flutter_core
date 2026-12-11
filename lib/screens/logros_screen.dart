@@ -181,10 +181,10 @@ class _LogrosScreenState extends State<LogrosScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Text(
             titulo,
-            style: estilos.labelMedium?.copyWith(color: t.textMuted),
+            style: estilos.labelLarge?.copyWith(color: t.textMuted),
           ),
         ),
         ...filas.map((c) => _filaConseguida(l, id, t, c, ahora)),
@@ -310,6 +310,8 @@ class _LogrosScreenState extends State<LogrosScreen> {
     final fecha = _fecha(fechaConseguido(logroUsuario), ahora, l);
     final linea = fecha == null
         ? categoria
+        : categoria.isEmpty
+        ? fecha
         : l.logrosFechaCategoria(fecha, categoria);
 
     return SuperficieIdentidad(
@@ -335,10 +337,11 @@ class _LogrosScreenState extends State<LogrosScreen> {
                 ),
                 ..._etiquetasOrigen(id, t, logro),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  linea,
-                  style: estilos.bodySmall?.copyWith(color: t.textMuted),
-                ),
+                if (linea.isNotEmpty)
+                  Text(
+                    linea,
+                    style: estilos.bodySmall?.copyWith(color: t.textMuted),
+                  ),
               ],
             ),
           ),
@@ -535,15 +538,7 @@ class _LogrosScreenState extends State<LogrosScreen> {
                   ..._etiquetasOrigen(id, t, logro),
                   const SizedBox(height: 4),
                   Text(
-                    l.logrosSubtitulo(
-                      CatalogosCore.logroDescripcion(
-                        context,
-                        logro['codigo'],
-                        logro['descripcion'],
-                      ),
-                      CatalogosCore.logroCategoria(context, logro['categoria']),
-                      CatalogosCore.logroNivel(context, logro['nivel']),
-                    ),
+                    _subtitulo(l, logro),
                     style: Theme.of(
                       context,
                     ).textTheme.bodySmall?.copyWith(color: t.textMuted),
@@ -555,6 +550,22 @@ class _LogrosScreenState extends State<LogrosScreen> {
         ),
       ),
     );
+  }
+
+  /// Descripción y, debajo, categoría y/o nivel según cuáles haya.
+  String _subtitulo(NordayCoreLocalizations l, dynamic logro) {
+    final descripcion = CatalogosCore.logroDescripcion(
+      context,
+      logro['codigo'],
+      logro['descripcion'],
+    );
+    final categoria = CatalogosCore.logroCategoria(context, logro['categoria']);
+    final nivel = CatalogosCore.logroNivel(context, logro['nivel']);
+    if (categoria.isNotEmpty && nivel.isNotEmpty) {
+      return l.logrosSubtitulo(descripcion, categoria, nivel);
+    }
+    final resto = categoria.isNotEmpty ? categoria : nivel;
+    return resto.isEmpty ? descripcion : '$descripcion\n$resto';
   }
 
   /// La etiqueta pequeña de origen, en la forma de la identidad (como la

@@ -21,6 +21,18 @@ De arriba abajo (la maqueta C, D-93):
 Las fechas («Hoy», «Ayer»…) se cuentan con `diasNaturales`, que no se
 equivoca el día del cambio de hora.
 
+### Categoría y nivel: nunca un código crudo (T-184a)
+
+`CatalogosCore.logroCategoria` y `logroNivel` buscan la clave sin distinguir
+mayúsculas ni tildes (`MASCOTA`, `Mascota`, `EXPLORACION`, `FACIL`). El nivel
+acepta además la medalla (`BRONCE` → «Bronce»). Un valor desconocido con pinta
+de código (`^[A-Z0-9_]+$`, p. ej. `HABITOS`) da `''`; una palabra normal
+(`Social`) sale tal cual. La pantalla no deja huecos: sin categoría, la fila
+conseguida lleva solo la fecha; en la tarjeta, con uno solo de categoría/nivel
+sale ese, y con ninguno, solo la descripción. Los títulos de grupo («Esta
+semana», «Este mes», «Antes») se quedan; la sección va en `titleSmall` y el
+grupo en `labelLarge`.
+
 ### De dónde salen los datos: `FuenteLogros`
 
 `FuenteLogros` (`services/fuente_logros.dart`) agrupa cuatro funciones: `saldo`,
