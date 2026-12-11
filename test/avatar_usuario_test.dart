@@ -170,7 +170,7 @@ void main() {
 
     final avatar = find.byType(AvatarUsuario);
     expect(avatar, findsOneWidget);
-    expect(tester.widget<AvatarUsuario>(avatar).radius, 32);
+    expect(tester.widget<AvatarUsuario>(avatar).radius, 48);
     expect(find.semantics.byLabel('Tu Nori'), findsOne);
     semantica.dispose();
   });
