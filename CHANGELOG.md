@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Una sola barra de progreso (T-182b)**: `BarraProgreso` (6 dp, radio 3, `success` sobre `inactivo`) y su variante `BarraProgreso.cuarto` (`PaletaCuarto.verde` sobre `pista`) sustituyen a las cinco barras sueltas: XP del cuarto, hoja Comer, Recetario, Logros y Colección. Sin cambiar ningún valor ni texto.
 - **El acento ya no se usa como texto (T-182a)**: «Equipado/Probando» y la pestaña elegida van en `successText`, la cifra de puntos de la previa en `pointsText`, y los filos, el discontinuo y los puntos de «nueva» (tarjeta, pestañas, Apariencia, Elección de identidad) en `primaryTrazo`. Sin cambiar ningún token.
 - **Una sola tarjeta de novedad (T-181)**: `TarjetaNovedad` (y su variante `TarjetaNovedad.enCuarto`, con `PaletaCuarto`) sustituye a las copias sueltas; «¡Nori estrena cuarto!» pasa a usarla (`TarjetaCuartoNuevo` desaparece, queda `DibujoCuartoNuevo`). Texto nuevo `novedadAhoraNo`.
 - **Error y vacío comunes (T-180a)**: `EstadoError` (Nori dormida, texto y «Reintentar») y `EstadoVacio` (título, texto y acción opcional), exportados. Tienda, Apariencia, Recetario y Elección de identidad los usan: sin red en la primera carga ya no salen pestañas «vacías» ni una pantalla en blanco, y el recetario sin entradas enseña «Aún no hay comidas». Textos nuevos `recetarioVacioTitulo` y `recetarioVacioTexto`.

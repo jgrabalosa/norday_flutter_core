@@ -33,6 +33,7 @@ import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/theme/comidas.dart';
 import 'package:norday_flutter_core/theme/estado_comida.dart';
 import 'package:norday_flutter_core/widgets/ayuda_campo.dart';
+import 'package:norday_flutter_core/widgets/barra_progreso.dart';
 import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
@@ -311,6 +312,32 @@ void main() {
   });
 
   group('con disenoZona: true', () {
+    testWidgets('la barra de XP es la BarraProgreso del cuarto (T-182b)', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        MascotaScreen.claveBarraDesplegada: true,
+      });
+      await montar(tester);
+      final barras = find.byType(BarraProgreso);
+      expect(barras, findsOneWidget);
+      final cajas = find.descendant(
+        of: barras,
+        matching: find.byType(DecoratedBox),
+      );
+      expect(
+        (tester.widget<DecoratedBox>(cajas.first).decoration as BoxDecoration)
+            .color,
+        PaletaCuarto.pista,
+      );
+      expect(
+        (tester.widget<DecoratedBox>(cajas.last).decoration as BoxDecoration)
+            .color,
+        PaletaCuarto.verde,
+      );
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
     testWidgets('el cuarto sí, la escena vieja no; barra sin Casa ni Jardín', (
       tester,
     ) async {
@@ -1459,13 +1486,33 @@ void main() {
       backend.comidasMaxDia = 3;
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
-      final barra = tester.widget<LinearProgressIndicator>(
+      final barra = tester.widget<BarraProgreso>(
         find.byKey(const ValueKey('hoja_progreso')),
       );
-      expect(barra.value, closeTo(2 / 3, 0.001));
-      expect(barra.minHeight, 6);
-      expect(barra.color, PaletaCuarto.verde);
-      expect(barra.backgroundColor, PaletaCuarto.pista);
+      expect(barra.valor, closeTo(2 / 3, 0.001));
+      // La variante del cuarto: verde sobre la pista del cuarto.
+      final relleno = find.descendant(
+        of: find.byKey(const ValueKey('hoja_progreso')),
+        matching: find.byKey(const ValueKey('barra_progreso_relleno')),
+      );
+      final deco =
+          tester
+                  .widget<DecoratedBox>(
+                    find.descendant(
+                      of: relleno,
+                      matching: find.byType(DecoratedBox),
+                    ),
+                  )
+                  .decoration
+              as BoxDecoration;
+      expect(deco.color, PaletaCuarto.verde);
+      expect(
+        find.descendant(
+          of: find.byType(MascotaScreen),
+          matching: find.byType(LinearProgressIndicator),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('la tarjeta flotante: 12 dp de los lados y 12 dp por encima '

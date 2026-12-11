@@ -35,6 +35,7 @@ import '../theme/mascota_assets.dart';
 import '../theme/mascota_refresh.dart';
 import '../widgets/anillo_identidad.dart';
 import '../widgets/animacion_puntos.dart';
+import '../widgets/barra_progreso.dart';
 import '../widgets/burbuja_contexto.dart';
 import '../widgets/celebracion_nivel.dart';
 import '../widgets/decorar_casa.dart';
@@ -1916,16 +1917,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: LinearProgressIndicator(
-                    value: pct,
-                    minHeight: 6,
-                    color: PaletaCuarto.verde,
-                    backgroundColor: PaletaCuarto.tintaSuave.withValues(
-                      alpha: 0.2,
-                    ),
-                  ),
-                ),
+                Expanded(child: BarraProgreso.cuarto(valor: pct)),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
@@ -2432,18 +2424,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 children: [
                   if (max != null && max > 0)
                     // El progreso del día: hechas / tope.
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: SizedBox(
-                        height: 6,
-                        child: LinearProgressIndicator(
-                          key: const ValueKey('hoja_progreso'),
-                          value: (_comidasHoy / max).clamp(0.0, 1.0).toDouble(),
-                          minHeight: 6,
-                          backgroundColor: PaletaCuarto.pista,
-                          color: PaletaCuarto.verde,
-                        ),
-                      ),
+                    BarraProgreso.cuarto(
+                      key: const ValueKey('hoja_progreso'),
+                      valor: (_comidasHoy / max).clamp(0.0, 1.0).toDouble(),
                     ),
                   if (linea.isNotEmpty)
                     Padding(

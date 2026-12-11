@@ -11,6 +11,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/recetario_screen.dart';
 import 'package:norday_flutter_core/services/analytics_service.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
+import 'package:norday_flutter_core/widgets/barra_progreso.dart';
 import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -118,7 +119,8 @@ void main() {
     await montar(tester);
     expect(find.text('El libro de comidas de Nori'), findsOneWidget);
     expect(find.text('2 de 6'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(BarraProgreso), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(eventos, contains('recetario_abierto'));
   });
 

@@ -11,6 +11,7 @@ import '../theme/colores_app.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/mascota_refresh.dart';
+import '../widgets/barra_progreso.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/medalla_logro.dart';
 import '../widgets/nori_vestida.dart';
@@ -454,16 +455,10 @@ class _LogrosScreenState extends State<LogrosScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(AppSpacing.xs),
-                            child: LinearProgressIndicator(
-                              minHeight: 6,
-                              value: sig!.escalon > 0
-                                  ? (p.valor / sig.escalon).clamp(0.0, 1.0)
-                                  : 1.0,
-                              color: t.primary,
-                              backgroundColor: t.inactivo,
-                            ),
+                          child: BarraProgreso(
+                            valor: sig!.escalon > 0
+                                ? (p.valor / sig.escalon).clamp(0.0, 1.0)
+                                : 1.0,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),

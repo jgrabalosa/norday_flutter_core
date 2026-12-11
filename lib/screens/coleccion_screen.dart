@@ -15,6 +15,7 @@ import '../theme/comidas.dart';
 import '../theme/equipamiento.dart';
 import 'tienda_screen.dart';
 import '../widgets/ayuda_campo.dart';
+import '../widgets/barra_progreso.dart';
 import '../widgets/dibujo_comida.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/skeleton.dart';
@@ -519,15 +520,7 @@ class _ColeccionScreenState extends State<ColeccionScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: total == 0 ? 0 : poseidos / total,
-            minHeight: 4,
-            backgroundColor: t.inactivo,
-            valueColor: AlwaysStoppedAnimation(t.successText),
-          ),
-        ),
+        BarraProgreso(valor: total == 0 ? 0.0 : poseidos / total),
       ],
     );
   }
