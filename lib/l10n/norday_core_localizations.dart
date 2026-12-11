@@ -2953,10 +2953,10 @@ abstract class NordayCoreLocalizations {
   /// **'Empieza cuando quieras'**
   String get widgetNoriEmpieza;
 
-  /// Widget de Nori: texto cuando no hay sesión.
+  /// Widget de Nori: texto cuando no hay sesión ni cuenta: invita a abrir la app.
   ///
   /// In es, this message translates to:
-  /// **'Inicia sesión para ver tu día'**
+  /// **'Abre Norday y conoce a Nori'**
   String get widgetNoriSinSesion;
 
   /// Widget de Nori: texto cuando el progreso de hoy está completo.

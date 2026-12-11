@@ -77,6 +77,7 @@ class WidgetNori {
     'nori_color_acento',
     'nori_color_texto',
     'nori_color_texto_suave',
+    'nori_color_exito',
   ];
 
   static const List<String> _clavesTexto = [
@@ -524,7 +525,7 @@ class WidgetNori {
 
   /// Los colores que la app usa para esos papeles: `bg` el fondo de pantalla,
   /// `surface` las tarjetas, `primary` el acento, `text` y `textMuted` la
-  /// letra principal y la secundaria.
+  /// letra principal y la secundaria; `success` es lo hecho.
   static Map<String, Object?> _datosIdentidad() {
     final id = identidadEquipadaNotifier.value;
     final t = id.tokens;
@@ -535,6 +536,7 @@ class WidgetNori {
       _clavesColor[2]: t.primary.toARGB32(),
       _clavesColor[3]: t.text.toARGB32(),
       _clavesColor[4]: t.textMuted.toARGB32(),
+      _clavesColor[5]: t.success.toARGB32(),
     };
   }
 

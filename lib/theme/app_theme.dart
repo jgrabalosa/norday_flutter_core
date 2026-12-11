@@ -216,11 +216,14 @@ class TokensContextuales {
   /// Existe aparte de [aroVacio] porque éste lo comparten otros: el contorno
   /// del tema (`ColorScheme.outline`), las estrellas de valoración, el
   /// indicador de nivel y los campos. Subirlo a otro color los cambiaría a
-  /// todos. En Profundidad las filas de Hoy van sin caja sobre el cielo y lo
-  /// que marca cada fila es el check, así que su aro va en amarillo (por
-  /// hacer) para pasar al verde (hecho).
+  /// todos.
   ///
-  /// Quien no lo declare se queda en su [aroVacio], que es como estaba.
+  /// Hoy ninguna identidad lo declara distinto: todas se quedan en su
+  /// [aroVacio] (en Profundidad fue amarillo hasta T-187c; en el móvil un aro
+  /// naranja en cada hábito por hacer se leía como un aviso). Se conserva el
+  /// campo por si una identidad futura lo necesita.
+  ///
+  /// Quien no lo declare se queda en su [aroVacio].
   final Color aroCheck;
 
   /// La tinta que va ENCIMA de `primary` cuando `primary` es relleno: el texto
@@ -323,9 +326,6 @@ const TokensContextuales tokensProfundidad = TokensContextuales(
   // rama de base propia (`_TrazoCheck.base`) ya calculaba al vuelo. 6.42 sobre
   // el cielo.
   aroVacio: Color(0xFF8D95A0),
-  // El amarillo de la racha y los puntos (decisión del 14-nov): 10.6 sobre
-  // `bg`. Es el aro del check vacío; `aroVacio` sigue en gris para el resto.
-  aroCheck: Color(0xFFFFB020),
   // 6.19 sobre el verde. El mismo valor que la landing.
   tinta: Color(0xFF04342C),
 );

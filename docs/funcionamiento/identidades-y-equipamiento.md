@@ -34,13 +34,13 @@ El avatar del usuario es Nori.
 de lo vacío en general (`ColorScheme.outline`, estrellas de valoración,
 `IndicadorNivel`, campos). `aroCheck` es solo el aro del `CheckCircular` vacío
 (y su check insinuado) y el check de muestra de la vista previa de la tienda;
-sin declarar vale su `aroVacio`. Solo Profundidad lo declara, en `#FFB020`
-(10,6:1 sobre `bg`): sus filas van sin caja sobre el cielo y el check tiene
-que leerse de un vistazo, amarillo (por hacer) a verde (hecho). Para no dejar
-un borde amarillo alrededor del verde, en Profundidad el aro pasa al color del
-relleno a medida que éste crece (y vuelve al deshacer); Neotokyo+ y Dulce
-pintan el check como siempre. No se cambió `aroVacio` porque todo lo demás se
-volvería amarillo.
+sin declarar vale su `aroVacio`. Desde T-187c (D-107) ninguna identidad lo
+declara: el aro pendiente de Profundidad fue `#FFB020` (decisión del 14-nov),
+pero en el móvil un aro naranja en cada hábito por hacer se leía como un aviso,
+y pasó al gris de `aroVacio` (`#8D95A0`, 6,42:1 sobre el cielo); lo hecho sigue
+en verde. El campo se conserva por si una identidad futura lo necesita. En
+Profundidad el aro pasa al color del relleno a medida que éste crece (y vuelve
+al deshacer); Neotokyo+ y Dulce pintan el check como siempre.
 
 Hay tres notifiers y
 `aplicarIdentidadEquipada` mueve los tres: `identidadEquipadaNotifier` (la

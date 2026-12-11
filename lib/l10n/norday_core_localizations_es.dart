@@ -1708,7 +1708,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get widgetNoriEmpieza => 'Empieza cuando quieras';
 
   @override
-  String get widgetNoriSinSesion => 'Inicia sesión para ver tu día';
+  String get widgetNoriSinSesion => 'Abre Norday y conoce a Nori';
 
   @override
   String get widgetNoriTodoHecho => '¡Todo hecho por hoy!';

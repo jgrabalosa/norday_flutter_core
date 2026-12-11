@@ -233,7 +233,7 @@ void main() {
 
   testWidgets('Profundidad: el cohete se distingue del aro', (tester) async {
     final pintado = await aMitadDeVuelta(tester, 'TEMA_PROFUNDIDAD');
-    final aro = temaEquipadoNotifier.value.aroCheck;
+    final aro = temaEquipadoNotifier.value.aroVacio;
     expect(tester.takeException(), isNull);
     // Relleno sin difuminar: lo que no es brillo ni estela (trazo).
     bool relleno(Symbol nombre, List<dynamic> args) {

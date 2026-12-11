@@ -47,7 +47,7 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 | `iniciar` | identidad (`nori_identidad` y colores) y textos/frases, en el idioma actual |
 | Cada lectura correcta de `ApiServiceCore.getMascota` | `nori_sesion`=`true`, `nori_fecha`, `nori_fase`, `nori_nombre`, `nori_animo`, `nori_animos_siguientes`, `nori_asset_*` |
 | Cambia `progresoDiaNotifier` y su `fecha` es **hoy** | `nori_hechos`, `nori_total`, `nori_avance`, `nori_progreso_fecha`, `nori_habitos_hoy`. Si no es hoy (el usuario mira otro día de la tira), se ignora |
-| Cambia `identidadEquipadaNotifier` | `nori_identidad` y los cinco `nori_color_*` |
+| Cambia `identidadEquipadaNotifier` | `nori_identidad` y los seis `nori_color_*` |
 | Cambia `IdiomaService.localeNotifier` | las cinco `nori_frase_*` y los seis `nori_texto_*` |
 | `ApiServiceCore._limpiarSesionLocal` (`logout`, cuenta eliminada, sesión caducada en marcha y token caducado al arrancar) | borra **todas** las claves y deja `nori_sesion`=`false` |
 
@@ -71,6 +71,7 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 | `nori_progreso_fecha` | String `yyyy-MM-dd` | El día del progreso guardado |
 | `nori_identidad` | String | Código de la identidad equipada (`TEMA_PROFUNDIDAD`…) |
 | `nori_color_fondo`, `_superficie`, `_acento`, `_texto`, `_texto_suave` | int (ARGB) | Colores de esa identidad: `tokens.bg`, `surface`, `primary`, `text`, `textMuted` |
+| `nori_color_exito` | int (ARGB) | `tokens.success` de la identidad equipada: lo hecho en el widget. Sin ella, el widget usa `nori_color_acento` |
 | `nori_frase_dormida`, `_feliz`, `_exultante`, `_triste`, `_huevo` | String | `mascotaAnimoAtencion`, `mascotaAnimoFeliz`, `mascotaAnimoExultante`, `mascotaAnimoTriste` y `mascotaAnimoHuevo`, en el idioma de la app |
 | `nori_texto_empieza`, `nori_texto_sin_sesion`, `nori_texto_todo_hecho`, `nori_texto_progreso`, `nori_texto_progreso_corto`, `nori_texto_accesible` | String | Textos del widget, ya traducidos |
 

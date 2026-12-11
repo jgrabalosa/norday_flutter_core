@@ -80,7 +80,7 @@ void main() {
     await WidgetNori.pendiente;
 
     expect(guardado['nori_identidad'], 'TEMA_PROFUNDIDAD');
-    expect(guardado['nori_texto_sin_sesion'], 'Inicia sesión para ver tu día');
+    expect(guardado['nori_texto_sin_sesion'], 'Abre Norday y conoce a Nori');
     expect(guardado, isNot(contains('nori_sesion')));
     expect(repintados, ['NoriWidgetProvider']);
   });
@@ -188,7 +188,48 @@ void main() {
     expect(guardado['nori_color_acento'], t.primary.toARGB32());
     expect(guardado['nori_color_texto'], t.text.toARGB32());
     expect(guardado['nori_color_texto_suave'], t.textMuted.toARGB32());
+    expect(guardado['nori_color_exito'], t.success.toARGB32());
     expect(repintados, ['NoriWidgetProvider']);
+  });
+
+  test('nori_color_exito es el success de cada identidad equipada', () async {
+    await iniciar();
+    // Profundidad ya está equipada al iniciar (y `iniciar` borra lo que se
+    // guardó al arrancar): va la última, para que equiparla sea un cambio.
+    final codigos = [
+      ...catalogoIdentidades.keys.where((c) => c != 'TEMA_PROFUNDIDAD'),
+      'TEMA_PROFUNDIDAD',
+    ];
+    for (final codigo in codigos) {
+      aplicarIdentidadEquipada(codigo);
+      await WidgetNori.pendiente;
+      expect(
+        guardado['nori_color_exito'],
+        catalogoIdentidades[codigo]!.tokens.success.toARGB32(),
+        reason: codigo,
+      );
+    }
+  });
+
+  test('cerrar sesión borra nori_color_exito', () async {
+    await iniciar();
+    aplicarIdentidadEquipada('TEMA_DULCE');
+    await WidgetNori.pendiente;
+    expect(guardado, contains('nori_color_exito'));
+
+    await ApiServiceCore.logout();
+
+    expect(guardado, isNot(contains('nori_color_exito')));
+  });
+
+  test('el texto sin sesión, en inglés y portugués', () async {
+    await iniciar();
+    IdiomaService.localeNotifier.value = const Locale('en');
+    await WidgetNori.pendiente;
+    expect(guardado['nori_texto_sin_sesion'], 'Open Norday and meet Nori');
+    IdiomaService.localeNotifier.value = const Locale('pt');
+    await WidgetNori.pendiente;
+    expect(guardado['nori_texto_sin_sesion'], 'Abre o Norday e conhece o Nori');
   });
 
   test('cambiar de idioma vuelve a guardar frases y textos', () async {
@@ -237,7 +278,7 @@ void main() {
   });
 
   test('todas las claves del contrato están en la lista de borrado', () {
-    expect(WidgetNori.todasLasClaves.toSet().length, 38);
+    expect(WidgetNori.todasLasClaves.toSet().length, 39);
   });
 
   test('con nombresAndroid, un cambio de progreso repinta todos', () async {
