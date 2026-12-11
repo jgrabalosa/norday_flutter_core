@@ -69,7 +69,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - saldo (1): `PastillaSaldo` y `ColoresPastillaSaldo`
     (`widgets/objeto/pastilla_saldo.dart`, T-127): icono de monedas y cifra
     en una pastilla con la forma de la identidad; colores de la identidad,
-    o fijos (`barraCuarto`) sobre la barra crema del cuarto; ver `objetos.md`;
+    o, con `enCuarto: true`, solo icono y cifra en la tinta del cuarto; ver `objetos.md`;
   - pestañas (1): `PestanasObjeto` y `PestanaObjeto`
     (`widgets/objeto/pestanas_objeto.dart`, T-146): las pestañas de las hojas
     del cuarto y del escaparate de la Tienda (elegida en `primary` y negrita,

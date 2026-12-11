@@ -44,7 +44,7 @@ siempre; **el color depende de dónde esté**:
 
 | Dónde | Colores |
 |---|---|
-| Barra del cuarto (crema fija, D-90) | Fijos, los mismos en las tres identidades: `PastillaSaldo.barraCuarto` (fondo ámbar al 16 %, texto `#633806`) |
+| Barra del cuarto (D-107) | `PastillaSaldo(enCuarto: true)`: sin fondo ni forma propios (ya está dentro de la cápsula de la barra), cifra en `PaletaCuarto.tinta` |
 | Cabecera de la Tienda (escaparate) | Los de la identidad (`points` al 14 %, icono `points`, cifra `pointsText`) |
 
 - Sin `colores`, la pastilla usa la identidad; con `colores`, los que se le dan.

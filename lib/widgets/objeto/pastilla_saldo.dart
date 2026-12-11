@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../l10n/norday_core_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/identidades_paleta.dart';
+import '../../theme/paleta_cuarto.dart';
 import '../superficie_identidad.dart';
 import 'icono_moneda.dart';
 
@@ -25,23 +26,45 @@ class PastillaSaldo extends StatelessWidget {
   /// null = los colores de la identidad; si no, estos (la barra del cuarto).
   final ColoresPastillaSaldo? colores;
 
-  const PastillaSaldo({super.key, required this.saldo, this.colores});
+  /// `true` dentro de la barra del cuarto (D-107): sin fondo ni forma propios
+  /// (ya está dentro de la cápsula de la barra), solo icono y cifra, esta en
+  /// [PaletaCuarto.tinta] y con la letra del cuarto.
+  final bool enCuarto;
 
-  /// Sobre la barra crema del cuarto (D-90): fijos, los mismos en las tres
-  /// identidades.
-  static const ColoresPastillaSaldo barraCuarto = ColoresPastillaSaldo(
-    fondo: Color(0x29BA7517), // el ámbar de la moneda al 16 %
-    texto: Color(
-      0xFF633806,
-    ), // ámbar oscuro de la cifra, sin hermano en la paleta
-  );
+  const PastillaSaldo({
+    super.key,
+    required this.saldo,
+    this.colores,
+    this.enCuarto = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l = NordayCoreLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+    final cifra = NumberFormat.decimalPattern(locale).format(saldo);
+    if (enCuarto) {
+      return Semantics(
+        label: l.objetoPrecio(saldo),
+        child: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const IconoMoneda(),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                cifra,
+                style: PaletaCuarto.textoCuarto().labelLarge?.copyWith(
+                  color: PaletaCuarto.tinta,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final t = tokens(context);
     final id = identidad(context);
-    final locale = Localizations.localeOf(context).toString();
     final fondo = colores?.fondo ?? t.points.withValues(alpha: 0.14);
     final colorCifra = colores?.texto ?? t.pointsText;
     return Semantics(
@@ -62,7 +85,7 @@ class PastillaSaldo extends StatelessWidget {
               const IconoMoneda(),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                NumberFormat.decimalPattern(locale).format(saldo),
+                cifra,
                 style: Theme.of(
                   context,
                 ).textTheme.labelLarge?.copyWith(color: colorCifra),
