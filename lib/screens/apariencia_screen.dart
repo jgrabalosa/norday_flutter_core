@@ -253,7 +253,8 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
   }
 
   /// Esqueleto de la carga: el texto de arriba y dos tarjetas del alto de una
-  /// previa de verdad (428, medido en el test).
+  /// previa de verdad (356 desde T-184b, con la maqueta a su alto natural;
+  /// medido en el test).
   Widget _esqueletoApariencia() {
     return const SkeletonPulso(
       key: Key('esqueleto_apariencia'),
@@ -267,9 +268,9 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
             SizedBox(height: 8),
             SkeletonBox(width: 200, height: 14),
             SizedBox(height: 16),
-            SkeletonBox(height: 428, radius: AppRadius.lg),
+            SkeletonBox(height: 356, radius: AppRadius.lg),
             SizedBox(height: 12),
-            SkeletonBox(height: 428, radius: AppRadius.lg),
+            SkeletonBox(height: 356, radius: AppRadius.lg),
           ],
         ),
       ),
