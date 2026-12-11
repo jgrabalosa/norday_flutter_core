@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
+import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/objeto/pestanas_objeto.dart';
 
 /// T-146: las pestañas comunes de la hoja del cuarto y de la Tienda.
@@ -47,14 +48,65 @@ void main() {
     expect(elegidas, ['c']);
   });
 
-  testWidgets('la elegida va en negrita y primary; las demás, atenuadas', (
+  double contraste(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final claro = la > lb ? la : lb;
+    final oscuro = la > lb ? lb : la;
+    return (claro + 0.05) / (oscuro + 0.05);
+  }
+
+  testWidgets('en las tres identidades: texto en successText (4,5) y punto '
+      'en primaryTrazo (3)', (tester) async {
+    final inicial = identidadEquipadaNotifier.value.codigo;
+    addTearDown(() => aplicarIdentidadEquipada(inicial));
+    for (final identidad in catalogoIdentidades.values) {
+      // Los widgets leen los tokens de la identidad equipada.
+      aplicarIdentidadEquipada(identidad.codigo);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          theme: AppTheme.deTema(identidad.tokens),
+          home: Scaffold(
+            body: PestanasObjeto(
+              prefijoClave: 'hoja_',
+              elegida: 'b',
+              alElegir: (_) {},
+              pestanas: const [
+                PestanaObjeto(id: 'a', nombre: 'Uno'),
+                PestanaObjeto(id: 'b', nombre: 'Dos', hayNuevas: true),
+              ],
+            ),
+          ),
+        ),
+      );
+      // El cambio de tema se interpola: se espera a que termine.
+      await tester.pumpAndSettle();
+      final t = identidad.tokens;
+      final dos = tester.widget<Text>(find.text('Dos')).style!;
+      expect(dos.color, t.successText, reason: identidad.codigo);
+      expect(contraste(dos.color!, t.surface), greaterThanOrEqualTo(4.5));
+      expect(contraste(dos.color!, t.bg), greaterThanOrEqualTo(4.5));
+      final punto = tester.widget<Container>(
+        find.byKey(const ValueKey('hoja_punto_b')),
+      );
+      final color = (punto.decoration! as BoxDecoration).color;
+      expect(color, t.primaryTrazo, reason: identidad.codigo);
+      expect(contraste(color!, t.surface), greaterThanOrEqualTo(3));
+    }
+  });
+
+  testWidgets('la elegida va en negrita y successText; las demás, atenuadas', (
     tester,
   ) async {
     await montar(tester, elegida: 'c', alElegir: (_) {});
     final t = tokens(tester.element(find.byType(PestanasObjeto)));
     final tres = tester.widget<Text>(find.text('Tres')).style!;
     final uno = tester.widget<Text>(find.text('Uno')).style!;
-    expect(tres.color, t.primary);
+    expect(tres.color, t.successText);
     expect(tres.fontWeight, FontWeight.w700);
     expect(uno.color, t.textMuted);
     expect(uno.fontWeight, isNot(FontWeight.w700));

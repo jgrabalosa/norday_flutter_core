@@ -5,6 +5,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations_es.dart';
 import 'package:norday_flutter_core/models/estado_objeto.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
+import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 
 void main() {
   final NordayCoreLocalizations l = NordayCoreLocalizationsEs();
@@ -165,9 +166,43 @@ void main() {
   });
 
   group('colores', () {
-    test('equipado y probando, primary', () {
-      expect(const EstadoObjeto(TipoEstadoObjeto.equipado).color(t), t.primary);
-      expect(const EstadoObjeto(TipoEstadoObjeto.probando).color(t), t.primary);
+    test('equipado y probando, successText', () {
+      expect(
+        const EstadoObjeto(TipoEstadoObjeto.equipado).color(t),
+        t.successText,
+      );
+      expect(
+        const EstadoObjeto(TipoEstadoObjeto.probando).color(t),
+        t.successText,
+      );
+    });
+
+    test('equipado y probando llegan a 4,5:1 en las tres identidades', () {
+      double contraste(Color a, Color b) {
+        final la = a.computeLuminance();
+        final lb = b.computeLuminance();
+        final claro = la > lb ? la : lb;
+        final oscuro = la > lb ? lb : la;
+        return (claro + 0.05) / (oscuro + 0.05);
+      }
+
+      for (final identidad in catalogoIdentidades.values) {
+        final tk = identidad.tokens;
+        for (final tipo in [
+          TipoEstadoObjeto.equipado,
+          TipoEstadoObjeto.probando,
+        ]) {
+          final c = EstadoObjeto(tipo).color(tk);
+          expect(c, tk.successText, reason: '${identidad.codigo} $tipo');
+          for (final fondo in [tk.surface, tk.bg, tk.surface2]) {
+            expect(
+              contraste(c, fondo),
+              greaterThanOrEqualTo(4.5),
+              reason: '${identidad.codigo} $tipo',
+            );
+          }
+        }
+      }
     });
 
     test('a la venta, pointsText; gratis, successText', () {

@@ -82,7 +82,7 @@ class PestanasObjeto extends StatelessWidget {
                                 style: Theme.of(context).textTheme.labelLarge
                                     ?.copyWith(
                                       color: p.id == elegida
-                                          ? t.primary
+                                          ? t.successText
                                           : t.textMuted,
                                       fontWeight: p.id == elegida
                                           ? FontWeight.w700
@@ -96,7 +96,7 @@ class PestanasObjeto extends StatelessWidget {
                                   width: 8,
                                   height: 8,
                                   decoration: BoxDecoration(
-                                    color: t.primary,
+                                    color: t.primaryTrazo,
                                     shape: BoxShape.circle,
                                   ),
                                 ),

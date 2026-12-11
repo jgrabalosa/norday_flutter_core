@@ -101,7 +101,7 @@ class EstadoObjeto {
 
   /// El color del texto del estado.
   Color color(TokensContextuales t) => switch (tipo) {
-    TipoEstadoObjeto.equipado || TipoEstadoObjeto.probando => t.primary,
+    TipoEstadoObjeto.equipado || TipoEstadoObjeto.probando => t.successText,
     TipoEstadoObjeto.aLaVenta => precio > 0 ? t.pointsText : t.successText,
     TipoEstadoObjeto.tuyo ||
     TipoEstadoObjeto.teFaltan ||

@@ -292,7 +292,7 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
       margen: const EdgeInsets.only(bottom: 12),
       relleno: const EdgeInsets.all(16),
       filo: equipada
-          ? BorderSide(color: identidadTema.tokens.primary, width: 2)
+          ? BorderSide(color: identidadTema.tokens.primaryTrazo, width: 2)
           : null,
       onTap: equipada || _procesando != null
           ? null

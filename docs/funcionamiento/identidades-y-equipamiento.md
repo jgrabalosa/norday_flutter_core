@@ -102,6 +102,11 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
 
 ## Tokens y piezas comunes (T-168)
 
+- **Acento: relleno, texto o trazo (T-182a).** `primary` y `points` como
+  **relleno** (fondo de botón, halo, barra) se quedan. Como **texto**,
+  `successText` / `pointsText` (4,5:1). Como **trazo** (borde, filo, punto,
+  icono fino), `primaryTrazo` (3:1). El rosa de Dulce como texto da 2,6:1.
+
 - **`PaletaCuarto`** (`theme/paleta_cuarto.dart`): la paleta con nombre del
   cuarto, radio 20, `estiloBoton()` y `textoCuarto()` (la letra de Profundidad,
   sea cual sea la identidad). **Regla (D-107): «el cuarto es un lugar, no una

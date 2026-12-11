@@ -79,14 +79,51 @@ void main() {
     expect(widget.style?.color, estado.color(tokens(contexto)));
   });
 
-  testWidgets('equipado: filo continuo de primary y sin discontinuo', (
+  testWidgets('equipado: filo continuo de primaryTrazo y sin discontinuo', (
     tester,
   ) async {
     await montar(tester, const EstadoObjeto(TipoEstadoObjeto.equipado));
     final t = tokens(tester.element(superficie));
-    expect(lectura(tester).filo, BorderSide(color: t.primary, width: 2));
+    expect(lectura(tester).filo, BorderSide(color: t.primaryTrazo, width: 2));
     expect(discontinuo, findsNothing);
   });
+
+  double contraste(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final claro = la > lb ? la : lb;
+    final oscuro = la > lb ? lb : la;
+    return (claro + 0.05) / (oscuro + 0.05);
+  }
+
+  for (final codigo in codigos) {
+    testWidgets('filo, discontinuo y punto en primaryTrazo, 3:1 ($codigo)', (
+      tester,
+    ) async {
+      aplicarIdentidadEquipada(codigo);
+      await montar(
+        tester,
+        const EstadoObjeto(TipoEstadoObjeto.equipado),
+        nueva: true,
+      );
+      final t = tokens(tester.element(superficie));
+      final filo = lectura(tester).filo!.color;
+      expect(filo, t.primaryTrazo);
+      expect(contraste(filo, t.surface), greaterThanOrEqualTo(3));
+      final punto = tester.widget<Container>(
+        find.byKey(const ValueKey('punto_X')),
+      );
+      final colorPunto = (punto.decoration! as BoxDecoration).color!;
+      expect(colorPunto, t.primaryTrazo);
+      expect(contraste(colorPunto, t.surface), greaterThanOrEqualTo(3));
+
+      await montar(tester, const EstadoObjeto(TipoEstadoObjeto.probando));
+      final pintor =
+          tester.widget<CustomPaint>(discontinuo).painter!
+              as PintorFiloDiscontinuo;
+      expect(pintor.color, t.primaryTrazo);
+    });
+  }
 
   for (final codigo in codigos) {
     testWidgets('probando ($codigo): sin filo continuo y con el discontinuo', (
@@ -100,7 +137,7 @@ void main() {
           tester.widget<CustomPaint>(discontinuo).painter!
               as PintorFiloDiscontinuo;
       final t = tokens(tester.element(superficie));
-      expect(pintor.color, t.primary);
+      expect(pintor.color, t.primaryTrazo);
       // Pinta de verdad: el contorno se recorre sin lanzar.
       expect(tester.takeException(), isNull);
     });
