@@ -539,6 +539,46 @@ void main() {
       );
     }
 
+    for (final escala in [1.0, 2.0]) {
+      testWidgets('a letra $escala, el botón entero se puede tocar, también '
+          'arriba (revisión de T-175)', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await montar(
+          tester,
+          alCompartir: (d) async {},
+          pantalla: const Size(360, 640),
+        );
+        for (final texto in [
+          'Comer',
+          'Vestir',
+          'Decorar',
+          'Tienda',
+          'Compartir',
+        ]) {
+          final columna = find
+              .ancestor(of: find.text(texto), matching: find.byType(Column))
+              .first;
+          final boton = find
+              .descendant(of: columna, matching: find.byType(Material))
+              .first;
+          final r = tester.getRect(boton);
+          for (final punto in [
+            Offset(r.center.dx, r.top + 4),
+            r.center,
+            Offset(r.center.dx, r.bottom - 4),
+          ]) {
+            final golpe = tester.hitTestOnBinding(punto);
+            expect(
+              golpe.path.any((e) => e.target == tester.renderObject(boton)),
+              isTrue,
+              reason: '$texto en $punto',
+            );
+          }
+        }
+      });
+    }
+
     testWidgets('a letra 2,0 no desborda y el nombre no se encoge (T-175)', (
       tester,
     ) async {
@@ -1010,29 +1050,34 @@ void main() {
       testWidgets('360 × 640 con letra ×2 ($identidad): sin desbordes, plegada '
           'y con cada hoja', (tester) async {
         aplicarIdentidadEquipada(identidad);
-        // La barra de arriba (que esta tarjeta no toca) ya desborda con letra
-        // ×2 y la fuente de los tests: se recogen los errores y se exige que
-        // ninguno sea de los botones ni de la hoja.
+        // Se recogen los errores de pintado y se exige que no haya ninguno.
         final errores = <String>[];
         final anterior = FlutterError.onError;
         FlutterError.onError = (d) => errores.add(d.toString());
         addTearDown(() => FlutterError.onError = anterior);
         await montarA(tester, pantalla: const Size(360, 640), letra: 2);
+        final cerrarFuera = <String>[];
         for (final boton in ['Comer', 'Vestir', 'Decorar']) {
           await abrirA(tester, boton);
+          // La ✕ dentro de la hoja y de la pantalla (antes, con letra ×2, el
+          // título se partía letra a letra y la echaba fuera).
+          final hoja = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+          final cerrar = tester.getRect(
+            find.byKey(const ValueKey('hoja_cerrar')),
+          );
+          if (!hoja.contains(cerrar.center) || cerrar.bottom > 640) {
+            cerrarFuera.add('$boton: hoja $hoja, ✕ $cerrar');
+          }
           await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
           await tester.pump(const Duration(milliseconds: 400));
           await tester.pump(const Duration(milliseconds: 400));
         }
-        final propios = errores.where(
-          (e) => e.contains('capa_botones') || e.contains('HojaNori'),
-        );
-        expect(propios, isEmpty);
-        expect(
-          errores.where((e) => !e.contains('overflowed')),
-          isEmpty,
-          reason: 'solo se toleran desbordes de la barra',
-        );
+        // Se devuelve el manejador antes de los `expect`, para que un fallo
+        // se cuente como fallo y no como error del propio test.
+        FlutterError.onError = anterior;
+        expect(cerrarFuera, isEmpty);
+        // Ni la hoja (Comer, con su fila, ya se desplaza) ni nada desborda.
+        expect(errores, isEmpty);
       });
     }
   });
@@ -2392,7 +2437,7 @@ void main() {
         expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);
       });
 
-      testWidgets('el cuarto va a sangre: ancho de la tarjeta, alto 4:3', (
+      testWidgets('el cuarto va a sangre: ancho de la tarjeta, cuadrado y con Nori dentro', (
         tester,
       ) async {
         SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
@@ -2406,11 +2451,23 @@ void main() {
         final ancho = tester.getSize(tarjeta).width;
         final caja = tester.getSize(cuartito);
         expect(caja.width, ancho);
-        expect(caja.height, closeTo(ancho * 3 / 4, 0.01));
+        expect(caja.height, closeTo(ancho, 0.01));
         expect(tester.getTopLeft(cuartito), tester.getTopLeft(tarjeta));
+        // Nori se ve: el centro de su dibujo cae dentro del recorte (en 4:3
+        // quedaba por debajo y solo asomaba la cabeza). El cuadrado de
+        // NoriVestida pasa de los pies, así que se mira el centro.
+        final nori = find.descendant(
+          of: cuartito,
+          matching: find.byType(NoriVestida),
+        );
+        expect(nori, findsOneWidget);
+        final rectCaja = tester.getRect(cuartito);
+        final rectNori = tester.getRect(nori);
+        expect(rectNori.top, greaterThan(rectCaja.top));
+        expect(rectNori.center.dy, lessThan(rectCaja.bottom));
       });
 
-      testWidgets('sin casillas, Nori sola en una caja 4:3 del color de la '
+      testWidgets('sin casillas, Nori sola en una caja cuadrada del color de la '
           'pared', (tester) async {
         // La tarjeta sola, como la saca la pantalla cuando las casillas no
         // han llegado.
@@ -2439,7 +2496,7 @@ void main() {
         expect(tester.widget<ColoredBox>(pared).color, PaletaCuarto.pared);
         final ancho = tester.getSize(tarjeta).width;
         expect(tester.getSize(pared).width, ancho);
-        expect(tester.getSize(pared).height, closeTo(ancho * 3 / 4, 0.01));
+        expect(tester.getSize(pared).height, closeTo(ancho, 0.01));
       });
 
       for (final codigo in [

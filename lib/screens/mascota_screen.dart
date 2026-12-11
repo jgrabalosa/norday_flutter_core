@@ -1849,18 +1849,13 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// Los cinco botones redondos del cuarto, con su nombre debajo. Compartir
   /// solo sale si la app enchufa `alCompartir`.
   Widget _botonesCuarto(BuildContext context, NordayCoreLocalizations l) {
-    // La zona de los botones mide un alto fijo; con la cápsula del nombre (y
-    // más con letra grande, a dos líneas) la fila crece hacia arriba, desde el
-    // borde de abajo, en vez de desbordar.
-    return OverflowBox(
-      alignment: Alignment.bottomCenter,
-      minHeight: 0,
-      maxHeight: double.infinity,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [..._botonesCuartoHijos(context, l)],
-      ),
+    // Con la cápsula del nombre (y más con letra grande, a dos líneas) la
+    // fila es más alta que la zona de los botones: `CuartoNori` la apoya en el
+    // borde de abajo y la deja crecer hacia arriba sin perder el toque.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [..._botonesCuartoHijos(context, l)],
     );
   }
 
@@ -2620,9 +2615,12 @@ class TarjetaCuartoNuevo extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // Cuadrada, como la postal (T-153a): a sangre, el
+                        // cuarto empieza en la ventana y Nori (con la
+                        // alfombra) queda hacia abajo; en 4:3 se cortaba.
                         ExcludeSemantics(
                           child: AspectRatio(
-                            aspectRatio: 4 / 3,
+                            aspectRatio: 1,
                             child: cas == null
                                 ? ColoredBox(
                                     key: const ValueKey('aviso_cuarto_pared'),
