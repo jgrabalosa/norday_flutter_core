@@ -658,5 +658,6 @@
   "objetoNada": "Nada",
   "bienvenidaEntrarCorreo": "Entrar com o meu email",
   "bienvenidaSinCuenta": "Começar sem conta",
-  "bienvenidaSinCuentaNota": "Podes guardar o Nori quando quiseres"
+  "bienvenidaSinCuentaNota": "Podes guardar o Nori quando quiseres",
+  "cuartoError": "Não foi possível abrir o quarto do Nori."
 }

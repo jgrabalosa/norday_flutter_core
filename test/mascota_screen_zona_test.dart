@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,7 +9,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/l10n/mensajes_error.dart';
+import 'package:norday_flutter_core/models/cuarto_nori.dart';
 import 'package:norday_flutter_core/models/geometria_cuarto.dart';
+import 'package:norday_flutter_core/widgets/esqueleto_cuarto.dart';
+import 'package:norday_flutter_core/services/api_error.dart';
+import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
 import 'package:norday_flutter_core/screens/mascota_screen.dart';
 import 'package:norday_flutter_core/models/escaparate_tienda.dart';
@@ -58,6 +64,9 @@ class _Backend {
   /// Si es true, el saldo responde con un error.
   bool saldoCaido = false;
 
+  /// Si es true, `/mascota/...` responde 500 (T-179).
+  bool mascotaCaida = false;
+
   /// Si no es null, comprar responde con este código.
   int? estadoAlComprar;
 
@@ -86,6 +95,9 @@ class _Backend {
     final ruta = r.url.toString().replaceFirst(ApiServiceCore.baseUrl, '');
     peticiones.add('${r.method} $ruta');
     if (ruta == '/gamificacion/saldo/$_usuarioId' && saldoCaido) {
+      return http.Response('', 500);
+    }
+    if (ruta.startsWith('/mascota/') && mascotaCaida) {
       return http.Response('', 500);
     }
     if (ruta == '/mascota/$_usuarioId') {
@@ -232,6 +244,7 @@ void main() {
     aplicarIdentidadEquipada(identidadInicial.codigo);
     limpiarProgresoDia();
     faseMascotaNotifier.value = null;
+    MascotaScreen.cargarCasillas = CasillasCuarto.cargar;
     reiniciarManifiestoParaTest();
     reiniciarEstadoComidaParaTest();
   });
@@ -1153,7 +1166,7 @@ void main() {
 
     for (final identidad in [
       'TEMA_PROFUNDIDAD',
-      'TEMA_NEOTOKYO',
+      'TEMA_NEOTOKYO_PLUS',
       'TEMA_DULCE',
     ]) {
       testWidgets('360 × 640 con letra ×2 ($identidad): sin desbordes, plegada '
@@ -3114,6 +3127,141 @@ void main() {
           expect(find.byType(CuartoNori), findsOneWidget);
         });
       }
+    }
+  });
+
+  group('cargando y error del cuarto (T-179)', () {
+    Future<void> montarActiva(WidgetTester tester, bool activa) async {
+      tester.view.physicalSize = const Size(520, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: MascotaScreen(
+              usuarioId: _usuarioId,
+              embebida: true,
+              disenoZona: true,
+              activa: activa,
+            ),
+          ),
+        ),
+      );
+      await asentar(tester);
+    }
+
+    Color? colorDe(WidgetTester tester, Color color) {
+      final cajas = tester.widgetList<Container>(
+        find.descendant(
+          of: find.byType(EsqueletoCuarto),
+          matching: find.byType(Container),
+        ),
+      );
+      for (final c in cajas) {
+        if (c.color == color) return c.color;
+      }
+      return null;
+    }
+
+    testWidgets('cargando: sale el esqueleto del cuarto y no el antiguo', (
+      tester,
+    ) async {
+      final espera = Completer<CasillasCuarto>();
+      MascotaScreen.cargarCasillas = () => espera.future;
+      await montar(tester);
+      expect(find.byKey(const ValueKey('esqueleto_cuarto')), findsOneWidget);
+      expect(find.byType(ListView), findsNothing);
+      expect(colorDe(tester, PaletaCuarto.pared), PaletaCuarto.pared);
+      expect(colorDe(tester, PaletaCuarto.suelo), PaletaCuarto.suelo);
+      expect(find.byType(SkeletonPulso), findsOneWidget);
+      espera.complete(await CasillasCuarto.cargar());
+      await asentar(tester);
+      expect(find.byKey(const ValueKey('esqueleto_cuarto')), findsNothing);
+      expect(find.byType(CuartoNori), findsOneWidget);
+    });
+
+    testWidgets('getMascota falla: error del cuarto, sin datos falsos', (
+      tester,
+    ) async {
+      backend.mascotaCaida = true;
+      await montar(tester);
+      final l = await NordayCoreLocalizations.delegate.load(const Locale('es'));
+      expect(find.byKey(const ValueKey('error_cuarto')), findsOneWidget);
+      final texto = MensajesError.de(
+        tester.element(find.byKey(const ValueKey('error_cuarto'))),
+        const ApiException(TipoErrorApi.servidor, codigoEstado: 500),
+        generico: l.cuartoError,
+      );
+      expect(find.text(texto), findsOneWidget);
+      expect(find.text('Reintentar'), findsOneWidget);
+      expect(find.byType(MascotaAnimadaViva), findsNothing);
+      expect(find.byType(CuartoNori), findsNothing);
+      expect(find.text('Nivel 1'), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+
+      backend.mascotaCaida = false;
+      await tester.tap(find.byKey(const ValueKey('error_cuarto_reintentar')));
+      await asentar(tester);
+      expect(find.byKey(const ValueKey('error_cuarto')), findsNothing);
+      expect(find.byType(CuartoNori), findsOneWidget);
+      expect(find.text('Pepa'), findsOneWidget);
+    });
+
+    testWidgets('las casillas fallan: error del cuarto y se puede reintentar', (
+      tester,
+    ) async {
+      MascotaScreen.cargarCasillas = () async =>
+          throw Exception('sin casillas');
+      await montar(tester);
+      expect(find.byKey(const ValueKey('error_cuarto')), findsOneWidget);
+      expect(find.byKey(const ValueKey('esqueleto_cuarto')), findsNothing);
+
+      MascotaScreen.cargarCasillas = CasillasCuarto.cargar;
+      await tester.tap(find.byKey(const ValueKey('error_cuarto_reintentar')));
+      await asentar(tester);
+      expect(find.byType(CuartoNori), findsOneWidget);
+    });
+
+    testWidgets(
+      'ya cargado y luego falla: se queda el cuarto y sale el aviso',
+      (tester) async {
+        await montarActiva(tester, true);
+        expect(find.text('Pepa'), findsOneWidget);
+        backend.mascotaCaida = true;
+        await montarActiva(tester, false);
+        await montarActiva(tester, true);
+        expect(find.byKey(const ValueKey('error_cuarto')), findsNothing);
+        expect(find.byType(CuartoNori), findsOneWidget);
+        expect(find.text('Pepa'), findsOneWidget);
+        expect(find.byType(SnackBar), findsOneWidget);
+      },
+    );
+
+    for (final codigo in ['TEMA_PROFUNDIDAD', 'TEMA_NEOTOKYO', 'TEMA_DULCE']) {
+      testWidgets('esqueleto y error iguales con $codigo', (tester) async {
+        aplicarIdentidadEquipada(codigo);
+        final espera = Completer<CasillasCuarto>();
+        MascotaScreen.cargarCasillas = () => espera.future;
+        await montar(tester);
+        expect(colorDe(tester, PaletaCuarto.pared), PaletaCuarto.pared);
+        expect(colorDe(tester, PaletaCuarto.suelo), PaletaCuarto.suelo);
+        espera.completeError(Exception('x'));
+        await asentar(tester);
+        final tarjeta = tester.widget<Container>(
+          find.byKey(const ValueKey('error_cuarto')),
+        );
+        final deco = tarjeta.decoration! as BoxDecoration;
+        expect(deco.color, PaletaCuarto.cremaOpaca);
+        expect(deco.borderRadius, BorderRadius.circular(PaletaCuarto.radio));
+      });
     }
   });
 }

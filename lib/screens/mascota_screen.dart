@@ -42,6 +42,7 @@ import '../widgets/dibujo_comida.dart';
 import '../widgets/particulas_comida.dart';
 import '../widgets/cuarto_en_pequeno.dart';
 import '../widgets/cuarto_nori.dart';
+import '../widgets/esqueleto_cuarto.dart';
 import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/halo_identidad.dart';
@@ -120,6 +121,11 @@ class MascotaScreen extends StatefulWidget {
   /// piezas del cuarto y la máscara del cristal). Si es null,
   /// `ArtePrendasService().imagen`.
   final Future<File?> Function(String ruta)? imagenArte;
+
+  /// Seam para tests: cómo se cargan las casillas del cuarto.
+  @visibleForTesting
+  static Future<CasillasCuarto> Function() cargarCasillas =
+      CasillasCuarto.cargar;
 
   /// Avisa con `true` al abrir Comer, Vestir o Decorar y con `false` al
   /// cerrarla, para que la app esconda lo suyo, p. ej. sus pestañas. Solo avisa
@@ -248,6 +254,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// Modo zona (T-111c): las casillas del cuarto (null mientras no cargan o si
   /// fallan: entonces sale el esqueleto) y el reloj que da el exterior.
   CasillasCuarto? _casillas;
+
+  /// T-179: el error de la última carga de la mascota o de las casillas (modo
+  /// zona), y si la mascota llegó bien alguna vez.
+  Object? _errorMascota;
+  Object? _errorCasillas;
+  bool _mascotaCargada = false;
   RelojExterior? _reloj;
 
   /// Para medir la hoja abierta y cuánto mide (`null` sin medir o sin hoja):
@@ -379,13 +391,29 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// esqueleto.
   Future<void> _cargarCasillas() async {
     try {
-      final casillas = await CasillasCuarto.cargar();
+      final casillas = await MascotaScreen.cargarCasillas();
       if (!mounted) return;
-      setState(() => _casillas = casillas);
-    } catch (_) {
+      setState(() {
+        _casillas = casillas;
+        _errorCasillas = null;
+      });
+    } catch (e) {
       if (!mounted) return;
-      setState(() => _casillas = null);
+      setState(() {
+        _casillas = null;
+        _errorCasillas = e;
+      });
     }
+  }
+
+  /// «Reintentar» del error del cuarto: vuelve a cargarlo todo.
+  void _reintentar() {
+    setState(() {
+      _loading = true;
+      _errorMascota = null;
+      _errorCasillas = null;
+    });
+    _cargarDatos();
   }
 
   /// Se toca a Nori (T-157): si la burbuja de ánimo se ve, la esconde; si no,
@@ -440,6 +468,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// la compra devuelve de logros se ignora. Al acabar, mira si toca el aviso.
   Future<void> _asegurarBasicas() async {
     if (_basicasEnMarcha) return;
+    // Con el error del cuarto en pantalla no se compra ni se avisa de nada.
+    if (_errorMascota != null || _errorCasillas != null) return;
     _basicasEnMarcha = true;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -499,6 +529,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// Tienda, de un diálogo ni de otra tarjeta).
   void _intentarAviso() {
     if (!_avisoPendiente || _avisoMostrando) return;
+    if (_errorMascota != null || _errorCasillas != null) return;
     if (!mounted || !widget.activa || !widget.disenoZona) return;
     if (_hojaAbierta != _Hoja.ninguna) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -596,12 +627,18 @@ class _MascotaScreenState extends State<MascotaScreen> {
         _comidasHoy = (data['comidasHoy'] as num?)?.toInt() ?? 0;
         _comidasMaxDia = (data['comidasMaxDia'] as num?)?.toInt();
         _loading = false;
+        _mascotaCargada = true;
+        _errorMascota = null;
       });
     } catch (e) {
       if (!mounted) return;
+      // Modo zona y nunca cargada: error del cuarto, sin datos de partida.
+      final sinDatos = widget.disenoZona && !_mascotaCargada;
       setState(() {
         _loading = false;
+        if (sinDatos) _errorMascota = e;
       });
+      if (sinDatos) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(MensajesError.de(context, e))));
@@ -1040,12 +1077,21 @@ class _MascotaScreenState extends State<MascotaScreen> {
         ? _xpEnNivelActual / _xpParaSiguienteNivel
         : 0.0;
 
-    final contenido = _loading
-        ? _skeletonMascota(context)
-        : widget.disenoZona
-        ? (_casillas == null
-              ? _skeletonMascota(context)
+    final contenido = widget.disenoZona
+        ? ((_errorMascota != null || _errorCasillas != null)
+              ? ErrorCuarto(
+                  texto: MensajesError.de(
+                    context,
+                    _errorMascota ?? _errorCasillas!,
+                    generico: l.cuartoError,
+                  ),
+                  alReintentar: _reintentar,
+                )
+              : (_loading || _casillas == null)
+              ? _esqueletoZona()
               : _pantallaZona(context, pct))
+        : _loading
+        ? _skeletonMascota(context)
         : RefreshIndicator(
             onRefresh: _cargarDatos,
             // El scroll se conserva aunque el contenido quepa de sobra: es lo
@@ -1240,15 +1286,31 @@ class _MascotaScreenState extends State<MascotaScreen> {
           // aquí reservaba el mismo espacio por segunda vez.
           // En el modo zona la escena llena la pantalla: sus piezas se apartan
           // del borde ellas mismas (la barra arriba, el panel abajo).
-          (widget.disenoZona && !_loading && _casillas != null)
-              ? contenido
-              : SafeArea(child: contenido),
+          widget.disenoZona ? contenido : SafeArea(child: contenido),
         ],
       ),
     );
   }
 
   // ---- Modo zona (T-065a1) -------------------------------------------------
+
+  /// El esqueleto del cuarto (T-179). Con las casillas ya cargadas, la línea
+  /// del suelo sale de la misma geometría que usa `_pantallaZona`.
+  Widget _esqueletoZona() {
+    final casillas = _casillas;
+    final botones = widget.alCompartir != null ? 5 : 4;
+    if (casillas == null) return EsqueletoCuarto(botones: botones);
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        final g = GeometriaCuarto.calcular(
+          casillas,
+          Size(restricciones.maxWidth, restricciones.maxHeight),
+          altoHojaFijo: MediaQuery.paddingOf(context).bottom + AppSpacing.ms,
+        );
+        return EsqueletoCuarto(lineaSuelo: g.lineaSuelo, botones: botones);
+      },
+    );
+  }
 
   /// La pantalla de Nori en modo zona (T-111c): el cuarto de Nori a pantalla
   /// completa, una barra fina arriba, la frase sobre Nori y, abajo, los cinco
