@@ -59,6 +59,12 @@ invitado, al convertirlo, y cuando `invitado/entrar` da 401.
 Con 200: token nuevo, usuario, olvida al invitado y `AnalyticsCore.registro`.
 Un 409 o un 400 salen como `ApiException` (`codigoEstado`), sin tocar nada.
 
+- `juntarInvitado({email, contrasena})` y `juntarInvitadoConGoogle()` (`null` si
+  cancela): `POST /usuarios/{id}/juntar` y `/juntar-google`, con la sesión del
+  invitado. Terminan igual (`_terminarConversion`: guardan la sesión de la
+  cuenta y olvidan al invitado). 400 si las credenciales no valen; 409 si la
+  cuenta ya no es invitada.
+
 ## La hoja Guarda a Nori
 
 `GuardaANori.mostrar(context, origen:, destinoTrasLogin:)`
@@ -75,7 +81,7 @@ Si la sesión no es de invitado no abre nada, no manda eventos y devuelve
 - `guardada`: Google o correo salieron bien. Sale un `SnackBar` «Nori está a
   salvo en tu cuenta» (del `ScaffoldMessenger` de quien la abrió).
 - `masTarde`: «Más tarde», deslizar, tocar fuera o atrás.
-- `otraCuenta`: ver el 409.
+- `otraCuenta`: ya no se devuelve (ver el 409).
 
 Google pasa por el seam `GuardaANori.convertirConGoogle` (por defecto
 `ApiServiceCore.convertirInvitadoConGoogle`); si devuelve `null` (canceló), la
@@ -101,12 +107,22 @@ eventos, `enviarEvento`). Ningún dato personal va en un evento.
 `desde_invitado` es texto porque Firebase no admite booleanos. Al guardar, el
 alta (`registro_completado`) sale antes que `muro_aceptado`.
 
-**El correo ya tiene cuenta (409)**, por cualquiera de las dos vías: diálogo
-«Ese correo ya tiene cuenta». «Usar otro» vuelve a la hoja. «Entrar en esa
-cuenta» hace `ApiServiceCore.logout()` (olvida al invitado: lo hecho sin
-cuenta se pierde), cierra la hoja con `otraCuenta` y hace
-`pushAndRemoveUntil` a `LoginScreen(destinoTrasLogin:, emailInicial:)`, con el
-correo escrito si vino del formulario (con Google no hay correo conocido).
+**El correo ya tiene cuenta (409)** (T-214, «juntar al guardar»), por cualquiera
+de las dos vías: diálogo «Ese correo ya tiene cuenta» («Entra en ella y lo que
+has hecho aquí sin cuenta se pasa a tu cuenta.»). «Usar otro correo» vuelve a la
+hoja. «Entrar y traer lo de aquí» (principal) junta al invitado con esa cuenta:
+- Si se intentó con correo, el diálogo pide la contraseña de esa cuenta (campo
+  con ojo) y llama a `ApiServiceCore.juntarInvitado` (seam
+  `GuardaANori.juntarConCorreo`).
+- Si fue con Google, no hay campo y llama a `juntarInvitadoConGoogle` (seam
+  `GuardaANori.juntarConGoogle`); `null` = canceló, aviso `loginCancelado`.
+- Bien: la hoja se cierra con `guardada` (mismos eventos que al guardar).
+- Contraseña mala (400) o sin red: el error bajo el campo (`MensajesError.de`),
+  el diálogo y la hoja siguen abiertos.
+
+`ResultadoGuardaANori.otraCuenta` ya no se devuelve; el valor se conserva para
+no romper un `switch` de las apps. Ya no se olvida al invitado ni se abre el
+login por este camino.
 
 Test: `guarda_a_nori_test.dart`.
 

@@ -6,7 +6,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/mensajes_error.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../models/usuario.dart';
-import '../screens/login_screen.dart';
 import '../services/analytics_service.dart';
 import '../services/api_error.dart';
 import '../services/api_service_core.dart';
@@ -26,8 +25,8 @@ enum ResultadoGuardaANori {
   /// «Más tarde», deslizar, tocar fuera o atrás.
   masTarde,
 
-  /// El correo ya tenía cuenta y la persona eligió entrar en ella: el
-  /// invitado se olvidó y se abrió el login.
+  /// Ya no se devuelve (el correo ocupado ahora se junta con el invitado y
+  /// sale `guardada`). Se mantiene para no romper un `switch` de las apps.
   otraCuenta,
 }
 
@@ -43,6 +42,19 @@ class GuardaANori {
   @visibleForTesting
   static Future<Usuario?> Function() convertirConGoogle =
       ApiServiceCore.convertirInvitadoConGoogle;
+
+  /// Juntar al invitado con una cuenta de correo existente. Sustituible en tests.
+  @visibleForTesting
+  static Future<Usuario> Function({
+    required String email,
+    required String contrasena,
+  })
+  juntarConCorreo = ApiServiceCore.juntarInvitado;
+
+  /// Juntar al invitado con su cuenta de Google. `null` si cancela.
+  @visibleForTesting
+  static Future<Usuario?> Function() juntarConGoogle =
+      ApiServiceCore.juntarInvitadoConGoogle;
 
   /// Abre la hoja. Si la sesión no es de invitado no abre nada, no manda
   /// eventos y devuelve `null`.
@@ -179,7 +191,7 @@ class _HojaState extends State<_Hoja> {
     if (!mounted) return;
     if (e is ApiException && e.esConflicto) {
       setState(() => _convirtiendo = null);
-      await _correoYaTieneCuenta(l, correo);
+      await _correoYaTieneCuenta(correo);
       return;
     }
     setState(() {
@@ -188,46 +200,15 @@ class _HojaState extends State<_Hoja> {
     });
   }
 
-  Future<void> _correoYaTieneCuenta(
-    NordayCoreLocalizations l,
-    String? correo,
-  ) async {
-    final entrar = await showDialog<bool>(
+  /// El correo (o la cuenta de Google) ya tiene cuenta: el diálogo junta al
+  /// invitado con ella. Con `null` («Usar otro correo») la hoja sigue.
+  Future<void> _correoYaTieneCuenta(String? correo) async {
+    final juntada = await showDialog<_Juntada>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: formaIdentidad(identidad(ctx), radio: identidad(ctx).radioHero),
-        title: Text(l.guardaCorreoOcupadoTitulo),
-        content: Text(l.guardaCorreoOcupadoTexto),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l.guardaUsarOtro),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.guardaEntrarEnEsa),
-          ),
-        ],
-      ),
+      builder: (_) => _DialogoJuntar(correo: correo),
     );
-    if (entrar != true || !mounted) return;
-
-    // Olvida al invitado: lo hecho en este móvil sin cuenta se pierde.
-    await ApiServiceCore.logout();
-    if (!mounted) return;
-    final navegador = Navigator.of(context);
-    navegador.pop(ResultadoGuardaANori.otraCuenta);
-    unawaited(
-      navegador.pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => LoginScreen(
-            destinoTrasLogin: widget.destinoTrasLogin,
-            emailInicial: correo,
-          ),
-        ),
-        (_) => false,
-      ),
-    );
+    if (juntada == null || !mounted) return;
+    await _salioBien(juntada.metodo, juntada.usuarioId);
   }
 
   Widget _cargando(Color color) => SizedBox(
@@ -376,6 +357,135 @@ class _HojaState extends State<_Hoja> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _Juntada {
+  final String metodo;
+  final int usuarioId;
+  const _Juntada(this.metodo, this.usuarioId);
+}
+
+/// «Ese correo ya tiene cuenta»: entra en ella y lo del invitado se pasa.
+/// Con correo pide la contraseña de esa cuenta; con Google, no hay campo.
+class _DialogoJuntar extends StatefulWidget {
+  final String? correo;
+  const _DialogoJuntar({required this.correo});
+
+  @override
+  State<_DialogoJuntar> createState() => _DialogoJuntarState();
+}
+
+class _DialogoJuntarState extends State<_DialogoJuntar> {
+  final _contrasena = TextEditingController();
+  bool _ocultar = true;
+  bool _ocupado = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _contrasena.dispose();
+    super.dispose();
+  }
+
+  Future<void> _juntar() async {
+    final l = NordayCoreLocalizations.of(context)!;
+    final correo = widget.correo;
+    if (correo != null && _contrasena.text.isEmpty) {
+      setState(() => _error = l.loginError);
+      return;
+    }
+    setState(() {
+      _ocupado = true;
+      _error = null;
+    });
+    try {
+      final usuario = correo != null
+          ? await GuardaANori.juntarConCorreo(
+              email: correo,
+              contrasena: _contrasena.text,
+            )
+          : await GuardaANori.juntarConGoogle();
+      if (!mounted) return;
+      if (usuario == null) {
+        setState(() {
+          _ocupado = false;
+          _error = l.loginCancelado;
+        });
+        return;
+      }
+      Navigator.pop(
+        context,
+        _Juntada(correo != null ? 'correo' : 'google', usuario.usuarioId),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _ocupado = false;
+        _error = MensajesError.de(context, e, generico: l.loginError);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = NordayCoreLocalizations.of(context)!;
+    final t = tokens(context);
+    final tono = tonoError(context);
+    final id = identidad(context);
+    return PopScope(
+      canPop: !_ocupado,
+      child: AlertDialog(
+        shape: formaIdentidad(id, radio: id.radioHero),
+        title: Text(l.guardaCorreoOcupadoTitulo),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.guardaCorreoOcupadoTexto),
+              if (widget.correo != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                CampoIdentidad(
+                  controlador: _contrasena,
+                  etiqueta: l.loginLabelContrasena,
+                  oculto: _ocultar,
+                  habilitado: !_ocupado,
+                  sufijo: IconButton(
+                    icon: Icon(
+                      _ocultar ? LucideIcons.eye : LucideIcons.eyeOff,
+                      size: 18,
+                      color: t.textMuted,
+                    ),
+                    onPressed: () => setState(() => _ocultar = !_ocultar),
+                  ),
+                ),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  _error!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: tono.texto,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _ocupado ? null : () => Navigator.pop(context),
+            child: Text(l.guardaUsarOtro),
+          ),
+          FilledButton(
+            onPressed: _ocupado ? null : _juntar,
+            child: Text(l.guardaEntrarYTraer),
+          ),
+        ],
+      ),
     );
   }
 }
