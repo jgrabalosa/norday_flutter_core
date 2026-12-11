@@ -38,19 +38,23 @@ void main() {
     expect(find.bySemanticsLabel('Brote. 1 de 13 tuyas'), findsOneWidget);
   });
 
-  testWidgets('con letra grande el texto no se sale de su zona', (
+  testWidgets('con letra grande el texto sale debajo de la imagen, entero', (
     tester,
   ) async {
-    await tester.pumpWidget(app(escala: 3));
+    await tester.pumpWidget(app(escala: 2));
     expect(tester.takeException(), isNull);
     final caja = tester.getRect(find.byType(CabeceraColeccion));
-    final zona = caja.left + caja.width * CabeceraColeccion.anchoTexto;
+    final imagen = tester.getRect(find.byType(Image));
+    expect(imagen.size, const Size(360, 120));
     for (final texto in ['Brote', '1 de 13 tuyas']) {
       final r = tester.getRect(find.text(texto));
-      expect(r.right, lessThanOrEqualTo(zona + 0.5));
-      expect(r.top, greaterThanOrEqualTo(caja.top - 0.5));
+      expect(r.top, greaterThanOrEqualTo(imagen.bottom - 0.5));
+      expect(r.left, greaterThanOrEqualTo(caja.left - 0.5));
+      expect(r.right, lessThanOrEqualTo(caja.right + 0.5));
       expect(r.bottom, lessThanOrEqualTo(caja.bottom + 0.5));
     }
+    // El nombre no se parte: una sola línea de la altura de su estilo.
+    expect(tester.getSize(find.text('Brote')).height, lessThan(80));
   });
 
   testWidgets('con alTocar, tocar la cabecera lo llama', (tester) async {
@@ -104,21 +108,21 @@ void main() {
       });
     }
 
-    testWidgets('con letra grande la flecha y el texto quedan en su zona', (
+    testWidgets('con letra grande la flecha y el texto salen bajo la imagen', (
       tester,
     ) async {
-      await tester.pumpWidget(app(escala: 3, abierta: false));
+      await tester.pumpWidget(app(escala: 2, abierta: false));
       expect(tester.takeException(), isNull);
       final caja = tester.getRect(find.byType(CabeceraColeccion));
-      final zona = caja.left + caja.width * CabeceraColeccion.anchoTexto;
+      final imagen = tester.getRect(find.byType(Image));
       for (final f in [
         find.text('Brote'),
         find.text('1 de 13 tuyas'),
         flecha,
       ]) {
         final r = tester.getRect(f);
-        expect(r.right, lessThanOrEqualTo(zona + 0.5));
-        expect(r.top, greaterThanOrEqualTo(caja.top - 0.5));
+        expect(r.top, greaterThanOrEqualTo(imagen.bottom - 0.5));
+        expect(r.right, lessThanOrEqualTo(caja.right + 0.5));
         expect(r.bottom, lessThanOrEqualTo(caja.bottom + 0.5));
       }
     });

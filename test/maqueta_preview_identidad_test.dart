@@ -107,6 +107,21 @@ void main() {
   });
 
   for (final id in catalogoIdentidades.values) {
+    testWidgets('${id.nombre}: mide lo mismo a ×1 que a ×2 (T-186a)', (
+      tester,
+    ) async {
+      await montarEnLista(tester, id, tamano: const Size(360, 640));
+      final aUno = tester.getSize(find.byType(MaquetaPreviewIdentidad));
+      await montarEnLista(
+        tester,
+        id,
+        textScale: 2,
+        tamano: const Size(360, 640),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(MaquetaPreviewIdentidad)), aUno);
+    });
+
     testWidgets(
       '${id.nombre}: sin overflow a 320 px y 1,5 en lista y en Expanded',
       (tester) async {

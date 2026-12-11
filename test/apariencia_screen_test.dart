@@ -111,12 +111,19 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(tarjeta(20), findsNothing);
 
+    // Las cajas de las tarjetas del esqueleto, con el alto de una de verdad
+    // (356 desde T-184b: la maqueta va a su alto natural).
+    final cajas = tester
+        .widgetList<SkeletonBox>(find.byType(SkeletonBox))
+        .where((c) => c.radius == AppRadius.lg);
+    expect(cajas.map((c) => c.height), everyElement(356));
+
     puerta.complete(catalogo);
     await asentar(tester);
     expect(find.byKey(const Key('esqueleto_apariencia')), findsNothing);
     expect(tarjeta(20), findsOneWidget);
     // El esqueleto imita el alto de una tarjeta de verdad.
-    expect(tester.getSize(tarjeta(20)).height, 428);
+    expect(tester.getSize(tarjeta(20)).height, 356);
   });
 
   testWidgets('enseña las que tienes, no las que no, y «Equipado» en la '
