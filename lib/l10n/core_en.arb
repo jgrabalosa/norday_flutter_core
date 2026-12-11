@@ -247,6 +247,8 @@
   "tiendaError": "Something went wrong. Please try again.",
   "tiendaPreviewNavHabitos": "Habits",
   "tiendaPreviewNavPerfil": "Profile",
+  "tiendaPreviewNavNori": "Nori",
+  "tiendaPreviewNavMenu": "Menu",
   "tiendaPreviewHabito2": "Meditate 5 min",
   "logrosTitulo": "Achievements",
   "logrosPorcentaje": "{n}%",

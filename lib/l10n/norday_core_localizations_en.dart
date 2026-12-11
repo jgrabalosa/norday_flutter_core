@@ -833,6 +833,12 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get tiendaPreviewNavPerfil => 'Profile';
 
   @override
+  String get tiendaPreviewNavNori => 'Nori';
+
+  @override
+  String get tiendaPreviewNavMenu => 'Menu';
+
+  @override
   String get tiendaPreviewHabito2 => 'Meditate 5 min';
 
   @override

@@ -326,12 +326,7 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          // La maqueta necesita su altura natural (la de la elección de
-          // identidad, que la pone con `Expanded`); aquí se le da una fija.
-          SizedBox(
-            height: 320,
-            child: MaquetaPreviewIdentidad(identidad: identidadTema),
-          ),
+          MaquetaPreviewIdentidad(identidad: identidadTema),
         ],
       ),
     );

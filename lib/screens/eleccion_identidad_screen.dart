@@ -288,15 +288,20 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
                       horizontal: 8,
                       vertical: 12,
                     ),
-                    child: Column(
-                      children: [
-                        Expanded(child: MaquetaPreviewIdentidad(identidad: id)),
-                        const SizedBox(height: 12),
-                        Text(
-                          id.nombre,
-                          style: Theme.of(context).textTheme.titleLarge,
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MaquetaPreviewIdentidad(identidad: id),
+                            const SizedBox(height: AppSpacing.ms),
+                            Text(
+                              id.nombre,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 );
