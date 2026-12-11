@@ -28,6 +28,8 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
 4. **`MascotaScreen.ayudaAnimo`** y **`MascotaScreen.ayudaXp`** — `Widget?`.
    El core deja el hueco de la ayuda y la app pone el texto, porque explicar
    por qué Nori está como está o de dónde sale la XP es hablar del dominio.
+   Si son `AyudaCampo`, dentro del cuarto (`EnElCuarto`) se pintan con la
+   paleta del cuarto sin que la app haga nada (T-178a).
    **`MascotaScreen.alCompartir`** — `Future<void> Function(DatosNori)?`: con
    él sale el botón de compartir; la app captura `TarjetaNori` y la comparte
    (ver `tarjeta-nori.md`).

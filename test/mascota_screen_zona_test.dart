@@ -21,11 +21,11 @@ import 'package:norday_flutter_core/theme/mascota_assets.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
 import 'package:norday_flutter_core/theme/paleta_cuarto.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
-import 'package:norday_flutter_core/theme/identidad_paleta.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/theme/comidas.dart';
 import 'package:norday_flutter_core/theme/estado_comida.dart';
+import 'package:norday_flutter_core/widgets/ayuda_campo.dart';
 import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/cuarto_nori.dart';
@@ -256,6 +256,7 @@ void main() {
     ValueChanged<bool>? alCambiarHojaAbierta,
     bool activa = true,
     bool sinAnimar = true,
+    Widget? ayudaAnimo,
   }) async {
     tester.view.physicalSize = pantalla;
     tester.view.devicePixelRatio = 1;
@@ -277,6 +278,7 @@ void main() {
             alCompartir: alCompartir,
             activa: activa,
             alCambiarHojaAbierta: alCambiarHojaAbierta,
+            ayudaAnimo: ayudaAnimo,
           ),
         ),
       ),
@@ -1605,7 +1607,7 @@ void main() {
           reiniciarEstadoComidaParaTest();
         });
 
-        testWidgets('la burbuja del cuarto es grande: 16, t.text (T-160)', (
+        testWidgets('la burbuja del cuarto: enCuarto, tinta y 16 (T-178a)', (
           tester,
         ) async {
           backend.codigoConsumido = 'COMIDA_MIEL';
@@ -1616,14 +1618,57 @@ void main() {
           await masticar(tester);
 
           final burbuja = find.byType(BurbujaContexto);
-          expect(tester.widget<BurbujaContexto>(burbuja).grande, isTrue);
+          expect(tester.widget<BurbujaContexto>(burbuja).enCuarto, isTrue);
           final texto = tester.widget<Text>(
             find.descendant(of: burbuja, matching: find.text(fraseMiel)),
           );
-          final ctx = tester.element(burbuja);
-          expect(texto.style?.fontSize, tamanoLectura(identidad(ctx), 16));
-          expect(texto.style?.color, tokens(ctx).text);
+          expect(texto.style?.fontSize, 16);
+          expect(texto.style?.color, PaletaCuarto.tinta);
           reiniciarEstadoComidaParaTest();
+        });
+
+        testWidgets('con Dulce, la barra y los botones llevan la letra del '
+            'cuarto (T-178a)', (tester) async {
+          aplicarIdentidadEquipada('TEMA_DULCE');
+          await entrarEnLaPantalla(tester);
+          final letra = PaletaCuarto.textoCuarto();
+          final nombre = tester.widget<Text>(find.text('Pepa'));
+          expect(
+            nombre.style?.fontFamily ??
+                DefaultTextStyle.of(
+                  tester.element(find.text('Pepa')),
+                ).style.fontFamily,
+            letra.titleMedium!.fontFamily,
+          );
+          final comer = tester.element(find.text('Comer'));
+          expect(
+            Theme.of(comer).textTheme.labelMedium!.fontFamily,
+            letra.labelMedium!.fontFamily,
+          );
+          expect(
+            Theme.of(comer).textTheme.titleMedium!.fontFamily,
+            letra.titleMedium!.fontFamily,
+          );
+        });
+
+        testWidgets('la ayuda junto a la burbuja mide 48 × 48 (T-178a)', (
+          tester,
+        ) async {
+          await montar(
+            tester,
+            ayudaAnimo: const AyudaCampo(
+              texto: 'Explicación',
+              etiquetaSemantica: 'Ayuda',
+              superindice: true,
+            ),
+          );
+          await tester.tap(find.byKey(const ValueKey('casilla_nori')));
+          await tester.pump();
+          final caja = find.descendant(
+            of: find.byType(AyudaCampo),
+            matching: find.byType(SizedBox),
+          );
+          expect(tester.getSize(caja.first), const Size(48, 48));
         });
 
         testWidgets('la frase se va a los 4 s', (tester) async {

@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../services/analytics_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/paleta_cuarto.dart';
 import 'burbuja_contexto.dart';
 
 /// Un interrogante junto a un campo que, al pulsarlo, despliega la
@@ -16,6 +17,10 @@ import 'burbuja_contexto.dart';
 ///
 /// Recibe el texto y la etiqueta de accesibilidad ya traducidos, igual que
 /// `CheckCircular`: qué explica cada campo es cosa de cada pantalla.
+///
+/// Dentro de [EnElCuarto] se pinta con la paleta del cuarto: el interrogante
+/// en `tintaSuave` con caja de 48 × 48 (también como superíndice), la nota es
+/// una `BurbujaContexto(enCuarto: true)` y «Saber más →» va en `verdeTexto`.
 ///
 /// Sólo texto dentro, a propósito. Las explicaciones animadas son otro
 /// proyecto.
@@ -149,6 +154,7 @@ class _AyudaCampoState extends State<AyudaCampo>
   /// widget puede desmontarse a mitad de la animación.
   Widget _saberMas(BuildContext context) {
     final t = tokens(context);
+    final cuarto = EnElCuarto.de(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -161,9 +167,13 @@ class _AyudaCampoState extends State<AyudaCampo>
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
         child: Text(
           NordayCoreLocalizations.of(context)!.ayudaSaberMas,
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(color: t.successText),
+          style: cuarto
+              ? PaletaCuarto.textoCuarto().labelLarge?.copyWith(
+                  color: PaletaCuarto.verdeTexto,
+                )
+              : Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: t.successText),
         ),
       ),
     );
@@ -216,7 +226,10 @@ class _AyudaCampoState extends State<AyudaCampo>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    BurbujaContexto(texto: widget.texto),
+                    BurbujaContexto(
+                      texto: widget.texto,
+                      enCuarto: EnElCuarto.de(context),
+                    ),
                     if (widget.alSaberMas != null) _saberMas(context),
                   ],
                 ),
@@ -231,6 +244,8 @@ class _AyudaCampoState extends State<AyudaCampo>
   @override
   Widget build(BuildContext context) {
     final t = tokens(context);
+    final cuarto = EnElCuarto.de(context);
+    final pequeno = widget.superindice && !cuarto;
     return OverlayPortal(
       controller: _portal,
       overlayChildBuilder: _nota,
@@ -240,25 +255,23 @@ class _AyudaCampoState extends State<AyudaCampo>
         excludeSemantics: true,
         child: InkResponse(
           onTap: _alternar,
-          radius: widget.superindice ? 14 : 20,
+          radius: pequeno ? 14 : (cuarto ? 24 : 20),
           // Normal: zona de toque de 48, el mínimo de accesibilidad, y el
           // dibujo en 18 para no pesar más que la etiqueta del campo.
           // Superíndice: 28 y 14, con el dibujo arriba a la izquierda de su
           // caja, que es lo que lo pega a la palabra y lo sube.
           child: SizedBox(
-            width: widget.superindice ? 28 : 48,
-            height: widget.superindice ? 28 : 48,
+            width: pequeno ? 28 : 48,
+            height: pequeno ? 28 : 48,
             child: Align(
-              alignment: widget.superindice
-                  ? Alignment.topLeft
-                  : Alignment.center,
+              alignment: pequeno ? Alignment.topLeft : Alignment.center,
               child: Icon(
                 LucideIcons.circleQuestionMark,
                 // La clave va en el dibujo y no en la caja: la nota nace del
                 // interrogante que se ve, esté donde esté dentro de ella.
                 key: _claveIcono,
-                size: widget.superindice ? 14 : 18,
-                color: t.textMuted,
+                size: pequeno ? 14 : 18,
+                color: cuarto ? PaletaCuarto.tintaSuave : t.textMuted,
               ),
             ),
           ),

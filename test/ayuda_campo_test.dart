@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:norday_flutter_core/theme/paleta_cuarto.dart';
+import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations_en.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations_es.dart';
@@ -178,6 +181,71 @@ void main() {
       expect(NordayCoreLocalizationsEs().ayudaSaberMas, 'Saber más →');
       expect(NordayCoreLocalizationsEn().ayudaSaberMas, 'Learn more →');
       expect(NordayCoreLocalizationsPt().ayudaSaberMas, 'Saber mais →');
+    });
+  });
+
+  group('dentro del cuarto (T-178a)', () {
+    Widget montarConL10n(Widget child) => MaterialApp(
+      localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+      supportedLocales: NordayCoreLocalizations.supportedLocales,
+      locale: const Locale('es'),
+      theme: AppTheme.deTema(temaEquipadoNotifier.value),
+      home: Scaffold(body: Center(child: child)),
+    );
+
+    Finder icono() => find.byIcon(LucideIcons.circleQuestionMark);
+
+    testWidgets('la caja mide 48 × 48 y el icono va en tintaSuave', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        montarConL10n(EnElCuarto(child: ayuda(superindice: true))),
+      );
+      final caja = find.descendant(
+        of: find.byType(InkResponse),
+        matching: find.byType(SizedBox),
+      );
+      expect(tester.getSize(caja.first), const Size(48, 48));
+      expect(tester.widget<Icon>(icono()).color, PaletaCuarto.tintaSuave);
+    });
+
+    testWidgets('la nota es una burbuja del cuarto y «Saber más →» va en '
+        'verdeTexto', (tester) async {
+      await tester.pumpWidget(
+        montarConL10n(
+          EnElCuarto(
+            child: AyudaCampo(
+              texto: 'Explicación',
+              etiquetaSemantica: 'Ayuda',
+              superindice: true,
+              alSaberMas: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(InkResponse));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<BurbujaContexto>(find.byType(BurbujaContexto)).enCuarto,
+        isTrue,
+      );
+      expect(
+        tester.widget<Text>(find.text('Saber más →')).style?.color,
+        PaletaCuarto.verdeTexto,
+      );
+    });
+
+    testWidgets('fuera del cuarto: 28 y textMuted, como siempre', (
+      tester,
+    ) async {
+      await tester.pumpWidget(montarConL10n(ayuda(superindice: true)));
+      final caja = find.descendant(
+        of: find.byType(InkResponse),
+        matching: find.byType(SizedBox),
+      );
+      expect(tester.getSize(caja.first), const Size(28, 28));
+      final ctx = tester.element(icono());
+      expect(tester.widget<Icon>(icono()).color, tokens(ctx).textMuted);
     });
   });
 

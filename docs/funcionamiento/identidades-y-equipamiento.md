@@ -111,6 +111,12 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
   encima (celebraciones, diálogos) y las pantallas a las que se navega siguen la
   identidad. `verde` es relleno, nunca texto; los aros del cuarto y el texto
   verde van en `verdeTexto`.
+- **`EnElCuarto`** (`theme/paleta_cuarto.dart`, T-178a): `InheritedWidget` sin
+  datos que marca «esto está en el cuarto» (`EnElCuarto.de(context)`).
+  `_pantallaZona` se envuelve en él y en un `Theme` con `textoCuarto()`: la letra
+  del cuarto está en un solo sitio. `BurbujaContexto(enCuarto: true)` es la
+  burbuja del cuarto (una forma, con pico) y `AyudaCampo` se pinta con la paleta
+  del cuarto cuando hay un `EnElCuarto` encima.
 - **`AppOpacidad`**, **`AppMovimiento`** y **`AppRadius.capsula`**
   (`theme/app_theme.dart`): las opacidades y duraciones con nombre. Lo nuevo sale
   de ahí; los usos viejos se irán pasando.
