@@ -500,7 +500,7 @@
   "aroCuentaAtrasEtiqueta": "{minutos, plural, =0{Time's up} =1{1 minute left} other{{minutos} minutes left}}",
   "noriLleva": "Wearing: {prendas}",
   "widgetNoriEmpieza": "Start whenever you like",
-  "widgetNoriSinSesion": "Sign in to see your day",
+  "widgetNoriSinSesion": "Open Norday and meet Nori",
   "widgetNoriTodoHecho": "All done for today!",
   "widgetNoriProgreso": "{hechos} of {total} today",
   "widgetNoriProgresoCorto": "{hechos} of {total}",

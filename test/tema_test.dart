@@ -76,14 +76,15 @@ void main() {
   });
 
   test(
-    'en Profundidad el contorno del tema sigue en aroVacio, no en aroCheck',
+    'en Profundidad el aro del check vacío es aroVacio (gris), no amarillo',
     () {
       final t = temaEquipadoNotifier.value;
       final esquema = temaDe('TEMA_PROFUNDIDAD').colorScheme;
       final tp = catalogoIdentidades['TEMA_PROFUNDIDAD']!.tokens;
       expect(esquema.outline, const Color(0xFF8D95A0));
       expect(esquema.outline, tp.aroVacio);
-      expect(esquema.outline, isNot(tp.aroCheck));
+      expect(tp.aroCheck, tp.aroVacio);
+      expect(tp.aroCheck, isNot(const Color(0xFFFFB020)));
       expect(t.aroCheck, tp.aroCheck);
     },
   );

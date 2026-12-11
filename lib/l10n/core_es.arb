@@ -1081,9 +1081,9 @@
   "@widgetNoriEmpieza": {
     "description": "Widget de Nori: texto cuando aún no hay nada hecho hoy."
   },
-  "widgetNoriSinSesion": "Inicia sesión para ver tu día",
+  "widgetNoriSinSesion": "Abre Norday y conoce a Nori",
   "@widgetNoriSinSesion": {
-    "description": "Widget de Nori: texto cuando no hay sesión."
+    "description": "Widget de Nori: texto cuando no hay sesión ni cuenta: invita a abrir la app."
   },
   "widgetNoriTodoHecho": "¡Todo hecho por hoy!",
   "@widgetNoriTodoHecho": {
