@@ -194,7 +194,13 @@ void main() {
 
   test('nori_color_exito es el success de cada identidad equipada', () async {
     await iniciar();
-    for (final codigo in catalogoIdentidades.keys) {
+    // Profundidad ya está equipada al iniciar (y `iniciar` borra lo que se
+    // guardó al arrancar): va la última, para que equiparla sea un cambio.
+    final codigos = [
+      ...catalogoIdentidades.keys.where((c) => c != 'TEMA_PROFUNDIDAD'),
+      'TEMA_PROFUNDIDAD',
+    ];
+    for (final codigo in codigos) {
       aplicarIdentidadEquipada(codigo);
       await WidgetNori.pendiente;
       expect(
