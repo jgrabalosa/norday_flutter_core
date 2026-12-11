@@ -10,6 +10,7 @@ import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';
 import '../widgets/campo_identidad.dart';
+import '../widgets/fila_cuenta.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/guarda_a_nori.dart';
 import '../widgets/selector_preferencias.dart';
@@ -30,6 +31,14 @@ class PerfilScreen extends StatefulWidget {
   /// solo lo enciende la app cuyo backend manda esos avisos.
   final bool mostrarAvisosApp;
 
+  /// Seams de test: por defecto, el servicio.
+  @visibleForTesting
+  static Future<void> Function(int, String, String, String) actualizarUsuario =
+      ApiServiceCore.actualizarUsuario;
+  @visibleForTesting
+  static Future<void> Function(int, String, String) cambiarContrasena =
+      ApiServiceCore.cambiarContrasena;
+
   const PerfilScreen({
     super.key,
     required this.usuarioId,
@@ -42,7 +51,6 @@ class PerfilScreen extends StatefulWidget {
 }
 
 class _PerfilScreenState extends State<PerfilScreen> {
-  final _formKey = GlobalKey<FormState>();
   final _nombreController = TextEditingController();
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -53,7 +61,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
   bool _cargando = true;
   bool _esGoogle = false;
   bool _esInvitado = false;
-  bool _guardando = false;
   bool _cambiandoContrasena = false;
   bool _verContrasenas = false;
   bool _eliminando = false;
@@ -89,13 +96,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
     }
   }
 
-  Future<void> _guardar() async {
+  /// Guarda nombre y email. Devuelve si salió bien.
+  Future<bool> _guardar() async {
     final l = NordayCoreLocalizations.of(context)!;
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _guardando = true);
     try {
-      await ApiServiceCore.actualizarUsuario(
+      await PerfilScreen.actualizarUsuario(
         widget.usuarioId,
         _nombreController.text.trim(),
         _usernameController.text.trim(),
@@ -106,6 +111,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           context,
         ).showSnackBar(SnackBar(content: Text(l.perfilActualizado)));
       }
+      return true;
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -116,18 +122,17 @@ class _PerfilScreenState extends State<PerfilScreen> {
           ),
         );
       }
-    } finally {
-      if (mounted) setState(() => _guardando = false);
+      return false;
     }
   }
 
-  Future<void> _cambiarContrasena() async {
+  Future<bool> _cambiarContrasena() async {
     final l = NordayCoreLocalizations.of(context)!;
-    if (!_formContrasenaKey.currentState!.validate()) return;
+    if (!_formContrasenaKey.currentState!.validate()) return false;
 
     setState(() => _cambiandoContrasena = true);
     try {
-      await ApiServiceCore.cambiarContrasena(
+      await PerfilScreen.cambiarContrasena(
         widget.usuarioId,
         _contrasenaActualController.text,
         _contrasenaNuevaController.text,
@@ -139,6 +144,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           context,
         ).showSnackBar(SnackBar(content: Text(l.perfilPassActualizada)));
       }
+      return true;
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -149,6 +155,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           ),
         );
       }
+      return false;
     } finally {
       if (mounted) setState(() => _cambiandoContrasena = false);
     }
@@ -270,8 +277,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(child: SkeletonBox(width: 64, height: 64, radius: 32)),
-            SizedBox(height: 16),
+            Center(child: SkeletonBox(width: 96, height: 96, radius: 48)),
+            SizedBox(height: AppSpacing.lg),
             SkeletonBox(height: 72, radius: AppRadius.lg),
             SizedBox(height: 12),
             SkeletonBox(height: 72, radius: AppRadius.lg),
@@ -319,10 +326,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           child: Semantics(
                             label: l.perfilAvatarSemantica,
                             image: true,
-                            child: const AvatarUsuario(radius: 32),
+                            child: const AvatarUsuario(radius: 48),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.lg),
                         SelectorPreferencias(
                           usuarioId: widget.usuarioId,
                           mostrarAvisosApp: widget.mostrarAvisosApp,
@@ -330,13 +337,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
                         const SizedBox(height: 12),
                         if (_esInvitado)
                           _tarjetaGuardarCuenta(l, t, id)
-                        else ...[
+                        else
                           _tarjetaDatos(l, t, id),
-                          if (!_esGoogle) ...[
-                            const SizedBox(height: 12),
-                            _tarjetaContrasena(l, t, id),
-                          ],
-                        ],
                         const SizedBox(height: 12),
                         _tarjetaZonaPeligro(l, id),
                       ],
@@ -387,140 +389,230 @@ class _PerfilScreenState extends State<PerfilScreen> {
     );
   }
 
-  /// Los datos de la cuenta. El `Form` se queda aquí dentro, con su misma
-  /// clave y sus mismos validadores: lo que cambia es el vestido.
+  /// Los datos de la cuenta: una fila por dato; tocarla abre una hoja con el
+  /// campo y «Guardar». Mismo lenguaje que las preferencias.
   Widget _tarjetaDatos(
     NordayCoreLocalizations l,
     TokensContextuales t,
     IdentidadPaleta id,
   ) {
     return SuperficieIdentidad(
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CampoIdentidad(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilaCuenta(
+            icono: LucideIcons.userRound,
+            etiqueta: l.perfilLabelNombre,
+            valor: _nombreController.text,
+            alTocar: () => _editar(
               controlador: _nombreController,
               etiqueta: l.perfilLabelNombre,
+              icono: LucideIcons.userRound,
               capitalizacion: TextCapitalization.words,
-              prefijo: const Icon(LucideIcons.userRound, size: 18),
               validador: (v) =>
                   (v == null || v.trim().isEmpty) ? l.perfilNombreVacio : null,
             ),
-            const SizedBox(height: 14),
-            CampoIdentidad(
-              controlador: _emailController,
-              etiqueta: l.perfilLabelEmail,
-              habilitado: !_esGoogle,
-              prefijo: const Icon(LucideIcons.mail, size: 18),
-              textoAyuda: _esGoogle ? l.perfilGestionadoGoogle : null,
-              validador: (v) {
-                if (v == null || v.trim().isEmpty) {
-                  return l.perfilEmailVacio;
-                }
-                if (!v.contains('@') || !v.contains('.')) {
-                  return l.perfilEmailInvalido;
-                }
-                return null;
-              },
+          ),
+          FilaCuenta(
+            icono: LucideIcons.mail,
+            etiqueta: l.perfilLabelEmail,
+            valor: _emailController.text,
+            ayuda: _esGoogle ? l.perfilGestionadoGoogle : null,
+            alTocar: _esGoogle
+                ? null
+                : () => _editar(
+                    controlador: _emailController,
+                    etiqueta: l.perfilLabelEmail,
+                    icono: LucideIcons.mail,
+                    validador: (v) {
+                      if (v == null || v.trim().isEmpty) {
+                        return l.perfilEmailVacio;
+                      }
+                      if (!v.contains('@') || !v.contains('.')) {
+                        return l.perfilEmailInvalido;
+                      }
+                      return null;
+                    },
+                  ),
+          ),
+          if (!_esGoogle)
+            FilaCuenta(
+              icono: LucideIcons.lock,
+              etiqueta: l.perfilCambiarPass,
+              alTocar: _editarContrasena,
             ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _guardando ? null : _guardar,
-              style: FilledButton.styleFrom(
-                backgroundColor: t.primary,
-                foregroundColor: t.tinta,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: formaBotonIdentidad(id),
-              ),
-              child: _guardando
-                  ? SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: t.tinta,
-                      ),
-                    )
-                  : Text(l.perfilGuardarCambios),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _tarjetaContrasena(
-    NordayCoreLocalizations l,
-    TokensContextuales t,
-    IdentidadPaleta id,
-  ) {
-    return SuperficieIdentidad(
-      child: Form(
-        key: _formContrasenaKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l.perfilCambiarPass,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(color: t.text),
-            ),
-            const SizedBox(height: 16),
-            CampoIdentidad(
-              controlador: _contrasenaActualController,
-              etiqueta: l.perfilPassActual,
-              oculto: !_verContrasenas,
-              prefijo: const Icon(LucideIcons.lock, size: 18),
-              validador: (v) =>
-                  (v == null || v.isEmpty) ? l.perfilPassActualVacia : null,
-            ),
-            const SizedBox(height: 14),
-            CampoIdentidad(
-              controlador: _contrasenaNuevaController,
-              etiqueta: l.perfilPassNueva,
-              oculto: !_verContrasenas,
-              prefijo: const Icon(LucideIcons.keyRound, size: 18),
-              sufijo: IconButton(
-                icon: Icon(
-                  _verContrasenas ? LucideIcons.eyeOff : LucideIcons.eye,
-                  size: 18,
-                  color: t.textMuted,
-                ),
-                onPressed: () =>
-                    setState(() => _verContrasenas = !_verContrasenas),
-              ),
-              validador: (v) {
-                if (v == null || v.isEmpty) {
-                  return l.perfilPassNuevaVacia;
-                }
-                if (v.length < 6) {
-                  return l.perfilMinimo6;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 20),
-            OutlinedButton(
-              onPressed: _cambiandoContrasena ? null : _cambiarContrasena,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: t.text,
-                side: BorderSide(color: t.textMuted.withValues(alpha: 0.45)),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: formaBotonIdentidad(id),
-              ),
-              child: _cambiandoContrasena
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l.perfilCambiarPass),
-            ),
-          ],
+  /// Hoja con el relleno del teclado y los lados a `AppSpacing.md`.
+  Future<void> _hoja(WidgetBuilder contenido) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          MediaQuery.viewInsetsOf(ctx).bottom + AppSpacing.md,
         ),
+        child: SingleChildScrollView(child: contenido(ctx)),
+      ),
+    );
+  }
+
+  /// Hoja de nombre o email: un campo sobre una copia del controlador y
+  /// «Guardar cambios». Si el guardado falla, la fila vuelve a su valor.
+  Future<void> _editar({
+    required TextEditingController controlador,
+    required String etiqueta,
+    required IconData icono,
+    required String? Function(String?) validador,
+    TextCapitalization capitalizacion = TextCapitalization.none,
+  }) async {
+    final copia = TextEditingController(text: controlador.text);
+    final clave = GlobalKey<FormState>();
+    var enMarcha = false;
+    await _hoja(
+      (ctx) => StatefulBuilder(
+        builder: (ctx, setHoja) {
+          final l = NordayCoreLocalizations.of(ctx)!;
+          final t = tokens(ctx);
+          return Form(
+            key: clave,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CampoIdentidad(
+                  controlador: copia,
+                  etiqueta: etiqueta,
+                  capitalizacion: capitalizacion,
+                  prefijo: Icon(icono, size: 18),
+                  validador: validador,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton(
+                  onPressed: enMarcha
+                      ? null
+                      : () async {
+                          if (!clave.currentState!.validate()) return;
+                          final anterior = controlador.text;
+                          controlador.text = copia.text;
+                          setHoja(() => enMarcha = true);
+                          final ok = await _guardar();
+                          if (!ok) controlador.text = anterior;
+                          if (!ctx.mounted) return;
+                          setHoja(() => enMarcha = false);
+                          if (ok) Navigator.pop(ctx);
+                        },
+                  child: enMarcha
+                      ? SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: t.tinta,
+                          ),
+                        )
+                      : Text(l.perfilGuardarCambios),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    // La copia no se libera aquí: la hoja aún anima su salida y la usa.
+    if (mounted) setState(() {});
+  }
+
+  /// Hoja de la contraseña: los dos campos de siempre y su botón.
+  Future<void> _editarContrasena() async {
+    await _hoja(
+      (ctx) => StatefulBuilder(
+        builder: (ctx, setHoja) {
+          final l = NordayCoreLocalizations.of(ctx)!;
+          final t = tokens(ctx);
+          return Form(
+            key: _formContrasenaKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l.perfilCambiarPass,
+                  style: Theme.of(
+                    ctx,
+                  ).textTheme.titleLarge?.copyWith(color: t.text),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                CampoIdentidad(
+                  controlador: _contrasenaActualController,
+                  etiqueta: l.perfilPassActual,
+                  oculto: !_verContrasenas,
+                  prefijo: const Icon(LucideIcons.lock, size: 18),
+                  validador: (v) =>
+                      (v == null || v.isEmpty) ? l.perfilPassActualVacia : null,
+                ),
+                const SizedBox(height: AppSpacing.ms),
+                CampoIdentidad(
+                  controlador: _contrasenaNuevaController,
+                  etiqueta: l.perfilPassNueva,
+                  oculto: !_verContrasenas,
+                  prefijo: const Icon(LucideIcons.keyRound, size: 18),
+                  sufijo: IconButton(
+                    icon: Icon(
+                      _verContrasenas ? LucideIcons.eyeOff : LucideIcons.eye,
+                      size: 18,
+                      color: t.textMuted,
+                    ),
+                    onPressed: () =>
+                        setHoja(() => _verContrasenas = !_verContrasenas),
+                  ),
+                  validador: (v) {
+                    if (v == null || v.isEmpty) {
+                      return l.perfilPassNuevaVacia;
+                    }
+                    if (v.length < 6) {
+                      return l.perfilMinimo6;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton(
+                  onPressed: _cambiandoContrasena
+                      ? null
+                      : () async {
+                          final futuro = _cambiarContrasena();
+                          setHoja(() {});
+                          final ok = await futuro;
+                          if (!ctx.mounted) return;
+                          if (ok) {
+                            Navigator.pop(ctx);
+                          } else {
+                            setHoja(() {});
+                          }
+                        },
+                  child: _cambiandoContrasena
+                      ? SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: t.tinta,
+                          ),
+                        )
+                      : Text(l.perfilCambiarPass),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

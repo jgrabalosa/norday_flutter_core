@@ -8,6 +8,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/perfil_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/widgets/campo_identidad.dart';
+import 'package:norday_flutter_core/widgets/fila_cuenta.dart';
 import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -93,7 +94,7 @@ void main() {
 
   testWidgets('cuenta LOCAL: como siempre', (tester) async {
     await montar(tester, 'LOCAL');
-    expect(find.byType(CampoIdentidad), findsWidgets);
+    expect(find.widgetWithText(FilaCuenta, 'Nombre'), findsOneWidget);
     expect(find.text('ana@example.com'), findsOneWidget);
     expect(find.text('Eliminar mi cuenta'), findsOneWidget);
     expect(find.text('Guardar mi cuenta'), findsNothing);
