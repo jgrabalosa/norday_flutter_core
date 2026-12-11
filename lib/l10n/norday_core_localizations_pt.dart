@@ -2160,6 +2160,9 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
       'Já tem o básico para começar. Em Decorar podes mudar cada peça, como a cama ou a janela, e na loja há coisas novas.';
 
   @override
+  String get novedadAhoraNo => 'Agora não';
+
+  @override
   String get cuartoAvisoBoton => 'Vamos ver!';
 
   @override

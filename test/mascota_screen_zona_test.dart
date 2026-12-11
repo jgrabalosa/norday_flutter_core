@@ -45,6 +45,7 @@ import 'package:norday_flutter_core/widgets/objeto/dibujo_objeto.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:norday_flutter_core/widgets/tarjeta_nori.dart';
+import 'package:norday_flutter_core/widgets/tarjeta_novedad.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// T-065a1: la pantalla de Nori en modo zona (`disenoZona: true`). Vive en su
@@ -2559,10 +2560,18 @@ void main() {
         // El fondo oscurecido.
         expect(
           find.byWidgetPredicate(
-            (w) => w is ModalBarrier && w.color == Colors.black54,
+            (w) =>
+                w is ModalBarrier &&
+                w.color == Colors.black.withValues(alpha: AppOpacidad.velo),
           ),
           findsOneWidget,
         );
+        // Es la tarjeta de novedad en su variante del cuarto, sin «Ahora no».
+        expect(
+          find.ancestor(of: tarjeta, matching: find.byType(TarjetaNovedad)),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('novedad_ahora_no')), findsNothing);
         // Debajo siguen los botones, pero no se tocan; ya no hay hoja plegada.
         // (El cuarto en pequeño de la tarjeta lleva otro CuartoNori dentro.)
         final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori).first);
@@ -2621,12 +2630,20 @@ void main() {
               localizationsDelegates:
                   NordayCoreLocalizations.localizationsDelegates,
               supportedLocales: NordayCoreLocalizations.supportedLocales,
-              home: TarjetaCuartoNuevo(
-                casa: const {},
-                casillas: null,
-                fase: 'CRIA',
-                imagen: null,
-                alVerlo: () {},
+              home: TarjetaNovedad.enCuarto(
+                claveSuperficie: const ValueKey('aviso_cuarto'),
+                titulo: 't',
+                texto: 'x',
+                textoBoton: 'b',
+                alPulsar: () {},
+                conAhoraNo: false,
+                dibujoASangre: true,
+                dibujo: const DibujoCuartoNuevo(
+                  casa: {},
+                  casillas: null,
+                  fase: 'CRIA',
+                  imagen: null,
+                ),
               ),
             ),
           );

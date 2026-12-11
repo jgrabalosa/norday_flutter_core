@@ -54,6 +54,7 @@ import '../widgets/objeto_casa.dart';
 import '../widgets/skeleton.dart';
 import '../theme/paleta_cuarto.dart';
 import '../widgets/tarjeta_nori.dart';
+import '../widgets/tarjeta_novedad.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/terrario_identidad.dart';
 import '../widgets/vestidor_nori.dart';
@@ -544,30 +545,28 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final casillas = _casillas;
     final casa = {...casaEquipadaNotifier.value};
     final fase = _fase;
-    final sinAnimar = MediaQuery.disableAnimationsOf(context);
     unawaited(
-      showGeneralDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        barrierLabel: '',
-        barrierColor: Colors.black54,
-        transitionDuration: sinAnimar
-            ? Duration.zero
-            : const Duration(milliseconds: 300),
-        pageBuilder: (ctx, _, _) => TarjetaCuartoNuevo(
-          casa: casa,
-          casillas: casillas,
-          fase: fase,
-          imagen: widget.imagenArte,
-          alVerlo: _cerrarAviso,
-        ),
-        transitionBuilder: (ctx, anim, _, child) => FadeTransition(
-          opacity: anim,
-          child: ScaleTransition(
-            scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
-            child: child,
-          ),
-        ),
+      TarjetaNovedad.mostrar<void>(
+        context,
+        constructor: (ctx) {
+          final l = NordayCoreLocalizations.of(ctx)!;
+          return TarjetaNovedad.enCuarto(
+            claveSuperficie: const ValueKey('aviso_cuarto'),
+            titulo: l.cuartoAvisoTitulo,
+            texto: l.cuartoAvisoTexto,
+            textoBoton: l.cuartoAvisoBoton,
+            alPulsar: _cerrarAviso,
+            conAhoraNo: false,
+            bloqueante: true,
+            dibujoASangre: true,
+            dibujo: DibujoCuartoNuevo(
+              casa: casa,
+              casillas: casillas,
+              fase: fase,
+              imagen: widget.imagenArte,
+            ),
+          );
+        },
       ).whenComplete(() => _avisoMostrando = false),
     );
   }
@@ -2680,136 +2679,50 @@ class _MascotaScreenState extends State<MascotaScreen> {
   }
 }
 
-/// El contenido de la tarjeta «¡Nori estrena cuarto!» (T-154c), con la
-/// estructura de la del gorro: el cuarto en pequeño (o Nori sola, si no hay
-/// casillas), título, texto y «¡A verlo!» a todo el ancho. Ni «atrás» ni
-/// tocar fuera la cierran.
+/// El dibujo de la tarjeta «¡Nori estrena cuarto!» (T-154c): una caja cuadrada
+/// (1:1) con el cuarto en pequeño a sangre o, sin casillas, Nori sola sobre la
+/// pared. Va como `dibujo` de una [TarjetaNovedad.enCuarto] a sangre.
 @visibleForTesting
-class TarjetaCuartoNuevo extends StatelessWidget {
+class DibujoCuartoNuevo extends StatelessWidget {
   final Map<String, String> casa;
   final CasillasCuarto? casillas;
   final String fase;
   final Future<File?> Function(String ruta)? imagen;
-  final VoidCallback alVerlo;
 
-  const TarjetaCuartoNuevo({
+  const DibujoCuartoNuevo({
     super.key,
     required this.casa,
     required this.casillas,
     required this.fase,
     required this.imagen,
-    required this.alVerlo,
   });
 
   @override
   Widget build(BuildContext context) {
-    final l = NordayCoreLocalizations.of(context)!;
-    final estilo = PaletaCuarto.textoCuarto();
-    final radio = BorderRadius.circular(PaletaCuarto.radio);
     final cas = casillas;
-    return PopScope(
-      canPop: false,
-      child: Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-                ),
-                child: SingleChildScrollView(
-                  child: Container(
-                    key: const ValueKey('aviso_cuarto'),
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      color: PaletaCuarto.crema,
-                      borderRadius: radio,
-                    ),
-                    // El borde va encima de la imagen a sangre.
-                    foregroundDecoration: BoxDecoration(
-                      borderRadius: radio,
-                      border: Border.all(color: PaletaCuarto.borde),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Cuadrada, como la postal (T-153a): a sangre, el
-                        // cuarto empieza en la ventana y Nori (con la
-                        // alfombra) queda hacia abajo; en 4:3 se cortaba.
-                        ExcludeSemantics(
-                          child: AspectRatio(
-                            aspectRatio: 1,
-                            child: cas == null
-                                ? ColoredBox(
-                                    key: const ValueKey('aviso_cuarto_pared'),
-                                    color: PaletaCuarto.pared,
-                                    child: Center(
-                                      child: NoriVestida(
-                                        fase: fase,
-                                        estado: 'feliz',
-                                        tamano: 128,
-                                        prendas: prendasEquipadasNotifier,
-                                      ),
-                                    ),
-                                  )
-                                : CuartoEnPequeno(
-                                    casa: casa,
-                                    aSangre: true,
-                                    cargarCasillas: () async => cas,
-                                    imagen: imagen,
-                                  ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            AppSpacing.md,
-                            AppSpacing.lg,
-                            AppSpacing.lg,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Semantics(
-                                header: true,
-                                child: Text(
-                                  l.cuartoAvisoTitulo,
-                                  textAlign: TextAlign.center,
-                                  style: estilo.headlineSmall?.copyWith(
-                                    color: PaletaCuarto.tinta,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                l.cuartoAvisoTexto,
-                                textAlign: TextAlign.center,
-                                style: estilo.bodyMedium?.copyWith(
-                                  color: PaletaCuarto.tintaSuave,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                              FilledButton(
-                                style: PaletaCuarto.estiloBoton(),
-                                onPressed: alVerlo,
-                                child: Text(l.cuartoAvisoBoton),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+    // Cuadrada, como la postal (T-153a): a sangre, el cuarto empieza en la
+    // ventana y Nori (con la alfombra) queda hacia abajo; en 4:3 se cortaba.
+    return AspectRatio(
+      aspectRatio: 1,
+      child: cas == null
+          ? ColoredBox(
+              key: const ValueKey('aviso_cuarto_pared'),
+              color: PaletaCuarto.pared,
+              child: Center(
+                child: NoriVestida(
+                  fase: fase,
+                  estado: 'feliz',
+                  tamano: 128,
+                  prendas: prendasEquipadasNotifier,
                 ),
               ),
+            )
+          : CuartoEnPequeno(
+              casa: casa,
+              aSangre: true,
+              cargarCasillas: () async => cas,
+              imagen: imagen,
             ),
-          ),
-        ),
-      ),
     );
   }
 }

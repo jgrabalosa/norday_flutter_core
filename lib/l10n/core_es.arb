@@ -1676,6 +1676,8 @@
   "@cuartoAvisoTitulo": {"description": "Título del aviso de la primera vez que Nori estrena su cuarto, en la hoja de Nori"},
   "cuartoAvisoTexto": "Ya tiene lo básico para empezar. Con Decorar puedes cambiar cada pieza, como la cama o la ventana, y en la tienda hay cosas nuevas.",
   "@cuartoAvisoTexto": {"description": "Texto del aviso del cuarto nuevo: explica Decorar y la tienda"},
+  "novedadAhoraNo": "Ahora no",
+  "@novedadAhoraNo": {"description": "Botón secundario de las tarjetas de novedad"},
   "cuartoAvisoBoton": "¡A verlo!",
   "@cuartoAvisoBoton": {"description": "Botón del aviso del cuarto nuevo: cierra el aviso"},
   "cuartoTocarNori": "Nori: cómo está",
