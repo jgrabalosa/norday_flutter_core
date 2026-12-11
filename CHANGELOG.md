@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Una sola tarjeta de producto en la Tienda (T-183a)**: la franja «Temporada» usa `TarjetaObjeto` (con `insignia` y `conFondo` nuevos), sin tarjeta dentro de tarjeta y sin alto fijo; la insignia pasa a `labelSmall` sin negrita con la forma de la identidad; el nombre sale a dos líneas, el precio en su línea (icono + número, `EstadoObjeto.textoCorto` sin fecha) y la rejilla pasa de 112 a 128 de alto.
 - **Una sola barra de progreso (T-182b)**: `BarraProgreso` (6 dp, radio 3, `success` sobre `inactivo`) y su variante `BarraProgreso.cuarto` (`PaletaCuarto.verde` sobre `pista`) sustituyen a las cinco barras sueltas: XP del cuarto, hoja Comer, Recetario, Logros y Colección. Sin cambiar ningún valor ni texto.
 - **El acento ya no se usa como texto (T-182a)**: «Equipado/Probando» y la pestaña elegida van en `successText`, la cifra de puntos de la previa en `pointsText`, y los filos, el discontinuo y los puntos de «nueva» (tarjeta, pestañas, Apariencia, Elección de identidad) en `primaryTrazo`. Sin cambiar ningún token.
 - **Una sola tarjeta de novedad (T-181)**: `TarjetaNovedad` (y su variante `TarjetaNovedad.enCuarto`, con `PaletaCuarto`) sustituye a las copias sueltas; «¡Nori estrena cuarto!» pasa a usarla (`TarjetaCuartoNuevo` desaparece, queda `DibujoCuartoNuevo`). Texto nuevo `novedadAhoraNo`.

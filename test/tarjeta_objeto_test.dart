@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/models/estado_objeto.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/widgets/objeto/icono_moneda.dart';
+import 'package:norday_flutter_core/widgets/objeto/insignia_tienda.dart';
 import 'package:norday_flutter_core/widgets/objeto/tarjeta_objeto.dart';
 import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 
@@ -67,16 +70,138 @@ void main() {
   testWidgets('el texto y el color del estado salen de EstadoObjeto', (
     tester,
   ) async {
-    await montar(
-      tester,
-      const EstadoObjeto(TipoEstadoObjeto.aLaVenta, precio: 5),
-    );
+    // Gratis (sin icono de monedas): el texto del estado, tal cual.
+    await montar(tester, const EstadoObjeto(TipoEstadoObjeto.aLaVenta));
     final contexto = tester.element(superficie);
     final l = NordayCoreLocalizations.of(contexto)!;
-    const estado = EstadoObjeto(TipoEstadoObjeto.aLaVenta, precio: 5);
+    const estado = EstadoObjeto(TipoEstadoObjeto.aLaVenta);
     final texto = estado.texto(l, 'es');
     final widget = tester.widget<Text>(find.text(texto));
     expect(widget.style?.color, estado.color(tokens(contexto)));
+  });
+
+  Future<void> montarAncho(
+    WidgetTester tester, {
+    required String nombre,
+    required EstadoObjeto estado,
+    TipoInsigniaTienda? insignia,
+    bool conFondo = false,
+    double? cuerpoNombre,
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+        supportedLocales: NordayCoreLocalizations.supportedLocales,
+        theme: () {
+          final base = AppTheme.deTema(temaEquipadoNotifier.value);
+          // En test la letra es Ahem (1 em por carácter): se baja el cuerpo
+          // para que el ancho sea el de una fuente real.
+          return cuerpoNombre == null
+              ? base
+              : base.copyWith(
+                  textTheme: base.textTheme.copyWith(
+                    labelMedium: base.textTheme.labelMedium?.copyWith(
+                      fontSize: cuerpoNombre,
+                    ),
+                  ),
+                );
+        }(),
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 104,
+                height: 128,
+                child: TarjetaObjeto.compacta(
+                  clave: 'X',
+                  nombre: nombre,
+                  dibujo: const SizedBox(width: 24, height: 24),
+                  estado: estado,
+                  insignia: insignia,
+                  conFondo: conFondo,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('con insignia: la lleva dentro y TalkBack la lee al final', (
+    tester,
+  ) async {
+    await montarAncho(
+      tester,
+      nombre: 'Gorro de Papá Noel',
+      estado: const EstadoObjeto(TipoEstadoObjeto.tuyo),
+      insignia: TipoInsigniaTienda.temporada,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(TarjetaObjeto),
+        matching: find.byType(InsigniaTienda),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp(r'Temporada$')), findsOneWidget);
+  });
+
+  testWidgets('el nombre largo cabe en dos líneas a 104 de ancho', (
+    tester,
+  ) async {
+    await montarAncho(
+      tester,
+      nombre: 'Gorro de Papá Noel',
+      estado: const EstadoObjeto(TipoEstadoObjeto.tuyo),
+      cuerpoNombre: 6,
+    );
+    final p = tester.renderObject<RenderParagraph>(
+      find.text('Gorro de Papá Noel'),
+    );
+    expect(p.maxLines, 2);
+    expect(p.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets(
+    'teFaltan: icono de monedas y solo el número; el lector, entero',
+    (tester) async {
+      await montarAncho(
+        tester,
+        nombre: 'Gorro',
+        estado: const EstadoObjeto(
+          TipoEstadoObjeto.teFaltan,
+          precio: 400,
+          faltan: 160,
+        ),
+      );
+      expect(find.byType(IconoMoneda), findsOneWidget);
+      expect(find.text('400'), findsOneWidget);
+      expect(find.textContaining('Te faltan'), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp('Te faltan 160 monedas')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('conFondo pinta la caja solo en Profundidad', (tester) async {
+    aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+    const estado = EstadoObjeto(TipoEstadoObjeto.tuyo);
+    Finder caja(Color c) => find.byWidgetPredicate(
+      (w) =>
+          w is DecoratedBox &&
+          w.decoration is ShapeDecoration &&
+          (w.decoration as ShapeDecoration).color == c,
+    );
+    await montarAncho(tester, nombre: 'Gorro', estado: estado, conFondo: true);
+    final t = tokens(tester.element(find.byType(TarjetaObjeto)));
+    expect(caja(t.surfaceAlta), findsOneWidget);
+    await montarAncho(tester, nombre: 'Gorro', estado: estado);
+    expect(caja(t.surfaceAlta), findsNothing);
   });
 
   testWidgets('equipado: filo continuo de primaryTrazo y sin discontinuo', (

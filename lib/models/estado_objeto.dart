@@ -72,10 +72,15 @@ class EstadoObjeto {
   String textoLector(NordayCoreLocalizations l, String locale) =>
       _texto(l, locale, lector: true);
 
+  /// Igual que [texto], pero sin la fecha («hasta el…»).
+  String textoCorto(NordayCoreLocalizations l, String locale) =>
+      _texto(l, locale, lector: false, conFecha: false);
+
   String _texto(
     NordayCoreLocalizations l,
     String locale, {
     required bool lector,
+    bool conFecha = true,
   }) {
     final base = switch (tipo) {
       TipoEstadoObjeto.nada => l.objetoNada,
@@ -90,11 +95,12 @@ class EstadoObjeto {
       TipoEstadoObjeto.teFaltan => l.objetoTeFaltan(faltan),
     };
     final h = hasta;
-    final conFecha =
+    final llevaFecha =
+        conFecha &&
         h != null &&
         (tipo == TipoEstadoObjeto.aLaVenta ||
             tipo == TipoEstadoObjeto.teFaltan);
-    return conFecha
+    return llevaFecha
         ? l.objetoConFecha(base, DateFormat.MMMd(locale).format(h))
         : base;
   }

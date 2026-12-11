@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/objeto/insignia_tienda.dart';
+import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -40,12 +41,20 @@ void main() {
             matching: find.byType(DecoratedBox),
           ),
         );
-        final deco = caja.decoration as BoxDecoration;
+        final deco = caja.decoration as ShapeDecoration;
         expect(deco.color, Color(e.value[esNuevo ? 0 : 2]));
-        expect(deco.border, isNull);
+        final id = identidad(tester.element(find.byType(InsigniaTienda)));
+        expect(deco.shape, formaIdentidad(id, radio: id.radioSecundario));
         final t = tester.widget<Text>(find.text(texto));
         expect(t.style?.color, Color(e.value[esNuevo ? 1 : 3]));
-        expect(t.style?.fontWeight, FontWeight.bold);
+        // Pequeña, como las etiquetas de origen de Logros: labelSmall, sin
+        // negrita.
+        final pequena = Theme.of(
+          tester.element(find.byType(InsigniaTienda)),
+        ).textTheme.labelSmall!;
+        expect(t.style?.fontSize, pequena.fontSize);
+        expect(t.style?.fontWeight, pequena.fontWeight);
+        expect(t.style?.fontWeight, isNot(FontWeight.bold));
       });
     }
   }

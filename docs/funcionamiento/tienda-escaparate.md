@@ -17,8 +17,8 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
     9-dic). Plegable. Tocar una tarjeta cambia a su pestaña; la compra se hace
     en la pestaña.
   - **Cuatro pestañas, en rejilla** (D-98, T-132): una rejilla de 3 columnas
-    de `TarjetaObjeto` (las mismas tarjetas que las hojas del cuarto, de 112 de
-    alto) con su dibujo (`DibujoObjeto`) y su estado (`EstadoObjeto`). **Las
+    de `TarjetaObjeto` (las mismas tarjetas que las hojas del cuarto y que la
+    franja, de 128 de alto + 4 renglones extra con letra grande) con su dibujo (`DibujoObjeto`) y su estado (`EstadoObjeto`). **Las
     tarjetas no compran: al tocarlas, la ficha.** Nori agrupa las prendas por
     colección; Identidades (temas y avatares) y Comida y pausas (lo demás), una
     rejilla sin grupos. Lo consumible nunca es «Tuyo» (se vuelve a comprar) y
@@ -122,8 +122,9 @@ TalkBack lee «nombre. línea».
 - La tienda de siempre (`escaparate: false`) no cambia.
 
 **Insignias (T-140):** `InsigniaTienda` (`lib/widgets/objeto/insignia_tienda.dart`)
-con `TipoInsigniaTienda.nuevo` o `.temporada`: píldora, `labelMedium` en negrita,
-sin borde, relleno 8 × 2. Los colores salen de `IdentidadPaleta`
+con `TipoInsigniaTienda.nuevo` o `.temporada`: pequeña, como las etiquetas de
+origen de Logros (T-183a): `labelSmall` sin negrita, relleno 8 × 4, forma
+`formaIdentidad(id, radio: radioSecundario)`. Los colores salen de `IdentidadPaleta`
 (`insigniaNuevoFondo/Texto`, `insigniaTemporadaFondo/Texto`, obligatorios en las
 tres identidades; contraste ≥ 5,8:1). En la franja, «Temporada»
 (`tiendaInsigniaTemporada`) en las tarjetas de `franja.deTemporada`. **«Nuevo» ya
@@ -168,6 +169,10 @@ Decidido por Quim el 9-dic (H5 y H6).
   sigue cambiando de pestaña.
 - **La franja** (H5): solo `franja.deTemporada`, con el título «Temporada»
   (`tiendaTemporada`). Sin temporada no sale. Las novedades se siguen
-  calculando (`franjaEscaparate`) pero no se enseñan. Su alto crece con la
-  escala de la letra. Desde el 8-ene (sin cabecera de imagen), el «colección ·
+  calculando (`franjaEscaparate`) pero no se enseñan. **T-183a:** cada producto
+  es una `TarjetaObjeto.compacta` (clave `franja_$id`, `insignia: temporada`,
+  `conFondo: true`), la misma que la rejilla y con el mismo dibujo, estado y
+  detalle; mide de ancho una columna de la rejilla. La fila
+  (`escaparate_franja`) es un scroll horizontal con `IntrinsicHeight`: sin alto
+  fijo, mide lo que la tarjeta más alta. Sin caja alrededor. Desde el 8-ene (sin cabecera de imagen), el «colección ·
   Hasta el…» y las tarjetas se pliegan con el título.

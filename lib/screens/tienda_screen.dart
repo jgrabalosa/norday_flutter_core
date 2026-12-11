@@ -568,11 +568,11 @@ class _TiendaScreenState extends State<TiendaScreen>
     }
     Widget fila() => const Row(
       children: [
-        Expanded(child: SkeletonBox(height: 112, radius: AppRadius.lg)),
+        Expanded(child: SkeletonBox(height: 128, radius: AppRadius.lg)),
         SizedBox(width: 8),
-        Expanded(child: SkeletonBox(height: 112, radius: AppRadius.lg)),
+        Expanded(child: SkeletonBox(height: 128, radius: AppRadius.lg)),
         SizedBox(width: 8),
-        Expanded(child: SkeletonBox(height: 112, radius: AppRadius.lg)),
+        Expanded(child: SkeletonBox(height: 128, radius: AppRadius.lg)),
       ],
     );
     return SkeletonPulso(
@@ -582,7 +582,16 @@ class _TiendaScreenState extends State<TiendaScreen>
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Column(
           children: [
-            const SkeletonBox(height: 168, radius: AppRadius.lg),
+            LayoutBuilder(
+              builder: (_, c) => Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SkeletonBox(
+                  width: max(0.0, (c.maxWidth - 2 * AppSpacing.sm) / 3),
+                  height: 128,
+                  radius: AppRadius.lg,
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
             // Las pestañas reales se desplazan en horizontal; en 360 de ancho
             // las cuatro no caben (344 > 328), así que esta fila también.
@@ -993,11 +1002,12 @@ class _TiendaScreenState extends State<TiendaScreen>
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     padding: const EdgeInsets.only(bottom: 8),
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
       crossAxisCount: 3,
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
-      mainAxisExtent: 112,
+      mainAxisExtent:
+          128 + max(0.0, 4 * (MediaQuery.textScalerOf(context).scale(14) - 14)),
     ),
     itemCount: productos.length,
     itemBuilder: (_, i) => _tarjetaRejilla(productos[i]),
@@ -1059,6 +1069,7 @@ class _TiendaScreenState extends State<TiendaScreen>
       estado: _estadoDe(producto),
       detalle: _detalleDe(l, producto),
       detalleLector: _detalleLectorDe(l, producto),
+      conFondo: true,
       ocupada: _procesando == productoId,
       alTocar: () => _abrirFicha(producto),
     );
@@ -1188,62 +1199,62 @@ class _TiendaScreenState extends State<TiendaScreen>
       if (hasta != null) l.tiendaHastaEl(_fechaCorta(hasta)),
     ].join(' · ');
     final conCabecera = franja.coleccion != null && _cabeceraTemporadaVigente();
-    // 168 dp con la letra normal; con letra grande, la tarjeta (nombre, precio
-    // e insignia) necesita unos 4 renglones más de alto (T-156).
-    final extraLetra = 4 * (MediaQuery.textScalerOf(context).scale(14) - 14);
-    final fila = SizedBox(
-      height: 168 + max(0.0, extraLetra),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: tarjetas.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, i) => _tarjetaFranja(
-          l,
-          t,
-          tarjetas[i],
-          nueva: franja.novedades.contains(tarjetas[i]),
-          deTemporada: franja.deTemporada.contains(tarjetas[i]),
-        ),
-      ),
+    // Cada tarjeta mide lo que una columna de la rejilla; la fila, lo que la
+    // más alta (también con letra grande).
+    final fila = LayoutBuilder(
+      key: const ValueKey('escaparate_franja'),
+      builder: (context, c) {
+        final ancho = max(0.0, (c.maxWidth - 2 * AppSpacing.sm) / 3);
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < tarjetas.length; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.sm),
+                  SizedBox(width: ancho, child: _tarjetaFranja(l, tarjetas[i])),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
     if (!conCabecera) {
       // El título pliega; el «colección · Hasta el…» y las tarjetas se pliegan
       // con él.
-      return SuperficieIdentidad(
-        key: const ValueKey('escaparate_franja'),
-        relleno: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TituloPlegable(
-              key: const ValueKey('escaparate_titulo_franja'),
-              texto: l.tiendaTemporada,
-              abierta: abierta,
-              alTocar: alternar,
-              pistaAbrir: l.tiendaDesplegar,
-              pistaPlegar: l.tiendaPlegar,
-              estilo: texto.titleMedium,
-              color: t.text,
-            ),
-            _plegable(
-              abierta,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (subtitulo.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitulo,
-                      style: texto.labelMedium?.copyWith(color: t.textMuted),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  fila,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TituloPlegable(
+            key: const ValueKey('escaparate_titulo_franja'),
+            texto: l.tiendaTemporada,
+            abierta: abierta,
+            alTocar: alternar,
+            pistaAbrir: l.tiendaDesplegar,
+            pistaPlegar: l.tiendaPlegar,
+            estilo: texto.titleMedium,
+            color: t.text,
+          ),
+          _plegable(
+            abierta,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (subtitulo.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitulo,
+                    style: texto.labelMedium?.copyWith(color: t.textMuted),
+                  ),
                 ],
-              ),
+                const SizedBox(height: 12),
+                fila,
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
     // Con cabecera, el título y la línea ya van en ella, y plegada solo queda
@@ -1265,11 +1276,7 @@ class _TiendaScreenState extends State<TiendaScreen>
           abierta,
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: SuperficieIdentidad(
-              key: const ValueKey('escaparate_franja'),
-              relleno: const EdgeInsets.all(16),
-              child: fila,
-            ),
+            child: fila,
           ),
         ),
       ],
@@ -1290,91 +1297,24 @@ class _TiendaScreenState extends State<TiendaScreen>
     ).isAfter(cabeceraTemporadaHasta);
   }
 
-  /// Una tarjeta pequeña de la franja: su dibujo, el nombre, la insignia de
-  /// temporada (o «Nuevo» si fuera una novedad), y su precio de hoy o «Tuyo». Tocarla cambia a su pestaña.
-  Widget _tarjetaFranja(
-    NordayCoreLocalizations l,
-    TokensContextuales t,
-    Map producto, {
-    required bool nueva,
-    bool deTemporada = false,
-  }) {
+  /// Una tarjeta de la franja: la misma `TarjetaObjeto` que la rejilla, con la
+  /// insignia de temporada. Tocarla cambia a su pestaña.
+  Widget _tarjetaFranja(NordayCoreLocalizations l, Map producto) {
     final productoId = producto['productoId'] as int;
-    final codigo = producto['codigo'] as String?;
-    final categoria = producto['categoria'] as String;
-    final texto = Theme.of(context).textTheme;
-    final nombre = CatalogosCore.producto(
-      context,
-      codigo,
-      producto['nombre'] as String? ?? '',
-    );
-    final precio = _precioHoy(producto)!;
-    final poseido = _inventario.containsKey(productoId);
-    final Widget dibujo = esPrenda(producto) && codigo != null
-        ? SizedBox(
-            width: 40,
-            height: 40,
-            child: NoriVestida(
-              fase: 'CRIA',
-              estado: 'feliz',
-              tamano: 40,
-              prendas: _notifierSolo(categoria, codigo),
-            ),
-          )
-        : _iconoProducto(
-            categoria,
-            codigo,
-            iconosCategoria[categoria] ?? iconoCategoriaDesconocida,
-          );
-    final detalle = poseido
-        ? l.tiendaTuyo
-        : precio.gratis
-        ? l.tiendaGratis
-        : l.tiendaPrecio(precio.precio);
-    return SizedBox(
-      width: 144,
-      child: SuperficieIdentidad(
-        key: ValueKey('franja_$productoId'),
-        relleno: const EdgeInsets.all(12),
-        onTap: () => _pestanas?.animateTo(pestanaDe(producto).index),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                dibujo,
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: (deTemporada || nueva)
-                        ? FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: InsigniaTienda(
-                              tipo: deTemporada
-                                  ? TipoInsigniaTienda.temporada
-                                  : TipoInsigniaTienda.nuevo,
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              nombre,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: texto.titleSmall?.copyWith(color: t.text),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              detalle,
-              style: texto.labelMedium?.copyWith(color: t.textMuted),
-            ),
-          ],
-        ),
+    return TarjetaObjeto.compacta(
+      key: ValueKey('franja_$productoId'),
+      clave: 'franja_$productoId',
+      nombre: _nombreDe(producto),
+      dibujo: DibujoObjeto(
+        codigo: producto['codigo'] as String?,
+        categoria: producto['categoria'] as String,
       ),
+      estado: _estadoDe(producto),
+      detalle: _detalleDe(l, producto),
+      detalleLector: _detalleLectorDe(l, producto),
+      insignia: TipoInsigniaTienda.temporada,
+      conFondo: true,
+      alTocar: () => _pestanas?.animateTo(pestanaDe(producto).index),
     );
   }
 

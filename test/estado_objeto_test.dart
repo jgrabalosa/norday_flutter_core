@@ -156,6 +156,19 @@ void main() {
       expect(texto(e), l.objetoConFecha(l.objetoGratis, '7 ene'));
     });
 
+    test('textoCorto no lleva la fecha; texto sí', () {
+      final e = EstadoObjeto(
+        TipoEstadoObjeto.teFaltan,
+        precio: 400,
+        faltan: 160,
+        hasta: DateTime(2026, 12, 30),
+      );
+      expect(e.textoCorto(l, 'es'), isNot(contains('hasta el')));
+      expect(e.textoCorto(l, 'es'), l.objetoTeFaltan(160));
+      expect(e.texto(l, 'es'), contains('hasta el'));
+      expect(e.textoLector(l, 'es'), contains('hasta el'));
+    });
+
     test('hasta no cuenta fuera de aLaVenta y teFaltan', () {
       final e = EstadoObjeto(
         TipoEstadoObjeto.equipado,
