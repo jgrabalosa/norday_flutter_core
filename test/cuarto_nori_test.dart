@@ -1408,9 +1408,24 @@ void main() {
       );
     });
 
-    testWidgets('la marca sale en la casilla elegida, con su etiqueta', (
-      tester,
-    ) async {
+    double opacidadMarca(WidgetTester tester, String id) {
+      final marca = find.byKey(ValueKey('marca_$id'));
+      final fade = find.descendant(
+        of: marca,
+        matching: find.byType(FadeTransition),
+      );
+      if (fade.evaluate().isNotEmpty) {
+        return tester.widget<FadeTransition>(fade).opacity.value;
+      }
+      return tester
+          .widget<Opacity>(
+            find.descendant(of: marca, matching: find.byType(Opacity)),
+          )
+          .opacity;
+    }
+
+    testWidgets('la marca sale en la casilla elegida: borde verde de 2, sin '
+        'texto, y se desvanece', (tester) async {
       await montar(
         tester,
         p,
@@ -1425,8 +1440,8 @@ void main() {
       expect(marca, findsOneWidget);
       expect(tester.getRect(marca), g.casillas['alfombra']);
       expect(
-        find.descendant(of: marca, matching: find.text('Nombre alfombra')),
-        findsOneWidget,
+        find.descendant(of: marca, matching: find.byType(Text)),
+        findsNothing,
       );
       // Solo esa: ninguna otra marca.
       expect(find.byKey(const ValueKey('marca_planta')), findsNothing);
@@ -1434,8 +1449,15 @@ void main() {
         find.descendant(of: marca, matching: find.byType(DecoratedBox)).first,
       );
       final deco = borde.decoration as BoxDecoration;
-      expect((deco.border as Border).top.width, 3);
+      final lado = (deco.border as Border).top;
+      expect(lado.width, 2);
+      expect(lado.color, PaletaCuarto.verdeTexto);
       expect(deco.borderRadius, BorderRadius.circular(12));
+      expect(opacidadMarca(tester, 'alfombra'), 0);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(opacidadMarca(tester, 'alfombra'), 1);
+      await tester.pump(const Duration(milliseconds: 1350));
+      expect(opacidadMarca(tester, 'alfombra'), 0);
     });
 
     for (final codigo in [
@@ -1459,16 +1481,10 @@ void main() {
             .widgetList<DecoratedBox>(
               find.descendant(of: marca, matching: find.byType(DecoratedBox)),
             )
-            .map((d) => d.decoration as BoxDecoration)
             .toList();
-        // La primera es el marco; la segunda, la pastilla del nombre.
-        expect((cajas[0].border as Border).top.color, PaletaCuarto.tinta);
-        expect(cajas[1].color, PaletaCuarto.tinta);
-        expect(cajas[1].border, isNull);
-        final texto = tester.widget<Text>(
-          find.descendant(of: marca, matching: find.text('alfombra')),
-        );
-        expect(texto.style?.color, PaletaCuarto.crema);
+        expect(cajas.length, 1);
+        final deco = cajas.single.decoration as BoxDecoration;
+        expect((deco.border as Border).top.color, PaletaCuarto.verdeTexto);
       });
     }
 
@@ -1487,19 +1503,41 @@ void main() {
       expect(find.text('cama'), findsNothing);
     });
 
-    testWidgets('sin nombreCasilla, la etiqueta es el id', (tester) async {
+    testWidgets('con «reducir movimiento», la marca queda fija con '
+        'opacidad 0,6', (tester) async {
+      await montar(
+        tester,
+        p,
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: CuartoNori(casillas: c, casillaElegida: 'alfombra'),
+          ),
+        ),
+      );
+      expect(opacidadMarca(tester, 'alfombra'), 0.6);
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(opacidadMarca(tester, 'alfombra'), 0.6);
+    });
+
+    testWidgets('cambiar de casilla crea la marca de la nueva y vuelve a '
+        'subir', (tester) async {
+      await montar(
+        tester,
+        p,
+        CuartoNori(casillas: c, casillaElegida: 'alfombra'),
+      );
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(opacidadMarca(tester, 'alfombra'), 0);
       await montar(
         tester,
         p,
         CuartoNori(casillas: c, casillaElegida: 'planta'),
       );
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('marca_planta')),
-          matching: find.text('planta'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('marca_alfombra')), findsNothing);
+      expect(opacidadMarca(tester, 'planta'), 0);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(opacidadMarca(tester, 'planta'), 1);
     });
 
     testWidgets('tocar una casilla tocable llama con su id; una que no, no '
