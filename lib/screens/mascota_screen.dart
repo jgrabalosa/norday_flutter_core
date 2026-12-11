@@ -239,7 +239,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return hijo;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 250),
+      duration: AppMovimiento.corto,
       builder: (_, v, child) => Opacity(opacity: v, child: child),
       child: hijo,
     );
@@ -2487,10 +2487,10 @@ class _MascotaScreenState extends State<MascotaScreen> {
               button: true,
               child: Material(
                 color: PaletaCuarto.hueco,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: InkWell(
                   key: const ValueKey('hoja_libro_comidas'),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   onTap: _abrirRecetario,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 48),

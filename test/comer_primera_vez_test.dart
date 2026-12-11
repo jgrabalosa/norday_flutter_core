@@ -261,24 +261,37 @@ void main() {
     expect(eventos.where((e) => e.$1 == 'recetario_nueva'), isEmpty);
   });
 
-  testWidgets('la hoja Comer enseña «2 de 6 probadas» y al tocar el título '
-      'abre el libro', (tester) async {
+  testWidgets('la fila del libro de comidas enseña «2 de 6» y al tocarla '
+      'abre el libro (T-205)', (tester) async {
     await abrirComer(tester);
-    expect(find.textContaining('2 de 6 probadas'), findsOneWidget);
+    final fila = find.byKey(const ValueKey('hoja_libro_comidas'));
+    expect(fila, findsOneWidget);
+    expect(
+      find.descendant(of: fila, matching: find.text('2 de 6')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('boton_recetario')), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('hoja_titulo')));
+    await tester.ensureVisible(fila);
+    await tester.tap(fila);
     await asentar(tester);
     expect(find.byType(RecetarioScreen), findsOneWidget);
   });
 
-  testWidgets('si el recetario falla, la cabecera sale sin lo probado', (
+  testWidgets('si el recetario falla, la fila del libro sale sin lo probado', (
     tester,
   ) async {
     recetarioCaido = true;
     await abrirComer(tester);
-    expect(find.byKey(const ValueKey('hoja_titulo')), findsOneWidget);
-    expect(find.textContaining('probadas'), findsNothing);
+    final fila = find.byKey(const ValueKey('hoja_libro_comidas'));
+    expect(fila, findsOneWidget);
+    expect(
+      find.descendant(
+        of: fila,
+        matching: find.textContaining(RegExp(r'\d+ de \d+')),
+      ),
+      findsNothing,
+    );
   });
 }
 
