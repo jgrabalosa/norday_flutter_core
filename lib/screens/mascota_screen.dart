@@ -1841,18 +1841,13 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// Los cinco botones redondos del cuarto, con su nombre debajo. Compartir
   /// solo sale si la app enchufa `alCompartir`.
   Widget _botonesCuarto(BuildContext context, NordayCoreLocalizations l) {
-    // La zona de los botones mide un alto fijo; con la cápsula del nombre (y
-    // más con letra grande, a dos líneas) la fila crece hacia arriba, desde el
-    // borde de abajo, en vez de desbordar.
-    return OverflowBox(
-      alignment: Alignment.bottomCenter,
-      minHeight: 0,
-      maxHeight: double.infinity,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [..._botonesCuartoHijos(context, l)],
-      ),
+    // Con la cápsula del nombre (y más con letra grande, a dos líneas) la
+    // fila es más alta que la zona de los botones: `CuartoNori` la apoya en el
+    // borde de abajo y la deja crecer hacia arriba sin perder el toque.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [..._botonesCuartoHijos(context, l)],
     );
   }
 
@@ -2178,7 +2173,15 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final id = _productoIdDe(casaEquipadaNotifier.value[sitio]);
     if (id == null) return;
     try {
-      await Equipamiento.desequiparCasa(widget.usuarioId, id, sitio);
+      // Lo que necesitaba esta casilla se quita con ella (T-176), y la casa
+      // se actualiza una sola vez al final.
+      final piezas = <String, int>{sitio: id};
+      for (final e in casillaNecesita.entries) {
+        if (e.value != sitio) continue;
+        final idDependiente = _productoIdDe(casaEquipadaNotifier.value[e.key]);
+        if (idDependiente != null) piezas[e.key] = idDependiente;
+      }
+      await Equipamiento.desequiparCasaVarios(widget.usuarioId, piezas);
     } catch (e) {
       _mostrarErrorZona(e);
     }
@@ -2433,7 +2436,15 @@ class _MascotaScreenState extends State<MascotaScreen> {
   List<String> _casillasDecorar(DateTime ahora) {
     final casillas = [
       for (final c in casillasCasa)
-        if (_casillaConAlgo(c, ahora)) c,
+        if (_casillaConAlgo(c, ahora) ||
+            // La que otra necesita y aún falta: para que el enlace lleve a ella.
+            casillaNecesita.entries.any(
+              (e) =>
+                  e.value == c &&
+                  _casillaConAlgo(e.key, ahora) &&
+                  !casillaDisponible(e.key, casaEquipadaNotifier.value),
+            ))
+          c,
     ];
     if (casillas.isEmpty) casillas.add('alfombra');
     return casillas;
@@ -2464,6 +2475,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
           alQuitar: () => _quitarCasaZona(casilla),
           alPoner: (productoId, codigo) =>
               _equiparCasaZona(productoId, codigo, casilla),
+          aviso: casillaDisponible(casilla, casaEquipadaNotifier.value)
+              ? null
+              : AvisoPestana(
+                  texto: l.casaNecesitaMesilla,
+                  enlace: l.casaIrAMesilla,
+                  alTocarEnlace: () =>
+                      _tocarSitioDecorar(casillaNecesita[casilla]!),
+                ),
           tienda: TarjetaATienda(
             texto: l.hojaMasEnTienda,
             alTocar: () =>

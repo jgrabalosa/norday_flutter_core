@@ -27,6 +27,7 @@ PestanaHoja pestanaObjetosCasa({
   required VoidCallback alQuitar,
   required void Function(int productoId, String codigo) alPoner,
   TarjetaATienda? tienda,
+  AvisoPestana? aviso, // no disponible (T-176): sin aviso, se puede poner
 }) {
   final tarjetas = <TarjetaHoja>[
     TarjetaHoja(
@@ -51,7 +52,9 @@ PestanaHoja pestanaObjetosCasa({
         nombre: nombre(codigo, _nombreDe(producto)),
         dibujo: dibujo(codigo),
         estado: puesta ? EstadoTarjeta.puesta : EstadoTarjeta.tuya,
-        alTocar: puesta ? null : () => alPoner(productoId, codigo),
+        alTocar: puesta || aviso != null
+            ? null
+            : () => alPoner(productoId, codigo),
       ),
     );
   }
@@ -61,6 +64,7 @@ PestanaHoja pestanaObjetosCasa({
     nombre: nombrePestana,
     tarjetas: tarjetas,
     tienda: tienda,
+    aviso: aviso,
   );
 }
 

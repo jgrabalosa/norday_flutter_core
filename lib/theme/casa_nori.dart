@@ -25,6 +25,17 @@ const List<String> casillasCasa = [
   'techo',
 ];
 
+/// Las casillas que necesitan otra puesta (T-176): casilla → la que necesita.
+/// El despertador va encima de la mesilla; sin ella flotaría en la pared.
+const Map<String, String> casillaNecesita = {'despertador': 'mesilla'};
+
+/// Si [casilla] se puede pintar o poner con lo que hay en [casa]: o no necesita
+/// nada, o su casilla necesaria tiene algo puesto.
+bool casillaDisponible(String casilla, Map<String, String> casa) {
+  final necesaria = casillaNecesita[casilla];
+  return necesaria == null || casa[necesaria] != null;
+}
+
 /// El nombre de una casilla, traducido. Un id desconocido se ve tal cual.
 String nombreCasilla(NordayCoreLocalizations l, String id) {
   switch (id) {

@@ -207,6 +207,34 @@ class Equipamiento {
     await _guardarCasa(usuarioId, casa);
   }
 
+  /// Quita varias piezas de la casa de una vez (T-176: la mesilla y el
+  /// despertador que iba encima): cada una se lo dice al backend por orden y,
+  /// al final, la casa se actualiza y se guarda UNA vez. [piezas] es sitio →
+  /// productoId. Si el backend rechaza una, lo ya quitado se aplica igual y el
+  /// error se relanza.
+  static Future<void> desequiparCasaVarios(
+    int usuarioId,
+    Map<String, int> piezas,
+  ) async {
+    for (final sitio in piezas.keys) {
+      _comprobarSitio(sitio, casillasCasa);
+    }
+    final quitadas = <String>[];
+    try {
+      for (final e in piezas.entries) {
+        await desequiparEnBackend(usuarioId, e.value);
+        quitadas.add(e.key);
+      }
+    } finally {
+      if (quitadas.isNotEmpty) {
+        final casa = {...casaEquipadaNotifier.value}
+          ..removeWhere((sitio, _) => quitadas.contains(sitio));
+        aplicarCasaEquipada(casa);
+        await _guardarCasa(usuarioId, casa);
+      }
+    }
+  }
+
   static void _comprobarSitio(String sitio, List<String> validos) {
     if (!validos.contains(sitio)) {
       throw ArgumentError.value(sitio, 'sitio', 'no es un sitio válido aquí');

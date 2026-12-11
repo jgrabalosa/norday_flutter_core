@@ -85,12 +85,30 @@ class TarjetaATienda {
   });
 }
 
+/// El aviso de una pestaña no disponible (T-176): un texto encima de la fila
+/// y, a su lado, un enlace.
+@immutable
+class AvisoPestana {
+  final String texto;
+  final String enlace;
+  final VoidCallback alTocarEnlace;
+
+  const AvisoPestana({
+    required this.texto,
+    required this.enlace,
+    required this.alTocarEnlace,
+  });
+}
+
 /// Una pestaña de la hoja: un sitio y sus tarjetas.
 @immutable
 class PestanaHoja {
   final String id;
   final String nombre;
   final List<TarjetaHoja> tarjetas;
+
+  /// Si no es `null`, sale encima de las tarjetas.
+  final AvisoPestana? aviso;
 
   /// Si no es `null`, la última celda de la rejilla lleva a la Tienda (T-155).
   final TarjetaATienda? tienda;
@@ -100,6 +118,7 @@ class PestanaHoja {
     required this.nombre,
     required this.tarjetas,
     this.tienda,
+    this.aviso,
   });
 
   /// Las tarjetas en el orden de la hoja (estable dentro de cada grupo).
@@ -308,6 +327,8 @@ class _HojaNoriState extends State<HojaNori>
                       _titulo(context),
                       if (widget.cabecera != null) widget.cabecera!,
                       _pestanas(context),
+                      if (pestana?.aviso != null)
+                        _aviso(context, pestana!.aviso!),
                       if (widget.enFila)
                         ..._fila(context, pestana)
                       else
@@ -406,6 +427,52 @@ class _HojaNoriState extends State<HojaNori>
         widget.alCambiarPestana?.call(id);
         WidgetsBinding.instance.addPostFrameCallback((_) => _avisarNuevas());
       },
+    );
+  }
+
+  Widget _aviso(BuildContext context, AvisoPestana aviso) {
+    final t = tokens(context);
+    final estilo = Theme.of(context).textTheme;
+    return Padding(
+      key: const ValueKey('hoja_aviso'),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        children: [
+          Text(
+            aviso.texto,
+            style: estilo.bodyMedium?.copyWith(color: t.textMuted),
+          ),
+          Semantics(
+            button: true,
+            excludeSemantics: true,
+            label: aviso.enlace,
+            onTap: aviso.alTocarEnlace,
+            child: InkWell(
+              key: const ValueKey('hoja_aviso_enlace'),
+              onTap: aviso.alTocarEnlace,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      aviso.enlace,
+                      style: estilo.labelLarge?.copyWith(color: t.successText),
+                    ),
+                    Icon(
+                      LucideIcons.chevronRight,
+                      size: 16,
+                      color: t.successText,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

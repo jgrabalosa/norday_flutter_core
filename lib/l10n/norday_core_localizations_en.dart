@@ -219,6 +219,12 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get casaVestir => 'Dress';
 
   @override
+  String get casaNecesitaMesilla => 'Needs a bedside table';
+
+  @override
+  String get casaIrAMesilla => 'Go to Bedside table';
+
+  @override
   String get casaDecorar => 'Decorate';
 
   @override

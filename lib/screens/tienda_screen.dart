@@ -315,6 +315,13 @@ class _TiendaScreenState extends State<TiendaScreen>
     String? codigo,
     String categoria,
   ) async {
+    // Sin la casilla que necesita (el despertador sin mesilla) no se pone.
+    if (codigo != null &&
+        casillasCasa.contains(categoria) &&
+        !casillaDisponible(categoria, casaEquipadaNotifier.value)) {
+      _avisar(NordayCoreLocalizations.of(context)!.casaNecesitaMesilla);
+      return false;
+    }
     setState(() => _procesando = productoId);
     _cambios.value++;
     List<String> logros = const [];

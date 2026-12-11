@@ -51,6 +51,43 @@ TarjetaHoja _tarjeta(PestanaHoja p, String codigo) =>
     p.tarjetas.firstWhere((t) => t.codigo == codigo);
 
 void main() {
+  group('pestanaObjetosCasa: no disponible (T-176)', () {
+    test('con aviso, las tarjetas no se pueden tocar y «Nada» sigue igual', () {
+      var avisos = 0;
+      final p = pestanaObjetosCasa(
+        sitio: 'despertador',
+        inventario: [_enInventario(30, 'OBJETO_DESPERTADOR_A', 'despertador')],
+        puesto: 'OBJETO_DESPERTADOR_A',
+        nombrePestana: 'Despertador',
+        nombreNada: 'Nada',
+        nombre: _nombre,
+        dibujo: _dibujo,
+        alQuitar: () {},
+        alPoner: (_, _) {},
+        aviso: AvisoPestana(
+          texto: 'Necesita una mesilla',
+          enlace: 'Ir a Mesilla',
+          alTocarEnlace: () => avisos++,
+        ),
+      );
+      expect(p.aviso, isNotNull);
+      expect(p.aviso!.texto, 'Necesita una mesilla');
+      expect(_tarjeta(p, 'OBJETO_DESPERTADOR_A').alTocar, isNull);
+      expect(p.tarjetas.first.alTocar, isNotNull);
+      p.aviso!.alTocarEnlace();
+      expect(avisos, 1);
+    });
+
+    test('un despertador tuyo sin aviso se puede poner', () {
+      final p = _pestana(
+        sitio: 'despertador',
+        inventario: [_enInventario(30, 'OBJETO_DESPERTADOR_A', 'despertador')],
+      );
+      expect(p.aviso, isNull);
+      expect(_tarjeta(p, 'OBJETO_DESPERTADOR_A').alTocar, isNotNull);
+    });
+  });
+
   group('pestanaObjetosCasa', () {
     test('«Nada» va primera, siempre en estado nada', () {
       final p = _pestana(

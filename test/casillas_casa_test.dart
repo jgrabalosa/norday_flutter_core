@@ -29,6 +29,21 @@ void main() {
     expect(nombreCasilla(l, 'ventana'), 'Ventana');
   });
 
+  test('casillaDisponible: el despertador necesita la mesilla (T-176)', () {
+    expect(casillaNecesita, {'despertador': 'mesilla'});
+    expect(casillaDisponible('despertador', const {}), isFalse);
+    expect(
+      casillaDisponible('despertador', {'despertador': 'OBJETO_DESPERTADOR_A'}),
+      isFalse,
+    );
+    expect(
+      casillaDisponible('despertador', {'mesilla': 'OBJETO_MESILLA_A'}),
+      isTrue,
+    );
+    expect(casillaDisponible('mesilla', const {}), isTrue);
+    expect(casillaDisponible('planta', const {}), isTrue);
+  });
+
   test(
     'nombreCasilla: un texto por casilla; un id desconocido, tal cual',
     () async {
