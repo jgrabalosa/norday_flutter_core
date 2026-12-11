@@ -6,9 +6,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../models/estado_objeto.dart';
 import '../theme/app_theme.dart';
-import 'objeto/pestanas_objeto.dart';
+import '../theme/paleta_cuarto.dart';
 import 'objeto/tarjeta_objeto.dart';
-import 'superficie_identidad.dart';
 
 /// En qué está una tarjeta de la hoja.
 enum EstadoTarjeta {
@@ -37,7 +36,7 @@ class TarjetaHoja {
   /// Un texto pequeño bajo el estado (T-079a).
   final String? detalle;
 
-  /// Cuántas tiene (comida): con más de una, «Tienes {n}».
+  /// Cuántas tiene (comida): con una o más, una cápsula con el número.
   final int cantidad;
 
   /// Si es nueva: lleva un punto.
@@ -67,15 +66,17 @@ class TarjetaHoja {
   };
 }
 
-/// La tarjeta del final de una pestaña que lleva a la Tienda (T-155): en las
-/// hojas del cuarto solo sale lo tuyo, y lo demás se compra en la Tienda.
+/// El enlace a la Tienda de una pestaña (T-155, T-177): en las hojas del cuarto
+/// solo sale lo tuyo, y lo demás se compra en la Tienda. Va en la cabecera de
+/// la hoja, a la derecha del título.
 @immutable
 class TarjetaATienda {
-  /// «Más en la tienda» o «Comprar comida».
+  /// «Comprar» o «Tienda» (el «›» lo pone el widget).
   final String texto;
   final VoidCallback alTocar;
 
   /// Destacada: cuando la hoja se queda sin nada que usar (Comer sin comida).
+  /// El enlace pasa a cápsula rellena.
   final bool destacada;
 
   const TarjetaATienda({
@@ -110,7 +111,7 @@ class PestanaHoja {
   /// Si no es `null`, sale encima de las tarjetas.
   final AvisoPestana? aviso;
 
-  /// Si no es `null`, la última celda de la rejilla lleva a la Tienda (T-155).
+  /// Si no es `null`, la cabecera lleva el enlace a la Tienda (T-155, T-177).
   final TarjetaATienda? tienda;
 
   const PestanaHoja({
@@ -134,19 +135,21 @@ class PestanaHoja {
   bool get hayNuevas => tarjetas.any((t) => t.nueva);
 }
 
-/// La hoja común de Nori: Comer, Vestir y Decorar se hacen igual. Un panel
-/// que sube desde abajo DENTRO de la pantalla (no es un `showModalBottomSheet`:
-/// la escena de encima se sigue viendo y tocando), con pestañas por sitio y
-/// tarjetas en tres columnas.
+/// La hoja común de Nori (T-177, «tarjeta flotante»): Comer, Vestir y Decorar
+/// se hacen igual. Una tarjeta crema que sube desde abajo DENTRO de la pantalla
+/// (no es un `showModalBottomSheet`: la escena de encima se sigue viendo y
+/// tocando), separada 12 dp de los lados y 12 dp por encima del margen del
+/// sistema. Con la paleta del cuarto ([PaletaCuarto]), igual en las tres
+/// identidades (D-107). Pestañas por sitio y los objetos en círculos.
 ///
 /// Se pone en un `Stack`, pegada abajo, y ocupa como mucho la mitad de la
-/// pantalla; con más tarjetas, se desplazan dentro. Quien la monta lleva lo
-/// que hay puesto. Solo enseña lo tuyo: para lo demás, cada pestaña puede
-/// acabar en una tarjeta que lleva a la Tienda ([PestanaHoja.tienda], T-155).
+/// pantalla; con más objetos, se desplazan dentro. Quien la monta lleva lo que
+/// hay puesto. Solo enseña lo tuyo: para lo demás, cada pestaña lleva en la
+/// cabecera el enlace a la Tienda ([PestanaHoja.tienda]).
 ///
 /// Reglas: nunca una hoja encima de otra (al abrirse una, la anterior llama a
 /// su [alCerrar]); Atrás cierra la hoja. Con «reducir movimiento» aparece sin
-/// animar.
+/// animar. No tiene asa: no se arrastra.
 class HojaNori extends StatefulWidget {
   final String titulo;
   final String? subtitulo;
@@ -154,7 +157,7 @@ class HojaNori extends StatefulWidget {
   /// Se llama al cerrar la hoja (botón, Atrás o al abrirse otra).
   final VoidCallback alCerrar;
 
-  /// Encima de las pestañas (Vestir pondrá aquí las fases).
+  /// Debajo del título (Comer pone aquí el progreso; Vestir, las fases).
   final Widget? cabecera;
 
   final List<PestanaHoja> pestanas;
@@ -162,7 +165,7 @@ class HojaNori extends StatefulWidget {
   /// La pestaña que se ve al abrir; la primera por defecto.
   final String? pestanaInicial;
 
-  /// Debajo de las tarjetas.
+  /// Debajo de los objetos.
   final Widget? pie;
 
   /// Se llama con los códigos de las tarjetas nuevas que se acaban de
@@ -188,15 +191,31 @@ class HojaNori extends StatefulWidget {
     this.alTocarTitulo,
   });
 
-  /// Las tarjetas en una sola fila que se desliza de lado (la bandeja de
-  /// Comer), con la tarjeta a la tienda debajo, a todo el ancho.
+  /// Los objetos en una sola fila que se desliza de lado (la bandeja de Comer).
   final bool enFila;
 
-  /// Con él, el título va centrado y es tocable (con un `›` detrás).
+  /// Con él, el título es tocable (con un `›` detrás).
   final VoidCallback? alTocarTitulo;
 
-  /// La altura máxima de la hoja en una pantalla de [alto].
+  /// La altura máxima de la tarjeta en una pantalla de [alto].
   static double alturaMaxima(double alto) => alto / 2;
+
+  /// La separación de la tarjeta con los lados y con el margen de abajo.
+  static const double margen = 12;
+
+  /// El círculo de cada objeto y el dibujo de dentro.
+  static const double lado = 64;
+  static const double ladoDibujo = 44;
+
+  /// El alto de la celda de un objeto: el círculo, el nombre (hasta dos líneas)
+  /// y el estado; crece con la letra (patrón `extraLetra` de la Tienda).
+  static double altoCelda(BuildContext context) {
+    final extraLetra = 4 * (MediaQuery.textScalerOf(context).scale(14) - 14);
+    return 124 + max(0.0, extraLetra);
+  }
+
+  /// El ancho de una celda en la fila de Comer.
+  static const double anchoCeldaFila = 88;
 
   @override
   State<HojaNori> createState() => _HojaNoriState();
@@ -209,7 +228,7 @@ class _HojaNoriState extends State<HojaNori>
 
   late final AnimationController _subida = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 280),
+    duration: AppMovimiento.medio,
   );
   late String _pestana;
   bool _arrancada = false;
@@ -282,8 +301,9 @@ class _HojaNoriState extends State<HojaNori>
 
   @override
   Widget build(BuildContext context) {
-    final t = tokens(context);
     final alto = HojaNori.alturaMaxima(MediaQuery.sizeOf(context).height);
+    final abajo = MediaQuery.paddingOf(context).bottom;
+    final texto = PaletaCuarto.textoCuarto();
     final pestana = _actual;
     return PopScope(
       canPop: false,
@@ -295,46 +315,68 @@ class _HojaNoriState extends State<HojaNori>
         child: SlideTransition(
           position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
               .animate(
-                CurvedAnimation(parent: _subida, curve: Curves.easeOutCubic),
+                CurvedAnimation(parent: _subida, curve: AppMovimiento.curva),
               ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: max(0.0, alto)),
-            child: SuperficieIdentidad(
-              key: const ValueKey('hoja_nori'),
-              protagonista: true,
-              margen: EdgeInsets.zero,
-              relleno: EdgeInsets.zero,
-              child: Material(
-                type: MaterialType.transparency,
-                child: SafeArea(
-                  top: false,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          key: const ValueKey('hoja_asa'),
-                          margin: const EdgeInsets.only(top: 8),
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: t.textMuted.withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                      _titulo(context),
-                      if (widget.cabecera != null) widget.cabecera!,
-                      _pestanas(context),
-                      if (pestana?.aviso != null)
-                        _aviso(context, pestana!.aviso!),
-                      if (widget.enFila)
-                        ..._fila(context, pestana)
-                      else
-                        Flexible(child: _rejilla(context, pestana)),
-                      if (widget.pie != null) widget.pie!,
-                    ],
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              HojaNori.margen,
+              0,
+              HojaNori.margen,
+              HojaNori.margen + abajo,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: max(0.0, alto)),
+              child: Theme(
+                data: Theme.of(context).copyWith(textTheme: texto),
+                child: Container(
+                  key: const ValueKey('hoja_nori'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: PaletaCuarto.cremaOpaca,
+                    borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+                    border: Border.all(color: PaletaCuarto.borde),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _titulo(context, texto, pestana?.tienda),
+                        if (widget.enFila)
+                          // En fila (Comer) todo mide fijo: con letra grande
+                          // no cabía y se cortaba por abajo. Lo de debajo del
+                          // título se desplaza si no cabe.
+                          Flexible(
+                            child: SingleChildScrollView(
+                              key: const ValueKey('hoja_cuerpo'),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (widget.cabecera != null) widget.cabecera!,
+                                  _pestanas(context, texto),
+                                  if (pestana?.aviso != null)
+                                    _aviso(context, texto, pestana!.aviso!),
+                                  ..._fila(context, pestana),
+                                ],
+                              ),
+                            ),
+                          )
+                        else ...[
+                          if (widget.cabecera != null) widget.cabecera!,
+                          _pestanas(context, texto),
+                          if (pestana?.aviso != null)
+                            _aviso(context, texto, pestana!.aviso!),
+                          Flexible(child: _rejilla(context, pestana)),
+                        ],
+                        if (widget.pie != null) widget.pie!,
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -345,104 +387,278 @@ class _HojaNoriState extends State<HojaNori>
     );
   }
 
-  Widget _titulo(BuildContext context) {
+  /// La cabecera en una fila: el título, el enlace a la Tienda y la ✕.
+  Widget _titulo(
+    BuildContext context,
+    TextTheme texto,
+    TarjetaATienda? tienda,
+  ) {
     final l = NordayCoreLocalizations.of(context)!;
-    final estilo = Theme.of(context).textTheme;
-    final t = tokens(context);
     final tocable = widget.alTocarTitulo != null;
-    final texto = Text(
-      widget.titulo,
-      style: estilo.titleLarge,
-      textAlign: tocable ? TextAlign.center : null,
-    );
-    return Padding(
-      padding: EdgeInsets.only(left: tocable ? 48 : 16, top: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: tocable
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              children: [
-                if (tocable)
-                  Semantics(
-                    button: true,
-                    excludeSemantics: true,
-                    label: widget.titulo,
-                    onTap: widget.alTocarTitulo,
-                    child: InkWell(
-                      key: const ValueKey('hoja_titulo'),
+    final titulo = Text(widget.titulo, style: texto.titleLarge);
+    // Si título, enlace y ✕ no caben en una fila (letra grande, un enlace
+    // largo), el título se quedaba en una franja, se partía letra a letra y
+    // empujaba la ✕ fuera de la hoja. Entonces el enlace baja a su línea,
+    // bajo el título, y la ✕ se queda arriba a la derecha.
+    final escala = MediaQuery.textScalerOf(context);
+    final double anchoEnlace;
+    if (tienda == null) {
+      anchoEnlace = 0;
+    } else {
+      final medida = TextPainter(
+        text: TextSpan(text: tienda.texto, style: texto.labelLarge),
+        textDirection: Directionality.of(context),
+        textScaler: escala,
+        maxLines: 1,
+      )..layout();
+      anchoEnlace =
+          medida.width +
+          16 + // la flecha
+          AppSpacing.sm +
+          (tienda.destacada ? 2 * AppSpacing.md : 0);
+      medida.dispose();
+    }
+    return LayoutBuilder(
+      builder: (context, caja) {
+        // Lo mínimo que se deja al título: unas diez letras de las suyas.
+        final debajo =
+            tienda != null &&
+            caja.maxWidth - 48 - anchoEnlace < escala.scale(120);
+        final enlace = tienda == null
+            ? null
+            : _enlaceTienda(texto, tienda, debajo: debajo);
+        return Row(
+          crossAxisAlignment: debajo
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (tocable)
+                    Semantics(
+                      button: true,
+                      excludeSemantics: true,
+                      label: widget.titulo,
                       onTap: widget.alTocarTitulo,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(child: texto),
-                            const SizedBox(width: 4),
-                            Icon(
-                              LucideIcons.chevronRight,
-                              size: 20,
-                              color: t.textMuted,
+                      child: InkWell(
+                        key: const ValueKey('hoja_titulo'),
+                        onTap: widget.alTocarTitulo,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(child: titulo),
+                              const SizedBox(width: AppSpacing.xs),
+                              const Icon(
+                                LucideIcons.chevronRight,
+                                size: 20,
+                                color: PaletaCuarto.tintaSuave,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    titulo,
+                  if (widget.subtitulo != null)
+                    Text(
+                      widget.subtitulo!,
+                      style: texto.bodyMedium?.copyWith(
+                        color: PaletaCuarto.tintaSuave,
+                      ),
+                    ),
+                  if (debajo && enlace != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: enlace,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (!debajo && enlace != null) enlace,
+            IconButton(
+              key: const ValueKey('hoja_cerrar'),
+              tooltip: l.comunCerrar,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(LucideIcons.x, color: PaletaCuarto.tintaSuave),
+              onPressed: _cerrar,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// «Comprar ›» / «Tienda ›»: texto en `verdeTexto`; destacado, cápsula
+  /// rellena con el texto en crema.
+  /// Con [debajo] (letra grande) va en su línea, bajo el título, sin el aire
+  /// de la izquierda.
+  Widget _enlaceTienda(
+    TextTheme texto,
+    TarjetaATienda tienda, {
+    bool debajo = false,
+  }) {
+    final color = tienda.destacada
+        ? PaletaCuarto.crema
+        : PaletaCuarto.verdeTexto;
+    final contenido = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(tienda.texto, style: texto.labelLarge?.copyWith(color: color)),
+        Icon(LucideIcons.chevronRight, size: 16, color: color),
+      ],
+    );
+    return Semantics(
+      button: true,
+      label: tienda.texto,
+      onTap: tienda.alTocar,
+      excludeSemantics: true,
+      child: Padding(
+        padding: EdgeInsets.only(left: debajo ? 0 : AppSpacing.sm),
+        child: tienda.destacada
+            ? Material(
+                color: PaletaCuarto.verdeTexto,
+                shape: const StadiumBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: const ValueKey('hoja_ir_tienda'),
+                  onTap: tienda.alTocar,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: contenido,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : InkWell(
+                key: const ValueKey('hoja_ir_tienda'),
+                onTap: tienda.alTocar,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  child: Center(widthFactor: 1, child: contenido),
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _pestanas(BuildContext context, TextTheme texto) {
+    if (widget.pestanas.length < 2) return const SizedBox.shrink();
+    final l = NordayCoreLocalizations.of(context)!;
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          for (final p in widget.pestanas)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.xs),
+              child: Semantics(
+                button: true,
+                selected: p.id == _pestana,
+                label: p.hayNuevas ? '${p.nombre}, ${l.hojaNuevo}' : p.nombre,
+                child: ExcludeSemantics(
+                  child: InkWell(
+                    key: ValueKey('hoja_pestana_${p.id}'),
+                    borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+                    onTap: () {
+                      if (p.id == _pestana) return;
+                      setState(() => _pestana = p.id);
+                      widget.alCambiarPestana?.call(p.id);
+                      WidgetsBinding.instance.addPostFrameCallback(
+                        (_) => _avisarNuevas(),
+                      );
+                    },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      child: Center(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: p.id == _pestana
+                                ? PaletaCuarto.hueco
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(
+                              PaletaCuarto.radio,
                             ),
-                          ],
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.sm,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  p.nombre,
+                                  style: texto.labelLarge?.copyWith(
+                                    color: p.id == _pestana
+                                        ? PaletaCuarto.tinta
+                                        : PaletaCuarto.tintaSuave,
+                                    fontWeight: p.id == _pestana
+                                        ? FontWeight.w700
+                                        : null,
+                                  ),
+                                ),
+                                if (p.hayNuevas) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    key: ValueKey('hoja_punto_${p.id}'),
+                                    width: 8,
+                                    height: 8,
+                                    decoration: const BoxDecoration(
+                                      color: PaletaCuarto.verdeTexto,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  )
-                else
-                  texto,
-                if (widget.subtitulo != null)
-                  Text(
-                    widget.subtitulo!,
-                    style: estilo.bodyMedium?.copyWith(color: t.textMuted),
-                    textAlign: tocable ? TextAlign.center : null,
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
-          IconButton(
-            key: const ValueKey('hoja_cerrar'),
-            tooltip: l.comunCerrar,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.close),
-            onPressed: _cerrar,
-          ),
         ],
       ),
     );
   }
 
-  Widget _pestanas(BuildContext context) {
-    if (widget.pestanas.length < 2) return const SizedBox.shrink();
-    return PestanasObjeto(
-      pestanas: [
-        for (final p in widget.pestanas)
-          PestanaObjeto(id: p.id, nombre: p.nombre, hayNuevas: p.hayNuevas),
-      ],
-      elegida: _pestana,
-      alElegir: (id) {
-        setState(() => _pestana = id);
-        widget.alCambiarPestana?.call(id);
-        WidgetsBinding.instance.addPostFrameCallback((_) => _avisarNuevas());
-      },
-    );
-  }
-
-  Widget _aviso(BuildContext context, AvisoPestana aviso) {
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
+  Widget _aviso(BuildContext context, TextTheme texto, AvisoPestana aviso) {
     return Padding(
       key: const ValueKey('hoja_aviso'),
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
+        spacing: AppSpacing.ms,
         children: [
           Text(
             aviso.texto,
-            style: estilo.bodyMedium?.copyWith(color: t.textMuted),
+            style: texto.bodyMedium?.copyWith(color: PaletaCuarto.tintaSuave),
           ),
           Semantics(
             button: true,
@@ -459,12 +675,14 @@ class _HojaNoriState extends State<HojaNori>
                   children: [
                     Text(
                       aviso.enlace,
-                      style: estilo.labelLarge?.copyWith(color: t.successText),
+                      style: texto.labelLarge?.copyWith(
+                        color: PaletaCuarto.verdeTexto,
+                      ),
                     ),
-                    Icon(
+                    const Icon(
                       LucideIcons.chevronRight,
                       size: 16,
-                      color: t.successText,
+                      color: PaletaCuarto.verdeTexto,
                     ),
                   ],
                 ),
@@ -476,74 +694,49 @@ class _HojaNoriState extends State<HojaNori>
     );
   }
 
-  /// La bandeja: una fila que se desliza y, debajo, la tarjeta a la tienda.
+  /// [apagado]: la pestaña no está disponible (T-176) y los círculos van a
+  /// `AppOpacidad.apagado`.
+  Widget _celda(TarjetaHoja tarjeta, {required bool apagado}) =>
+      _CeldaObjeto(tarjeta: tarjeta, apagado: apagado);
+
+  /// La bandeja: una fila que se desliza.
   List<Widget> _fila(BuildContext context, PestanaHoja? pestana) {
     final tarjetas = pestana?.ordenadas ?? const <TarjetaHoja>[];
-    final tienda = pestana?.tienda;
+    final apagado = pestana?.aviso != null;
     return [
       if (tarjetas.isNotEmpty)
         SizedBox(
-          height: 112 + 16,
+          height: HojaNori.altoCelda(context) + AppSpacing.sm,
           child: ListView.separated(
             key: const ValueKey('hoja_fila'),
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
             itemCount: tarjetas.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, i) {
-              final tarjeta = tarjetas[i];
-              return SizedBox(
-                width: 96,
-                child: TarjetaObjeto.compacta(
-                  clave: tarjeta.codigo,
-                  nombre: tarjeta.nombre,
-                  dibujo: tarjeta.dibujo,
-                  estado: estadoObjetoDeTarjeta(tarjeta),
-                  detalle: tarjeta.detalle,
-                  nueva: tarjeta.nueva,
-                  ocupada: tarjeta.ocupada,
-                  alTocar: tarjeta.alTocar,
-                ),
-              );
-            },
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.ms),
+            itemBuilder: (context, i) => SizedBox(
+              width: HojaNori.anchoCeldaFila,
+              child: _celda(tarjetas[i], apagado: apagado),
+            ),
           ),
-        ),
-      if (tienda != null)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          child: _CeldaATienda(tienda: tienda, ancha: true),
         ),
     ];
   }
 
   Widget _rejilla(BuildContext context, PestanaHoja? pestana) {
     final tarjetas = pestana?.ordenadas ?? const <TarjetaHoja>[];
-    final tienda = pestana?.tienda;
+    final apagado = pestana?.aviso != null;
     return GridView.builder(
       key: const ValueKey('hoja_rejilla'),
       shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        mainAxisExtent: 112,
+        mainAxisSpacing: AppSpacing.ms,
+        crossAxisSpacing: AppSpacing.ms,
+        mainAxisExtent: HojaNori.altoCelda(context),
       ),
-      itemCount: tarjetas.length + (tienda == null ? 0 : 1),
-      itemBuilder: (context, i) {
-        if (i == tarjetas.length) return _CeldaATienda(tienda: tienda!);
-        final tarjeta = tarjetas[i];
-        return TarjetaObjeto.compacta(
-          clave: tarjeta.codigo,
-          nombre: tarjeta.nombre,
-          dibujo: tarjeta.dibujo,
-          estado: estadoObjetoDeTarjeta(tarjeta),
-          detalle: tarjeta.detalle,
-          nueva: tarjeta.nueva,
-          ocupada: tarjeta.ocupada,
-          alTocar: tarjeta.alTocar,
-        );
-      },
+      itemCount: tarjetas.length,
+      itemBuilder: (context, i) => _celda(tarjetas[i], apagado: apagado),
     );
   }
 }
@@ -558,65 +751,179 @@ EstadoObjeto estadoObjetoDeTarjeta(TarjetaHoja t) => switch (t.estado) {
   ),
 };
 
-/// La última celda de una pestaña que lleva a la Tienda (T-155): el icono del
-/// botón Tienda del cuarto y su texto. Destacada, con el filo y la tinta de
-/// `primary`.
-class _CeldaATienda extends StatelessWidget {
-  final TarjetaATienda tienda;
+/// Un objeto de la hoja: un círculo de 64 en `hueco` con el dibujo dentro y el
+/// nombre debajo (hasta dos líneas). Puesta: anillo y texto en `verdeTexto`;
+/// nada: borde discontinuo; con cantidad: una cápsula abajo a la derecha.
+class _CeldaObjeto extends StatelessWidget {
+  final TarjetaHoja tarjeta;
+  final bool apagado;
 
-  /// A todo el ancho y en horizontal (la bandeja de Comer).
-  final bool ancha;
-
-  const _CeldaATienda({required this.tienda, this.ancha = false});
+  const _CeldaObjeto({required this.tarjeta, required this.apagado});
 
   @override
   Widget build(BuildContext context) {
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
-    final tinta = tienda.destacada ? t.primary : t.text;
-    final icono = Image.asset(
-      'assets/tienda/boton_tienda.png',
-      package: 'norday_flutter_core',
-      width: 32,
-      height: 32,
-      color: tinta,
-      colorBlendMode: BlendMode.srcIn,
-      excludeFromSemantics: true,
-    );
-    final texto = Text(
-      tienda.texto,
-      style: estilo.labelMedium?.copyWith(color: tinta),
-      textAlign: TextAlign.center,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
+    final l = NordayCoreLocalizations.of(context)!;
+    final texto = Theme.of(context).textTheme;
+    final estado = estadoObjetoDeTarjeta(tarjeta);
+    final locale = Localizations.localeOf(context).toString();
+    final puesta = tarjeta.estado == EstadoTarjeta.puesta;
+    final nada = tarjeta.estado == EstadoTarjeta.nada;
+    final toque = tarjeta.ocupada ? null : tarjeta.alTocar;
+    final textoLector = estado.textoLector(l, locale);
+    final etiqueta = [
+      tarjeta.nombre,
+      // «Nada» ya es el nombre: una sola vez.
+      if (!(nada && textoLector == tarjeta.nombre)) textoLector,
+      ?tarjeta.detalle,
+      if (tarjeta.nueva) l.hojaNuevo,
+    ].join(', ');
+    final opacidad = tarjeta.ocupada
+        ? AppOpacidad.deshabilitado
+        : apagado
+        ? AppOpacidad.apagado
+        : 1.0;
+    final circulo = Opacity(
+      opacity: opacidad,
+      child: Container(
+        key: ValueKey('circulo_${tarjeta.codigo}'),
+        width: HojaNori.lado,
+        height: HojaNori.lado,
+        decoration: const BoxDecoration(
+          color: PaletaCuarto.hueco,
+          shape: BoxShape.circle,
+        ),
+        foregroundDecoration: puesta
+            ? const BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  BorderSide(color: PaletaCuarto.verdeTexto, width: 2),
+                ),
+              )
+            : null,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: SizedBox(
+                width: HojaNori.ladoDibujo,
+                height: HojaNori.ladoDibujo,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: IconTheme(
+                    data: const IconThemeData(color: PaletaCuarto.tintaSuave),
+                    child: tarjeta.dibujo,
+                  ),
+                ),
+              ),
+            ),
+            if (nada)
+              const IgnorePointer(
+                child: CustomPaint(
+                  painter: PintorFiloDiscontinuo(
+                    forma: CircleBorder(),
+                    color: PaletaCuarto.discontinuo,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
     return Semantics(
       button: true,
-      label: tienda.texto,
-      onTap: tienda.alTocar,
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-        child: SuperficieIdentidad(
-          key: const ValueKey('hoja_ir_tienda'),
-          onTap: tienda.alTocar,
-          relleno: const EdgeInsets.all(6),
-          filo: tienda.destacada
-              ? BorderSide(color: t.primary, width: 2)
-              : null,
-          child: ancha
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    icono,
-                    const SizedBox(width: 8),
-                    Flexible(child: texto),
-                  ],
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [icono, const SizedBox(height: 4), texto],
+      enabled: toque != null,
+      selected: puesta,
+      label: etiqueta,
+      onTap: toque,
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: InkWell(
+            key: ValueKey('tarjeta_${tarjeta.codigo}'),
+            onTap: toque,
+            borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+            child: Column(
+              children: [
+                SizedBox(
+                  width: HojaNori.lado,
+                  height: HojaNori.lado,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      circulo,
+                      if (tarjeta.estado == EstadoTarjeta.tuya &&
+                          tarjeta.cantidad >= 1)
+                        Positioned(
+                          right: -4,
+                          bottom: -2,
+                          child: Container(
+                            key: ValueKey('cantidad_${tarjeta.codigo}'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: PaletaCuarto.tinta,
+                              borderRadius: BorderRadius.circular(
+                                PaletaCuarto.radio,
+                              ),
+                            ),
+                            child: Text(
+                              '${tarjeta.cantidad}',
+                              style: texto.labelSmall?.copyWith(
+                                color: PaletaCuarto.crema,
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (tarjeta.nueva)
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: Container(
+                            key: ValueKey('punto_${tarjeta.codigo}'),
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: PaletaCuarto.verdeTexto,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  tarjeta.nombre,
+                  style: texto.labelMedium?.copyWith(color: PaletaCuarto.tinta),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (puesta)
+                  Text(
+                    estado.texto(l, locale),
+                    style: texto.labelSmall?.copyWith(
+                      color: PaletaCuarto.verdeTexto,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                if (tarjeta.detalle != null)
+                  Text(
+                    tarjeta.detalle!,
+                    style: texto.labelSmall?.copyWith(
+                      color: PaletaCuarto.tintaSuave,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -121,6 +121,18 @@ abstract class NordayCoreLocalizations {
   /// **'Comprar comida'**
   String get hojaComprarComida;
 
+  /// Enlace de la cabecera de la hoja Comer: abre la Tienda en «Comida y pausas» (T-177). El «›» lo pone el widget
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar'**
+  String get hojaComprar;
+
+  /// Enlace de la cabecera de Vestir y Decorar: abre la Tienda (T-177). El «›» lo pone el widget
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda'**
+  String get hojaTienda;
+
   /// Frase de la hoja Comer cuando no te queda comida (T-155)
   ///
   /// In es, this message translates to:

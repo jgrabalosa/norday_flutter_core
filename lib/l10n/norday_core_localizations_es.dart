@@ -18,6 +18,12 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get hojaComprarComida => 'Comprar comida';
 
   @override
+  String get hojaComprar => 'Comprar';
+
+  @override
+  String get hojaTienda => 'Tienda';
+
+  @override
   String get hojaSinComida => 'No te queda comida. Hay más en la tienda.';
 
   @override
