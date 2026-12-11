@@ -83,6 +83,9 @@ class _Backend {
   /// Si responde el recetario: 2 probadas de 6 (T-159).
   bool conRecetario = false;
 
+  /// Cuántas comidas probadas dice el recetario (T-207).
+  int probadasRecetario = 2;
+
   /// Cuánta `COMIDA_BASICA` tienes (T-155: con 0, la hoja Comer va vacía).
   int cantidadComida = 3;
 
@@ -148,9 +151,9 @@ class _Backend {
           {
             'codigo': 'COMIDA_$i',
             'nombre': 'Comida $i',
-            'probada': i < 2,
-            'primeraVez': i < 2 ? '2026-12-03T12:00:00Z' : null,
-            'veces': i < 2 ? 3 : 0,
+            'probada': i < probadasRecetario,
+            'primeraVez': i < probadasRecetario ? '2026-12-03T12:00:00Z' : null,
+            'veces': i < probadasRecetario ? 3 : 0,
             'aLaVenta': true,
           },
       ]);
@@ -272,6 +275,8 @@ void main() {
     bool activa = true,
     bool sinAnimar = true,
     Widget? ayudaAnimo,
+    Future<bool> Function(String id)? intentarPista,
+    void Function(String id)? cerrarPista,
   }) async {
     tester.view.physicalSize = pantalla;
     tester.view.devicePixelRatio = 1;
@@ -294,12 +299,118 @@ void main() {
             activa: activa,
             alCambiarHojaAbierta: alCambiarHojaAbierta,
             ayudaAnimo: ayudaAnimo,
+            intentarPista: intentarPista,
+            cerrarPista: cerrarPista,
           ),
         ),
       ),
     );
     await asentar(tester);
   }
+
+  group('pistas de la primera vez (T-207)', () {
+    final pista = find.byKey(const ValueKey('pista_cuarto'));
+    final pistaComida = find.byKey(const ValueKey('pista_primera_comida'));
+    late List<String> pedidas;
+    late List<String> cerradas;
+
+    Future<bool> si(String id) async {
+      pedidas.add(id);
+      return true;
+    }
+
+    Future<bool> no(String id) async {
+      pedidas.add(id);
+      return false;
+    }
+
+    setUp(() {
+      pedidas = [];
+      cerradas = [];
+    });
+
+    testWidgets('al entrar sale la del cuarto; tocarla la quita y avisa', (
+      tester,
+    ) async {
+      await montar(tester, intentarPista: si, cerrarPista: cerradas.add);
+      expect(pedidas, ['cuarto']);
+      expect(pista, findsOneWidget);
+      expect(find.byType(BurbujaContexto), findsWidgets);
+      await tester.tap(pista);
+      await tester.pump();
+      expect(pista, findsNothing);
+      expect(cerradas, ['cuarto']);
+    });
+
+    testWidgets('abrir una hoja la quita', (tester) async {
+      await montar(tester, intentarPista: si, cerrarPista: cerradas.add);
+      expect(pista, findsOneWidget);
+      await tester.tap(find.text('Vestir'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(pista, findsNothing);
+      expect(cerradas, ['cuarto']);
+    });
+
+    testWidgets('si la app dice que no, no sale', (tester) async {
+      await montar(tester, intentarPista: no, cerrarPista: cerradas.add);
+      expect(pedidas, ['cuarto']);
+      expect(pista, findsNothing);
+      expect(cerradas, isEmpty);
+    });
+
+    testWidgets('sin intentarPista no sale nada y nada falla', (tester) async {
+      await montar(tester);
+      expect(pista, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('primera comida con el libro a 0: se pide y sale', (
+      tester,
+    ) async {
+      backend.conRecetario = true;
+      backend.probadasRecetario = 0;
+      await montar(
+        tester,
+        intentarPista: (id) async {
+          pedidas.add(id);
+          return id == PistasCuarto.primeraComida;
+        },
+        cerrarPista: cerradas.add,
+      );
+      await tester.tap(find.text('Comer'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
+      await masticar(tester);
+      expect(pedidas, contains('primera_comida'));
+      expect(pistaComida, findsOneWidget);
+      expect(
+        tester.getBottomLeft(pistaComida).dy,
+        lessThanOrEqualTo(
+          tester
+              .getTopLeft(find.byKey(const ValueKey('hoja_libro_comidas')))
+              .dy,
+        ),
+      );
+      await tester.tap(pistaComida);
+      await tester.pump();
+      expect(pistaComida, findsNothing);
+      expect(cerradas, ['primera_comida']);
+    });
+
+    testWidgets('con el libro a 1, la de la comida ni se pide', (tester) async {
+      backend.conRecetario = true;
+      backend.probadasRecetario = 1;
+      await montar(tester, intentarPista: no, cerrarPista: cerradas.add);
+      await tester.tap(find.text('Comer'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')));
+      await masticar(tester);
+      expect(pedidas, isNot(contains('primera_comida')));
+      expect(pistaComida, findsNothing);
+    });
+  });
 
   group('con disenoZona: false, la pantalla de hoy', () {
     testWidgets('no hay escena y sale el botón de alimentar de siempre', (

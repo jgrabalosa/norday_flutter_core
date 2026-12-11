@@ -829,6 +829,18 @@ abstract class NordayCoreLocalizations {
   /// **'El libro de comidas'**
   String get comerLibro;
 
+  /// Pista de la primera vez en el cuarto de Nori, sobre los botones
+  ///
+  /// In es, this message translates to:
+  /// **'Este es el cuarto de Nori. Con estos botones cuidas de él y de su cuarto.'**
+  String get pistaCuarto;
+
+  /// Pista tras la primera comida, en la hoja Comer sobre el libro de comidas
+  ///
+  /// In es, this message translates to:
+  /// **'¡Su primera comida! Cada comida nueva queda en su libro de comidas.'**
+  String get pistaPrimeraComida;
+
   /// No description provided for @preferenciasSubtitulo.
   ///
   /// In es, this message translates to:

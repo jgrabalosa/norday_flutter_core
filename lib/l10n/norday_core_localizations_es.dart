@@ -442,6 +442,14 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get comerLibro => 'El libro de comidas';
 
   @override
+  String get pistaCuarto =>
+      'Este es el cuarto de Nori. Con estos botones cuidas de él y de su cuarto.';
+
+  @override
+  String get pistaPrimeraComida =>
+      '¡Su primera comida! Cada comida nueva queda en su libro de comidas.';
+
+  @override
   String get preferenciasSubtitulo => 'Idioma y zona horaria';
 
   @override

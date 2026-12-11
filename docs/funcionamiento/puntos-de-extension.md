@@ -33,6 +33,16 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    **`MascotaScreen.alCompartir`** — `Future<void> Function(DatosNori)?`: con
    él sale el botón de compartir; la app captura `TarjetaNori` y la comparte
    (ver `tarjeta-nori.md`).
+   **`MascotaScreen.intentarPista`** — `Future<bool> Function(String id)?` — y
+   **`MascotaScreen.cerrarPista`** — `void Function(String id)?` (T-207): las
+   dos pistas de la primera vez del cuarto. Los ids son `PistasCuarto.cuarto`
+   (burbuja `pista_cuarto` sobre los botones, al pintar el cuarto cargado sin
+   hoja) y `PistasCuarto.primeraComida` (burbuja `pista_primera_comida` en el
+   pie de la hoja Comer, sobre el libro, tras una comida que va bien con el
+   libro a 0 probadas). El core solo pregunta: la app decide si sale (una vez
+   por cuenta, como mucho una al día, nunca con la guía) y, si dice `true`, la
+   apunta como vista. Sin `intentarPista` no sale ninguna. `cerrarPista` avisa
+   de que se fue (tocada, un botón, abrir una hoja o cerrar la de Comer).
 5. **`EleccionIdentidadScreen.alElegir`** — qué hace la app cuando el usuario
    ha elegido su identidad gratis en el onboarding.
 6. **El progreso del día**: la app publica cuántos hay y cuántos hechos con

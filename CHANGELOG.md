@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Dos pistas de la primera vez en el cuarto (T-207)**: «Este es el cuarto de Nori…» sobre los botones y «¡Su primera comida!…» sobre el libro en la hoja Comer. Nuevos `MascotaScreen.intentarPista` / `cerrarPista` y `PistasCuarto`; la app decide si salen. Textos `pistaCuarto` y `pistaPrimeraComida` (es, en, pt).
 - **La hoja Comer, «la comida primero» (T-205, H33)**: título «Comer» y «Tienda ›» como en Decorar (sin el botón verde «Comprar»); debajo, «Hoy puede comer» con un punto por comida del día (llenos los dados) y «N más» o «Por hoy ya ha comido»; la comida en rejilla de tres; al pie, la fila «El libro de comidas · N de M ›» que abre el libro. Fuera la `BarraProgreso`. Textos nuevos `comerHoyPuede`, `comerQuedan`, `comerHoyListo` y `comerLibro` (es, en, pt).
 - **Sin zoom: con una hoja abierta el cuarto se queda quieto a pantalla completa (T-202, H34)**: `_pantallaZona` ya no escala el cuarto ni pinta `fondo_cuarto`; fuera `_altoHojaAbierta`, `_medirHojaAbierta` y `_claveHojaZona`. La hoja flota encima y la burbuja sigue pegada a Nori.
 - **La marca de la casilla elegida en Decorar, sin nombre y que se desvanece (T-201, H32)**: `_MarcaCasilla` pierde la pastilla con el nombre y pinta solo un borde fino de 2 dp en `PaletaCuarto.verdeTexto` con esquinas de 12; aparece en 150 ms, se queda 600 ms y baja a 0 en 500 ms. Con «reducir movimiento» queda fija con opacidad 0,6.

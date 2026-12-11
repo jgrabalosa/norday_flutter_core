@@ -128,6 +128,8 @@
   "comerLibro": "The food book",
   "comerHoyDe": "Today: {n} of {max}",
   "@comerHoyDe": {"placeholders": {"n": {"type": "int"}, "max": {"type": "int"}}},
+  "pistaCuarto": "This is Nori's room. Use these buttons to look after him and his room.",
+  "pistaPrimeraComida": "His first meal! Every new food goes into his food book.",
   "preferenciasSubtitulo": "Language and time zone",
   "sonido": "Sound",
   "avisosApp": "Norday notices",
