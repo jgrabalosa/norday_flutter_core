@@ -1314,13 +1314,49 @@ class _MascotaScreenState extends State<MascotaScreen> {
           children: [
             TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 1, end: escala),
-              duration: sinAnimar
-                  ? Duration.zero
-                  : const Duration(milliseconds: 250),
-              curve: Curves.easeOut,
+              duration: sinAnimar ? Duration.zero : AppMovimiento.medio,
+              curve: AppMovimiento.curva,
               builder: (context, valor, hijo) => Stack(
                 fit: StackFit.expand,
                 children: [
+                  // El fondo del propio cuarto, a todo el ancho: con el cuarto
+                  // alejado, los lados y lo de abajo siguen el cuarto y no
+                  // enseñan el fondo de la app. Con escala 1 queda tapado.
+                  Positioned.fill(
+                    child: KeyedSubtree(
+                      key: const ValueKey('fondo_cuarto'),
+                      child: Column(
+                        children: [
+                          if (g.fondos['techo'] != null)
+                            SizedBox(
+                              key: const ValueKey('fondo_cuarto_techo'),
+                              width: double.infinity,
+                              height: g.fondos['techo']!.bottom * valor,
+                              child: const ColoredBox(
+                                color: PaletaCuarto.techo,
+                              ),
+                            ),
+                          SizedBox(
+                            key: const ValueKey('fondo_cuarto_pared'),
+                            width: double.infinity,
+                            height: math.max(
+                              0.0,
+                              g.lineaSuelo * valor -
+                                  (g.fondos['techo']?.bottom ?? 0) * valor,
+                            ),
+                            child: const ColoredBox(color: PaletaCuarto.pared),
+                          ),
+                          const Expanded(
+                            child: SizedBox(
+                              key: ValueKey('fondo_cuarto_suelo'),
+                              width: double.infinity,
+                              child: ColoredBox(color: PaletaCuarto.suelo),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   Transform.scale(
                     scale: valor,
                     alignment: Alignment.topCenter,
@@ -1599,8 +1635,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
     // `Duration.zero` se re-ensucia a sí mismo al maquetar.)
     if (sinAnimar) return barra;
     return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
+      duration: AppMovimiento.medio,
+      curve: AppMovimiento.curva,
       alignment: Alignment.topCenter,
       child: barra,
     );
