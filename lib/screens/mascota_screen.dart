@@ -1034,7 +1034,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           ),
           AnilloIdentidad(tamano: caja, pct: pct),
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
+            duration: AppMovimiento.medio,
             transitionBuilder: (child, animation) => FadeTransition(
               opacity: animation,
               child: ScaleTransition(scale: animation, child: child),

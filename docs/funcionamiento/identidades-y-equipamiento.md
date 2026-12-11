@@ -124,7 +124,10 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
   del cuarto cuando hay un `EnElCuarto` encima.
 - **`AppOpacidad`**, **`AppMovimiento`** y **`AppRadius.capsula`**
   (`theme/app_theme.dart`): las opacidades y duraciones con nombre. Lo nuevo sale
-  de ahí; los usos viejos se irán pasando.
+  de ahí; los usos viejos se irán pasando. Con «reducir movimiento»
+  (`MediaQuery.disableAnimationsOf`) solo fundidos o nada: el pulso del coach
+  mark queda quieto, los «+X» no suben ni crecen, la burbuja flotante no pasea
+  y la nota de `AyudaCampo` no escala.
 - **`formaBotonIdentidad(id, {lado})`** (`widgets/superficie_identidad.dart`):
   la única forma de botón por identidad. `deTema` la usa en elevated, filled,
   outlined y segmented (48 de alto, `labelLarge` de la identidad). Diálogo con la

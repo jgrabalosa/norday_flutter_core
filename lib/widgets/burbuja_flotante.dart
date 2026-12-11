@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/app_theme.dart';
+
 /// Arrastre libre que gana el pulso a un pager horizontal que la contenga.
 ///
 /// Un [PanGestureRecognizer] normal no reclama el gesto hasta los 36px
@@ -164,17 +166,15 @@ class _BurbujaFlotanteState extends State<BurbujaFlotante>
   void initState() {
     super.initState();
     _snapController =
-        AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 250),
-        )..addListener(() {
-          if (_dxAnim != null && _dyAnim != null) {
-            setState(() {
-              _dx = _dxAnim!.value;
-              _dy = _dyAnim!.value;
-            });
-          }
-        });
+        AnimationController(vsync: this, duration: AppMovimiento.medio)
+          ..addListener(() {
+            if (_dxAnim != null && _dyAnim != null) {
+              setState(() {
+                _dx = _dxAnim!.value;
+                _dy = _dyAnim!.value;
+              });
+            }
+          });
 
     _cargarPosicion();
   }
@@ -205,12 +205,21 @@ class _BurbujaFlotanteState extends State<BurbujaFlotante>
   }
 
   void _animarHasta(double dxDestino, double dyDestino, {Duration? duracion}) {
+    // Con «reducir movimiento», salta sin animar.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _snapController.stop();
+      setState(() {
+        _dx = dxDestino;
+        _dy = dyDestino;
+      });
+      return;
+    }
     if (duracion != null) _snapController.duration = duracion;
     _dxAnim = Tween(begin: _dx, end: dxDestino).animate(
-      CurvedAnimation(parent: _snapController, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _snapController, curve: AppMovimiento.curva),
     );
     _dyAnim = Tween(begin: _dy, end: dyDestino).animate(
-      CurvedAnimation(parent: _snapController, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _snapController, curve: AppMovimiento.curva),
     );
     _snapController.forward(from: 0);
     _dx = dxDestino;
@@ -221,6 +230,8 @@ class _BurbujaFlotanteState extends State<BurbujaFlotante>
   // el siguiente. Se detiene solo mientras el usuario arrastra la burbuja.
   void _programarProximoPaso() {
     if (!mounted || !_vivo) return;
+    // Con «reducir movimiento», no pasea.
+    if (MediaQuery.disableAnimationsOf(context)) return;
     final espera =
         widget.pasoMin +
         Duration(
@@ -252,6 +263,7 @@ class _BurbujaFlotanteState extends State<BurbujaFlotante>
   @override
   Widget build(BuildContext context) {
     if (!_cargada) return const SizedBox.shrink();
+    final reducirMovimiento = MediaQuery.disableAnimationsOf(context);
 
     final tamano = widget.areaSize;
     const margen = 12.0;
@@ -290,7 +302,9 @@ class _BurbujaFlotanteState extends State<BurbujaFlotante>
             child: IgnorePointer(
               child: AnimatedOpacity(
                 opacity: _arrastrando ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 150),
+                duration: reducirMovimiento
+                    ? Duration.zero
+                    : AppMovimiento.corto,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border.all(color: widget.colorZona!, width: 1),
@@ -383,7 +397,9 @@ class _BurbujaFlotanteState extends State<BurbujaFlotante>
                   child: Center(
                     child: AnimatedScale(
                       scale: _arrastrando ? 1.08 : 1.0,
-                      duration: const Duration(milliseconds: 150),
+                      duration: reducirMovimiento
+                          ? Duration.zero
+                          : AppMovimiento.corto,
                       child: widget.child,
                     ),
                   ),
