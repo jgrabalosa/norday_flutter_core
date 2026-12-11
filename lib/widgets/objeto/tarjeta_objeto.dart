@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../l10n/norday_core_localizations.dart';
 import '../../models/estado_objeto.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/identidad_paleta.dart';
 import '../../theme/identidades_paleta.dart';
 import '../superficie_identidad.dart';
+import 'icono_moneda.dart';
+import 'insignia_tienda.dart';
 
 /// La tarjeta de un objeto (D-95): dibujo, nombre, estado y, si hay, detalle.
 /// Hoy solo el tamaño [TarjetaObjeto.compacta], el de las hojas del cuarto; el
@@ -31,6 +35,12 @@ class TarjetaObjeto extends StatelessWidget {
   final bool ocupada;
   final VoidCallback? alTocar;
 
+  /// Una insignia («Temporada», «Nuevo») sobre el dibujo, al principio.
+  final TipoInsigniaTienda? insignia;
+
+  /// Con la identidad en cristal (Profundidad), pinta su propia caja.
+  final bool conFondo;
+
   const TarjetaObjeto.compacta({
     super.key,
     required this.clave,
@@ -42,6 +52,8 @@ class TarjetaObjeto extends StatelessWidget {
     this.nueva = false,
     this.ocupada = false,
     this.alTocar,
+    this.insignia,
+    this.conFondo = false,
   });
 
   @override
@@ -50,10 +62,8 @@ class TarjetaObjeto extends StatelessWidget {
     final t = tokens(context);
     final id = identidad(context);
     final estilo = Theme.of(context).textTheme;
-    final textoEstado = estado.texto(
-      l,
-      Localizations.localeOf(context).toString(),
-    );
+    final locale = Localizations.localeOf(context).toString();
+    final textoEstado = estado.textoCorto(l, locale);
     final textoLector = estado.textoLector(
       l,
       Localizations.localeOf(context).toString(),
@@ -66,6 +76,10 @@ class TarjetaObjeto extends StatelessWidget {
       textoLector,
       ?(detalleLector ?? detalle),
       if (nueva) l.hojaNuevo,
+      if (insignia != null)
+        insignia == TipoInsigniaTienda.nuevo
+            ? l.tiendaNuevo
+            : l.tiendaInsigniaTemporada,
     ].join(', ');
     return Semantics(
       button: true,
@@ -79,6 +93,15 @@ class TarjetaObjeto extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
+              if (conFondo && id.forma == FormaIdentidad.glass)
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: t.surfaceAlta,
+                      shape: formaIdentidad(id, radio: id.radioSecundario),
+                    ),
+                  ),
+                ),
               SuperficieIdentidad(
                 key: ValueKey('tarjeta_$clave'),
                 onTap: toque,
@@ -88,21 +111,50 @@ class TarjetaObjeto extends StatelessWidget {
                     : null,
                 child: Column(
                   children: [
+                    if (insignia != null) ...[
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: InsigniaTienda(tipo: insignia!),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                    ],
                     Expanded(child: Center(child: dibujo)),
                     Text(
                       nombre,
                       style: estilo.labelMedium,
-                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    Text(
-                      textoEstado,
-                      style: estilo.labelSmall?.copyWith(
-                        color: estado.color(t),
+                    if (estado.conMoneda)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const IconoMoneda(lado: 14),
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text(
+                              NumberFormat.decimalPattern(
+                                locale,
+                              ).format(estado.precio),
+                              style: estilo.labelSmall?.copyWith(
+                                color: estado.color(t),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Text(
+                        textoEstado,
+                        style: estilo.labelSmall?.copyWith(
+                          color: estado.color(t),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
                     if (detalle != null)
                       Text(
                         detalle!,

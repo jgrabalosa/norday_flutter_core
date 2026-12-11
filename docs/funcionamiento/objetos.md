@@ -83,6 +83,16 @@ cada `TarjetaHoja`); el de rejilla llegará con la Tienda.
   `SuperficieIdentidad`) y `punto_$clave` (el punto de «nuevo»).
 - El texto y el color del estado salen de `estado.texto(...)` y
   `estado.color(t)`. TalkBack: «nombre, estado, detalle, Nuevo».
+- **`insignia`** (`TipoInsigniaTienda?`, T-183a): una `InsigniaTienda` como primer
+  hijo de la columna, alineada al principio; TalkBack añade su texto al final.
+- **`conFondo`** (`false` por defecto): en Profundidad (`FormaIdentidad.glass`)
+  pinta su caja (`surfaceAlta`, `formaIdentidad(id, radio: radioSecundario)`)
+  bajo la superficie; en Neotokyo+ y Dulce no cambia nada. Las hojas del cuarto
+  no lo pasan.
+- **Nombre y estado (T-183a):** el nombre, a dos líneas y centrado. Con
+  `estado.conMoneda`, el estado es `IconoMoneda(14)` + solo el número; si no,
+  `estado.textoCorto(l, locale)`: lo mismo que `texto` pero **sin la fecha**
+  («hasta el…»). `texto` y `textoLector` no cambian: TalkBack lo lee entero.
 - `ocupada`: no deja tocar y pinta una ruedecita encima.
 - **Filo.** Equipado: `BorderSide(t.primary, 2)` continuo en la
   `SuperficieIdentidad`. Probando (`EstadoObjeto.filoDiscontinuo`): la

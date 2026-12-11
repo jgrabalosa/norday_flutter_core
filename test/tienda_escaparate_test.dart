@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +14,12 @@ import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
+import 'package:norday_flutter_core/widgets/dibujo_comida.dart';
+import 'package:norday_flutter_core/widgets/objeto/insignia_tienda.dart';
+import 'package:norday_flutter_core/widgets/objeto/tarjeta_objeto.dart';
+import 'package:norday_flutter_core/widgets/superficie_identidad.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:norday_flutter_core/widgets/objeto/cabecera_coleccion.dart';
@@ -1139,6 +1145,113 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(PestanasObjeto), findsOneWidget);
     });
+
+    // T-183a: una sola tarjeta de producto en toda la pantalla.
+    List<Map<String, dynamic>> catalogoConTurron() => [
+      _piezaTemporada(),
+      _producto(
+        3,
+        'COMIDA_TURRON',
+        'Turrón',
+        'Consumible',
+        tipo: 'CONSUMIBLE',
+        precio: 400,
+        coleccion: 'COL_RARA',
+        ofertas: [
+          {'desde': '2026-12-01', 'hasta': '2026-12-30', 'precio': 400},
+        ],
+      ),
+    ];
+
+    testWidgets(
+      'la franja usa TarjetaObjeto con insignia, sin caja alrededor',
+      (tester) async {
+        catalogo = catalogoConTurron();
+        await montar(tester);
+
+        for (final id in [2, 3]) {
+          final tarjeta = tester.widget<TarjetaObjeto>(
+            find.byKey(ValueKey('franja_$id')),
+          );
+          expect(tarjeta.insignia, TipoInsigniaTienda.temporada);
+          expect(tarjeta.conFondo, isTrue);
+        }
+        expect(
+          find.ancestor(
+            of: find.byKey(const ValueKey('escaparate_franja')),
+            matching: find.byType(SuperficieIdentidad),
+          ),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'el turrón de la franja va con DibujoComida, no con la manzana',
+      (tester) async {
+        catalogo = catalogoConTurron();
+        await montar(tester);
+
+        final franja = find.byKey(const ValueKey('franja_3'));
+        expect(
+          find.descendant(of: franja, matching: find.byType(DibujoComida)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: franja,
+            matching: find.byWidgetPredicate(
+              (w) => w is Icon && w.icon == LucideIcons.apple,
+            ),
+          ),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets('sin hueco muerto entre las tarjetas de la franja y las '
+        'pestañas', (tester) async {
+      catalogo = catalogoConTurron();
+      await montar(tester);
+
+      final abajo = [2, 3]
+          .map(
+            (id) => tester.getBottomLeft(find.byKey(ValueKey('franja_$id'))).dy,
+          )
+          .reduce(max);
+      final pestanas = tester.getTopLeft(find.byType(PestanasObjeto)).dy;
+      expect(pestanas - abajo, lessThanOrEqualTo(AppSpacing.md));
+    });
+
+    testWidgets('la celda de la rejilla mide 128 de alto con letra normal', (
+      tester,
+    ) async {
+      catalogo = catalogoConTurron();
+      await montar(tester);
+      await irA(tester, 'Casa');
+      final celda = find.byWidgetPredicate(
+        (w) =>
+            w is TarjetaObjeto &&
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('tienda_objeto_'),
+      );
+      expect(celda, findsWidgets);
+      expect(tester.getSize(celda.first).height, 128);
+    });
+
+    for (final escala in [1.0, 1.5]) {
+      testWidgets('en 360 × 640 con letra ×$escala, sin excepciones', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        catalogo = catalogoConTurron();
+        await montar(tester, pantalla: const Size(360, 640));
+        await tester.pumpAndSettle();
+        await irA(tester, 'Casa');
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   group('plegar (T-156)', () {

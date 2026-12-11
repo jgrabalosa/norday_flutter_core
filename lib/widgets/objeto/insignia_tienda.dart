@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/norday_core_localizations.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/identidades_paleta.dart';
+import '../superficie_identidad.dart';
 
 /// Qué insignia lleva una tarjeta de la tienda.
 enum TipoInsigniaTienda { nuevo, temporada }
@@ -21,18 +23,18 @@ class InsigniaTienda extends StatelessWidget {
     final fondo = esNuevo ? id.insigniaNuevoFondo : id.insigniaTemporadaFondo;
     final color = esNuevo ? id.insigniaNuevoTexto : id.insigniaTemporadaTexto;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: fondo,
-        borderRadius: BorderRadius.circular(999),
+        shape: formaIdentidad(id, radio: id.radioSecundario),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
         child: Text(
           esNuevo ? l.tiendaNuevo : l.tiendaInsigniaTemporada,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: color,
-            fontWeight: FontWeight.bold,
-          ),
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
         ),
       ),
     );
