@@ -11,7 +11,6 @@ import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/l10n/mensajes_error.dart';
 import 'package:norday_flutter_core/models/cuarto_nori.dart';
-import 'package:norday_flutter_core/models/geometria_cuarto.dart';
 import 'package:norday_flutter_core/widgets/esqueleto_cuarto.dart';
 import 'package:norday_flutter_core/services/api_error.dart';
 import 'package:norday_flutter_core/widgets/skeleton.dart';
@@ -1047,15 +1046,6 @@ void main() {
           ),
         );
 
-    Transform? escalaDelCuarto(WidgetTester tester) {
-      for (final t in transformsDelCuarto(tester)) {
-        if (t.alignment == Alignment.topCenter) return t;
-      }
-      return null;
-    }
-
-    double escala(Transform t) => t.transform.storage[0];
-
     for (final pantalla in const [Size(520, 900), Size(360, 640)]) {
       testWidgets('sin hoja plegada: los botones quedan a 12 dp del borde de '
           'abajo (${pantalla.width.toInt()} × ${pantalla.height.toInt()})', (
@@ -1086,114 +1076,41 @@ void main() {
     });
 
     for (final boton in ['Comer', 'Vestir', 'Decorar']) {
-      testWidgets('$boton: el cuarto se aleja, sin traslación, y cabe encima '
-          'de la hoja', (tester) async {
-        // Un alto corto: con 900 el cuarto ya cabe y no hace falta alejarlo.
+      testWidgets('$boton: el cuarto no se mueve ni se encoge con la hoja '
+          'abierta (H34)', (tester) async {
         await montarA(tester, pantalla: const Size(520, 600));
+        final noriDentro = find.descendant(
+          of: find.byType(CuartoNori),
+          matching: find.byType(NoriVestida),
+        );
+        final antes = tester.getRect(noriDentro);
         await abrirA(tester, boton);
+        expect(find.byType(HojaNori), findsOneWidget);
+        expect(tester.getRect(noriDentro), antes);
+        expect(find.byKey(const ValueKey('fondo_cuarto')), findsNothing);
         for (final t in transformsDelCuarto(tester)) {
-          final m = t.transform.getTranslation();
-          expect(m.x.abs() + m.y.abs(), lessThan(0.001));
+          expect(t.transform.storage[0], closeTo(1, 1e-9));
+          expect(t.transform.storage[5], closeTo(1, 1e-9));
         }
-        final t = escalaDelCuarto(tester)!;
-        expect(escala(t), lessThan(1));
-        final cuarto = tester.getRect(find.byType(CuartoNori));
-        // Origen arriba al centro: sigue en y = 0 y centrado.
-        expect(cuarto.top, closeTo(0, 0.01));
-        expect(cuarto.center.dx, closeTo(260, 0.5));
-        expect(cuarto.width, lessThan(520));
-        final hojaTop = tester.getRect(find.byType(HojaNori)).top;
-        final nori = tester.getRect(find.byType(MascotaAnimadaViva));
-        expect(nori.bottom, lessThan(hojaTop));
-        if (boton == 'Decorar') {
-          expect(
-            tester
-                .getRect(find.byKey(const ValueKey('casilla_alfombra')))
-                .bottom,
-            lessThan(hojaTop),
-          );
-        }
-        // Al cerrar, vuelve a 1.
-        await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(escala(escalaDelCuarto(tester)!), closeTo(1, 1e-9));
-        expect(tester.getRect(find.byType(CuartoNori)).width, 520);
+        expect(
+          tester.getRect(find.byType(CuartoNori)),
+          const Rect.fromLTWH(0, 0, 520, 600),
+        );
       });
     }
 
-    Color? colorDe(WidgetTester tester, String clave) => tester
-        .widget<ColoredBox>(
-          find.descendant(
-            of: find.byKey(ValueKey(clave)),
-            matching: find.byType(ColoredBox),
-          ),
-        )
-        .color;
-
-    testWidgets('con Comer abierta, detrás del cuarto alejado hay el fondo '
-        'del cuarto, a todo el ancho', (tester) async {
+    testWidgets('sin hoja, el cuarto ocupa la pantalla y no hay fondo aparte', (
+      tester,
+    ) async {
       await montarA(tester, pantalla: const Size(520, 600));
-      await abrirA(tester, 'Comer');
-      final k = escala(escalaDelCuarto(tester)!);
-      expect(k, lessThan(1));
-      final fondo = tester.getRect(find.byKey(const ValueKey('fondo_cuarto')));
-      expect(fondo.left, 0);
-      expect(fondo.top, 0);
-      expect(fondo.width, 520);
-      expect(fondo.height, 600);
-      final cuarto = tester.widget<CuartoNori>(find.byType(CuartoNori));
-      final g = GeometriaCuarto.calcular(
-        cuarto.casillas,
-        fondo.size,
-        altoHojaFijo: cuarto.altoHojaFijo,
-      );
-      final pared = tester.getRect(
-        find.byKey(const ValueKey('fondo_cuarto_pared')),
-      );
-      final suelo = tester.getRect(
-        find.byKey(const ValueKey('fondo_cuarto_suelo')),
-      );
-      expect(colorDe(tester, 'fondo_cuarto_pared'), PaletaCuarto.pared);
-      expect(colorDe(tester, 'fondo_cuarto_suelo'), PaletaCuarto.suelo);
-      expect(pared.width, 520);
-      expect(suelo.width, 520);
-      expect(suelo.bottom, closeTo(600, 0.01));
-      expect(pared.bottom, closeTo(g.lineaSuelo * k, 1));
-      expect(suelo.top, closeTo(pared.bottom, 0.01));
-      final techo = find.byKey(const ValueKey('fondo_cuarto_techo'));
-      if (g.fondos['techo'] != null) {
-        expect(colorDe(tester, 'fondo_cuarto_techo'), PaletaCuarto.techo);
-        final r = tester.getRect(techo);
-        expect(r.width, 520);
-        expect(r.top, 0);
-        expect(r.bottom, closeTo(g.fondos['techo']!.bottom * k, 1));
-      } else {
-        expect(techo, findsNothing);
-      }
+      expect(find.byKey(const ValueKey('fondo_cuarto')), findsNothing);
+      expect(tester.getSize(find.byType(CuartoNori)), const Size(520, 600));
     });
 
-    testWidgets(
-      'sin hoja, el fondo del cuarto está pero tapado por el cuarto',
-      (tester) async {
-        await montarA(tester, pantalla: const Size(520, 600));
-        expect(find.byKey(const ValueKey('fondo_cuarto')), findsOneWidget);
-        expect(escala(escalaDelCuarto(tester)!), closeTo(1, 1e-9));
-        expect(tester.getSize(find.byType(CuartoNori)), const Size(520, 600));
-      },
-    );
-
-    testWidgets('el cuarto, la hoja y la barra se mueven con el mismo '
-        'tiempo y curva', (tester) async {
+    testWidgets('la barra se mueve con el tiempo y la curva del movimiento', (
+      tester,
+    ) async {
       await montarA(tester, sinAnimar: false);
-      final cuarto = tester.widget<TweenAnimationBuilder<double>>(
-        find.ancestor(
-          of: find.byType(CuartoNori),
-          matching: find.byType(TweenAnimationBuilder<double>),
-        ),
-      );
-      expect(cuarto.duration, AppMovimiento.medio);
-      expect(cuarto.curve, AppMovimiento.curva);
       final barra = tester.widget<AnimatedSize>(
         find.byType(AnimatedSize).first,
       );
@@ -1217,23 +1134,6 @@ void main() {
         escalados.where((t) => t.alignment == Alignment.topCenter),
         isEmpty,
       );
-    });
-
-    testWidgets('con animaciones: a los 100 ms va a medias y a los 300 ms ha '
-        'llegado; sin animaciones, en el acto', (tester) async {
-      await montarA(tester, pantalla: const Size(520, 600), sinAnimar: false);
-      await tester.tap(find.text('Comer'));
-      // La hoja entra (280 ms) y se mide en el frame siguiente.
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump(const Duration(milliseconds: 20));
-      await tester.pump(const Duration(milliseconds: 100));
-      final medio = escala(escalaDelCuarto(tester)!);
-      expect(medio, lessThan(1));
-      await tester.pump(const Duration(milliseconds: 300));
-      final fin = escala(escalaDelCuarto(tester)!);
-      expect(fin, lessThan(medio));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(escala(escalaDelCuarto(tester)!), closeTo(fin, 1e-9));
     });
 
     for (final identidad in [
@@ -1341,10 +1241,6 @@ void main() {
           boton == 'Comer' ? findsNothing : findsOneWidget,
         );
         expect(plegada, findsNothing);
-
-        // Nori se ve por encima de la hoja.
-        final nori = tester.getRect(find.byType(MascotaAnimadaViva));
-        expect(nori.bottom, lessThan(tester.getRect(hojaNori).top));
 
         await cerrar(tester);
         expect(hojaNori, findsNothing);
@@ -2231,17 +2127,6 @@ void main() {
       expect(hoja.pestanas.map((p) => p.id), ['alfombra']);
       expect(hoja.pestanas.single.nombre, 'Alfombra');
       expect(hoja.pestanaInicial, 'alfombra');
-    });
-
-    testWidgets('Decorar en alfombra: el borde de abajo de la casilla queda '
-        'por encima de la hoja', (tester) async {
-      await entrarEnLaPantalla(tester);
-      await abrir(tester, 'Decorar');
-      final marca = tester.getRect(
-        find.byKey(const ValueKey('marca_alfombra')),
-      );
-      final arribaDeLaHoja = tester.getTopLeft(hojaNori).dy;
-      expect(marca.bottom, lessThanOrEqualTo(arribaDeLaHoja));
     });
 
     testWidgets('tocar la planta en el cuarto cambia la pestaña a Planta', (

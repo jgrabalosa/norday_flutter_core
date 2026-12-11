@@ -264,26 +264,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
   bool _mascotaCargada = false;
   RelojExterior? _reloj;
 
-  /// Para medir la hoja abierta y cuánto mide (`null` sin medir o sin hoja):
-  /// con ello el cuarto se aleja hasta caber encima.
-  final GlobalKey _claveHojaZona = GlobalKey();
-  double? _altoHojaAbierta;
-
-  void _medirHojaAbierta() {
-    if (!mounted) return;
-    final caja = _claveHojaZona.currentContext?.findRenderObject();
-    final medida =
-        (_hojaAbierta != _Hoja.ninguna && caja is RenderBox && caja.hasSize)
-        ? caja.size.height
-        : null;
-    final actual = _altoHojaAbierta;
-    if (medida == null && actual == null) return;
-    if (medida != null && actual != null && (medida - actual).abs() <= 0.5) {
-      return;
-    }
-    setState(() => _altoHojaAbierta = medida);
-  }
-
   /// La burbuja de ánimo encima de Nori: sale 8 s al cargar la pantalla.
   bool _animoVisible = false;
   Timer? _timerAnimo;
@@ -1310,8 +1290,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// La pantalla de Nori en modo zona (T-111c): el cuarto de Nori a pantalla
   /// completa, una barra fina arriba, la frase sobre Nori y, abajo, los cinco
   /// botones, pegados abajo (T-173: sin hoja plegada). Con una hoja
-  /// abierta, el cuarto se aleja entero (escala desde arriba al centro) hasta
-  /// caber encima de ella.
+  /// abierta, el cuarto se queda quieto a pantalla completa y la hoja flota
+  /// encima (H34).
   Widget _pantallaZona(BuildContext context, double pct) {
     final l = NordayCoreLocalizations.of(context)!;
     final casillas = _casillas!;
@@ -1338,151 +1318,65 @@ class _MascotaScreenState extends State<MascotaScreen> {
         final elegida = decorando
             ? _pestanaDecorarActual(pestanasDecorar)
             : null;
-        // Con una hoja abierta el cuarto ENTERO se aleja (escala con el origen
-        // arriba al centro) hasta caber encima de ella. Manda lo más bajo del
-        // cuarto (la alfombra), no la casilla elegida: no salta al cambiar de
-        // pestaña. Sin medir aún la hoja, escala 1.
-        final altoHoja = hoja ? _altoHojaAbierta : null;
-        var escala = 1.0;
-        if (altoHoja != null) {
-          var abajoCuarto = g.cuarto.bottom;
-          for (final c in g.casillas.values) {
-            abajoCuarto = math.max(abajoCuarto, c.bottom);
-          }
-          // También el cuadro con el que se pinta a Nori, que pasa un poco de
-          // su casilla.
-          abajoCuarto = math.max(abajoCuarto, cajaNori(nori, _fase).bottom);
-          abajoCuarto += 16;
-          if (abajoCuarto > 0) {
-            escala = (math.max(0.0, alto - altoHoja) / abajoCuarto).clamp(
-              0.0,
-              1.0,
-            );
-          }
-        }
-        if (hoja || _altoHojaAbierta != null) {
-          WidgetsBinding.instance.addPostFrameCallback(
-            (_) => _medirHojaAbierta(),
-          );
-        }
-        final sinAnimar = MediaQuery.disableAnimationsOf(context);
         return Stack(
           fit: StackFit.expand,
           children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 1, end: escala),
-              duration: sinAnimar ? Duration.zero : AppMovimiento.medio,
-              curve: AppMovimiento.curva,
-              builder: (context, valor, hijo) => Stack(
-                fit: StackFit.expand,
-                children: [
-                  // El fondo del propio cuarto, a todo el ancho: con el cuarto
-                  // alejado, los lados y lo de abajo siguen el cuarto y no
-                  // enseñan el fondo de la app. Con escala 1 queda tapado.
-                  Positioned.fill(
-                    child: KeyedSubtree(
-                      key: const ValueKey('fondo_cuarto'),
-                      child: Column(
-                        children: [
-                          if (g.fondos['techo'] != null)
-                            SizedBox(
-                              key: const ValueKey('fondo_cuarto_techo'),
-                              width: double.infinity,
-                              height: g.fondos['techo']!.bottom * valor,
-                              child: const ColoredBox(
-                                color: PaletaCuarto.techo,
-                              ),
-                            ),
-                          SizedBox(
-                            key: const ValueKey('fondo_cuarto_pared'),
-                            width: double.infinity,
-                            height: math.max(
-                              0.0,
-                              g.lineaSuelo * valor -
-                                  (g.fondos['techo']?.bottom ?? 0) * valor,
-                            ),
-                            child: const ColoredBox(color: PaletaCuarto.pared),
-                          ),
-                          const Expanded(
-                            child: SizedBox(
-                              key: ValueKey('fondo_cuarto_suelo'),
-                              width: double.infinity,
-                              child: ColoredBox(color: PaletaCuarto.suelo),
+            Stack(
+              fit: StackFit.expand,
+              children: [
+                ValueListenableBuilder<EstadoExterior>(
+                  valueListenable: reloj,
+                  builder: (context, exterior, _) => CuartoNori(
+                    casillas: casillas,
+                    exterior: exterior,
+                    altoHojaFijo: altoTira,
+                    nori: _noriCuarto(),
+                    piezas: _piezasCuarto(),
+                    formas: _formasCuarto(nori),
+                    luzPorHora: false,
+                    mascaraCristal: _mascaraCristal,
+                    cajaCristal: _cajaCristal(),
+                    casillaElegida: elegida,
+                    casillasTocables: decorando
+                        ? pestanasDecorar.toSet()
+                        : hoja
+                        ? const <String>{}
+                        : const {'nori'},
+                    alTocarCasilla: decorando
+                        ? _tocarSitioDecorar
+                        : (id) {
+                            if (id == 'nori') _tocarNori();
+                          },
+                    nombreCasilla: (id) =>
+                        id == 'nori' ? l.cuartoTocarNori : nombreCasilla(l, id),
+                    // La zona acaba 4·k por encima de `hoja_desde`: se baja
+                    // esa franja para que el aire de abajo sea exacto.
+                    botones: hoja
+                        ? null
+                        : Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Transform.translate(
+                              offset: Offset(0, 4 * g.k),
+                              child: _botonesCuarto(context, l),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
                   ),
-                  Transform.scale(
-                    scale: valor,
-                    alignment: Alignment.topCenter,
-                    child: hijo,
-                  ),
-                  // La burbuja va fuera de la escala (su letra no encoge) y
-                  // pegada a Nori, que está en y·escala.
-                  Positioned(
-                    left: 16,
-                    right: 16,
-                    bottom: alto - nori.top * valor + 4,
-                    child: _burbujaNori(context, l, hoja),
-                  ),
-                ],
-              ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ValueListenableBuilder<EstadoExterior>(
-                    valueListenable: reloj,
-                    builder: (context, exterior, _) => CuartoNori(
-                      casillas: casillas,
-                      exterior: exterior,
-                      altoHojaFijo: altoTira,
-                      nori: _noriCuarto(),
-                      piezas: _piezasCuarto(),
-                      formas: _formasCuarto(nori),
-                      luzPorHora: false,
-                      mascaraCristal: _mascaraCristal,
-                      cajaCristal: _cajaCristal(),
-                      casillaElegida: elegida,
-                      casillasTocables: decorando
-                          ? pestanasDecorar.toSet()
-                          : hoja
-                          ? const <String>{}
-                          : const {'nori'},
-                      alTocarCasilla: decorando
-                          ? _tocarSitioDecorar
-                          : (id) {
-                              if (id == 'nori') _tocarNori();
-                            },
-                      nombreCasilla: (id) => id == 'nori'
-                          ? l.cuartoTocarNori
-                          : nombreCasilla(l, id),
-                      // La zona acaba 4·k por encima de `hoja_desde`: se baja
-                      // esa franja para que el aire de abajo sea exacto.
-                      botones: hoja
-                          ? null
-                          : Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Transform.translate(
-                                offset: Offset(0, 4 * g.k),
-                                child: _botonesCuarto(context, l),
-                              ),
-                            ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                // La burbuja, fuera del cuarto y pegada a Nori.
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: alto - nori.top + 4,
+                  child: _burbujaNori(context, l, hoja),
+                ),
+              ],
             ),
             if (hoja)
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: KeyedSubtree(
-                  key: _claveHojaZona,
-                  child: _hojaZona(context, l),
-                ),
+                child: _hojaZona(context, l),
               ),
             // La barra (plegable, T-154b) y, debajo en la misma columna, la
             // comida nueva en el recetario (T-108b, T-133): encima de todo,
