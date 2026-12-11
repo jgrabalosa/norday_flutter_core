@@ -9,7 +9,10 @@ import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/perfil_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
+import 'package:norday_flutter_core/services/idioma_service.dart';
+import 'package:norday_flutter_core/widgets/fila_cuenta.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
+import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/selector_preferencias.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -143,6 +146,83 @@ void main() {
 
       expect(interruptor, findsNothing);
       expect(peticiones, isEmpty);
+    });
+  });
+
+  group('SelectorPreferencias: filas de cuenta', () {
+    Future<void> montar360(WidgetTester tester, String identidad) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      aplicarIdentidadEquipada(identidad);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.deTema(temaEquipadoNotifier.value),
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          home: Scaffold(body: SingleChildScrollView(child: selector())),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final id in ['TEMA_PROFUNDIDAD', 'TEMA_DULCE']) {
+      testWidgets('$id: ciudad, sin desplegables y filas iguales', (
+        tester,
+      ) async {
+        await montar360(tester, id);
+
+        expect(find.text('Madrid'), findsOneWidget);
+        expect(find.text('Europe/Madrid'), findsNothing);
+        expect(find.byType(DropdownButton<String>), findsNothing);
+
+        final a = tester.widget<Text>(find.text('Español'));
+        final b = tester.widget<Text>(find.text('Madrid'));
+        expect(a.style, b.style);
+
+        final filas = find.byType(FilaCuenta);
+        expect(filas, findsNWidgets(4));
+        final alturas = [
+          for (var i = 0; i < 3; i++) tester.getSize(filas.at(i)).height,
+        ];
+        for (final h in alturas) {
+          expect((h - alturas.first).abs(), lessThanOrEqualTo(1));
+        }
+        final izquierdos = [
+          for (var i = 0; i < 4; i++)
+            tester
+                .getRect(
+                  find
+                      .descendant(of: filas.at(i), matching: find.byType(Icon))
+                      .first,
+                )
+                .left,
+        ];
+        for (final x in izquierdos) {
+          expect(x, izquierdos.first);
+        }
+      });
+    }
+
+    testWidgets('tocar idioma abre la hoja y elegir English cambia el locale', (
+      tester,
+    ) async {
+      addTearDown(
+        () => IdiomaService.localeNotifier.value = const Locale('es'),
+      );
+      await montar360(tester, 'TEMA_PROFUNDIDAD');
+
+      await tester.tap(find.text('Idioma'));
+      await tester.pumpAndSettle();
+      expect(find.text('Español'), findsNWidgets(2));
+      expect(find.text('Inglés'), findsOneWidget);
+      expect(find.text('Portugués'), findsOneWidget);
+
+      await tester.tap(find.text('Inglés'));
+      await tester.pumpAndSettle();
+      expect(IdiomaService.localeNotifier.value.languageCode, 'en');
     });
   });
 

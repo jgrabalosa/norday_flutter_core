@@ -119,6 +119,7 @@ export 'widgets/mini_mascota.dart';
 export 'widgets/nori_marca.dart';
 export 'widgets/selector_avatar_gratis.dart';
 export 'widgets/hoja_widget_nori.dart';
+export 'widgets/fila_cuenta.dart';
 export 'widgets/selector_preferencias.dart';
 export 'widgets/skeleton.dart';
 export 'widgets/splash_generico.dart';
