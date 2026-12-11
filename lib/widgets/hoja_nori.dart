@@ -367,6 +367,27 @@ class _HojaNoriState extends State<HojaNori>
                               ),
                             ),
                           )
+                        else if (widget.pie != null)
+                          // Con pie (Comer, T-205) la cabecera, la rejilla y
+                          // el pie no caben fijos con letra grande: todo lo de
+                          // debajo del título se desplaza junto.
+                          Flexible(
+                            child: SingleChildScrollView(
+                              key: const ValueKey('hoja_cuerpo'),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (widget.cabecera != null) widget.cabecera!,
+                                  _pestanas(context, texto),
+                                  if (pestana?.aviso != null)
+                                    _aviso(context, texto, pestana!.aviso!),
+                                  _rejilla(context, pestana, desplaza: false),
+                                  widget.pie!,
+                                ],
+                              ),
+                            ),
+                          )
                         else ...[
                           if (widget.cabecera != null) widget.cabecera!,
                           _pestanas(context, texto),
@@ -374,7 +395,6 @@ class _HojaNoriState extends State<HojaNori>
                             _aviso(context, texto, pestana!.aviso!),
                           Flexible(child: _rejilla(context, pestana)),
                         ],
-                        if (widget.pie != null) widget.pie!,
                       ],
                     ),
                   ),
@@ -722,12 +742,19 @@ class _HojaNoriState extends State<HojaNori>
     ];
   }
 
-  Widget _rejilla(BuildContext context, PestanaHoja? pestana) {
+  /// Con [desplaza] en `false` la rejilla no se desplaza sola: va dentro del
+  /// cuerpo que se desplaza entero (las hojas con pie).
+  Widget _rejilla(
+    BuildContext context,
+    PestanaHoja? pestana, {
+    bool desplaza = true,
+  }) {
     final tarjetas = pestana?.ordenadas ?? const <TarjetaHoja>[];
     final apagado = pestana?.aviso != null;
     return GridView.builder(
       key: const ValueKey('hoja_rejilla'),
       shrinkWrap: true,
+      physics: desplaza ? null : const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,

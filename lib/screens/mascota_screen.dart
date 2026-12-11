@@ -135,9 +135,21 @@ class MascotaScreen extends StatefulWidget {
   /// Al dejar de estar `activa` con una hoja abierta, la cierra y avisa `false`.
   final ValueChanged<bool>? alCambiarHojaAbierta;
 
+  /// Las pistas de la primera vez del cuarto (ver [PistasCuarto]). El core solo
+  /// pregunta: la app decide si la pista [id] puede salir ahora (una vez por
+  /// cuenta, como mucho una al día, nunca con la guía) y, si dice `true`, la
+  /// apunta como vista. Sin él no sale ninguna pista.
+  final Future<bool> Function(String id)? intentarPista;
+
+  /// Avisa de que la pista [id] se ha ido (tocada, o por otra acción del
+  /// usuario) para que la app lo apunte. Opcional.
+  final void Function(String id)? cerrarPista;
+
   const MascotaScreen({
     super.key,
     this.alCambiarHojaAbierta,
+    this.intentarPista,
+    this.cerrarPista,
     required this.usuarioId,
     this.embebida = false,
     this.activa = true,
@@ -151,6 +163,16 @@ class MascotaScreen extends StatefulWidget {
 
   @override
   State<MascotaScreen> createState() => _MascotaScreenState();
+}
+
+/// Los ids de las pistas de la primera vez del cuarto, los que `MascotaScreen`
+/// pasa a `intentarPista` y `cerrarPista`.
+abstract final class PistasCuarto {
+  /// La primera vez que se ve el cuarto.
+  static const cuarto = 'cuarto';
+
+  /// Tras la primera comida, dentro de la hoja Comer, sobre el libro.
+  static const primeraComida = 'primera_comida';
 }
 
 /// Qué hoja del modo zona está abierta. Nunca hay dos.
@@ -189,6 +211,63 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// arriba la enseña unos 4 s. `null` cuando no hay ninguna.
   String? _recetarioNuevo;
   Timer? _timerRecetario;
+
+  /// Las pistas de la primera vez (T-207): si ya se preguntó por la del cuarto
+  /// en esta pantalla y cuáles están a la vista.
+  bool _pistaCuartoPedida = false;
+  bool _pistaCuarto = false;
+  bool _pistaPrimeraComida = false;
+
+  void _pedirPistaCuarto() {
+    if (_pistaCuartoPedida) return;
+    final pedir = widget.intentarPista;
+    if (pedir == null) return;
+    _pistaCuartoPedida = true;
+    unawaited(() async {
+      final sale = await pedir(PistasCuarto.cuarto);
+      if (!mounted || !sale) return;
+      if (_hojaAbierta != _Hoja.ninguna) {
+        widget.cerrarPista?.call(PistasCuarto.cuarto);
+        return;
+      }
+      setState(() => _pistaCuarto = true);
+    }());
+  }
+
+  /// Entrada suave de la pista; con «reducir movimiento», sin animación.
+  Widget _conEntrada(BuildContext context, Widget hijo) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return hijo;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppMovimiento.corto,
+      builder: (_, v, child) => Opacity(opacity: v, child: child),
+      child: hijo,
+    );
+  }
+
+  void _quitarPistaCuarto() {
+    if (!_pistaCuarto) return;
+    setState(() => _pistaCuarto = false);
+    widget.cerrarPista?.call(PistasCuarto.cuarto);
+  }
+
+  Future<void> _pedirPistaPrimeraComida() async {
+    final pedir = widget.intentarPista;
+    if (pedir == null) return;
+    final sale = await pedir(PistasCuarto.primeraComida);
+    if (!mounted || !sale) return;
+    if (_hojaAbierta != _Hoja.comer) {
+      widget.cerrarPista?.call(PistasCuarto.primeraComida);
+      return;
+    }
+    setState(() => _pistaPrimeraComida = true);
+  }
+
+  void _quitarPistaPrimeraComida() {
+    if (!_pistaPrimeraComida) return;
+    setState(() => _pistaPrimeraComida = false);
+    widget.cerrarPista?.call(PistasCuarto.primeraComida);
+  }
 
   /// La barra de arriba del cuarto (T-154b): `false` plegada (la pastilla del
   /// nombre y las monedas), `true` con el nivel y la experiencia.
@@ -737,6 +816,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
       return;
     }
 
+    // El libro antes de esta comida: con 0 probadas, esta es la primera (T-207).
+    final primeraComida = widget.disenoZona && _recetarioProbadas == 0;
     setState(() => _alimentando = true);
     try {
       final resultado = await ApiServiceCore.usarProducto(
@@ -744,6 +825,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
         productoId,
       );
       if (!mounted) return;
+      if (primeraComida) unawaited(_pedirPistaPrimeraComida());
       // Nori come (unos 2 s) y después reacciona a lo que el backend dice que
       // se comió (T-079b).
       _comer(resultado['codigoConsumido'] as String?);
@@ -1318,104 +1400,138 @@ class _MascotaScreenState extends State<MascotaScreen> {
         final elegida = decorando
             ? _pestanaDecorarActual(pestanasDecorar)
             : null;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Stack(
-              fit: StackFit.expand,
-              children: [
-                ValueListenableBuilder<EstadoExterior>(
-                  valueListenable: reloj,
-                  builder: (context, exterior, _) => CuartoNori(
-                    casillas: casillas,
-                    exterior: exterior,
-                    altoHojaFijo: altoTira,
-                    nori: _noriCuarto(),
-                    piezas: _piezasCuarto(),
-                    formas: _formasCuarto(nori),
-                    luzPorHora: false,
-                    mascaraCristal: _mascaraCristal,
-                    cajaCristal: _cajaCristal(),
-                    casillaElegida: elegida,
-                    casillasTocables: decorando
-                        ? pestanasDecorar.toSet()
-                        : hoja
-                        ? const <String>{}
-                        : const {'nori'},
-                    alTocarCasilla: decorando
-                        ? _tocarSitioDecorar
-                        : (id) {
-                            if (id == 'nori') _tocarNori();
-                          },
-                    nombreCasilla: (id) =>
-                        id == 'nori' ? l.cuartoTocarNori : nombreCasilla(l, id),
-                    // La zona acaba 4·k por encima de `hoja_desde`: se baja
-                    // esa franja para que el aire de abajo sea exacto.
-                    botones: hoja
-                        ? null
-                        : Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Transform.translate(
-                              offset: Offset(0, 4 * g.k),
-                              child: _botonesCuarto(context, l),
+        // La pista del cuarto (T-207) se pide la primera vez que se pinta el
+        // cuarto ya cargado y sin hoja.
+        if (!hoja && !_pistaCuartoPedida && widget.intentarPista != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _hojaAbierta == _Hoja.ninguna) _pedirPistaCuarto();
+          });
+        }
+        return Listener(
+          // Tocar en cualquier sitio (un botón, el cuarto) quita la pista.
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _quitarPistaCuarto(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Stack(
+                fit: StackFit.expand,
+                children: [
+                  ValueListenableBuilder<EstadoExterior>(
+                    valueListenable: reloj,
+                    builder: (context, exterior, _) => CuartoNori(
+                      casillas: casillas,
+                      exterior: exterior,
+                      altoHojaFijo: altoTira,
+                      nori: _noriCuarto(),
+                      piezas: _piezasCuarto(),
+                      formas: _formasCuarto(nori),
+                      luzPorHora: false,
+                      mascaraCristal: _mascaraCristal,
+                      cajaCristal: _cajaCristal(),
+                      casillaElegida: elegida,
+                      casillasTocables: decorando
+                          ? pestanasDecorar.toSet()
+                          : hoja
+                          ? const <String>{}
+                          : const {'nori'},
+                      alTocarCasilla: decorando
+                          ? _tocarSitioDecorar
+                          : (id) {
+                              if (id == 'nori') _tocarNori();
+                            },
+                      nombreCasilla: (id) => id == 'nori'
+                          ? l.cuartoTocarNori
+                          : nombreCasilla(l, id),
+                      // La zona acaba 4·k por encima de `hoja_desde`: se baja
+                      // esa franja para que el aire de abajo sea exacto.
+                      botones: hoja
+                          ? null
+                          : Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Transform.translate(
+                                offset: Offset(0, 4 * g.k),
+                                child: _botonesCuarto(context, l),
+                              ),
+                            ),
+                    ),
+                  ),
+                  // La burbuja, fuera del cuarto y pegada a Nori.
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: alto - nori.top + 4,
+                    child: _burbujaNori(context, l, hoja),
+                  ),
+                  // La pista de la primera vez, justo encima de los botones.
+                  if (_pistaCuarto && !hoja)
+                    Positioned(
+                      left: AppSpacing.md,
+                      right: AppSpacing.md,
+                      bottom: alto - g.botones.top + AppSpacing.sm,
+                      child: Center(
+                        child: _conEntrada(
+                          context,
+                          GestureDetector(
+                            key: const ValueKey('pista_cuarto'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _quitarPistaCuarto,
+                            child: BurbujaContexto(
+                              enCuarto: true,
+                              texto: l.pistaCuarto,
                             ),
                           ),
-                  ),
-                ),
-                // La burbuja, fuera del cuarto y pegada a Nori.
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              if (hoja)
                 Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: alto - nori.top + 4,
-                  child: _burbujaNori(context, l, hoja),
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: _hojaZona(context, l),
                 ),
-              ],
-            ),
-            if (hoja)
+              // La barra (plegable, T-154b) y, debajo en la misma columna, la
+              // comida nueva en el recetario (T-108b, T-133): encima de todo,
+              // también de la hoja Comer abierta, y sigue a la barra al
+              // plegarla o desplegarla.
               Positioned(
+                top: 0,
                 left: 0,
                 right: 0,
-                bottom: 0,
-                child: _hojaZona(context, l),
-              ),
-            // La barra (plegable, T-154b) y, debajo en la misma columna, la
-            // comida nueva en el recetario (T-108b, T-133): encima de todo,
-            // también de la hoja Comer abierta, y sigue a la barra al
-            // plegarla o desplegarla.
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.ms,
-                    AppSpacing.sm,
-                    AppSpacing.ms,
-                    0,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _barraCuarto(context, l, pct),
-                      if (_recetarioNuevo case final codigo?) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Padding(
-                          key: const ValueKey('tarjeta_recetario_nuevo'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xs,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.ms,
+                      AppSpacing.sm,
+                      AppSpacing.ms,
+                      0,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _barraCuarto(context, l, pct),
+                        if (_recetarioNuevo case final codigo?) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Padding(
+                            key: const ValueKey('tarjeta_recetario_nuevo'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                            ),
+                            child: _tarjetaRecetarioNuevo(context, l, codigo),
                           ),
-                          child: _tarjetaRecetarioNuevo(context, l, codigo),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -2035,6 +2151,16 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// «alguna» y al revés (y solo en el modo zona).
   void _ponerHoja(_Hoja h) {
     final habia = _hojaAbierta != _Hoja.ninguna;
+    // Las pistas se van sin `setState`: quien llama ya repinta. La del cuarto,
+    // al abrir cualquier hoja; la de la primera comida, al salir de Comer.
+    if (_pistaCuarto && h != _Hoja.ninguna) {
+      _pistaCuarto = false;
+      widget.cerrarPista?.call(PistasCuarto.cuarto);
+    }
+    if (_pistaPrimeraComida && h != _Hoja.comer) {
+      _pistaPrimeraComida = false;
+      widget.cerrarPista?.call(PistasCuarto.primeraComida);
+    }
     _hojaAbierta = h;
     final hay = h != _Hoja.ninguna;
     final aviso = widget.alCambiarHojaAbierta;
@@ -2338,59 +2464,78 @@ class _MascotaScreenState extends State<MascotaScreen> {
       titulo: l.casaComer,
       enFila: false,
       alCerrar: () => _cerrarHoja(_Hoja.comer),
-      pie: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.sm),
-        child: Semantics(
-          button: true,
-          child: Material(
-            color: PaletaCuarto.hueco,
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              key: const ValueKey('hoja_libro_comidas'),
-              borderRadius: BorderRadius.circular(16),
-              onTap: _abrirRecetario,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        LucideIcons.bookOpen,
-                        size: 20,
-                        color: PaletaCuarto.tinta,
+      pie: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_pistaPrimeraComida)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: GestureDetector(
+                key: const ValueKey('pista_primera_comida'),
+                behavior: HitTestBehavior.opaque,
+                onTap: _quitarPistaPrimeraComida,
+                child: BurbujaContexto(
+                  enCuarto: true,
+                  texto: l.pistaPrimeraComida,
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Semantics(
+              button: true,
+              child: Material(
+                color: PaletaCuarto.hueco,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: InkWell(
+                  key: const ValueKey('hoja_libro_comidas'),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  onTap: _abrirRecetario,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          l.comerLibro,
-                          style: texto.titleSmall?.copyWith(
+                      child: Row(
+                        children: [
+                          const Icon(
+                            LucideIcons.bookOpen,
+                            size: 20,
                             color: PaletaCuarto.tinta,
                           ),
-                        ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l.comerLibro,
+                              style: texto.titleSmall?.copyWith(
+                                color: PaletaCuarto.tinta,
+                              ),
+                            ),
+                          ),
+                          if (probadas != null && total != null) ...[
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(
+                              l.recetarioProgreso(probadas, total),
+                              style: texto.bodyMedium?.copyWith(color: apagado),
+                            ),
+                          ],
+                          const SizedBox(width: AppSpacing.xs),
+                          const Text(
+                            '›',
+                            style: TextStyle(color: PaletaCuarto.tintaSuave),
+                          ),
+                        ],
                       ),
-                      if (probadas != null && total != null) ...[
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(
-                          l.recetarioProgreso(probadas, total),
-                          style: texto.bodyMedium?.copyWith(color: apagado),
-                        ),
-                      ],
-                      const SizedBox(width: AppSpacing.xs),
-                      const Text(
-                        '›',
-                        style: TextStyle(color: PaletaCuarto.tintaSuave),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
       cabecera: !conTope && !sinComida
           ? null
