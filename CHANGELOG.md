@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Letra grande sin encoger (T-186a)**: `CabeceraColeccion` ya no lleva `FittedBox` (hasta ×1,3 crece en alto; con más, la imagen va arriba y el nombre y la línea debajo), la maqueta de la identidad va sin escala de letra y sin `FittedBox`, y `test/letra_grande_test.dart` monta cada pantalla del core a ×2 en 360 × 640 y en las tres identidades.
 - **Mi cuenta en filas (T-185b)**: nombre, email y contraseña son `FilaCuenta`; tocar una abre una hoja con el campo y «Guardar cambios» (sin los campos rellenos ni la tarjeta de contraseña). El email largo sale con «…», con Google la fila no se toca y «Gestionado por tu cuenta de Google» queda dentro de ella; el avatar pasa de radio 32 a 48. Seams `PerfilScreen.actualizarUsuario` y `cambiarContrasena`.
 - **Preferencias en filas comunes (T-185a)**: `FilaCuenta` (icono, etiqueta y valor con flecha, o un interruptor, con `ayuda` opcional) sustituye a los desplegables de 190 × 40 de `SelectorPreferencias`; el idioma se elige en una hoja y la zona se enseña por su ciudad (`ZonaService.nombreCiudad`: «Madrid», no «Europe/Madrid»), con el buscador por ciudad e id.
 - **Logros sin códigos crudos y Recetario a la medida (T-184a)**: `logroCategoria` y `logroNivel` ignoran mayúsculas y tildes, el nivel acepta la medalla y un código desconocido da `''`; las filas no dejan huecos. El Recetario pierde los 56 dp de arriba, el nombre probado pasa a `titleMedium` y el «???» a `titleSmall`, y la rejilla de 232 fijos es una lista de filas de dos a la medida.

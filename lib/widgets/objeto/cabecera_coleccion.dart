@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -13,6 +11,9 @@ import '../superficie_identidad.dart';
 /// identidad; en el 39 % izquierdo (la zona lisa de la imagen), el nombre y
 /// debajo una línea. Los colores son fijos y los mismos en las tres
 /// identidades, porque las imágenes son claras.
+///
+/// Con letra del sistema mayor de ×1,3 (T-186a) el texto no se encoge ni se
+/// parte en el 39 %: la imagen va arriba a 3:1 y el nombre y la línea debajo.
 class CabeceraColeccion extends StatelessWidget {
   /// El fichero de `assets/tienda/` (p. ej. `coleccion_brote.png`).
   final String imagen;
@@ -60,6 +61,9 @@ class CabeceraColeccion extends StatelessWidget {
   /// La parte izquierda del ancho que ocupa el texto.
   static const double anchoTexto = 0.39;
 
+  /// Hasta esta escala de letra el texto va sobre la imagen; con más, debajo.
+  static const double escalaMaximaSobreImagen = 1.3;
+
   @override
   Widget build(BuildContext context) {
     final id = identidad(context);
@@ -73,102 +77,132 @@ class CabeceraColeccion extends StatelessWidget {
     final fundida =
         integrada &&
         ThemeData.estimateBrightnessForColor(t.bg) == Brightness.dark;
-    final colorDeNombre = fundida ? t.text : colorNombre;
-    final colorDeLinea = fundida ? t.textMuted : colorLinea;
+    final letraGrande =
+        MediaQuery.textScalerOf(context).scale(1) > escalaMaximaSobreImagen;
+    // Con la letra grande el texto va debajo, sobre el fondo de la pantalla:
+    // si la identidad lo oscurece, los colores de la identidad.
+    final enColoresDeIdentidad = fundida || letraGrande;
+    final colorDeNombre = enColoresDeIdentidad ? t.text : colorNombre;
+    final colorDeLinea = enColoresDeIdentidad ? t.textMuted : colorLinea;
     final estiloLinea = texto.bodySmall?.copyWith(color: colorDeLinea);
     final dibujo = Image.asset(
       'assets/tienda/$imagen',
       package: 'norday_flutter_core',
       fit: BoxFit.cover,
+      alignment: AlignmentDirectional.centerEnd,
       excludeFromSemantics: true,
     );
-    final contenido = AspectRatio(
-      aspectRatio: 3,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (fundida)
-            // La máscara (negro y transparente) solo recorta la opacidad: el
-            // árbol y los regalos quedan enteros y lo claro de alrededor se
-            // funde con el fondo.
-            ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (r) => const RadialGradient(
-                center: Alignment(0.45, 0.1),
-                radius: 1.2,
-                colors: [Colors.black, Colors.transparent],
-                stops: [0.45, 1.0],
-              ).createShader(r),
-              child: dibujo,
-            )
-          else
-            dibujo,
-          FractionallySizedBox(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: anchoTexto,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: AppSpacing.md,
-                end: AppSpacing.xs,
-              ),
-              // El texto parte líneas al ancho de la zona y, si aun así no
-              // cabe a lo alto (letra grande), se encoge antes de salirse.
-              child: LayoutBuilder(
-                builder: (context, caja) => FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: max(0.0, caja.maxWidth),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          nombre,
-                          style: texto.titleLarge?.copyWith(
-                            color: colorDeNombre,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        if (estaAbierta == null)
-                          Text(linea, style: estiloLinea)
-                        else
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(child: Text(linea, style: estiloLinea)),
-                              const SizedBox(width: AppSpacing.xs),
-                              AnimatedRotation(
-                                turns: estaAbierta ? 0.5 : 0,
-                                duration: duracion,
-                                curve: Curves.easeOutCubic,
-                                child: Icon(
-                                  LucideIcons.chevronDown,
-                                  size: 20,
-                                  color: colorDeLinea,
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
+    final Widget imagenFinal = fundida
+        // La máscara (negro y transparente) solo recorta la opacidad: el
+        // árbol y los regalos quedan enteros y lo claro de alrededor se
+        // funde con el fondo.
+        ? ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => const RadialGradient(
+              center: Alignment(0.45, 0.1),
+              radius: 1.2,
+              colors: [Colors.black, Colors.transparent],
+              stops: [0.45, 1.0],
+            ).createShader(r),
+            child: dibujo,
+          )
+        : dibujo;
+    final textos = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          nombre,
+          style: texto.titleLarge?.copyWith(
+            color: colorDeNombre,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (estaAbierta == null)
+          Text(linea, style: estiloLinea)
+        else
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(linea, style: estiloLinea)),
+              const SizedBox(width: AppSpacing.xs),
+              AnimatedRotation(
+                turns: estaAbierta ? 0.5 : 0,
+                duration: duracion,
+                curve: Curves.easeOutCubic,
+                child: Icon(
+                  LucideIcons.chevronDown,
+                  size: 20,
+                  color: colorDeLinea,
                 ),
               ),
+            ],
+          ),
+      ],
+    );
+
+    final Widget cuerpoImagen;
+    final Widget contenido;
+    if (letraGrande) {
+      cuerpoImagen = AspectRatio(aspectRatio: 3, child: imagenFinal);
+      contenido = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          fundida
+              ? cuerpoImagen
+              : ClipPath(
+                  clipper: ShapeBorderClipper(shape: forma),
+                  child: cuerpoImagen,
+                ),
+          const SizedBox(height: AppSpacing.sm),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: AppSpacing.md,
+              end: AppSpacing.xs,
             ),
+            child: textos,
           ),
         ],
-      ),
-    );
-    Widget cabecera = fundida
-        ? contenido
-        : ClipPath(
-            clipper: ShapeBorderClipper(shape: forma),
-            child: contenido,
-          );
+      );
+    } else {
+      final sobre = LayoutBuilder(
+        builder: (context, caja) => ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: caja.hasBoundedWidth ? caja.maxWidth / 3 : 0,
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: Stack(
+              alignment: AlignmentDirectional.centerStart,
+              children: [
+                Positioned.fill(child: imagenFinal),
+                FractionallySizedBox(
+                  widthFactor: anchoTexto,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: AppSpacing.md,
+                      end: AppSpacing.xs,
+                      top: AppSpacing.sm,
+                      bottom: AppSpacing.sm,
+                    ),
+                    child: textos,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      contenido = fundida
+          ? sobre
+          : ClipPath(
+              clipper: ShapeBorderClipper(shape: forma),
+              child: sobre,
+            );
+    }
+    Widget cabecera = contenido;
     if (alTocar != null) {
       cabecera = GestureDetector(
         behavior: HitTestBehavior.opaque,

@@ -1526,9 +1526,22 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await irA(tester, 'Casa');
+      // Con letra grande las cabeceras crecen (T-186a): la lista es perezosa y
+      // la colección puede no estar construida hasta desplazar hasta ella.
+      final lista = find
+          .descendant(
+            of: find.byType(RefreshIndicator),
+            matching: find.byWidgetPredicate(
+              (w) => w is Scrollable && w.axis == Axis.vertical,
+            ),
+          )
+          .hitTestable()
+          .first;
       for (final f in [brote, navidad]) {
+        await tester.scrollUntilVisible(f, 200, scrollable: lista);
         await tester.ensureVisible(f);
-        await tester.tap(f);
+        await tester.pumpAndSettle();
+        await tester.tap(f, warnIfMissed: false);
         await tester.pumpAndSettle();
       }
       expect(tester.takeException(), isNull);
