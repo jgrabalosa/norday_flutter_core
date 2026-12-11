@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Los cinco botones del cuarto a la misma altura y sin palabras partidas (T-200, H31)**: `_botonesCuarto` alinea la fila por arriba (`CrossAxisAlignment.start`) y `_botonCuarto` pinta la etiqueta con el nuevo `_etiquetaBotonCuarto`: con letra normal, una línea dentro de un `FittedBox(scaleDown)` (encoge solo la que no cabe); con letra grande (más de 1,3), como antes, dos líneas sin encoger.
 - **Pared, suelo y techo ya no tienen «Nada» en Decorar (T-199, H30)**: `casillasEstructura` (`casa_nori.dart`) lista lo que forma el cuarto; `pestanaObjetosCasa` gana `conNada` (por defecto `true`) y `_hojaDecorar` lo pone a `false` en esas casillas; `_quitarCasaZona` ignora esas casillas. El resto de casillas conserva su «Nada».
 
 - **Check pendiente en gris, éxito en el widget y texto sin sesión (T-187c, D-107)**: en Profundidad el aro del `CheckCircular` vacío pasa de `aroCheck` amarillo a `aroVacio` (#8D95A0), como en las otras identidades (`tokensProfundidad` ya no declara `aroCheck`); `WidgetNori` escribe `nori_color_exito` (`tokens.success`) y la borra al cerrar sesión; `widgetNoriSinSesion` pasa a «Abre Norday y conoce a Nori» (es/en/pt).

@@ -650,6 +650,50 @@ void main() {
       });
     }
 
+    for (final escala in [1.0, 2.0]) {
+      for (final pantalla in [const Size(360, 640), const Size(411, 891)]) {
+        testWidgets('a letra $escala en $pantalla los cinco botones van a la '
+            'misma altura y Compartir no se parte (T-200)', (tester) async {
+          tester.platformDispatcher.textScaleFactorTestValue = escala;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await montar(tester, alCompartir: (d) async {}, pantalla: pantalla);
+          final tops = <double>[];
+          for (final texto in [
+            'Comer',
+            'Vestir',
+            'Decorar',
+            'Tienda',
+            'Compartir',
+          ]) {
+            final columna = find
+                .ancestor(of: find.text(texto), matching: find.byType(Column))
+                .first;
+            tops.add(
+              tester
+                  .getRect(
+                    find
+                        .descendant(
+                          of: columna,
+                          matching: find.byType(Material),
+                        )
+                        .first,
+                  )
+                  .top,
+            );
+          }
+          for (final t in tops) {
+            expect(t, closeTo(tops.first, 0.5), reason: '$tops');
+          }
+          if (escala == 1.0) {
+            expect(
+              tester.getSize(find.text('Compartir')).height,
+              closeTo(tester.getSize(find.text('Comer')).height, 0.5),
+            );
+          }
+        });
+      }
+    }
+
     testWidgets('a letra 2,0 no desborda y el nombre no se encoge (T-175)', (
       tester,
     ) async {
