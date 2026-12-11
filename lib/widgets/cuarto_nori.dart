@@ -140,7 +140,15 @@ const double _textoProvisional = 10;
 
 /// La marca de la casilla elegida: borde redondeado.
 const double _marcaRadio = 12;
-const double _marcaGrosor = 3;
+const double _marcaGrosor = 2;
+
+/// La marca aparece (150 ms), se queda (600 ms) y se desvanece (500 ms).
+const Duration _marcaEntra = Duration(milliseconds: 150);
+const Duration _marcaQueda = Duration(milliseconds: 600);
+const Duration _marcaSale = Duration(milliseconds: 500);
+
+/// Con «reducir movimiento»: opacidad fija mientras la casilla está elegida.
+const double _marcaOpacidadFija = 0.6;
 
 /// Las 3 vigas del techo provisional: fracción del alto del techo donde
 /// empieza cada una y lo que mide.
@@ -700,10 +708,7 @@ class CuartoNori extends StatelessWidget {
             rect: rectElegida,
             child: ExcludeSemantics(
               child: IgnorePointer(
-                child: _MarcaCasilla(
-                  key: ValueKey('marca_$elegida'),
-                  nombre: nombreCasilla?.call(elegida!) ?? elegida!,
-                ),
+                child: _MarcaCasilla(key: ValueKey('marca_$elegida')),
               ),
             ),
           ),
@@ -981,42 +986,62 @@ class _ParedConMascara extends StatelessWidget {
   }
 }
 
-/// El borde de la casilla elegida con su nombre, centrado encima.
-class _MarcaCasilla extends StatelessWidget {
-  final String nombre;
-  const _MarcaCasilla({super.key, required this.nombre});
+/// El borde fino en verde de la casilla elegida: aparece, se queda y se
+/// desvanece (~1,25 s). Con «reducir movimiento», fijo y suave.
+class _MarcaCasilla extends StatefulWidget {
+  const _MarcaCasilla({super.key});
+
+  @override
+  State<_MarcaCasilla> createState() => _MarcaCasillaState();
+}
+
+class _MarcaCasillaState extends State<_MarcaCasilla>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  late final Animation<double> _opacidad;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: _marcaEntra + _marcaQueda + _marcaSale,
+    );
+    _opacidad = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(begin: 0.0, end: 1.0),
+        weight: _marcaEntra.inMilliseconds.toDouble(),
+      ),
+      TweenSequenceItem(
+        tween: ConstantTween(1.0),
+        weight: _marcaQueda.inMilliseconds.toDouble(),
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: 1.0, end: 0.0),
+        weight: _marcaSale.inMilliseconds.toDouble(),
+      ),
+    ]).animate(_c);
+    _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Dentro del cuarto (D-107): tinta sobre el suelo, nombre en crema sobre
-    // pastilla de tinta (12,5:1), igual en las tres identidades.
-    final estilo =
-        PaletaCuarto.textoCuarto().labelMedium ?? const TextStyle(fontSize: 12);
-    return DecoratedBox(
+    final borde = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(_marcaRadio),
-        border: Border.all(color: PaletaCuarto.tinta, width: _marcaGrosor),
-      ),
-      child: Center(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: PaletaCuarto.tinta,
-            borderRadius: BorderRadius.circular(AppRadius.capsula),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            child: Text(
-              nombre,
-              textDirection: TextDirection.ltr,
-              style: estilo.copyWith(
-                color: PaletaCuarto.crema,
-                decoration: TextDecoration.none,
-              ),
-            ),
-          ),
-        ),
+        border: Border.all(color: PaletaCuarto.verdeTexto, width: _marcaGrosor),
       ),
     );
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return Opacity(opacity: _marcaOpacidadFija, child: borde);
+    }
+    return FadeTransition(opacity: _opacidad, child: borde);
   }
 }
 

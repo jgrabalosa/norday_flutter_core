@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **La marca de la casilla elegida en Decorar, sin nombre y que se desvanece (T-201, H32)**: `_MarcaCasilla` pierde la pastilla con el nombre y pinta solo un borde fino de 2 dp en `PaletaCuarto.verdeTexto` con esquinas de 12; aparece en 150 ms, se queda 600 ms y baja a 0 en 500 ms. Con «reducir movimiento» queda fija con opacidad 0,6.
 - **Los cinco botones del cuarto a la misma altura y sin palabras partidas (T-200, H31)**: `_botonesCuarto` alinea la fila por arriba (`CrossAxisAlignment.start`) y `_botonCuarto` pinta la etiqueta con el nuevo `_etiquetaBotonCuarto`: con letra normal, una línea dentro de un `FittedBox(scaleDown)` (encoge solo la que no cabe); con letra grande (más de 1,3), como antes, dos líneas sin encoger.
 - **Pared, suelo y techo ya no tienen «Nada» en Decorar (T-199, H30)**: `casillasEstructura` (`casa_nori.dart`) lista lo que forma el cuarto; `pestanaObjetosCasa` gana `conNada` (por defecto `true`) y `_hojaDecorar` lo pone a `false` en esas casillas; `_quitarCasaZona` ignora esas casillas. El resto de casillas conserva su «Nada».
 
