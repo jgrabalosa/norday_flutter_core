@@ -52,6 +52,11 @@ class ZonaService {
     780: 'Pacific/Auckland',
   };
 
+  /// La ciudad del id IANA, sin traducir: `Europe/Madrid` → «Madrid»,
+  /// `America/Argentina/Buenos_Aires` → «Buenos Aires».
+  static String nombreCiudad(String zona) =>
+      zona.split('/').last.replaceAll('_', ' ');
+
   static Future<String> obtenerGuardada() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_clave) ?? porDefecto;

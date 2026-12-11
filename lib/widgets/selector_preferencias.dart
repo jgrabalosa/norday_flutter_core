@@ -9,6 +9,7 @@ import '../services/zona_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
+import 'fila_cuenta.dart';
 import 'superficie_identidad.dart';
 
 /// Dos selectores independientes: idioma y zona horaria.
@@ -172,152 +173,83 @@ class _SelectorPreferenciasState extends State<SelectorPreferencias> {
           ),
           const SizedBox(height: 16),
 
-          _filaPreferencia(
-            t,
-            icono: LucideIcons.languages,
-            etiqueta: l.idioma,
-            control: ValueListenableBuilder<Locale>(
-              valueListenable: IdiomaService.localeNotifier,
-              builder: (context, locale, _) => _marcoControl(
-                t,
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: locale.languageCode,
-                    isExpanded: true,
-                    isDense: true,
-                    icon: Icon(
-                      LucideIcons.chevronDown,
-                      size: 16,
-                      color: t.textMuted,
-                    ),
-                    items: IdiomaService.soportados
-                        .map(
-                          (codigo) => DropdownMenuItem<String>(
-                            value: codigo,
-                            child: Text(
-                              _nombreIdioma(l, codigo),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (codigo) {
-                      if (codigo != null) _cambiarIdioma(codigo);
-                    },
-                  ),
-                ),
-              ),
+          ValueListenableBuilder<Locale>(
+            valueListenable: IdiomaService.localeNotifier,
+            builder: (context, locale, _) => FilaCuenta(
+              icono: LucideIcons.languages,
+              etiqueta: l.idioma,
+              valor: _nombreIdioma(l, locale.languageCode),
+              alTocar: _abrirSelectorIdioma,
             ),
           ),
-          const SizedBox(height: 12),
-          _filaPreferencia(
-            t,
+          FilaCuenta(
             icono: LucideIcons.clock,
             etiqueta: l.zonaHoraria,
-            control: _marcoControl(
-              t,
-              child: InkWell(
-                onTap: _abrirSelectorZona,
-                borderRadius: BorderRadius.circular(12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _zona.replaceAll('_', ' / '),
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: t.text),
-                      ),
-                    ),
-                    Icon(LucideIcons.chevronDown, size: 16, color: t.textMuted),
-                  ],
-                ),
-              ),
-            ),
+            valor: ZonaService.nombreCiudad(_zona),
+            alTocar: _abrirSelectorZona,
           ),
-          const SizedBox(height: 12),
-          _filaPreferencia(
-            t,
+          FilaCuenta(
             icono: LucideIcons.volume2,
             etiqueta: l.sonido,
-            control: SizedBox(
-              height: 40,
-              width: 56,
-              child: Switch.adaptive(
-                value: _sonidoActivado,
-                onChanged: _cambiarSonido,
-              ),
+            control: Switch.adaptive(
+              value: _sonidoActivado,
+              onChanged: _cambiarSonido,
             ),
           ),
-          if (_avisosApp != null) ...[
-            const SizedBox(height: 12),
-            _filaPreferencia(
-              t,
+          if (_avisosApp != null)
+            FilaCuenta(
               icono: LucideIcons.bell,
               etiqueta: l.avisosApp,
-              control: SizedBox(
-                height: 40,
-                width: 56,
-                child: Switch.adaptive(
-                  value: _avisosApp!,
-                  onChanged: _guardandoAvisos ? null : _cambiarAvisosApp,
-                ),
+              ayuda: l.avisosAppAyuda,
+              control: Switch.adaptive(
+                value: _avisosApp!,
+                onChanged: _guardandoAvisos ? null : _cambiarAvisosApp,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 30),
-              child: Text(
-                l.avisosAppAyuda,
-                style: TextStyle(
-                  color: t.textMuted,
-                  fontSize: tamanoLectura(identidad(context), 12),
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
 
-  Widget _filaPreferencia(
-    TokensContextuales t, {
-    required IconData icono,
-    required String etiqueta,
-    required Widget control,
-  }) {
-    return SizedBox(
-      height: 44,
-      child: Row(
-        children: [
-          Icon(icono, size: 18, color: t.textMuted),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              etiqueta,
-              style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+  Future<void> _abrirSelectorIdioma() async {
+    final elegido = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) {
+        final t = tokens(sheetContext);
+        final l = NordayCoreLocalizations.of(sheetContext)!;
+        final actual = IdiomaService.localeNotifier.value.languageCode;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l.idioma,
+                  style: Theme.of(
+                    sheetContext,
+                  ).textTheme.headlineSmall?.copyWith(color: t.text),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                for (final codigo in IdiomaService.soportados)
+                  ListTile(
+                    title: Text(_nombreIdioma(l, codigo)),
+                    trailing: codigo == actual
+                        ? Icon(
+                            LucideIcons.check,
+                            color: t.primaryTrazo,
+                            size: 18,
+                          )
+                        : null,
+                    onTap: () => Navigator.pop(sheetContext, codigo),
+                  ),
+              ],
             ),
           ),
-          control,
-        ],
-      ),
+        );
+      },
     );
-  }
-
-  Widget _marcoControl(TokensContextuales t, {required Widget child}) {
-    return SizedBox(
-      width: 190,
-      height: 40,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(color: t.textMuted.withValues(alpha: 0.55)),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: child,
-        ),
-      ),
-    );
+    if (elegido != null) await _cambiarIdioma(elegido);
   }
 
   Future<void> _abrirSelectorZona() async {
@@ -394,7 +326,13 @@ class _ListaZonasState extends State<_ListaZonas> {
       ..._zonas.where((z) => z != detectada),
     ];
     final visibles = ordenadas
-        .where((z) => z.toLowerCase().contains(_filtro.toLowerCase()))
+        .where(
+          (z) =>
+              z.toLowerCase().contains(_filtro.toLowerCase()) ||
+              ZonaService.nombreCiudad(
+                z,
+              ).toLowerCase().contains(_filtro.toLowerCase()),
+        )
         .toList();
 
     return SafeArea(
@@ -439,19 +377,26 @@ class _ListaZonasState extends State<_ListaZonas> {
                       itemBuilder: (context, i) {
                         final zona = visibles[i];
                         return ListTile(
-                          title: Text(zona.replaceAll('_', ' ')),
+                          title: Text(ZonaService.nombreCiudad(zona)),
+                          isThreeLine: zona == detectada,
                           subtitle: zona == detectada
-                              ? Text(
-                                  l.zonaDetectada,
-                                  style: TextStyle(
-                                    color: t.successText,
-                                    fontSize: tamanoLectura(
-                                      identidad(context),
-                                      11,
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(zona.replaceAll('_', ' ')),
+                                    Text(
+                                      l.zonaDetectada,
+                                      style: TextStyle(
+                                        color: t.successText,
+                                        fontSize: tamanoLectura(
+                                          identidad(context),
+                                          11,
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 )
-                              : null,
+                              : Text(zona.replaceAll('_', ' ')),
                           trailing: zona == widget.zonaActual
                               ? Icon(
                                   LucideIcons.check,
