@@ -58,7 +58,11 @@ void main() {
 
   testWidgets('en las tres identidades: texto en successText (4,5) y punto '
       'en primaryTrazo (3)', (tester) async {
+    final inicial = identidadEquipadaNotifier.value.codigo;
+    addTearDown(() => aplicarIdentidadEquipada(inicial));
     for (final identidad in catalogoIdentidades.values) {
+      // Los widgets leen los tokens de la identidad equipada.
+      aplicarIdentidadEquipada(identidad.codigo);
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('es'),
@@ -79,6 +83,8 @@ void main() {
           ),
         ),
       );
+      // El cambio de tema se interpola: se espera a que termine.
+      await tester.pumpAndSettle();
       final t = identidad.tokens;
       final dos = tester.widget<Text>(find.text('Dos')).style!;
       expect(dos.color, t.successText, reason: identidad.codigo);
