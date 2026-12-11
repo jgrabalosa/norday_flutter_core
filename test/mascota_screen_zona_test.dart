@@ -1225,20 +1225,13 @@ void main() {
         expect(plegada, findsNothing);
         await abrir(tester, boton);
         expect(hojaNori, findsOneWidget);
-        // El título de Comer es el del libro de comidas (T-159).
-        expect(
-          enLaHoja(boton == 'Comer' ? 'El libro de comidas de Nori' : boton),
-          findsOneWidget,
-        );
+        expect(enLaHoja(boton), findsOneWidget);
         // El botón del cuarto se esconde; el enlace «Tienda ›» de la
-        // cabecera de Vestir y Decorar (T-177) es otro, y Comer lleva «Comprar».
-        expect(
-          find.text('Tienda'),
-          boton == 'Comer' ? findsNothing : findsOneWidget,
-        );
+        // cabecera (T-177, T-205) es otro.
+        expect(find.text('Tienda'), findsOneWidget);
         expect(
           find.descendant(of: hojaNori, matching: find.text('Tienda')),
-          boton == 'Comer' ? findsNothing : findsOneWidget,
+          findsOneWidget,
         );
         expect(plegada, findsNothing);
 
@@ -1349,35 +1342,97 @@ void main() {
       );
     });
 
-    testWidgets('Comer es una bandeja: fila, sin botón del recetario, título '
-        'que abre el libro y cabecera con lo probado (T-159)', (tester) async {
+    testWidgets('Comer (T-205): título «Comer», comida en rejilla, sin barra, '
+        'y el libro se abre desde su fila', (tester) async {
       backend.conRecetario = true;
       backend.comidasHoy = 1;
       backend.comidasMaxDia = 3;
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
-      expect(find.byKey(const ValueKey('hoja_fila')), findsOneWidget);
+      expect(enLaHoja('Comer'), findsOneWidget);
+      expect(find.text('El libro de comidas de Nori'), findsNothing);
+      expect(find.byKey(const ValueKey('hoja_fila')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('hoja_rejilla')),
+          matching: find.byKey(const ValueKey('tarjeta_COMIDA_BASICA')),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('boton_recetario')), findsNothing);
-      expect(find.text('El libro de comidas de Nori'), findsOneWidget);
-      expect(find.text('Hoy: 1 de 3 · 2 de 6 probadas'), findsOneWidget);
+      expect(
+        find.descendant(of: hojaNori, matching: find.byType(BarraProgreso)),
+        findsNothing,
+      );
 
-      await tester.tap(find.byKey(const ValueKey('hoja_titulo')));
+      // El título ya no es tocable: el libro se abre desde su fila.
+      expect(find.byKey(const ValueKey('hoja_titulo')), findsNothing);
+      expect(find.byType(RecetarioScreen), findsNothing);
+
+      final fila = find.byKey(const ValueKey('hoja_libro_comidas'));
+      expect(fila, findsOneWidget);
+      expect(tester.getSize(fila).height, greaterThanOrEqualTo(48));
+      expect(find.text('El libro de comidas'), findsOneWidget);
+      expect(find.text('2 de 6'), findsOneWidget);
+      await tester.tap(fila);
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(RecetarioScreen), findsOneWidget);
     });
 
-    testWidgets('Comer: «Comprar ›» abre la Tienda en «Comida y pausas», '
+    testWidgets('Comer (T-205): un punto por comida del día, los dados '
+        'llenos, y «2 más»', (tester) async {
+      backend.comidasHoy = 1;
+      backend.comidasMaxDia = 3;
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      final hoy = find.byKey(const ValueKey('hoja_comidas_hoy'));
+      expect(hoy, findsOneWidget);
+      expect(
+        find.descendant(
+          of: hoy,
+          matching: find.byKey(const ValueKey('punto_comida_lleno')),
+        ),
+        findsNWidgets(1),
+      );
+      expect(
+        find.descendant(
+          of: hoy,
+          matching: find.byKey(const ValueKey('punto_comida_vacio')),
+        ),
+        findsNWidgets(2),
+      );
+      expect(find.text('Hoy puede comer'), findsOneWidget);
+      expect(find.text('2 más'), findsOneWidget);
+      expect(find.text('Por hoy ya ha comido'), findsNothing);
+    });
+
+    testWidgets('Comer (T-205): con todo comido, «Por hoy ya ha comido»', (
+      tester,
+    ) async {
+      backend.comidasHoy = 3;
+      backend.comidasMaxDia = 3;
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Comer');
+      expect(find.text('Por hoy ya ha comido'), findsOneWidget);
+      expect(find.text('Hoy puede comer'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('punto_comida_lleno')),
+        findsNWidgets(3),
+      );
+    });
+
+    testWidgets('Comer: «Tienda ›» abre la Tienda en «Comida y pausas», '
         'sin comprar nada y sin celda de Tienda en la fila', (tester) async {
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
-      expect(enLaHoja('Comprar'), findsOneWidget);
-      expect(enLaHoja('Comprar comida'), findsNothing);
-      // El enlace está en la cabecera, por encima de la fila.
+      expect(enLaHoja('Tienda'), findsOneWidget);
+      expect(enLaHoja('Comprar'), findsNothing);
+      // El enlace está en la cabecera, por encima de la rejilla.
       expect(
         tester.getRect(irATienda).bottom,
         lessThanOrEqualTo(
-          tester.getRect(find.byKey(const ValueKey('hoja_fila'))).top,
+          tester.getRect(find.byKey(const ValueKey('hoja_rejilla'))).top,
         ),
       );
 
@@ -1389,14 +1444,8 @@ void main() {
       expect(backend.peticiones.where((p) => p.contains('/comprar/')), isEmpty);
     });
 
-    testWidgets('Comer sin comida: la frase sale y «Comprar ›» es la pastilla '
-        'rellena', (tester) async {
-      Color? relleno() => tester
-          .widget<Material>(
-            find.ancestor(of: irATienda, matching: find.byType(Material)).first,
-          )
-          .color;
-
+    testWidgets('Comer sin comida: la frase sale y «Tienda ›» no es pastilla '
+        'rellena (T-205)', (tester) async {
       backend.cantidadComida = 0;
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
@@ -1404,10 +1453,15 @@ void main() {
         enLaHoja('No te queda comida. Hay más en la tienda.'),
         findsOneWidget,
       );
-      expect(relleno(), PaletaCuarto.verdeTexto);
+      final relleno = tester
+          .widget<Material>(
+            find.ancestor(of: irATienda, matching: find.byType(Material)).first,
+          )
+          .color;
+      expect(relleno, isNot(PaletaCuarto.verdeTexto));
     });
 
-    testWidgets('Comer con comida: ni la frase ni «Comprar ›» en pastilla', (
+    testWidgets('Comer con comida: ni la frase ni «Tienda ›» en pastilla', (
       tester,
     ) async {
       await entrarEnLaPantalla(tester);
@@ -1419,40 +1473,25 @@ void main() {
       );
     });
 
-    testWidgets('Comer: la barra de progreso mide 2/3 con 2 de 3 (T-177)', (
-      tester,
-    ) async {
+    testWidgets('Comer: los puntos miden 18, llenos en verde y vacíos con '
+        'borde discontinuo de 2 (T-205)', (tester) async {
       backend.comidasHoy = 2;
       backend.comidasMaxDia = 3;
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Comer');
-      final barra = tester.widget<BarraProgreso>(
-        find.byKey(const ValueKey('hoja_progreso')),
-      );
-      expect(barra.valor, closeTo(2 / 3, 0.001));
-      // La variante del cuarto: verde sobre la pista del cuarto.
-      final relleno = find.descendant(
-        of: find.byKey(const ValueKey('hoja_progreso')),
-        matching: find.byKey(const ValueKey('barra_progreso_relleno')),
-      );
-      final deco =
-          tester
-                  .widget<DecoratedBox>(
-                    find.descendant(
-                      of: relleno,
-                      matching: find.byType(DecoratedBox),
-                    ),
-                  )
-                  .decoration
-              as BoxDecoration;
-      expect(deco.color, PaletaCuarto.verde);
+      final lleno = find.byKey(const ValueKey('punto_comida_lleno')).first;
+      final vacio = find.byKey(const ValueKey('punto_comida_vacio'));
+      expect(tester.getSize(lleno), const Size(18, 18));
       expect(
-        find.descendant(
-          of: find.byType(MascotaScreen),
-          matching: find.byType(LinearProgressIndicator),
-        ),
-        findsNothing,
+        (tester.widget<Container>(lleno).decoration as BoxDecoration).color,
+        PaletaCuarto.verde,
       );
+      expect(vacio, findsOneWidget);
+      final borde =
+          (tester.widget<Container>(vacio).decoration as BoxDecoration).border
+              as Border;
+      expect(borde.top.color, PaletaCuarto.discontinuo);
+      expect(borde.top.width, 2);
     });
 
     testWidgets('la tarjeta flotante: 12 dp de los lados y 12 dp por encima '
@@ -1614,13 +1653,18 @@ void main() {
         ];
       }
 
-      testWidgets('«Hoy: 1 de 3» en la cabecera', (tester) async {
+      testWidgets('«Hoy: 1 de 3» queda como etiqueta de los puntos', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
         backend.comidasHoy = 1;
         backend.comidasMaxDia = 3;
         await entrarEnLaPantalla(tester);
         await abrir(tester, 'Comer');
 
-        expect(find.text('Hoy: 1 de 3'), findsOneWidget);
+        expect(find.bySemanticsLabel('Hoy: 1 de 3'), findsOneWidget);
+        expect(find.text('Hoy: 1 de 3'), findsNothing);
+        semantica.dispose();
       });
 
       testWidgets('solo lo tuyo, en el orden de la hoja', (tester) async {

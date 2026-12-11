@@ -805,6 +805,30 @@ abstract class NordayCoreLocalizations {
   /// **'Hoy: {n} de {max}'**
   String comerHoyDe(int n, int max);
 
+  /// Hoja Comer: encabezado de los puntos de las comidas del día
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy puede comer'**
+  String get comerHoyPuede;
+
+  /// Hoja Comer: cuántas comidas le quedan hoy
+  ///
+  /// In es, this message translates to:
+  /// **'{n} más'**
+  String comerQuedan(int n);
+
+  /// Hoja Comer: ya no le queda ninguna comida hoy
+  ///
+  /// In es, this message translates to:
+  /// **'Por hoy ya ha comido'**
+  String get comerHoyListo;
+
+  /// Hoja Comer: fila que abre el libro de comidas
+  ///
+  /// In es, this message translates to:
+  /// **'El libro de comidas'**
+  String get comerLibro;
+
   /// No description provided for @preferenciasSubtitulo.
   ///
   /// In es, this message translates to:

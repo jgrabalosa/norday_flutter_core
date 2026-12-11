@@ -2331,17 +2331,68 @@ class _MascotaScreenState extends State<MascotaScreen> {
     const apagado = PaletaCuarto.tintaSuave;
     final probadas = _recetarioProbadas;
     final total = _recetarioTotal;
-    final linea = [
-      if (max != null) l.comerHoyDe(_comidasHoy, max),
-      if (probadas != null && total != null) l.comerProbadas(probadas, total),
-    ].join(' · ');
+    final quedan = max == null ? 0 : math.max(0, max - _comidasHoy);
+    final conTope = max != null && max > 0;
     return HojaNori(
       key: const ValueKey('hoja_zona_comer'),
-      titulo: l.recetarioTitulo,
-      alTocarTitulo: _abrirRecetario,
-      enFila: true,
+      titulo: l.casaComer,
+      enFila: false,
       alCerrar: () => _cerrarHoja(_Hoja.comer),
-      cabecera: linea.isEmpty && !sinComida
+      pie: Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.sm),
+        child: Semantics(
+          button: true,
+          child: Material(
+            color: PaletaCuarto.hueco,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              key: const ValueKey('hoja_libro_comidas'),
+              borderRadius: BorderRadius.circular(16),
+              onTap: _abrirRecetario,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        LucideIcons.bookOpen,
+                        size: 20,
+                        color: PaletaCuarto.tinta,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l.comerLibro,
+                          style: texto.titleSmall?.copyWith(
+                            color: PaletaCuarto.tinta,
+                          ),
+                        ),
+                      ),
+                      if (probadas != null && total != null) ...[
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          l.recetarioProgreso(probadas, total),
+                          style: texto.bodyMedium?.copyWith(color: apagado),
+                        ),
+                      ],
+                      const SizedBox(width: AppSpacing.xs),
+                      const Text(
+                        '›',
+                        style: TextStyle(color: PaletaCuarto.tintaSuave),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      cabecera: !conTope && !sinComida
           ? null
           : Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
@@ -2349,18 +2400,44 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (max != null && max > 0)
-                    // El progreso del día: hechas / tope.
-                    BarraProgreso.cuarto(
-                      key: const ValueKey('hoja_progreso'),
-                      valor: (_comidasHoy / max).clamp(0.0, 1.0).toDouble(),
-                    ),
-                  if (linea.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Text(
-                        linea,
-                        style: texto.bodySmall?.copyWith(color: apagado),
+                  if (conTope)
+                    Semantics(
+                      label: l.comerHoyDe(_comidasHoy, max),
+                      excludeSemantics: true,
+                      child: Wrap(
+                        key: const ValueKey('hoja_comidas_hoy'),
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          if (quedan > 0)
+                            Text(
+                              l.comerHoyPuede,
+                              style: texto.bodyMedium?.copyWith(color: apagado),
+                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (var i = 0; i < max; i++)
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    right: i < max - 1 ? 6 : 0,
+                                  ),
+                                  child: _puntoComida(i < _comidasHoy),
+                                ),
+                            ],
+                          ),
+                          if (quedan > 0)
+                            Text(
+                              l.comerQuedan(quedan),
+                              style: texto.bodyMedium?.copyWith(color: apagado),
+                            ),
+                          if (quedan == 0)
+                            Text(
+                              l.comerHoyListo,
+                              style: texto.bodyMedium?.copyWith(color: apagado),
+                            ),
+                        ],
                       ),
                     ),
                   if (sinComida)
@@ -2381,12 +2458,28 @@ class _MascotaScreenState extends State<MascotaScreen> {
           nombre: l.hojaComida,
           tarjetas: tarjetas,
           tienda: TarjetaATienda(
-            texto: l.hojaComprar,
+            texto: l.hojaTienda,
             alTocar: () => _abrirTiendaZona(pestana: PestanaTienda.comida),
-            destacada: sinComida,
           ),
         ),
       ],
+    );
+  }
+
+  /// Un punto de la hoja Comer: lleno si la comida ya se dio hoy; vacío con
+  /// borde discontinuo si aún queda.
+  Widget _puntoComida(bool lleno) {
+    return Container(
+      key: ValueKey(lleno ? 'punto_comida_lleno' : 'punto_comida_vacio'),
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: lleno ? PaletaCuarto.verde : null,
+        border: lleno
+            ? null
+            : Border.all(color: PaletaCuarto.discontinuo, width: 2),
+      ),
     );
   }
 

@@ -428,6 +428,20 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   }
 
   @override
+  String get comerHoyPuede => 'Hoy puede comer';
+
+  @override
+  String comerQuedan(int n) {
+    return '$n más';
+  }
+
+  @override
+  String get comerHoyListo => 'Por hoy ya ha comido';
+
+  @override
+  String get comerLibro => 'El libro de comidas';
+
+  @override
   String get preferenciasSubtitulo => 'Idioma y zona horaria';
 
   @override
