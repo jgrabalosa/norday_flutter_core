@@ -15,6 +15,7 @@ import 'package:norday_flutter_core/theme/casa_nori.dart';
 import 'package:norday_flutter_core/theme/estado_comida.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
+import 'package:norday_flutter_core/theme/paleta_cuarto.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
@@ -174,6 +175,26 @@ void main() {
     expect(eventos.where((e) => e.$1 == 'recetario_nueva').map((e) => e.$2), [
       {'comida': 'COMIDA_BASICA'},
     ]);
+  });
+
+  testWidgets('la tarjetita va con la paleta del cuarto, no con la identidad '
+      '(D-107)', (tester) async {
+    aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+    await abrirComer(tester);
+    await comer(tester);
+
+    final tarjeta = find.byKey(const ValueKey('tarjeta_recetario_nuevo'));
+    final caja = tester.widget<DecoratedBox>(
+      find.descendant(of: tarjeta, matching: find.byType(DecoratedBox)).first,
+    );
+    final deco = caja.decoration as BoxDecoration;
+    expect(deco.color, PaletaCuarto.cremaOpaca);
+    expect((deco.border as Border).top.color, PaletaCuarto.borde);
+    expect(deco.borderRadius, BorderRadius.circular(PaletaCuarto.radio));
+    final titulo = tester.widget<Text>(
+      find.text('¡Nuevo en el libro de comidas!'),
+    );
+    expect(titulo.style?.color, PaletaCuarto.tinta);
   });
 
   testWidgets('tocar la tarjetita abre el recetario', (tester) async {

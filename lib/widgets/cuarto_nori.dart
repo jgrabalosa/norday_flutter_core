@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter/material.dart' show Theme;
 
 import '../models/cuarto_nori.dart';
 import '../models/forma_pieza.dart';
@@ -989,21 +988,20 @@ class _MarcaCasilla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = tokens(context).primary;
+    // Dentro del cuarto (D-107): tinta sobre el suelo, nombre en crema sobre
+    // pastilla de tinta (12,5:1), igual en las tres identidades.
     final estilo =
-        Theme.of(context).textTheme.labelMedium ??
-        const TextStyle(fontSize: 12);
+        PaletaCuarto.textoCuarto().labelMedium ?? const TextStyle(fontSize: 12);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(_marcaRadio),
-        border: Border.all(color: color, width: _marcaGrosor),
+        border: Border.all(color: PaletaCuarto.tinta, width: _marcaGrosor),
       ),
       child: Center(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF).withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(_marcaRadio),
-            border: Border.all(color: color),
+            color: PaletaCuarto.tinta,
+            borderRadius: BorderRadius.circular(AppRadius.capsula),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -1011,7 +1009,7 @@ class _MarcaCasilla extends StatelessWidget {
               nombre,
               textDirection: TextDirection.ltr,
               style: estilo.copyWith(
-                color: tokens(context).text,
+                color: PaletaCuarto.crema,
                 decoration: TextDecoration.none,
               ),
             ),

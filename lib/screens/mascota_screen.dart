@@ -884,8 +884,10 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// Las tres fases en fila. Sin texto a propósito: son tres dibujos de Nori
   /// y se toca el que se quiere ver. Las no desbloqueadas van en gris oscuro
   /// con candado — enseñar que existen es parte del incentivo.
-  Widget _selectorFases(BuildContext context) {
+  Widget _selectorFases(BuildContext context, {bool enCuarto = false}) {
     final t = tokens(context);
+    final colorAro = enCuarto ? PaletaCuarto.verdeTexto : t.primaryTrazo;
+    final colorCandado = enCuarto ? PaletaCuarto.tintaSuave : t.textMuted;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: _fases.map((fase) {
@@ -901,7 +903,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: elegida ? t.primaryTrazo : Colors.transparent,
+                  color: elegida ? colorAro : Colors.transparent,
                   width: 2,
                 ),
               ),
@@ -946,7 +948,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     ),
                   ),
                   if (!desbloqueada)
-                    Icon(LucideIcons.lock, size: 18, color: t.textMuted),
+                    Icon(LucideIcons.lock, size: 18, color: colorCandado),
                 ],
               ),
             ),
@@ -1662,16 +1664,21 @@ class _MascotaScreenState extends State<MascotaScreen> {
         ),
         if (_saldo != null) ...[
           const SizedBox(width: 8),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: PaletaCuarto.barra,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: PastillaSaldo(
-                saldo: _saldo!,
-                colores: PastillaSaldo.barraCuarto,
+          // Una cápsula igual que la del nombre: mismo alto y relleno.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: PaletaCuarto.barra,
+                borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: PastillaSaldo(saldo: _saldo!, enCuarto: true),
+                ),
               ),
             ),
           ),
@@ -1795,10 +1802,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 ),
                 if (_saldo != null) ...[
                   const SizedBox(width: 8),
-                  PastillaSaldo(
-                    saldo: _saldo!,
-                    colores: PastillaSaldo.barraCuarto,
-                  ),
+                  PastillaSaldo(saldo: _saldo!, enCuarto: true),
                 ],
               ],
             ),
@@ -2085,7 +2089,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
     NordayCoreLocalizations l,
     String codigo,
   ) {
-    final estilos = Theme.of(context).textTheme;
+    // Dentro del cuarto (D-107): crema, tinta y radio 20 en las tres
+    // identidades, no la superficie de la identidad.
+    final estilos = PaletaCuarto.textoCuarto();
     final recuerdo = recuerdoDeComida(l, codigo);
     return Semantics(
       button: true,
@@ -2093,24 +2099,41 @@ class _MascotaScreenState extends State<MascotaScreen> {
         key: const ValueKey('recetario_nuevo'),
         behavior: HitTestBehavior.opaque,
         onTap: _tocarRecetarioNuevo,
-        child: SuperficieIdentidad(
-          relleno: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              DibujoComida(codigo: codigo, tamano: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l.recetarioNuevo, style: estilos.titleSmall),
-                    if (recuerdo != null)
-                      Text(recuerdo, style: estilos.bodySmall),
-                  ],
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: PaletaCuarto.cremaOpaca,
+            border: Border.all(color: PaletaCuarto.borde),
+            borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.ms),
+            child: Row(
+              children: [
+                DibujoComida(codigo: codigo, tamano: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l.recetarioNuevo,
+                        style: estilos.titleSmall?.copyWith(
+                          color: PaletaCuarto.tinta,
+                        ),
+                      ),
+                      if (recuerdo != null)
+                        Text(
+                          recuerdo,
+                          style: estilos.bodySmall?.copyWith(
+                            color: PaletaCuarto.tintaSuave,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -2381,7 +2404,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
       key: const ValueKey('hoja_zona_vestir'),
       titulo: l.casaVestir,
       alCerrar: () => _cerrarHoja(_Hoja.vestir),
-      cabecera: _selectorFases(context),
+      cabecera: _selectorFases(context, enCuarto: true),
       pestanas: [
         for (final sitio in sitiosPrenda)
           PestanaHoja(

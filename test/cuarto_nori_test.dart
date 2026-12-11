@@ -1438,6 +1438,40 @@ void main() {
       expect(deco.borderRadius, BorderRadius.circular(12));
     });
 
+    for (final codigo in [
+      'TEMA_PROFUNDIDAD',
+      'TEMA_NEOTOKYO_PLUS',
+      'TEMA_DULCE',
+    ]) {
+      testWidgets('la marca es de la paleta del cuarto en $codigo (D-107)', (
+        tester,
+      ) async {
+        final inicial = identidadEquipadaNotifier.value.codigo;
+        addTearDown(() => aplicarIdentidadEquipada(inicial));
+        aplicarIdentidadEquipada(codigo);
+        await montar(
+          tester,
+          p,
+          CuartoNori(casillas: c, casillaElegida: 'alfombra'),
+        );
+        final marca = find.byKey(const ValueKey('marca_alfombra'));
+        final cajas = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(of: marca, matching: find.byType(DecoratedBox)),
+            )
+            .map((d) => d.decoration as BoxDecoration)
+            .toList();
+        // La primera es el marco; la segunda, la pastilla del nombre.
+        expect((cajas[0].border as Border).top.color, PaletaCuarto.tinta);
+        expect(cajas[1].color, PaletaCuarto.tinta);
+        expect(cajas[1].border, isNull);
+        final texto = tester.widget<Text>(
+          find.descendant(of: marca, matching: find.text('alfombra')),
+        );
+        expect(texto.style?.color, PaletaCuarto.crema);
+      });
+    }
+
     testWidgets('la casilla a prueba lleva el filo discontinuo, sin etiqueta '
         'ni marca (D-98)', (tester) async {
       await montar(tester, p, CuartoNori(casillas: c, casillaProbando: 'cama'));

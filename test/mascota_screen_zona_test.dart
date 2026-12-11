@@ -309,7 +309,7 @@ void main() {
       expect(find.text('42'), findsOneWidget);
       final pastilla = tester.widget<PastillaSaldo>(find.byType(PastillaSaldo));
       expect(pastilla.saldo, 42);
-      expect(pastilla.colores, same(PastillaSaldo.barraCuarto));
+      expect(pastilla.enCuarto, isTrue);
       expect(find.text('Casa'), findsNothing);
       expect(find.text('Jardín'), findsNothing);
       expect(find.textContaining('sitios'), findsNothing);
@@ -332,6 +332,35 @@ void main() {
       expect(find.text('Nori'), findsOneWidget);
       expect(520 - pastilla.right, closeTo(12, 1));
       expect(monedas.right, lessThanOrEqualTo(pastilla.right));
+    });
+
+    testWidgets('barra plegada en Neotokyo+: las monedas, una cápsula de 48 '
+        'como la del nombre y una sola forma dentro (T-178b)', (tester) async {
+      aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
+      backend.nombre = 'Nori';
+      await montar(tester);
+      final capsulaMonedas = find
+          .ancestor(
+            of: find.byType(PastillaSaldo),
+            matching: find.byType(DecoratedBox),
+          )
+          .first;
+      final capsulaNombre = find
+          .ancestor(of: find.text('Nori'), matching: find.byType(DecoratedBox))
+          .first;
+      expect(tester.getSize(capsulaMonedas).height, 48);
+      expect(tester.getSize(capsulaNombre).height, 48);
+      expect(
+        find.descendant(
+          of: find.byType(PastillaSaldo),
+          matching: find.byType(DecoratedBox),
+        ),
+        findsNothing,
+      );
+      expect(
+        tester.widget<PastillaSaldo>(find.byType(PastillaSaldo)).enCuarto,
+        isTrue,
+      );
     });
 
     testWidgets('barra plegada con nombre larguísimo: sin pisar ni desbordar', (
@@ -1167,6 +1196,26 @@ void main() {
       await abrir(tester, 'Vestir');
       expect(hojaNori, findsOneWidget);
       expect(enLaHoja('Vestir'), findsOneWidget);
+    });
+
+    testWidgets('el selector de fases de Vestir va con la paleta del cuarto '
+        '(T-178b)', (tester) async {
+      aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
+      await entrarEnLaPantalla(tester);
+      await abrir(tester, 'Vestir');
+      final aros = tester
+          .widgetList<Container>(find.byType(Container))
+          .map((c) => c.decoration)
+          .whereType<BoxDecoration>()
+          .where((d) => d.shape == BoxShape.circle && d.border != null)
+          .map((d) => (d.border as Border).top.color)
+          .toList();
+      expect(aros, contains(PaletaCuarto.verdeTexto));
+      // El backend manda CRIA: «ADULTO» sale con candado.
+      final candados = find.byWidgetPredicate(
+        (w) => w is Icon && w.size == 18 && w.color == PaletaCuarto.tintaSuave,
+      );
+      expect(candados, findsOneWidget);
     });
 
     group('el aviso alCambiarHojaAbierta (T-160)', () {
@@ -2437,67 +2486,74 @@ void main() {
         expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);
       });
 
-      testWidgets('el cuarto va a sangre: ancho de la tarjeta, cuadrado y con Nori dentro', (
-        tester,
-      ) async {
-        SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
-        await entrar(tester);
-        final tarjeta = find.byKey(const ValueKey('aviso_cuarto'));
-        final cuartito = find.descendant(
-          of: tarjeta,
-          matching: find.byType(CuartoEnPequeno),
-        );
-        expect(tester.widget<CuartoEnPequeno>(cuartito).aSangre, isTrue);
-        final ancho = tester.getSize(tarjeta).width;
-        final caja = tester.getSize(cuartito);
-        expect(caja.width, ancho);
-        expect(caja.height, closeTo(ancho, 0.01));
-        expect(tester.getTopLeft(cuartito), tester.getTopLeft(tarjeta));
-        // Nori se ve: el centro de su dibujo cae dentro del recorte (en 4:3
-        // quedaba por debajo y solo asomaba la cabeza). El cuadrado de
-        // NoriVestida pasa de los pies, así que se mira el centro.
-        final nori = find.descendant(
-          of: cuartito,
-          matching: find.byType(NoriVestida),
-        );
-        expect(nori, findsOneWidget);
-        final rectCaja = tester.getRect(cuartito);
-        final rectNori = tester.getRect(nori);
-        expect(rectNori.top, greaterThan(rectCaja.top));
-        expect(rectNori.center.dy, lessThan(rectCaja.bottom));
-      });
+      testWidgets(
+        'el cuarto va a sangre: ancho de la tarjeta, cuadrado y con Nori dentro',
+        (tester) async {
+          SharedPreferences.setMockInitialValues({'cuarto_basicas_7': true});
+          await entrar(tester);
+          final tarjeta = find.byKey(const ValueKey('aviso_cuarto'));
+          final cuartito = find.descendant(
+            of: tarjeta,
+            matching: find.byType(CuartoEnPequeno),
+          );
+          expect(tester.widget<CuartoEnPequeno>(cuartito).aSangre, isTrue);
+          final ancho = tester.getSize(tarjeta).width;
+          final caja = tester.getSize(cuartito);
+          expect(caja.width, ancho);
+          expect(caja.height, closeTo(ancho, 0.01));
+          expect(tester.getTopLeft(cuartito), tester.getTopLeft(tarjeta));
+          // Nori se ve: el centro de su dibujo cae dentro del recorte (en 4:3
+          // quedaba por debajo y solo asomaba la cabeza). El cuadrado de
+          // NoriVestida pasa de los pies, así que se mira el centro.
+          final nori = find.descendant(
+            of: cuartito,
+            matching: find.byType(NoriVestida),
+          );
+          expect(nori, findsOneWidget);
+          final rectCaja = tester.getRect(cuartito);
+          final rectNori = tester.getRect(nori);
+          expect(rectNori.top, greaterThan(rectCaja.top));
+          expect(rectNori.center.dy, lessThan(rectCaja.bottom));
+        },
+      );
 
-      testWidgets('sin casillas, Nori sola en una caja cuadrada del color de la '
-          'pared', (tester) async {
-        // La tarjeta sola, como la saca la pantalla cuando las casillas no
-        // han llegado.
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates:
-                NordayCoreLocalizations.localizationsDelegates,
-            supportedLocales: NordayCoreLocalizations.supportedLocales,
-            home: TarjetaCuartoNuevo(
-              casa: const {},
-              casillas: null,
-              fase: 'CRIA',
-              imagen: null,
-              alVerlo: () {},
+      testWidgets(
+        'sin casillas, Nori sola en una caja cuadrada del color de la '
+        'pared',
+        (tester) async {
+          // La tarjeta sola, como la saca la pantalla cuando las casillas no
+          // han llegado.
+          await tester.pumpWidget(
+            MaterialApp(
+              localizationsDelegates:
+                  NordayCoreLocalizations.localizationsDelegates,
+              supportedLocales: NordayCoreLocalizations.supportedLocales,
+              home: TarjetaCuartoNuevo(
+                casa: const {},
+                casillas: null,
+                fase: 'CRIA',
+                imagen: null,
+                alVerlo: () {},
+              ),
             ),
-          ),
-        );
-        await tester.pump();
-        final tarjeta = find.byKey(const ValueKey('aviso_cuarto'));
-        expect(tarjeta, findsOneWidget);
-        expect(
-          find.descendant(of: tarjeta, matching: find.byType(CuartoEnPequeno)),
-          findsNothing,
-        );
-        final pared = find.byKey(const ValueKey('aviso_cuarto_pared'));
-        expect(tester.widget<ColoredBox>(pared).color, PaletaCuarto.pared);
-        final ancho = tester.getSize(tarjeta).width;
-        expect(tester.getSize(pared).width, ancho);
-        expect(tester.getSize(pared).height, closeTo(ancho, 0.01));
-      });
+          );
+          await tester.pump();
+          final tarjeta = find.byKey(const ValueKey('aviso_cuarto'));
+          expect(tarjeta, findsOneWidget);
+          expect(
+            find.descendant(
+              of: tarjeta,
+              matching: find.byType(CuartoEnPequeno),
+            ),
+            findsNothing,
+          );
+          final pared = find.byKey(const ValueKey('aviso_cuarto_pared'));
+          expect(tester.widget<ColoredBox>(pared).color, PaletaCuarto.pared);
+          final ancho = tester.getSize(tarjeta).width;
+          expect(tester.getSize(pared).width, ancho);
+          expect(tester.getSize(pared).height, closeTo(ancho, 0.01));
+        },
+      );
 
       for (final codigo in [
         'TEMA_PROFUNDIDAD',

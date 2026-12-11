@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/theme/paleta_cuarto.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
 
 /// T-127: la pastilla del saldo, en las tres identidades.
@@ -54,14 +55,23 @@ void main() {
         expect(colorCifra(tester, '1.240'), t.pointsText);
       });
 
-      testWidgets('con barraCuarto, la cifra es 633806 en las tres', (
+      testWidgets('con enCuarto, sin forma ni fondo y la cifra en la tinta', (
         tester,
       ) async {
-        await montar(
-          tester,
-          const PastillaSaldo(saldo: 1240, colores: PastillaSaldo.barraCuarto),
+        await montar(tester, const PastillaSaldo(saldo: 1240, enCuarto: true));
+        final dentro = find.descendant(
+          of: find.byType(PastillaSaldo),
+          matching: find.byType(DecoratedBox),
         );
-        expect(colorCifra(tester, '1.240'), const Color(0xFF633806));
+        expect(dentro, findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(PastillaSaldo),
+            matching: find.byType(Container),
+          ),
+          findsNothing,
+        );
+        expect(colorCifra(tester, '1.240'), PaletaCuarto.tinta);
       });
 
       testWidgets('TalkBack lee el precio en monedas', (tester) async {
