@@ -1520,6 +1520,13 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   }
 
   @override
+  String get recetarioVacioTitulo => 'No foods yet';
+
+  @override
+  String get recetarioVacioTexto =>
+      'When Nori tries a food, it will show up here.';
+
+  @override
   String get recetarioSinProbar => '???';
 
   @override

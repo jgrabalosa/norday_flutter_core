@@ -202,6 +202,70 @@ void main() {
     });
   });
 
+  group('el error de carga (T-180a)', () {
+    testWidgets('sin red: estado de error, no «nada a la venta»; «Reintentar» '
+        'enseña los productos', (tester) async {
+      final bueno = TiendaScreen.obtenerCatalogo;
+      TiendaScreen.obtenerCatalogo = () async => throw Exception('sin red');
+      await montar(tester);
+
+      expect(find.byKey(const ValueKey('estado_error')), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(
+        find.text('Aquí no hay nada a la venta ahora mismo.'),
+        findsNothing,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName ==
+                  'assets/tienda/tienda_vacia.png',
+        ),
+        findsNothing,
+      );
+
+      TiendaScreen.obtenerCatalogo = bueno;
+      await tester.tap(find.byKey(const ValueKey('estado_error_reintentar')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.byKey(const ValueKey('estado_error')), findsNothing);
+      expect(find.text('Prenda rara'), findsOneWidget);
+    });
+
+    testWidgets('la tienda de siempre también enseña el estado de error', (
+      tester,
+    ) async {
+      TiendaScreen.obtenerCatalogo = () async => throw Exception('sin red');
+      await montar(tester, escaparate: false);
+
+      expect(find.byKey(const ValueKey('estado_error')), findsOneWidget);
+    });
+
+    testWidgets('cargada bien, una compra cuya recarga falla deja los '
+        'productos y avisa con un SnackBar', (tester) async {
+      TiendaScreen.comprar = (u, p) async {
+        comprados.add(p);
+        TiendaScreen.obtenerCatalogo = () async => throw Exception('sin red');
+        return const [];
+      };
+      await montar(tester);
+      await tester.tap(find.byKey(const ValueKey('tarjeta_tienda_1')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byKey(const ValueKey('tienda_ficha_1_comprar')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(comprados, [1]);
+      expect(find.byKey(const ValueKey('estado_error')), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('Prenda rara'), findsWidgets);
+    });
+  });
+
   group('la pestaña inicial (T-070a)', () {
     testWidgets('con pestanaInicial identidades, se abre en Identidades', (
       tester,

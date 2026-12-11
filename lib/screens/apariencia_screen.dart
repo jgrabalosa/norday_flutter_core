@@ -9,6 +9,7 @@ import '../services/celebracion_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/equipamiento.dart';
 import '../theme/identidades_paleta.dart';
+import '../widgets/estado_error.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/preview_identidad_tienda.dart';
 import '../widgets/superficie_identidad.dart';
@@ -51,6 +52,10 @@ class AparienciaScreen extends StatefulWidget {
 
 class _AparienciaScreenState extends State<AparienciaScreen> {
   bool _cargando = true;
+
+  /// Ya cargó bien alguna vez; solo si no, un fallo sale como pantalla de error.
+  bool _cargada = false;
+  Object? _errorCarga;
   List<dynamic> _catalogo = const [];
 
   /// Los ids de producto que tienes, de cualquier categoría.
@@ -92,16 +97,33 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
         _catalogo = catalogo;
         _tenidos = tenidos;
         _cargando = false;
+        _cargada = true;
+        _errorCarga = null;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _cargando = false);
-      MensajesError.enSnackBar(
-        context,
-        e,
-        generico: NordayCoreLocalizations.of(context)!.tiendaError,
-      );
+      if (_cargada) {
+        setState(() => _cargando = false);
+        MensajesError.enSnackBar(
+          context,
+          e,
+          generico: NordayCoreLocalizations.of(context)!.tiendaError,
+        );
+      } else {
+        setState(() {
+          _cargando = false;
+          _errorCarga = e;
+        });
+      }
     }
+  }
+
+  void _reintentar() {
+    setState(() {
+      _cargando = true;
+      _errorCarga = null;
+    });
+    _cargarDatos();
   }
 
   /// Las identidades que tienes, en el orden del catálogo.
@@ -187,6 +209,17 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
           const Positioned.fill(child: FondoIdentidad.habitacion()),
           _cargando
               ? const Center(child: CircularProgressIndicator())
+              : _errorCarga != null
+              ? SafeArea(
+                  child: EstadoError(
+                    texto: MensajesError.de(
+                      context,
+                      _errorCarga!,
+                      generico: l.tiendaError,
+                    ),
+                    alReintentar: _reintentar,
+                  ),
+                )
               : SafeArea(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 48),

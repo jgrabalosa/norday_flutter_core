@@ -448,6 +448,8 @@
   "@recetarioProbo": {"placeholders": {"fecha": {"type": "String"}}},
   "recetarioVeces": "{n, plural, =1{O Nori já a comeu 1 vez} other{O Nori já a comeu {n} vezes}}",
   "@recetarioVeces": {"placeholders": {"n": {"type": "int"}}},
+  "recetarioVacioTitulo": "Ainda não há comidas",
+  "recetarioVacioTexto": "Quando o Nori provar uma comida, aparece aqui.",
   "recetarioSinProbar": "???",
   "recetarioPistaTienda": "Na loja",
   "recetarioPistaTemporada": "Volta na sua época",
