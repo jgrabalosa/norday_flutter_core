@@ -94,16 +94,21 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
   Widget _esqueletoRecetario() {
     Widget fila() => const Row(
       children: [
-        Expanded(child: SkeletonBox(height: 232, radius: AppRadius.lg)),
-        SizedBox(width: 12),
-        Expanded(child: SkeletonBox(height: 232, radius: AppRadius.lg)),
+        Expanded(child: SkeletonBox(height: 180, radius: AppRadius.lg)),
+        SizedBox(width: AppSpacing.ms),
+        Expanded(child: SkeletonBox(height: 180, radius: AppRadius.lg)),
       ],
     );
     return SkeletonPulso(
       key: const Key('esqueleto_recetario'),
       child: SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 56, 16, 0),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          0,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -112,7 +117,7 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
             const SkeletonBox(height: 6),
             const SizedBox(height: 16),
             fila(),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.ms),
             fila(),
           ],
         ),
@@ -137,7 +142,12 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
     final total = _entradas.length;
     final probadas = _entradas.where((e) => e['probada'] == true).length;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 56, 16, 0),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -150,16 +160,24 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
           BarraProgreso(valor: total == 0 ? 0.0 : probadas / total),
           const SizedBox(height: 16),
           Expanded(
-            child: GridView.builder(
+            child: ListView.separated(
               padding: const EdgeInsets.only(bottom: 24),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                mainAxisExtent: 232,
+              itemCount: (total + 1) ~/ 2,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.ms),
+              itemBuilder: (context, i) => IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: _tarjeta(l, _entradas[2 * i])),
+                    const SizedBox(width: AppSpacing.ms),
+                    Expanded(
+                      child: 2 * i + 1 < total
+                          ? _tarjeta(l, _entradas[2 * i + 1])
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
               ),
-              itemCount: total,
-              itemBuilder: (context, i) => _tarjeta(l, _entradas[i]),
             ),
           ),
         ],
@@ -182,24 +200,22 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
       return SuperficieIdentidad(
         key: ValueKey('recetario_$codigo'),
         relleno: const EdgeInsets.all(12),
-        child: SizedBox.expand(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              DibujoComida(codigo: codigo, tamano: 48, silueta: true),
-              const SizedBox(height: 12),
-              Text(
-                l.recetarioSinProbar,
-                style: estilos.titleMedium?.copyWith(color: t.textMuted),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                aLaVenta ? l.recetarioPistaTienda : l.recetarioPistaTemporada,
-                textAlign: TextAlign.center,
-                style: estilos.bodySmall?.copyWith(color: t.textMuted),
-              ),
-            ],
-          ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            DibujoComida(codigo: codigo, tamano: 48, silueta: true),
+            const SizedBox(height: 12),
+            Text(
+              l.recetarioSinProbar,
+              style: estilos.titleSmall?.copyWith(color: t.textMuted),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              aLaVenta ? l.recetarioPistaTienda : l.recetarioPistaTemporada,
+              textAlign: TextAlign.center,
+              style: estilos.bodySmall?.copyWith(color: t.textMuted),
+            ),
+          ],
         ),
       );
     }
@@ -215,42 +231,40 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
     return SuperficieIdentidad(
       key: ValueKey('recetario_$codigo'),
       relleno: const EdgeInsets.all(12),
-      child: SizedBox.expand(
-        child: Column(
-          children: [
-            DibujoComida(codigo: codigo, tamano: 48),
-            const SizedBox(height: 8),
+      child: Column(
+        children: [
+          DibujoComida(codigo: codigo, tamano: 48),
+          const SizedBox(height: 8),
+          Text(
+            nombre,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: estilos.titleMedium?.copyWith(color: t.text),
+          ),
+          if (recuerdo != null) ...[
+            const SizedBox(height: 4),
             Text(
-              nombre,
+              recuerdo,
               textAlign: TextAlign.center,
-              maxLines: 1,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: estilos.titleSmall,
+              style: estilos.bodySmall,
             ),
-            if (recuerdo != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                recuerdo,
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: estilos.bodySmall,
-              ),
-            ],
-            const Spacer(),
-            if (primera != null)
-              Text(
-                l.recetarioProbo(_fechaCorta(primera.toLocal())),
-                textAlign: TextAlign.center,
-                style: estilos.bodySmall?.copyWith(color: t.textMuted),
-              ),
+          ],
+          const Spacer(),
+          if (primera != null)
             Text(
-              l.recetarioVeces(veces),
+              l.recetarioProbo(_fechaCorta(primera.toLocal())),
               textAlign: TextAlign.center,
               style: estilos.bodySmall?.copyWith(color: t.textMuted),
             ),
-          ],
-        ),
+          Text(
+            l.recetarioVeces(veces),
+            textAlign: TextAlign.center,
+            style: estilos.bodySmall?.copyWith(color: t.textMuted),
+          ),
+        ],
       ),
     );
   }

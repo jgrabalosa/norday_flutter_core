@@ -103,6 +103,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('catálogo: normaliza mayúsculas y tildes, medallas y códigos', (
+    tester,
+  ) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+        supportedLocales: NordayCoreLocalizations.supportedLocales,
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    for (final v in ['Mascota', 'MASCOTA', 'mascota']) {
+      expect(CatalogosCore.logroCategoria(ctx, v), 'Mascota');
+    }
+    expect(CatalogosCore.logroCategoria(ctx, 'EXPLORACION'), 'Exploración');
+    expect(CatalogosCore.logroNivel(ctx, 'FACIL'), 'Fácil');
+    expect(CatalogosCore.logroNivel(ctx, 'PLATA'), 'Plata');
+    expect(CatalogosCore.logroNivel(ctx, 'BRONCE'), 'Bronce');
+    expect(CatalogosCore.logroCategoria(ctx, 'HABITOS'), '');
+    expect(CatalogosCore.logroNivel(ctx, 'RARO_X'), '');
+    expect(CatalogosCore.logroCategoria(ctx, 'Social'), 'Social');
+  });
+
+  testWidgets('sin códigos crudos: «Mascota» y «Bronce», sin huecos', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await montar(
+      tester,
+      conseguidos: [
+        {
+          'fechaConseguido': '2026-12-17T10:00:00',
+          'logro': logro(1, categoria: 'MASCOTA'),
+        },
+      ],
+      catalogo: [
+        {...logro(2, categoria: 'HABITOS'), 'nivel': 'BRONCE'},
+      ],
+    );
+    expect(find.text('Hoy · Mascota'), findsOneWidget);
+    expect(find.textContaining('MASCOTA'), findsNothing);
+    expect(find.textContaining('HABITOS'), findsNothing);
+    expect(find.textContaining('BRONCE'), findsNothing);
+    expect(find.text('Descripción 2\nBronce'), findsOneWidget);
+  });
+
   testWidgets('sin conseguidos: la frase de Nori y no sale «Conseguido»', (
     tester,
   ) async {
