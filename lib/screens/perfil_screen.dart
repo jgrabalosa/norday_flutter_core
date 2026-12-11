@@ -273,16 +273,21 @@ class _PerfilScreenState extends State<PerfilScreen> {
       key: Key('esqueleto_perfil'),
       child: SingleChildScrollView(
         physics: NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(24, 24, 24, 48),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.xl + AppSpacing.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(child: SkeletonBox(width: 96, height: 96, radius: 48)),
             SizedBox(height: AppSpacing.lg),
             SkeletonBox(height: 72, radius: AppRadius.lg),
-            SizedBox(height: 12),
+            SizedBox(height: AppSpacing.ms),
             SkeletonBox(height: 72, radius: AppRadius.lg),
-            SizedBox(height: 12),
+            SizedBox(height: AppSpacing.ms),
             SkeletonBox(height: 72, radius: AppRadius.lg),
           ],
         ),
@@ -298,16 +303,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(l.perfilTitulo),
-        // Transparente para que la nebulosa verde —centrada contra el borde
-        // superior— se vea a través de la barra en vez de quedar tapada.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        // Imprescindible: sin esto Material 3 tiñe el AppBar en cuanto hay
-        // scroll debajo y vuelve a tapar la nebulosa.
-        scrolledUnderElevation: 0,
-      ),
+      appBar: AppBar(title: Text(l.perfilTitulo)),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -316,7 +312,12 @@ class _PerfilScreenState extends State<PerfilScreen> {
               ? SafeArea(child: _esqueletoPerfil())
               : SafeArea(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      AppSpacing.xl + AppSpacing.md,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -334,12 +335,12 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           usuarioId: widget.usuarioId,
                           mostrarAvisosApp: widget.mostrarAvisosApp,
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.ms),
                         if (_esInvitado)
                           _tarjetaGuardarCuenta(l, t, id)
                         else
                           _tarjetaDatos(l, t, id),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.ms),
                         _tarjetaZonaPeligro(l, id),
                       ],
                     ),
@@ -366,20 +367,20 @@ class _PerfilScreenState extends State<PerfilScreen> {
               context,
             ).textTheme.titleLarge?.copyWith(color: t.text),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             l.perfilInvitadoTexto,
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           FilledButton(
             onPressed: _guardarCuenta,
             style: FilledButton.styleFrom(
               backgroundColor: t.primary,
               foregroundColor: t.tinta,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               shape: formaBotonIdentidad(id),
             ),
             child: Text(l.perfilInvitadoGuardar),
@@ -624,7 +625,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final tono = tonoError(context);
 
     return SuperficieIdentidad(
-      filo: BorderSide(color: tono.borde.withValues(alpha: 0.55)),
+      filo: BorderSide(color: tono.borde.withValues(alpha: AppOpacidad.velo)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -634,12 +635,12 @@ class _PerfilScreenState extends State<PerfilScreen> {
               context,
             ).textTheme.titleLarge?.copyWith(color: tono.texto),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: tono.texto,
               side: BorderSide(color: tono.borde),
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               shape: formaBotonIdentidad(id),
             ),
             onPressed: _eliminando ? null : _confirmarEliminarCuenta,

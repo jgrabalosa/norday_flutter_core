@@ -68,12 +68,7 @@ class _RecetarioScreenState extends State<RecetarioScreen> {
     final l = NordayCoreLocalizations.of(context)!;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(l.recetarioTitulo),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
+      appBar: AppBar(title: Text(l.recetarioTitulo)),
       body: Stack(
         fit: StackFit.expand,
         children: [

@@ -58,7 +58,7 @@ class CelebracionService {
         context: context,
         barrierDismissible: true,
         barrierLabel: NordayCoreLocalizations.of(context)!.comunCerrar,
-        barrierColor: Colors.black54,
+        barrierColor: Colors.black.withValues(alpha: AppOpacidad.velo),
         transitionDuration: AppMovimiento.medio,
         pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
         transitionBuilder: (context, anim, anim2, child) {

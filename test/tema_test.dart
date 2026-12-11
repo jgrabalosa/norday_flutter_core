@@ -19,6 +19,37 @@ void main() {
     return AppTheme.deTema(temaEquipadoNotifier.value);
   }
 
+  test('el AppBar es transparente por tema en las tres identidades', () {
+    for (final codigo in catalogoIdentidades.keys) {
+      final barra = temaDe(codigo).appBarTheme;
+      expect(barra.backgroundColor, Colors.transparent, reason: codigo);
+      expect(barra.elevation, 0, reason: codigo);
+      expect(barra.scrolledUnderElevation, 0, reason: codigo);
+    }
+  });
+
+  testWidgets('un AppBar sin nada encima de un fondo rojo deja ver el rojo', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: temaDe('TEMA_PROFUNDIDAD'),
+        home: Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(title: const Text('x')),
+          body: const SizedBox.expand(
+            child: ColoredBox(color: Color(0xFFFF0000)),
+          ),
+        ),
+      ),
+    );
+    final barra = tester.widget<Material>(
+      find.descendant(of: find.byType(AppBar), matching: find.byType(Material)),
+    );
+    expect(barra.color, Colors.transparent);
+    expect(barra.elevation, 0);
+  });
+
   test('el brillo del tema sale del fondo de la identidad', () {
     expect(temaDe('TEMA_PROFUNDIDAD').brightness, Brightness.dark);
     expect(temaDe('TEMA_NEOTOKYO_PLUS').brightness, Brightness.dark);

@@ -197,13 +197,7 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
     final t = tokens(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(l.aparienciaTitulo),
-        // Transparente, como las pantallas del Menú: la nebulosa se ve.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
+      appBar: AppBar(title: Text(l.aparienciaTitulo)),
       body: Stack(
         fit: StackFit.expand,
         children: [

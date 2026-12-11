@@ -300,13 +300,6 @@ class _ColeccionScreenState extends State<ColeccionScreen> {
             ),
           ],
         ),
-        // Transparente para que la nebulosa verde —centrada contra el borde
-        // superior— se vea a través de la barra en vez de quedar tapada.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        // Imprescindible: sin esto Material 3 tiñe el AppBar en cuanto hay
-        // scroll debajo y vuelve a tapar la nebulosa.
-        scrolledUnderElevation: 0,
       ),
       body: Stack(
         // Un hijo no posicionado de Stack recibe constraints holgadas, no
