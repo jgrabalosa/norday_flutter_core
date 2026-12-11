@@ -482,16 +482,18 @@ class _TiendaScreenState extends State<TiendaScreen>
                 : RefreshIndicator(
                     onRefresh: _cargarDatos,
                     child: ListView(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       children: [
                         SuperficieIdentidad(
                           protagonista: true,
-                          opacidadSuperficie: 0.75,
-                          relleno: const EdgeInsets.all(20),
+                          opacidadSuperficie: 0.75, // Sin token: 0,75 (T-187a)
+                          relleno: const EdgeInsets.all(
+                            AppSpacing.md + AppSpacing.xs,
+                          ),
                           child: Column(
                             children: [
                               const IconoMoneda(lado: 40),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.sm),
                               Text(
                                 '$_saldo',
                                 style: Theme.of(context).textTheme.displaySmall
@@ -506,21 +508,21 @@ class _TiendaScreenState extends State<TiendaScreen>
                           ),
                         ),
                         if (_pistaVisible) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpacing.sm),
                           GestureDetector(
                             onTap: () => setState(() => _pistaVisible = false),
                             child: BurbujaContexto(texto: l.tiendaPista),
                           ),
                         ],
                         ..._seccionNori(l, t),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.md),
                         Text(
                           l.tiendaCatalogo,
                           style: Theme.of(
                             context,
                           ).textTheme.headlineSmall?.copyWith(color: t.text),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpacing.sm),
                         // Los fondos y los objetos no salen aquí: se ven en el
                         // escaparate y en Decorar (Focus usa esta tienda y no
                         // tiene casa).
@@ -540,7 +542,7 @@ class _TiendaScreenState extends State<TiendaScreen>
 
   /// El saldo pequeño de la cabecera del escaparate.
   Widget _saldoCabecera(TokensContextuales t) => Padding(
-    padding: const EdgeInsets.only(right: 16),
+    padding: const EdgeInsets.only(right: AppSpacing.md),
     child: Center(child: PastillaSaldo(saldo: _saldo)),
   );
 
@@ -554,11 +556,11 @@ class _TiendaScreenState extends State<TiendaScreen>
         key: Key('esqueleto_tienda'),
         child: SingleChildScrollView(
           physics: NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpacing.md),
           child: Column(
             children: [
               SkeletonBox(height: 120, radius: AppRadius.lg),
-              SizedBox(height: 8),
+              SizedBox(height: AppSpacing.sm),
               SkeletonCard(),
               SkeletonCard(),
               SkeletonCard(),
@@ -571,9 +573,9 @@ class _TiendaScreenState extends State<TiendaScreen>
     Widget fila() => const Row(
       children: [
         Expanded(child: SkeletonBox(height: 128, radius: AppRadius.lg)),
-        SizedBox(width: 8),
+        SizedBox(width: AppSpacing.sm),
         Expanded(child: SkeletonBox(height: 128, radius: AppRadius.lg)),
-        SizedBox(width: 8),
+        SizedBox(width: AppSpacing.sm),
         Expanded(child: SkeletonBox(height: 128, radius: AppRadius.lg)),
       ],
     );
@@ -581,7 +583,12 @@ class _TiendaScreenState extends State<TiendaScreen>
       key: const Key('esqueleto_tienda'),
       child: SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
         child: Column(
           children: [
             LayoutBuilder(
@@ -594,7 +601,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             // Las pestañas reales se desplazan en horizontal; en 360 de ancho
             // las cuatro no caben (344 > 328), así que esta fila también.
             const SingleChildScrollView(
@@ -603,18 +610,18 @@ class _TiendaScreenState extends State<TiendaScreen>
               child: Row(
                 children: [
                   SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
-                  SizedBox(width: 8),
+                  SizedBox(width: AppSpacing.sm),
                   SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
-                  SizedBox(width: 8),
+                  SizedBox(width: AppSpacing.sm),
                   SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
-                  SizedBox(width: 8),
+                  SizedBox(width: AppSpacing.sm),
                   SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             fila(),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             fila(),
           ],
         ),
@@ -633,7 +640,12 @@ class _TiendaScreenState extends State<TiendaScreen>
       children: [
         if (_pistaVisible)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
             child: GestureDetector(
               onTap: () => setState(() => _pistaVisible = false),
               child: BurbujaContexto(texto: l.tiendaPista),
@@ -641,7 +653,12 @@ class _TiendaScreenState extends State<TiendaScreen>
           ),
         if (hayFranja)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
             child: _franja(l, t, franja),
           ),
         // La elegida sigue al controlador (también al deslizar el
@@ -707,11 +724,16 @@ class _TiendaScreenState extends State<TiendaScreen>
     return RefreshIndicator(
       onRefresh: _cargarDatos,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
         children: contenido.isEmpty
             ? [
                 Padding(
-                  padding: const EdgeInsets.only(top: 24),
+                  padding: const EdgeInsets.only(top: AppSpacing.lg),
                   child: Column(
                     children: [
                       Image.asset(
@@ -720,7 +742,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                         height: 160,
                         excludeFromSemantics: true,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.md),
                       Text(
                         l.tiendaPestanaVacia,
                         textAlign: TextAlign.center,
@@ -755,7 +777,7 @@ class _TiendaScreenState extends State<TiendaScreen>
   Widget _tituloGrupo(TokensContextuales t, String texto, {Key? key}) =>
       Padding(
         key: key,
-        padding: const EdgeInsets.only(top: 8, bottom: 8),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: Text(
           texto,
           style: Theme.of(
@@ -778,7 +800,7 @@ class _TiendaScreenState extends State<TiendaScreen>
         _rejilla(lista),
       ],
       if (sinColeccion != null) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         _rejilla(sinColeccion),
       ],
     ];
@@ -822,12 +844,12 @@ class _TiendaScreenState extends State<TiendaScreen>
     return SingleChildScrollView(
       key: const ValueKey('tienda_filtro_casillas'),
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: Row(
         children: [
           for (final sitio in <String?>[null, ...casillas])
             Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
               child: ChoiceChip(
                 key: ValueKey('tienda_filtro_${sitio ?? 'todas'}'),
                 label: Text(
@@ -1004,11 +1026,11 @@ class _TiendaScreenState extends State<TiendaScreen>
   Widget _rejilla(List<Map> productos) => GridView.builder(
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
-    padding: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
       crossAxisCount: 3,
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
+      mainAxisSpacing: AppSpacing.sm,
+      crossAxisSpacing: AppSpacing.sm,
       mainAxisExtent:
           128 + max(0.0, 4 * (MediaQuery.textScalerOf(context).scale(14) - 14)),
     ),
@@ -1246,13 +1268,13 @@ class _TiendaScreenState extends State<TiendaScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (subtitulo.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     subtitulo,
                     style: texto.labelMedium?.copyWith(color: t.textMuted),
                   ),
                 ],
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.ms),
                 fila,
               ],
             ),
@@ -1343,8 +1365,8 @@ class _TiendaScreenState extends State<TiendaScreen>
     return SuperficieIdentidad(
       // Es un elemento de lista, no el protagonista de la pantalla: radio
       // secundario.
-      margen: const EdgeInsets.only(bottom: 8),
-      relleno: const EdgeInsets.all(16),
+      margen: const EdgeInsets.only(bottom: AppSpacing.sm),
+      relleno: const EdgeInsets.all(AppSpacing.md),
       // Sólo los temas se pueden previsualizar: del resto no hay nada que
       // enseñar que no esté ya en la propia tarjeta.
       //
@@ -1363,7 +1385,7 @@ class _TiendaScreenState extends State<TiendaScreen>
               codigo != null && esComida(producto)
                   ? DibujoComida(codigo: codigo, tamano: 24)
                   : _iconoProducto(categoria, codigo, icono),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   CatalogosCore.producto(
@@ -1379,12 +1401,12 @@ class _TiendaScreenState extends State<TiendaScreen>
               if (equipado)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: t.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(999),
+                    color: t.primary.withValues(alpha: AppOpacidad.seleccion),
+                    borderRadius: BorderRadius.circular(AppRadius.capsula),
                   ),
                   child: Text(
                     l.tiendaEquipado,
@@ -1395,7 +1417,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             CatalogosCore.productoDescripcion(
               context,
@@ -1407,7 +1429,7 @@ class _TiendaScreenState extends State<TiendaScreen>
             ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
           ),
           if (identidad != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.ms),
             Row(
               children: [
                 ChipIdentidad(identidad: identidad),
@@ -1417,7 +1439,7 @@ class _TiendaScreenState extends State<TiendaScreen>
               ],
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.ms),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1433,7 +1455,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                   ).textTheme.labelMedium?.copyWith(color: t.textMuted),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               // Lo de la casa que ya es tuyo se pone desde Decorar, no aquí.
               if (esDeCasa(producto) && poseido)
                 Text(
@@ -1537,15 +1559,20 @@ class _TiendaScreenState extends State<TiendaScreen>
         builder: (_, controlador) => SafeArea(
           child: ListView(
             controller: controlador,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
             children: [
               Text(
                 CatalogosCore.producto(context, codigo, producto['nombre']),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               MaquetaPreviewIdentidad(identidad: identidad),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
@@ -1556,7 +1583,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                   ),
                   // Ya equipado no hay nada que ofrecer: sólo mirarlo.
                   if (!equipado) ...[
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.ms),
                     Expanded(
                       child: poseido
                           ? ElevatedButton(
@@ -1660,23 +1687,23 @@ class _TiendaScreenState extends State<TiendaScreen>
     final texto = Theme.of(context).textTheme;
     return [
       if (conTitulo) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
         Text(
           l.tiendaSeccionNori,
           style: texto.headlineSmall?.copyWith(color: t.text),
         ),
       ],
       for (final MapEntry(key: codigo, value: prendas) in grupos.entries) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         if (CatalogosCore.coleccion(context, codigo, '') case final nombre
             when nombre.isNotEmpty) ...[
           Text(nombre, style: texto.titleSmall?.copyWith(color: t.textMuted)),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
         ],
         for (final p in prendas) _prendaCard(l, p, t),
       ],
       if (sinColeccion != null) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         for (final p in sinColeccion) _prendaCard(l, p, t),
       ],
     ];
@@ -1727,8 +1754,8 @@ class _TiendaScreenState extends State<TiendaScreen>
 
     return SuperficieIdentidad(
       key: ValueKey('tienda_prenda_$productoId'),
-      margen: const EdgeInsets.only(bottom: 8),
-      relleno: const EdgeInsets.all(16),
+      margen: const EdgeInsets.only(bottom: AppSpacing.sm),
+      relleno: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
           SizedBox(
@@ -1743,18 +1770,18 @@ class _TiendaScreenState extends State<TiendaScreen>
                     prendas: _notifierSolo(sitio, codigo),
                   ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.ms),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(nombre, style: texto.titleMedium?.copyWith(color: t.text)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   detalle,
                   style: texto.labelMedium?.copyWith(color: t.textMuted),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 // Wrap: «Te faltan N puntos» es un botón ancho y en una tarjeta
                 // estrecha baja de línea en vez de desbordar.
                 Wrap(
@@ -1850,7 +1877,12 @@ class _HojaProbarState extends State<_HojaProbar> {
     final lado = (MediaQuery.sizeOf(context).width * 0.6).clamp(120.0, 280.0);
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1859,7 +1891,7 @@ class _HojaProbarState extends State<_HojaProbar> {
               widget.nombre,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             Center(
               child: SizedBox(
                 width: lado,
@@ -1872,7 +1904,7 @@ class _HojaProbarState extends State<_HojaProbar> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             OutlinedButton(
               onPressed: () => Navigator.pop(context),
               child: Text(l.comunCerrar),
@@ -1977,7 +2009,12 @@ class _FichaTienda extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -2002,13 +2039,13 @@ class _FichaTienda extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.ms),
                 PastillaSaldo(saldo: saldo),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             vista,
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.ms),
             Text(
               estado.texto(l, locale),
               key: ValueKey('${clave}_estado'),
@@ -2020,13 +2057,13 @@ class _FichaTienda extends StatelessWidget {
                 style: texto.labelMedium?.copyWith(color: t.textMuted),
               ),
             if (descripcion.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 descripcion,
                 style: texto.bodyMedium?.copyWith(color: t.textMuted),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             if (alComprar != null)
               BotonPrecio(
                 key: ValueKey('${clave}_comprar'),
