@@ -310,7 +310,7 @@ class _LoginScreenState extends State<LoginScreen> {
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: ConstrainedBox(
                   // En tablet el formulario no tiene por qué cruzar la pantalla.
                   constraints: const BoxConstraints(maxWidth: 460),
@@ -318,15 +318,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _cabecera(t, l),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpacing.lg),
                       SuperficieIdentidad(
                         protagonista: true,
                         // El cielo es lo bonito de esta pantalla: la tarjeta
                         // lo deja pasar. 0,75 mantiene 1,54 de contraste
                         // sobre el fondo — por debajo de 0,70 el canto
                         // inferior vuelve a desvanecerse, que era el bug.
-                        opacidadSuperficie: 0.75,
-                        relleno: const EdgeInsets.all(24),
+                        opacidadSuperficie: 0.75, // Sin token: 0,75 (T-187b)
+                        relleno: const EdgeInsets.all(AppSpacing.lg),
                         child: _formulario(id, t, l),
                       ),
                     ],
@@ -353,13 +353,13 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       children: [
         const NoriMarca(tamano: _ladoNori, intensidadHalo: 0.7, vestida: true),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         WordmarkIdentidad(
           texto: TextosApp.nombreDe(context),
           tamano: 26,
           color: t.text,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           TextosApp.lemaLoginDe(context),
           textAlign: TextAlign.center,
@@ -379,11 +379,11 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       children: [
         _tabs(id, t, l),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.lg),
         _botonGoogle(id, t, l),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
         _separador(t, l),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
 
         if (!_isLogin) ...[
           CampoIdentidad(
@@ -391,7 +391,7 @@ class _LoginScreenState extends State<LoginScreen> {
             etiqueta: l.perfilLabelNombre,
             capitalizacion: TextCapitalization.words,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
         ],
 
         CampoIdentidad(
@@ -399,7 +399,7 @@ class _LoginScreenState extends State<LoginScreen> {
           etiqueta: l.perfilLabelEmail,
           teclado: TextInputType.emailAddress,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
 
         CampoIdentidad(
           controlador: _contrasenaController,
@@ -444,11 +444,11 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           )
         else
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
 
         if (_error != null) ...[
           _banderaError(id, _error!),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
         ],
 
         _botonPrincipal(id, t, l),
@@ -527,7 +527,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   : null,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           _indicadorTab(id, t, activo),
         ],
       ),
@@ -545,11 +545,13 @@ class _LoginScreenState extends State<LoginScreen> {
         height: 3,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(
+            2,
+          ), // Sin token: trazo fino (T-187b)
           boxShadow: activo
               ? [
                   BoxShadow(
-                    color: t.primary.withValues(alpha: 0.45),
+                    color: t.primary.withValues(alpha: AppOpacidad.filo),
                     blurRadius: 8,
                   ),
                 ]
@@ -565,7 +567,9 @@ class _LoginScreenState extends State<LoginScreen> {
         height: 4,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(
+            4,
+          ), // Sin token: trazo fino (T-187b)
         ),
       ),
     };
@@ -583,14 +587,15 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _separador(TokensContextuales t, NordayCoreLocalizations l) {
-    final linea = Expanded(
-      child: Divider(color: t.textMuted.withValues(alpha: 0.35), height: 1),
-    );
+    final trazo = t.textMuted.withValues(
+      alpha: 0.35,
+    ); // Sin token: 0,35 (T-187b)
+    final linea = Expanded(child: Divider(color: trazo, height: 1));
     return Row(
       children: [
         linea,
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.ms),
           child: Text(
             l.loginO,
             style: Theme.of(
@@ -618,11 +623,11 @@ class _LoginScreenState extends State<LoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         icono,
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpacing.ms),
         Expanded(child: texto),
       ],
     );
-    const relleno = EdgeInsets.all(12);
+    const relleno = EdgeInsets.all(AppSpacing.ms);
 
     return switch (id.forma) {
       FormaIdentidad.glass => Container(
@@ -631,7 +636,9 @@ class _LoginScreenState extends State<LoginScreen> {
         decoration: BoxDecoration(
           color: tono.fondo,
           borderRadius: BorderRadius.circular(id.radioSecundario),
-          border: Border.all(color: tono.borde.withValues(alpha: 0.55)),
+          border: Border.all(
+            color: tono.borde.withValues(alpha: AppOpacidad.velo),
+          ),
         ),
         child: fila,
       ),
@@ -676,7 +683,7 @@ class _LoginScreenState extends State<LoginScreen> {
         style: ElevatedButton.styleFrom(
           backgroundColor: t.primary,
           foregroundColor: t.tinta,
-          padding: const EdgeInsets.symmetric(vertical: 15),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           shape: formaBotonIdentidad(id),
         ),
         child: _loading

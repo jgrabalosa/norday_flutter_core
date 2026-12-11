@@ -467,9 +467,13 @@ class AppTheme {
         selectionColor: t.primary.withValues(alpha: 0.30),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: t.surface,
+        // Transparente para que se vea el fondo de la identidad (la nebulosa),
+        // y sin `scrolledUnderElevation` Material 3 la tiñe al hacer scroll.
+        // Ninguna pantalla lo pone a mano.
+        backgroundColor: Colors.transparent,
         foregroundColor: t.text,
-        elevation: 1,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         // Explícito y no heredado: Material saca el título del AppBar de
         // `titleLarge`, que en esta escala es la cabecera de grupo y vale 16.

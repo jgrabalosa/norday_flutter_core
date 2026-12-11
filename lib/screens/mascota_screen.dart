@@ -1261,17 +1261,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(l.mascotaTitulo),
-        // Transparente para que la nebulosa verde —centrada contra el borde
-        // superior, en Alignment(0.44, -0.84)— se vea a través de la barra en
-        // vez de quedar tapada por un AppBar opaco.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        // Imprescindible: sin esto, Material 3 tiñe el AppBar en cuanto hay
-        // scroll debajo y vuelve a tapar la nebulosa.
-        scrolledUnderElevation: 0,
-      ),
+      appBar: AppBar(title: Text(l.mascotaTitulo)),
       body: Stack(
         // Un hijo no posicionado de Stack recibe constraints holgadas, no
         // ajustadas como las que daba `body:` directamente: sin esto

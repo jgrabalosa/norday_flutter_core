@@ -125,13 +125,6 @@ class _LogrosScreenState extends State<LogrosScreen> {
               child: Center(child: PastillaSaldo(saldo: _saldo)),
             ),
         ],
-        // Transparente para que la nebulosa verde —centrada contra el borde
-        // superior— se vea a través de la barra en vez de quedar tapada.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        // Imprescindible: sin esto Material 3 tiñe el AppBar en cuanto hay
-        // scroll debajo y vuelve a tapar la nebulosa.
-        scrolledUnderElevation: 0,
       ),
       body: Stack(
         fit: StackFit.expand,

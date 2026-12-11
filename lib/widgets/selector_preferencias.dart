@@ -154,7 +154,7 @@ class _SelectorPreferenciasState extends State<SelectorPreferencias> {
     final l = NordayCoreLocalizations.of(context)!;
 
     return SuperficieIdentidad(
-      margen: const EdgeInsets.only(bottom: 12),
+      margen: const EdgeInsets.only(bottom: AppSpacing.ms),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -171,7 +171,7 @@ class _SelectorPreferenciasState extends State<SelectorPreferencias> {
               fontSize: tamanoLectura(identidad(context), 12),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
 
           ValueListenableBuilder<Locale>(
             valueListenable: IdiomaService.localeNotifier,
@@ -338,10 +338,10 @@ class _ListaZonasState extends State<_ListaZonas> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          left: AppSpacing.md,
+          right: AppSpacing.md,
+          top: AppSpacing.md,
+          bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.md,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -352,7 +352,7 @@ class _ListaZonasState extends State<_ListaZonas> {
                 context,
               ).textTheme.headlineSmall?.copyWith(color: t.text),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.ms),
             TextField(
               autofocus: false,
               decoration: InputDecoration(
@@ -362,7 +362,7 @@ class _ListaZonasState extends State<_ListaZonas> {
               ),
               onChanged: (v) => setState(() => _filtro = v),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.45,
               child: visibles.isEmpty

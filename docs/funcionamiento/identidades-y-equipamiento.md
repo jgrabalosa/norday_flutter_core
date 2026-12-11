@@ -102,6 +102,10 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
 
 ## Tokens y piezas comunes (T-168)
 
+- **AppBar transparente por tema (T-187b).** `appBarTheme` de `deTema` ya
+  es transparente, con `elevation` y `scrolledUnderElevation` a 0: ninguna
+  pantalla lo pone a mano.
+
 - **Acento: relleno, texto o trazo (T-182a).** `primary` y `points` como
   **relleno** (fondo de botón, halo, barra) se quedan. Como **texto**,
   `successText` / `pointsText` (4,5:1). Como **trazo** (borde, filo, punto,
