@@ -88,6 +88,33 @@ void main() {
     });
   });
 
+  group('pestanaObjetosCasa: conNada (H30)', () {
+    test('con false no hay «Nada» y el inventario sigue', () {
+      final p = pestanaObjetosCasa(
+        sitio: 'suelo',
+        inventario: [_enInventario(30, 'OBJETO_SUELO_A', 'suelo')],
+        puesto: null,
+        nombrePestana: 'Suelo',
+        nombreNada: 'Nada',
+        nombre: _nombre,
+        dibujo: _dibujo,
+        alQuitar: () {},
+        alPoner: (_, _) {},
+        conNada: false,
+      );
+      expect(p.tarjetas.where((t) => t.estado == EstadoTarjeta.nada), isEmpty);
+      expect(p.tarjetas.map((t) => t.codigo), ['OBJETO_SUELO_A']);
+    });
+
+    test('por defecto «Nada» sí está', () {
+      final p = _pestana(sitio: 'suelo');
+      expect(
+        p.tarjetas.where((t) => t.estado == EstadoTarjeta.nada),
+        hasLength(1),
+      );
+    });
+  });
+
   group('pestanaObjetosCasa', () {
     test('«Nada» va primera, siempre en estado nada', () {
       final p = _pestana(

@@ -25,6 +25,11 @@ const List<String> casillasCasa = [
   'techo',
 ];
 
+/// Las casillas que forman el cuarto: no se pueden quitar, siempre hay una
+/// puesta (la básica de serie, [piezasBasicasCuarto]) y su pestaña no lleva
+/// «Nada» (H30).
+const Set<String> casillasEstructura = {'pared', 'suelo', 'techo'};
+
 /// Las casillas que necesitan otra puesta (T-176): casilla → la que necesita.
 /// El despertador va encima de la mesilla; sin ella flotaría en la pared.
 const Map<String, String> casillaNecesita = {'despertador': 'mesilla'};

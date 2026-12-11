@@ -2297,6 +2297,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   /// «Nada» en un sitio de objetos: quita lo que hay puesto en él.
   Future<void> _quitarCasaZona(String sitio) async {
+    // Red de seguridad: lo que forma el cuarto no se quita (H30).
+    if (casillasEstructura.contains(sitio)) return;
     final id = _productoIdDe(casaEquipadaNotifier.value[sitio]);
     if (id == null) return;
     try {
@@ -2605,6 +2607,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           puesto: casaEquipadaNotifier.value[casilla],
           nombrePestana: nombreCasilla(l, casilla),
           nombreNada: l.hojaNada,
+          conNada: !casillasEstructura.contains(casilla),
           nombre: (codigo, nombreBackend) =>
               CatalogosCore.producto(context, codigo, nombreBackend),
           dibujo: (codigo) =>

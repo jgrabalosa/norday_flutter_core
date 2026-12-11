@@ -28,15 +28,18 @@ PestanaHoja pestanaObjetosCasa({
   required void Function(int productoId, String codigo) alPoner,
   TarjetaATienda? tienda,
   AvisoPestana? aviso, // no disponible (T-176): sin aviso, se puede poner
+  // Con false no sale la tarjeta «Nada» (pared, suelo y techo, H30).
+  bool conNada = true,
 }) {
   final tarjetas = <TarjetaHoja>[
-    TarjetaHoja(
-      codigo: '',
-      nombre: nombreNada,
-      dibujo: dibujo(null),
-      estado: EstadoTarjeta.nada,
-      alTocar: puesto == null ? null : alQuitar,
-    ),
+    if (conNada)
+      TarjetaHoja(
+        codigo: '',
+        nombre: nombreNada,
+        dibujo: dibujo(null),
+        estado: EstadoTarjeta.nada,
+        alTocar: puesto == null ? null : alQuitar,
+      ),
   ];
 
   for (final up in inventario) {

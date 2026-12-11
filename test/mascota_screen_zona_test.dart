@@ -2329,6 +2329,29 @@ void main() {
       );
     });
 
+    testWidgets(
+      'Decorar: la pestaña Suelo no tiene «Nada» (H30) y Alfombra sí',
+      (tester) async {
+        aplicarCasaEquipada(const {
+          'suelo': 'OBJETO_SUELO_BASICO',
+          'alfombra': 'OBJETO_COJIN_GRANDE',
+        });
+        backend.extraInventario.add(
+          enInventario(30, 'OBJETO_COJIN_GRANDE', 'alfombra'),
+        );
+        await entrarEnLaPantalla(tester);
+        await abrir(tester, 'Decorar');
+
+        await tester.tap(enLaHoja('Suelo'));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(enLaHoja('Nada'), findsNothing);
+
+        await tester.tap(enLaHoja('Alfombra'));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(enLaHoja('Nada'), findsWidgets);
+      },
+    );
+
     group('la habitación básica de serie al abrir el cuarto (T-112e)', () {
       /// Deja que acaben las cargas y las compras (SharedPreferences y la red
       /// falsa van en microtareas).

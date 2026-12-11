@@ -7,6 +7,8 @@ está en `git log`.
 
 ### Cambios
 
+- **Pared, suelo y techo ya no tienen «Nada» en Decorar (T-199, H30)**: `casillasEstructura` (`casa_nori.dart`) lista lo que forma el cuarto; `pestanaObjetosCasa` gana `conNada` (por defecto `true`) y `_hojaDecorar` lo pone a `false` en esas casillas; `_quitarCasaZona` ignora esas casillas. El resto de casillas conserva su «Nada».
+
 - **Check pendiente en gris, éxito en el widget y texto sin sesión (T-187c, D-107)**: en Profundidad el aro del `CheckCircular` vacío pasa de `aroCheck` amarillo a `aroVacio` (#8D95A0), como en las otras identidades (`tokensProfundidad` ya no declara `aroCheck`); `WidgetNori` escribe `nori_color_exito` (`tokens.success`) y la borra al cerrar sesión; `widgetNoriSinSesion` pasa a «Abre Norday y conoce a Nori» (es/en/pt).
 - **Tokens en el login, Mi cuenta y preferencias; velo, ✕ y AppBar (T-187b)**: `login_screen.dart`, `perfil_screen.dart` y `selector_preferencias.dart` pasan a tokens; el velo `Colors.black54` es `Colors.black.withValues(alpha: AppOpacidad.velo)`; ya no queda ningún `Icons.` de Material en `lib/`; y el `AppBar` es transparente (`elevation` y `scrolledUnderElevation` a 0) **por tema**, sin ponerlo a mano en cada pantalla. **Aviso para Habits:** sus barras de Detalle, Formulario, Ideas, Cómo funciona e Invitar, que salían en `surface` con sombra, pasan a transparentes sobre su fondo.
 - **Tokens en la tienda y en Nori (T-187a)**: `tienda_screen.dart` y `mascota_screen.dart` sacan espaciados, opacidades y radios de `AppSpacing`, `AppOpacidad`, `AppRadius` y `PaletaCuarto.radio` (nada se mueve más de 2 dp), y `test/tokens_ficheros_test.dart` vigila que no vuelvan los números sueltos.
