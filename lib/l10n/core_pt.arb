@@ -247,6 +247,8 @@
   "tiendaError": "Não foi possível concluir a operação. Tenta de novo.",
   "tiendaPreviewNavHabitos": "Hábitos",
   "tiendaPreviewNavPerfil": "Perfil",
+  "tiendaPreviewNavNori": "Nori",
+  "tiendaPreviewNavMenu": "Menu",
   "tiendaPreviewHabito2": "Meditar 5 min",
   "logrosTitulo": "Conquistas",
   "logrosPorcentaje": "{n}%",

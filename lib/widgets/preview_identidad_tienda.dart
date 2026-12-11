@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../l10n/norday_core_localizations.dart';
+import '../l10n/textos_app.dart';
 import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import 'objeto/icono_moneda.dart';
@@ -122,6 +123,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -161,7 +163,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
                   sobrePrimary: sobrePrimary,
                 ),
                 const SizedBox(height: 16),
-                _barraNavSimulada(id, p, l),
+                _barraNavSimulada(context, id, p),
               ],
             ),
           ),
@@ -309,16 +311,13 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
   }
 
   Widget _barraNavSimulada(
+    BuildContext context,
     IdentidadPaleta id,
     TokensContextuales p,
-    NordayCoreLocalizations l,
   ) {
-    final items = [
-      (LucideIcons.house, l.navHoy),
-      (LucideIcons.pawPrint, l.mascotaTitulo),
-      (LucideIcons.listChecks, l.tiendaPreviewNavHabitos),
-      (LucideIcons.userRound, l.tiendaPreviewNavPerfil),
-    ];
+    final items = TextosApp.pestanasDe(
+      context,
+    ).map((t) => (t.icono, t.texto)).toList();
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),

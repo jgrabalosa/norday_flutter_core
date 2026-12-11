@@ -1501,6 +1501,18 @@ abstract class NordayCoreLocalizations {
   /// **'Perfil'**
   String get tiendaPreviewNavPerfil;
 
+  /// Pestaña de Nori en la barra de abajo de la vista previa de una identidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Nori'**
+  String get tiendaPreviewNavNori;
+
+  /// Pestaña del menú en la barra de abajo de la vista previa de una identidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Menú'**
+  String get tiendaPreviewNavMenu;
+
   /// No description provided for @tiendaPreviewHabito2.
   ///
   /// In es, this message translates to:

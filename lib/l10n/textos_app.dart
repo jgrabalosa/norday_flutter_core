@@ -1,9 +1,14 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import 'norday_core_localizations.dart';
 
 /// Un texto que pone la app, ya traducido al idioma de [context].
 typedef TextoDeApp = String Function(BuildContext context);
+
+/// Una pestaña de la barra de abajo de la app: icono y texto.
+typedef PestanaDeApp = ({IconData icono, TextoDeApp texto});
 
 /// Los textos del core que dependen de qué app es: su nombre, el lema del
 /// login, la explicación de la actualización obligatoria y lo que se pierde
@@ -41,14 +46,20 @@ abstract final class TextosApp {
   /// es lo que de verdad se borra: la cuenta es una sola.
   static TextoDeApp? eliminarCuenta;
 
-  /// Fija los cuatro textos de una vez. Lo que se pase a `null` (o no se
+  /// Las pestañas de la barra de abajo de la app, en orden; las enseña la vista
+  /// previa de las identidades. Caída: las de Habits.
+  static List<PestanaDeApp>? pestanas;
+
+  /// Fija los textos de una vez. Lo que se pase a `null` (o no se
   /// pase) vuelve a la caída del core: registrar sustituye, no mezcla.
   static void registrar({
     TextoDeApp? nombre,
     TextoDeApp? lemaLogin,
     TextoDeApp? actualizacionObligatoria,
     TextoDeApp? eliminarCuenta,
+    List<PestanaDeApp>? pestanas,
   }) {
+    TextosApp.pestanas = pestanas;
     TextosApp.nombre = nombre;
     TextosApp.lemaLogin = lemaLogin;
     TextosApp.actualizacionObligatoria = actualizacionObligatoria;
@@ -72,6 +83,26 @@ abstract final class TextosApp {
   /// El texto de la actualización obligatoria de la app, o el genérico.
   static String actualizacionObligatoriaDe(BuildContext context) =>
       actualizacionObligatoria?.call(context) ?? _l(context).actualizacionTexto;
+
+  /// Las pestañas de la app, ya traducidas. Sin registrar, las de Habits:
+  /// Hoy, Nori, Hábitos y Menú.
+  static List<({IconData icono, String texto})> pestanasDe(
+    BuildContext context,
+  ) {
+    final registradas = pestanas;
+    if (registradas != null) {
+      return [
+        for (final p in registradas) (icono: p.icono, texto: p.texto(context)),
+      ];
+    }
+    final l = _l(context);
+    return [
+      (icono: LucideIcons.house, texto: l.navHoy),
+      (icono: LucideIcons.pawPrint, texto: l.tiendaPreviewNavNori),
+      (icono: LucideIcons.listChecks, texto: l.tiendaPreviewNavHabitos),
+      (icono: LucideIcons.menu, texto: l.tiendaPreviewNavMenu),
+    ];
+  }
 
   /// Lo que se borra con la cuenta, según la app, o el genérico.
   static String eliminarCuentaDe(BuildContext context) =>

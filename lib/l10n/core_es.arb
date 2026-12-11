@@ -416,6 +416,14 @@
   "tiendaError": "No se pudo completar la operación. Inténtalo de nuevo.",
   "tiendaPreviewNavHabitos": "Hábitos",
   "tiendaPreviewNavPerfil": "Perfil",
+  "tiendaPreviewNavNori": "Nori",
+  "@tiendaPreviewNavNori": {
+    "description": "Pestaña de Nori en la barra de abajo de la vista previa de una identidad."
+  },
+  "tiendaPreviewNavMenu": "Menú",
+  "@tiendaPreviewNavMenu": {
+    "description": "Pestaña del menú en la barra de abajo de la vista previa de una identidad."
+  },
   "tiendaPreviewHabito2": "Meditar 5 min",
   "logrosTitulo": "Logros",
   "logrosPorcentaje": "{n}%",
