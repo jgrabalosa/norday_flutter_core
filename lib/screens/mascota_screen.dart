@@ -931,7 +931,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
         final desbloqueada = _desbloqueada(fase);
         final elegida = fase == _fase;
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: GestureDetector(
             onTap: desbloqueada ? () => _elegirFase(fase) : null,
             child: Container(
@@ -948,7 +948,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 alignment: Alignment.center,
                 children: [
                   Opacity(
-                    opacity: desbloqueada ? 1.0 : 0.35,
+                    opacity: desbloqueada ? 1.0 : AppOpacidad.apagado,
                     child: ColorFiltered(
                       colorFilter: desbloqueada
                           ? const ColorFilter.mode(
@@ -1104,7 +1104,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
             child: LayoutBuilder(
               builder: (context, restricciones) => SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     // El clamp cubre el viewport más bajo que el propio
@@ -1122,7 +1127,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Center(child: _escenario(context, pct)),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Center(
                         child: GestureDetector(
                           onTap: _editarNombre,
@@ -1134,7 +1139,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                                 style: Theme.of(context).textTheme.displaySmall
                                     ?.copyWith(color: t.text),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: AppSpacing.sm),
                               Icon(
                                 LucideIcons.pencil,
                                 size: 16,
@@ -1144,7 +1149,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.ms),
                       Center(
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1163,7 +1168,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.ms),
                       // Alimentar y la tienda van justo debajo de Nori, no al
                       // final: con el vestidor en medio, abajo quedaban fuera
                       // de la pantalla en un móvil normal.
@@ -1191,7 +1196,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                               '${l.mascotaAlimentar} ($_comidaCantidad)',
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpacing.ms),
                           OutlinedButton.icon(
                             onPressed: () {
                               Navigator.push(
@@ -1207,7 +1212,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.ms),
                       _selectorFases(context),
                       // Sin prendas no pinta nada, ni el hueco de arriba.
                       VestidorNori(
@@ -1215,7 +1220,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                         inventario: _inventario,
                         fase: _fase,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpacing.md + AppSpacing.xs),
                       // Progreso desnudo, sin tarjeta: acompaña a Nori en vez
                       // de competir con ella por la atención. El progreso ya
                       // no va aquí: es el aro que rodea a la mascota. Lo que
@@ -1500,17 +1505,24 @@ class _MascotaScreenState extends State<MascotaScreen> {
               child: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.ms,
+                    AppSpacing.sm,
+                    AppSpacing.ms,
+                    0,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _barraCuarto(context, l, pct),
                       if (_recetarioNuevo case final codigo?) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpacing.sm),
                         Padding(
                           key: const ValueKey('tarjeta_recetario_nuevo'),
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                          ),
                           child: _tarjetaRecetarioNuevo(context, l, codigo),
                         ),
                       ],
@@ -1729,10 +1741,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: PaletaCuarto.barra,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(PaletaCuarto.radio),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.ms,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1746,7 +1760,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: AppSpacing.xs),
                         Icon(
                           LucideIcons.chevronDown,
                           size: 16,
@@ -1761,7 +1775,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           ),
         ),
         if (_saldo != null) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           // Una cápsula igual que la del nombre: mismo alto y relleno.
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
@@ -1771,7 +1785,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 borderRadius: BorderRadius.circular(PaletaCuarto.radio),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.ms),
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
@@ -1795,10 +1809,13 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: PaletaCuarto.barra,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(PaletaCuarto.radio),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.ms,
+          vertical: AppSpacing.xs,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1834,7 +1851,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: AppSpacing.sm),
                                     Icon(
                                       LucideIcons.pencil,
                                       size: 16,
@@ -1899,7 +1916,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   ),
                 ),
                 if (_saldo != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   PastillaSaldo(saldo: _saldo!, enCuarto: true),
                 ],
               ],
@@ -1916,9 +1933,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(child: BarraProgreso.cuarto(valor: pct)),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Flexible(
                   child: Text(
                     l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
@@ -1932,7 +1949,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 ?widget.ayudaXp,
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
           ],
         ),
       ),
@@ -2057,7 +2074,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: PaletaCuarto.cremaOpaca,
@@ -2065,8 +2082,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
                   ),
                   child: Text(
                     texto,
@@ -2199,7 +2216,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
             child: Row(
               children: [
                 DibujoComida(codigo: codigo, tamano: 40),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.ms),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2634,25 +2651,30 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final lado = _tamanoMascota(context);
     return SkeletonPulso(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.lg,
+        ),
         children: [
           Center(
             child: SkeletonBox(width: lado, height: lado, radius: lado / 2),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           const Center(child: SkeletonBox(width: 160, height: 26)),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.ms),
           const Center(child: SkeletonBox(width: 110, height: 14)),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.lg),
           // Sin barra de progreso: ahora el progreso es el aro, y el aro cae
           // dentro del hueco redondo de arriba.
           const SkeletonBox(height: 14),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.lg + AppSpacing.xs),
           const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SkeletonBox(width: 130, height: 40, radius: 20),
-              SizedBox(width: 12),
+              SizedBox(width: AppSpacing.ms),
               SkeletonBox(width: 110, height: 40, radius: 20),
             ],
           ),

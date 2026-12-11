@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **Tokens en la tienda y en Nori (T-187a)**: `tienda_screen.dart` y `mascota_screen.dart` sacan espaciados, opacidades y radios de `AppSpacing`, `AppOpacidad`, `AppRadius` y `PaletaCuarto.radio` (nada se mueve más de 2 dp), y `test/tokens_ficheros_test.dart` vigila que no vuelvan los números sueltos.
 - **Movimiento (T-186b)**: con «reducir movimiento» el pulso del coach mark se queda quieto, los «+X monedas» ni suben ni crecen, la burbuja flotante no pasea (salta sin animar) y la nota de `AyudaCampo` sale con un fundido sin escala; las transiciones de valoración, celebración, coach mark, campos, ayudas, burbuja y cambio de Nori pasan a `AppMovimiento`.
 - **Letra grande sin encoger (T-186a)**: `CabeceraColeccion` ya no lleva `FittedBox` (hasta ×1,3 crece en alto; con más, la imagen va arriba y el nombre y la línea debajo), la maqueta de la identidad va sin escala de letra y sin `FittedBox`, y `test/letra_grande_test.dart` monta cada pantalla del core a ×2 en 360 × 640 y en las tres identidades.
 - **Mi cuenta en filas (T-185b)**: nombre, email y contraseña son `FilaCuenta`; tocar una abre una hoja con el campo y «Guardar cambios» (sin los campos rellenos ni la tarjeta de contraseña). El email largo sale con «…», con Google la fila no se toca y «Gestionado por tu cuenta de Google» queda dentro de ella; el avatar pasa de radio 32 a 48. Seams `PerfilScreen.actualizarUsuario` y `cambiarContrasena`.
