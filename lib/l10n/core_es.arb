@@ -1693,5 +1693,11 @@
   "objetoConFecha": "{texto} · hasta el {fecha}",
   "@objetoConFecha": {"description": "El estado de un objeto de temporada, con su fecha límite", "placeholders": {"texto":{"type":"String"},"fecha":{"type":"String"}}},
   "objetoNada": "Nada",
-  "@objetoNada": {"description": "Estado de la tarjeta que quita lo que hay en el sitio"}
+  "@objetoNada": {"description": "Estado de la tarjeta que quita lo que hay en el sitio"},
+  "bienvenidaEntrarCorreo": "Entrar con mi correo",
+  "@bienvenidaEntrarCorreo": {"description": "Bienvenida: botón con contorno que abre el login de siempre"},
+  "bienvenidaSinCuenta": "Empezar sin cuenta",
+  "@bienvenidaSinCuenta": {"description": "Bienvenida: enlace que entra como invitado"},
+  "bienvenidaSinCuentaNota": "Podrás guardar a Nori cuando quieras",
+  "@bienvenidaSinCuentaNota": {"description": "Bienvenida: nota bajo «Empezar sin cuenta»"}
 }

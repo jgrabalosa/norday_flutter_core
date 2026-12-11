@@ -253,27 +253,12 @@ class _LoginScreenState extends State<LoginScreen> {
         }
         return;
       }
-      final usuarioLocal = await ApiServiceCore.getUsuarioLocal();
-      int? usuarioId;
-      bool? posee;
-      if (usuarioLocal != null && usuarioLocal['usuarioId'] != null) {
-        usuarioId = usuarioLocal['usuarioId'] as int;
-        if (esNuevo) {
-          await AnalyticsCore.registro(usuarioId, metodo: 'google');
-        } else {
-          await AnalyticsCore.login(usuarioId, metodo: 'google');
-        }
-        await NotificacionesService.registrarSiHayPermiso(
-          usuarioId,
-          forzar: true,
-        );
-        unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuarioId));
-        await sincronizarPreferenciasTrasEntrar(usuarioId);
-        posee = await Equipamiento.cargarDeUsuarioSiSePuede(usuarioId);
-      }
-      // Sin usuarioId no se puede elegir identidad: se deja pasar y ya lo
-      // resolverá el siguiente arranque.
-      _irADestino(usuarioId ?? 0, esNuevo, usuarioId == null ? null : posee);
+      final r = await completarEntradaConGoogle(esNuevo);
+      _irADestino(
+        r.usuarioId ?? 0,
+        esNuevo,
+        r.usuarioId == null ? null : r.posee,
+      );
     } catch (e) {
       if (mounted) {
         setState(() {

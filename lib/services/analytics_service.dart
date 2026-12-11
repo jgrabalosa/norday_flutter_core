@@ -159,6 +159,25 @@ class AnalyticsCore {
     }
   }
 
+  /// Se abrió la bienvenida (primera pantalla sin sesión). Sin usuario.
+  static Future<void> bienvenidaVista() async {
+    try {
+      await enviarEvento('bienvenida_vista', {});
+    } catch (e) {
+      debugPrint('Analytics: no se registró bienvenida_vista: $e');
+    }
+  }
+
+  /// Se tocó una salida de la bienvenida. [opcion]: `google`, `correo` o
+  /// `invitado`. Sin usuario.
+  static Future<void> bienvenidaOpcion(String opcion) async {
+    try {
+      await enviarEvento('bienvenida_opcion', {'opcion': opcion});
+    } catch (e) {
+      debugPrint('Analytics: no se registró bienvenida_opcion: $e');
+    }
+  }
+
   /// Se abrió la hoja «Guarda a Nori». [origen] lo pone quien la abre
   /// (`primer_dia`, `huevo`, `menu`, `perfil`...).
   static Future<void> muroVisto(String origen) async {

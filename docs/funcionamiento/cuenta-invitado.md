@@ -136,6 +136,30 @@ Test: `guarda_a_nori_test.dart`.
 Tests: `entrar_invitado_app_test.dart`, `eleccion_identidad_tengo_cuenta_test.dart`,
 `perfil_invitado_test.dart`.
 
+## La bienvenida (D-99, T-169)
+
+`BienvenidaScreen` (`screens/bienvenida_screen.dart`) es la primera pantalla sin
+sesión: Nori y tres salidas, en este orden.
+
+- **Continuar con Google**: `LoginScreen.entrarConGoogle` (el mismo seam que el
+  login) y después `completarEntradaConGoogle` (`sesion_invitado.dart`), que
+  también usa el login. Cancelado: aviso `loginCancelado`.
+- **Entrar con mi correo**: `Navigator.push` de `LoginScreen`; atrás vuelve a la
+  bienvenida.
+- **Empezar sin cuenta**: `SesionInvitado.entrarComoInvitadoEnLaApp` (seam
+  `BienvenidaScreen.entrarComoInvitado`) y `pushReplacement` a
+  `destinoTrasInvitado(ctx, esNuevo, posee, usuarioId)`. Con `null`: con
+  `posee == false`, `EleccionIdentidadScreen` y luego `destinoTrasLogin`; si no,
+  `destinoTrasLogin`. Sin red o con un 5xx: aviso y se puede volver a tocar.
+- Mientras algo está en marcha, los tres se desactivan.
+- Eventos, sin usuario: `bienvenida_vista` (al abrir) y `bienvenida_opcion
+  {opcion: google|correo|invitado}` (al tocar).
+- Tras eliminar la cuenta, el Perfil lleva aquí.
+- **La sesión caducada y «Guarda a Nori → Ya tengo cuenta» siguen yendo al
+  login**, no a la bienvenida.
+
+Test: `bienvenida_screen_test.dart`.
+
 ## Contrato del backend
 
 - `POST /usuarios/invitado` `{"secreto"}` → 201 con el JSON de `login-google`

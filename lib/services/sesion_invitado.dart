@@ -27,6 +27,32 @@ Future<void> sincronizarPreferenciasTrasEntrar(int usuarioId) async {
   await ZonaService.inicializarSiHaceFalta(usuarioId: usuarioId);
 }
 
+/// Lo que se hace tras una entrada buena con Google: analytics, avisos,
+/// origen, preferencias y `Equipamiento`. [esNuevo] es el resultado del flujo
+/// de Google. Sin usuario local, [usuarioId] y [posee] vienen a `null` y quien
+/// llama deja pasar (ya lo resolverá el siguiente arranque).
+///
+/// Lo usan `LoginScreen` y `BienvenidaScreen`.
+Future<({int? usuarioId, bool? posee})> completarEntradaConGoogle(
+  bool esNuevo,
+) async {
+  final usuarioLocal = await ApiServiceCore.getUsuarioLocal();
+  if (usuarioLocal == null || usuarioLocal['usuarioId'] == null) {
+    return (usuarioId: null, posee: null);
+  }
+  final usuarioId = usuarioLocal['usuarioId'] as int;
+  if (esNuevo) {
+    await AnalyticsCore.registro(usuarioId, metodo: 'google');
+  } else {
+    await AnalyticsCore.login(usuarioId, metodo: 'google');
+  }
+  await NotificacionesService.registrarSiHayPermiso(usuarioId, forzar: true);
+  unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuarioId));
+  await sincronizarPreferenciasTrasEntrar(usuarioId);
+  final posee = await Equipamiento.cargarDeUsuarioSiSePuede(usuarioId);
+  return (usuarioId: usuarioId, posee: posee);
+}
+
 /// Arrancar la app sin login: todo lo que hace el login tras entrar, pero
 /// para un invitado. Ver docs/funcionamiento/cuenta-invitado.md.
 class SesionInvitado {
