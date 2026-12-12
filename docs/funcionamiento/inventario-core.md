@@ -75,7 +75,9 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     del cuarto y del escaparate de la Tienda (elegida en `primary` y negrita,
     punto de «nuevo», mínimo 48 × 48, desplazables); claves
     `<prefijoClave>pestana_<id>` y `<prefijoClave>punto_<id>` (`hoja_` en
-    `HojaNori`, `tienda_` en la Tienda);
+    `HojaNori`); la Tienda usa `PestanasBotones`
+    (`widgets/objeto/pestanas_botones.dart`, T-246): cuatro botones con icono
+    (`PestanaObjeto.icono`), mismas claves con `tienda_`;
   - botón de compra (1): `BotonPrecio` (`widgets/objeto/boton_precio.dart`,
     T-128): solo el precio (monedas y cifra, «Gratis» o «Te faltan N»
     apagado), con `primary` y `tinta` de la identidad; ver `objetos.md`;

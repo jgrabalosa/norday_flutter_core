@@ -14,10 +14,14 @@ class PestanaObjeto {
   /// Si lleva novedades: un punto junto al nombre y «Nuevo» para TalkBack.
   final bool hayNuevas;
 
+  /// Icono del botón de `PestanasBotones`. `PestanasObjeto` lo ignora.
+  final IconData? icono;
+
   const PestanaObjeto({
     required this.id,
     required this.nombre,
     this.hayNuevas = false,
+    this.icono,
   });
 }
 

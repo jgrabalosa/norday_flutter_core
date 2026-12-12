@@ -192,7 +192,12 @@ Decidido por Quim el 9-dic (H5 y H6).
 - **Comida sin arte** (`DibujoComida`): un círculo de `t.inactivo` con la silueta
   del cuenco de Comer (`assets/tienda/boton_comer.png`, 60 % del lado, en
   `t.textMuted`), con o sin `silueta`. `iconoComida` se queda para Colección.
-- **`PestanasObjeto(repartidas: true)`**: las pestañas se reparten a lo ancho
-  (`spaceBetween`) con 8 de relleno dentro de cada una; el texto de la primera
-  queda a 16 del borde. Si no caben (letra muy grande), se desplazan. La Tienda
-  lo activa; las hojas del cuarto, no.
+- **Pestañas: `PestanasBotones` (T-246, H43)**: la Tienda ya no usa
+  `PestanasObjeto`. Son cuatro botones del mismo ancho (12 de margen, 8 entre
+  ellos, 68 de alto mínimo) con icono de Lucide de 22 y el nombre debajo, sin
+  tope de líneas (el botón crece con la letra). El elegido, relleno `primary`
+  con texto e icono en `tinta` y sombra; los demás, `surface2` con borde fino.
+  La forma es la de la identidad (`BeveledRectangleBorder` con `chaflan` en
+  Neotokyo+; `RoundedRectangleBorder` con `radioSecundario` en las otras).
+  Claves `tienda_pestana_<id>` y `tienda_punto_<id>`. `PestanasObjeto`
+  (con `repartidas`) se queda para las hojas del cuarto.

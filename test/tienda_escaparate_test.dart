@@ -25,6 +25,7 @@ import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:norday_flutter_core/widgets/objeto/cabecera_coleccion.dart';
 import 'package:norday_flutter_core/widgets/objeto/pastilla_saldo.dart';
+import 'package:norday_flutter_core/widgets/objeto/pestanas_botones.dart';
 import 'package:norday_flutter_core/widgets/objeto/pestanas_objeto.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 import 'package:http/http.dart' as http;
@@ -198,7 +199,7 @@ void main() {
   }
 
   String elegida(WidgetTester tester) =>
-      tester.widget<PestanasObjeto>(find.byType(PestanasObjeto)).elegida;
+      tester.widget<PestanasBotones>(find.byType(PestanasBotones)).elegida;
 
   Future<void> irA(WidgetTester tester, String pestana) async {
     // Las pestañas se desplazan en horizontal: la última puede quedar fuera.
@@ -359,12 +360,13 @@ void main() {
   });
 
   group('las pestañas del escaparate (T-146)', () {
-    testWidgets('no son un TabBar de Material, son PestanasObjeto', (
+    testWidgets('no son un TabBar de Material, son PestanasBotones', (
       tester,
     ) async {
       await montar(tester);
       expect(find.byType(TabBar), findsNothing);
-      expect(find.byType(PestanasObjeto), findsOneWidget);
+      expect(find.byType(PestanasBotones), findsOneWidget);
+      expect(find.byType(PestanasObjeto), findsNothing);
     });
 
     testWidgets('tocar una pestaña cambia el TabBarView', (tester) async {
@@ -1178,7 +1180,7 @@ void main() {
       await irA(tester, 'Casa');
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(PestanasObjeto), findsOneWidget);
+      expect(find.byType(PestanasBotones), findsOneWidget);
     });
 
     // T-183a: una sola tarjeta de producto en toda la pantalla.
@@ -1257,7 +1259,7 @@ void main() {
             (id) => tester.getBottomLeft(find.byKey(ValueKey('franja_$id'))).dy,
           )
           .reduce(max);
-      final pestanas = tester.getTopLeft(find.byType(PestanasObjeto)).dy;
+      final pestanas = tester.getTopLeft(find.byType(PestanasBotones)).dy;
       expect(pestanas - abajo, lessThanOrEqualTo(AppSpacing.md));
     });
 
@@ -1705,18 +1707,21 @@ void main() {
         aplicarIdentidadEquipada(codigo);
         await montar(tester, pantalla: const Size(360, 640));
         await tester.pumpAndSettle();
+        // H43: cuatro botones con 12 de margen; el texto cabe dentro del suyo.
         final comida = tester.getRect(find.text('Comida y pausas'));
-        expect(comida.right, lessThanOrEqualTo(360 - AppSpacing.sm));
-        // La pestaña empieza a 8; el texto, a 16 (más si es más estrecho que
-        // los 48 mínimos de la pestaña, que lo centran).
-        expect(
-          tester
-              .getRect(find.byKey(const ValueKey('tienda_pestana_nori')))
-              .left,
-          closeTo(AppSpacing.sm, 1),
+        final botonComida = tester.getRect(
+          find.byKey(const ValueKey('tienda_pestana_comida')),
         );
-        final nori = tester.getRect(find.text('Nori')).left;
-        expect(nori, inInclusiveRange(15, 21));
+        expect(botonComida.right, lessThanOrEqualTo(360 - AppSpacing.ms + 1));
+        expect(comida.right, lessThanOrEqualTo(botonComida.right));
+        expect(comida.left, greaterThanOrEqualTo(botonComida.left));
+        final botonNori = tester.getRect(
+          find.byKey(const ValueKey('tienda_pestana_nori')),
+        );
+        expect(botonNori.left, closeTo(AppSpacing.ms, 1.5));
+        final nori = tester.getRect(find.text('Nori'));
+        expect(nori.left, greaterThanOrEqualTo(botonNori.left));
+        expect(nori.right, lessThanOrEqualTo(botonNori.right));
       });
     }
   });

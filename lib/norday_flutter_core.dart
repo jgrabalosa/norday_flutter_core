@@ -99,6 +99,7 @@ export 'widgets/objeto/cabecera_coleccion.dart';
 export 'widgets/objeto/titulo_plegable.dart';
 export 'widgets/objeto/insignia_tienda.dart';
 export 'widgets/objeto/pastilla_saldo.dart';
+export 'widgets/objeto/pestanas_botones.dart';
 export 'widgets/objeto/pestanas_objeto.dart';
 export 'widgets/objeto/tarjeta_objeto.dart';
 export 'widgets/ramo_del_dia.dart';

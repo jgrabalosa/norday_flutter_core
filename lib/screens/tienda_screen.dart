@@ -34,6 +34,7 @@ import '../widgets/objeto/dibujo_objeto.dart';
 import '../widgets/objeto/icono_moneda.dart';
 import '../widgets/objeto/insignia_tienda.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
+import '../widgets/objeto/pestanas_botones.dart';
 import '../widgets/objeto/pestanas_objeto.dart';
 import '../widgets/objeto/titulo_plegable.dart';
 import '../widgets/objeto/tarjeta_objeto.dart';
@@ -646,33 +647,40 @@ class _TiendaScreenState extends State<TiendaScreen>
         // `TabBarView`); tocar una llama a `animateTo`.
         AnimatedBuilder(
           animation: pestanas,
-          builder: (context, _) => PestanasObjeto(
-            prefijoClave: 'tienda_',
-            repartidas: true,
-            pestanas: [
-              PestanaObjeto(
-                id: PestanaTienda.nori.name,
-                nombre: l.tiendaPestanaNori,
+          builder: (context, _) => Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: PestanasBotones(
+              prefijoClave: 'tienda_',
+              pestanas: [
+                PestanaObjeto(
+                  id: PestanaTienda.nori.name,
+                  nombre: l.tiendaPestanaNori,
+                  icono: LucideIcons.shirt,
+                ),
+                PestanaObjeto(
+                  id: PestanaTienda.casa.name,
+                  nombre: l.tiendaPestanaCasa,
+                  icono: LucideIcons.sofa,
+                ),
+                PestanaObjeto(
+                  id: PestanaTienda.identidades.name,
+                  nombre: l.tiendaPestanaIdentidades,
+                  icono: LucideIcons.palette,
+                ),
+                PestanaObjeto(
+                  id: PestanaTienda.comida.name,
+                  nombre: l.tiendaPestanaComida,
+                  icono: LucideIcons.apple,
+                ),
+              ],
+              elegida: PestanaTienda.values[pestanas.index].name,
+              alElegir: (id) => pestanas.animateTo(
+                PestanaTienda.values.indexWhere((p) => p.name == id),
               ),
-              PestanaObjeto(
-                id: PestanaTienda.casa.name,
-                nombre: l.tiendaPestanaCasa,
-              ),
-              PestanaObjeto(
-                id: PestanaTienda.identidades.name,
-                nombre: l.tiendaPestanaIdentidades,
-              ),
-              PestanaObjeto(
-                id: PestanaTienda.comida.name,
-                nombre: l.tiendaPestanaComida,
-              ),
-            ],
-            elegida: PestanaTienda.values[pestanas.index].name,
-            alElegir: (id) => pestanas.animateTo(
-              PestanaTienda.values.indexWhere((p) => p.name == id),
             ),
           ),
         ),
+        const SizedBox(height: AppSpacing.xs),
         Expanded(
           child: TabBarView(
             controller: pestanas,
