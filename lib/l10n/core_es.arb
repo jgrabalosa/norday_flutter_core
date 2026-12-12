@@ -144,6 +144,14 @@
   "idiomaPt": "Portugués",
   "guardar": "Guardar",
   "cancelar": "Cancelar",
+  "menuCerrarSesionTitulo": "¿Cerrar sesión?",
+  "@menuCerrarSesionTitulo": {
+    "description": "Título del diálogo que pide confirmar antes de cerrar sesión desde el Menú"
+  },
+  "menuCerrarSesionAccion": "Cerrar sesión",
+  "@menuCerrarSesionAccion": {
+    "description": "La entrada de salida del Menú y el botón que confirma el cierre de sesión"
+  },
   "zonaDetectada": "Detectada de tu dispositivo",
   "logroBienvenido": "Bienvenido/a",
   "logroLoginGoogle": "Conectado con Google",

@@ -5,6 +5,17 @@ está en `git log`.
 
 ## Sin publicar
 
+### Añadido
+
+- T-226a (H-26, D-109): `PanelMenuNorday` y `EntradaMenuNorday`
+  (`widgets/panel_menu_norday.dart`), el Menú común como panel sobre la barra:
+  entradas de 48 dp como mínimo, iconos en `textMuted`, en Dulce sin sombra y
+  con filo a lápiz (en las otras, elevación 8), velo con `AppOpacidad.velo`,
+  entrada y salida con `AppMovimiento` (sin movimiento con «reducir
+  movimiento») y «Cerrar sesión» con confirmación. Textos nuevos
+  `menuCerrarSesionTitulo` y `menuCerrarSesionAccion` (es, en, pt). Es nuevo:
+  las apps lo adoptan cuando quieran; Habits no cambia hasta entonces.
+
 ### Corregido
 
 - T-219 (H-01): `FondoIdentidad` pinta siempre `t.bg` debajo de sus adornos

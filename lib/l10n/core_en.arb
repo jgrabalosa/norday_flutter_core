@@ -89,6 +89,8 @@
   "idiomaPt": "Portuguese",
   "guardar": "Save",
   "cancelar": "Cancel",
+  "menuCerrarSesionTitulo": "Log out?",
+  "menuCerrarSesionAccion": "Log out",
   "zonaDetectada": "Detected from your device",
   "logroBienvenido": "Welcome",
   "logroLoginGoogle": "Connected with Google",

@@ -89,6 +89,8 @@
   "idiomaPt": "Português",
   "guardar": "Guardar",
   "cancelar": "Cancelar",
+  "menuCerrarSesionTitulo": "Terminar sessão?",
+  "menuCerrarSesionAccion": "Terminar sessão",
   "zonaDetectada": "Detetado do teu dispositivo",
   "logroBienvenido": "Bem-vindo/a",
   "logroLoginGoogle": "Ligado com Google",

@@ -327,6 +327,12 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get cancelar => 'Cancel';
 
   @override
+  String get menuCerrarSesionTitulo => 'Log out?';
+
+  @override
+  String get menuCerrarSesionAccion => 'Log out';
+
+  @override
   String get zonaDetectada => 'Detected from your device';
 
   @override
