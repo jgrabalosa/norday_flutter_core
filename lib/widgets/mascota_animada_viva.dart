@@ -178,8 +178,11 @@ _PerfilVida _perfilDe(String? estado) => switch (estado) {
 };
 
 /// Lo más que se estira la ilustración: la respiración más amplia de los
-/// perfiles (5,5 %) por el squish (18 %), 1,245, redondeado arriba.
-const double _margenAnimacion = 1.25;
+/// perfiles (5,5 %) por el squish (18 %), 1,245, redondeado arriba. Público
+/// para que la entrada del cuarto descomprima las prendas con el mismo ancho
+/// que `NoriVestida` (`ImagenMascota.anchoDescodificado`).
+const double margenAnimacionMascota = 1.25;
+const double _margenAnimacion = margenAnimacionMascota;
 
 class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
     with TickerProviderStateMixin {

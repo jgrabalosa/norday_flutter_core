@@ -484,6 +484,50 @@ void main() {
       },
     );
 
+    testWidgets(
+      'las prendas, con la misma clave con la que las pinta NoriVestida',
+      (tester) async {
+        servicioManifiesto = () => throw StateError('sin servicio');
+        manifiestoArteNotifier.value = ManifiestoArte.fromJson({
+          'version': 1,
+          'prendas': {
+            'PRENDA_GORRO': {
+              'sitio': 'cabeza',
+              'fases': ['cria'],
+              'imagenes': {'cria': 'prendas/gorro_cria.webp'},
+            },
+          },
+        });
+        aplicarPrendasEquipadas(const {'Cabeza': 'PRENDA_GORRO'});
+        final f = fichero();
+        ArtePrendasService.registrarEncontrada('prendas/gorro_cria.webp', f);
+        final pedidas = <ImageProvider>[];
+        final descomprimida = Completer<void>();
+        MascotaScreen.descomprimirImagen = (imagen, _) {
+          pedidas.add(imagen);
+          return descomprimida.future;
+        };
+        await montar(tester, imagenArte: (_) async => f);
+        // El fichero de la prenda está, pero aún no se puede pintar entero.
+        expect(opacidad(tester), 0.0);
+        descomprimida.complete();
+        await tester.pump();
+        await tester.pump();
+        expect(opacidad(tester), 1.0);
+        final pintadas = [
+          for (final i in tester.widgetList<Image>(
+            find.descendant(
+              of: find.byType(NoriVestida),
+              matching: find.byKey(const ValueKey('prenda_Cabeza')),
+            ),
+          ))
+            i.image,
+        ];
+        expect(pintadas, hasLength(1));
+        expect(pedidas, contains(pintadas.single));
+      },
+    );
+
     testWidgets('después de la primera vez no se vuelve a esperar', (
       tester,
     ) async {

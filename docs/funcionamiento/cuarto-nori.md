@@ -628,7 +628,10 @@ Dos piezas para que el cuarto no se vea montándose pieza a pieza:
   (`imagenesDelCuarto`: la casilla, o la caja de su fondo en pared, suelo y
   techo; `ObjetoCasa.anchoDescodificado`), con la misma clave de la caché que
   `Image.file(cacheWidth:)`; si no, las piezas salían de una en una al levantar
-  el velo (Quim, 12-dic). Una prenda cuenta cuando está su fichero. Seam:
+  el velo (Quim, 12-dic). **Las prendas, igual**: cada una descomprimida al
+  ancho al que la pinta `NoriVestida` dentro de `MascotaAnimadaViva`
+  (`ImagenMascota.anchoDescodificado` con el lado de Nori en su casilla,
+  `cajaNori`, y `margenAnimacionMascota`). Seam:
   `MascotaScreen.descomprimirImagen` (por defecto `precacheImage`; una imagen
   rota cuenta como lista). Si todo está listo, se ve como siempre. Si no, `CuartoNori.opacidadEscena` es 0 (la
   `escena_cuarto`: fondo, piezas, Nori y sombras; los botones, la hoja, las

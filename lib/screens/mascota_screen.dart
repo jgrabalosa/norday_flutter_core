@@ -48,6 +48,7 @@ import '../widgets/esqueleto_cuarto.dart';
 import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/halo_identidad.dart';
+import '../widgets/imagen_mascota.dart';
 import '../widgets/mascota_animada_viva.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/dibujo_objeto.dart';
@@ -1581,15 +1582,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
   bool _entradaResuelta = false;
   Timer? _timerEntrada;
 
-  /// Las prendas ya pedidas y las que llegaron (basta con que esté su fichero).
+  /// Las imágenes (`ruta@ancho`) ya pedidas y las ya descomprimidas al ancho al
+  /// que se pintan: las piezas de la casa, como `ObjetoCasa`; las prendas, como
+  /// `NoriVestida`. Hasta entonces saldrían después que lo demás (se veían
+  /// aparecer de una en una).
   final Set<String> _entradaPedidas = {};
-  final Set<String> _entradaLlegadas = {};
-
-  /// Las piezas de la casa (`ruta@ancho`) ya pedidas y las ya descomprimidas
-  /// al ancho al que las pinta `ObjetoCasa`: hasta entonces la pieza saldría
-  /// después que las demás (se veían aparecer de una en una).
-  final Set<String> _entradaPiezasPedidas = {};
-  final Set<String> _entradaPiezasListas = {};
+  final Set<String> _entradaListas = {};
 
   /// Las rutas de las prendas puestas que el cuarto necesita para verse
   /// entero. `null` si hay algo puesto (casa o prendas) y el manifiesto aún no
@@ -1608,6 +1606,33 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
+  /// Las imágenes que el cuarto necesita para verse entero con la geometría
+  /// [g], cada una con el ancho en píxeles al que se descomprime al pintarla:
+  /// las piezas de la casa ([imagenesDelCuarto]) y las prendas de Nori (al
+  /// lado de Nori en su casilla, con el margen de la animación, como
+  /// `NoriVestida` dentro de `MascotaAnimadaViva`). `null` si aún no se sabe.
+  List<({String ruta, int ancho})>? _imagenesDeEntrada(
+    GeometriaCuarto g,
+    double densidad,
+  ) {
+    final casillas = _casillas;
+    final prendas = _prendasDeEntrada();
+    if (prendas == null || casillas == null) return null;
+    final rectNori = g.casillas['nori'];
+    final ladoNori = rectNori == null
+        ? 0.0
+        : math.max(0.0, cajaNori(Offset.zero & rectNori.size, _fase).width);
+    final anchoPrenda = ImagenMascota.anchoDescodificado(
+      tamano: ladoNori,
+      densidad: densidad,
+      margen: margenAnimacionMascota,
+    );
+    return [
+      ...imagenesDelCuarto(_casaPuesta(), casillas, g, densidad).values,
+      for (final r in prendas) (ruta: r, ancho: anchoPrenda),
+    ];
+  }
+
   void _terminarEntrada() {
     _timerEntrada?.cancel();
     _timerEntrada = null;
@@ -1617,37 +1642,19 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   /// Se llama al pintar el cuarto, con su geometría [g], sin `setState`.
   /// Decide si ya se puede enseñar entero y, si no, pide lo que falta y
-  /// arranca el plazo. Una pieza de la casa cuenta cuando está descomprimida
-  /// al ancho al que se pinta ([imagenesDelCuarto]); una prenda, cuando está
-  /// su fichero.
+  /// arranca el plazo. Cada imagen cuenta cuando está descomprimida al ancho
+  /// al que se pinta ([_imagenesDeEntrada]), con la misma clave de la caché de
+  /// imágenes que `Image.file(cacheWidth:)`.
   void _evaluarEntrada(GeometriaCuarto g, double densidad) {
     if (_entradaResuelta) return;
-    final casillas = _casillas;
-    final prendas = _prendasDeEntrada();
-    final servicio = ArtePrendasService();
-    final pedir = widget.imagenArte ?? servicio.imagen;
-
-    final piezas = (prendas == null || casillas == null)
-        ? null
-        : imagenesDelCuarto(_casaPuesta(), casillas, g, densidad).values;
-    final faltanPiezas = piezas == null
+    final imagenes = _imagenesDeEntrada(g, densidad);
+    final faltan = imagenes == null
         ? null
         : [
-            for (final p in piezas)
-              if (!_entradaPiezasListas.contains('${p.ruta}@${p.ancho}')) p,
+            for (final i in imagenes)
+              if (!_entradaListas.contains('${i.ruta}@${i.ancho}')) i,
           ];
-    final faltanPrendas = prendas == null
-        ? null
-        : [
-            for (final r in prendas)
-              if (servicio.imagenYaEncontrada(r) == null &&
-                  !_entradaLlegadas.contains(r))
-                r,
-          ];
-    if (faltanPiezas != null &&
-        faltanPrendas != null &&
-        faltanPiezas.isEmpty &&
-        faltanPrendas.isEmpty) {
+    if (faltan != null && faltan.isEmpty) {
       _entradaResuelta = true;
       _timerEntrada?.cancel();
       _timerEntrada = null;
@@ -1655,43 +1662,31 @@ class _MascotaScreenState extends State<MascotaScreen> {
     }
     _timerEntrada ??= Timer(_esperaEntrada, _terminarEntrada);
 
-    for (final p in faltanPiezas ?? const <({String ruta, int ancho})>[]) {
-      final clave = '${p.ruta}@${p.ancho}';
-      if (!_entradaPiezasPedidas.add(clave)) continue;
+    final servicio = ArtePrendasService();
+    final pedir = widget.imagenArte ?? servicio.imagen;
+    for (final i in faltan ?? const <({String ruta, int ancho})>[]) {
+      final clave = '${i.ruta}@${i.ancho}';
+      if (!_entradaPedidas.add(clave)) continue;
       unawaited(() async {
-        File? fichero = servicio.imagenYaEncontrada(p.ruta);
+        File? fichero = servicio.imagenYaEncontrada(i.ruta);
         try {
-          fichero ??= await pedir(p.ruta);
+          fichero ??= await pedir(i.ruta);
         } catch (_) {
           fichero = null;
         }
         // Si no llega, no cuenta: el plazo se encarga.
         if (fichero == null || !mounted) return;
         try {
-          // La misma clave que `Image.file(cacheWidth:)` de `ObjetoCasa`.
+          // La misma clave que `Image.file(cacheWidth:)` de `ObjetoCasa` y de
+          // `NoriVestida`.
           await MascotaScreen.descomprimirImagen(
-            ResizeImage(FileImage(fichero), width: p.ancho),
+            ResizeImage(FileImage(fichero), width: i.ancho),
             context,
           );
         } catch (_) {
           // Una imagen rota no espera más: se pinta como siempre.
         }
-        _entradaPiezasListas.add(clave);
-        if (mounted && !_entradaResuelta) setState(() {});
-      }());
-    }
-    for (final r in faltanPrendas ?? const <String>[]) {
-      if (!_entradaPedidas.add(r)) continue;
-      unawaited(() async {
-        File? fichero;
-        try {
-          fichero = await pedir(r);
-        } catch (_) {
-          fichero = null;
-        }
-        // Si no llega, no cuenta: el plazo se encarga.
-        if (fichero == null) return;
-        _entradaLlegadas.add(r);
+        _entradaListas.add(clave);
         if (mounted && !_entradaResuelta) setState(() {});
       }());
     }
