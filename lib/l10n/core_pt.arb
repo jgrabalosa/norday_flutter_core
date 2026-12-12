@@ -128,7 +128,7 @@
   "comerLibro": "O livro de comidas",
   "comerHoyDe": "Hoje: {n} de {max}",
   "@comerHoyDe": {"placeholders": {"n": {"type": "int"}, "max": {"type": "int"}}},
-  "pistaCuarto": "Este é o quarto do Nori. Com estes botões cuidas dele e do quarto.",
+  "pistaCuarto": "Este é o quarto do Nori. Com estes botões dás-lhe de comer, veste-lo e decoras o quarto dele.",
   "pistaPrimeraComida": "A primeira refeição dele! Cada comida nova fica no livro de comidas.",
   "preferenciasSubtitulo": "Idioma e fuso horário",
   "sonido": "Som",

@@ -442,7 +442,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get pistaCuarto =>
-      'Este é o quarto do Nori. Com estes botões cuidas dele e do quarto.';
+      'Este é o quarto do Nori. Com estes botões dás-lhe de comer, veste-lo e decoras o quarto dele.';
 
   @override
   String get pistaPrimeraComida =>

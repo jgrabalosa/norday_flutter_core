@@ -443,7 +443,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get pistaCuarto =>
-      'This is Nori\'s room. Use these buttons to look after him and his room.';
+      'This is Nori\'s room. Use these buttons to feed him, dress him and decorate his room.';
 
   @override
   String get pistaPrimeraComida =>

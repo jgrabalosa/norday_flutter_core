@@ -832,7 +832,7 @@ abstract class NordayCoreLocalizations {
   /// Pista de la primera vez en el cuarto de Nori, sobre los botones
   ///
   /// In es, this message translates to:
-  /// **'Este es el cuarto de Nori. Con estos botones cuidas de él y de su cuarto.'**
+  /// **'Este es el cuarto de Nori. Con estos botones le das de comer, lo vistes y decoras su cuarto.'**
   String get pistaCuarto;
 
   /// Pista tras la primera comida, en la hoja Comer sobre el libro de comidas
