@@ -43,6 +43,7 @@ import '../widgets/dibujo_comida.dart';
 import '../widgets/particulas_comida.dart';
 import '../widgets/cuarto_en_pequeno.dart';
 import '../widgets/cuarto_nori.dart';
+import '../widgets/precarga_cuarto.dart' show rutasDePrendasPuestas;
 import '../widgets/esqueleto_cuarto.dart';
 import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
@@ -427,6 +428,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
     _timerAnimo?.cancel();
     _reloj?.dispose();
     _timerRecetario?.cancel();
+    _timerEntrada?.cancel();
     super.dispose();
   }
 
@@ -1379,6 +1381,9 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final casillas = _casillas!;
     final reloj = _reloj!;
     _sincronizarCristal();
+    _evaluarEntrada();
+    final reducirMovimiento =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final zona = LayoutBuilder(
       builder: (context, restricciones) {
         final ancho = restricciones.maxWidth;
@@ -1419,42 +1424,52 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 children: [
                   ValueListenableBuilder<EstadoExterior>(
                     valueListenable: reloj,
-                    builder: (context, exterior, _) => CuartoNori(
-                      casillas: casillas,
-                      exterior: exterior,
-                      altoHojaFijo: altoTira,
-                      nori: _noriCuarto(),
-                      piezas: _piezasCuarto(),
-                      formas: _formasCuarto(nori),
-                      luzPorHora: false,
-                      mascaraCristal: _mascaraCristal,
-                      cajaCristal: _cajaCristal(),
-                      casillaElegida: elegida,
-                      casillasTocables: decorando
-                          ? pestanasDecorar.toSet()
-                          : hoja
-                          ? const <String>{}
-                          : const {'nori'},
-                      alTocarCasilla: decorando
-                          ? _tocarSitioDecorar
-                          : (id) {
-                              if (id == 'nori') _tocarNori();
-                            },
-                      nombreCasilla: (id) => id == 'nori'
-                          ? l.cuartoTocarNori
-                          : nombreCasilla(l, id),
-                      // La zona acaba 4·k por encima de `hoja_desde`: se baja
-                      // esa franja para que el aire de abajo sea exacto.
-                      botones: hoja
-                          ? null
-                          : Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Transform.translate(
-                                offset: Offset(0, 4 * g.k),
-                                child: _botonesCuarto(context, l),
-                              ),
-                            ),
-                    ),
+                    // Hasta que llega todo, el cuarto va velado (los botones
+                    // no); luego aparece con un fundido (T-241).
+                    builder: (context, exterior, _) =>
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(end: _entradaResuelta ? 1.0 : 0.0),
+                          duration: reducirMovimiento
+                              ? Duration.zero
+                              : _fundidoEntrada,
+                          builder: (context, opacidad, _) => CuartoNori(
+                            opacidadEscena: opacidad,
+                            casillas: casillas,
+                            exterior: exterior,
+                            altoHojaFijo: altoTira,
+                            nori: _noriCuarto(),
+                            piezas: _piezasCuarto(),
+                            formas: _formasCuarto(nori),
+                            luzPorHora: false,
+                            mascaraCristal: _mascaraCristal,
+                            cajaCristal: _cajaCristal(),
+                            casillaElegida: elegida,
+                            casillasTocables: decorando
+                                ? pestanasDecorar.toSet()
+                                : hoja
+                                ? const <String>{}
+                                : const {'nori'},
+                            alTocarCasilla: decorando
+                                ? _tocarSitioDecorar
+                                : (id) {
+                                    if (id == 'nori') _tocarNori();
+                                  },
+                            nombreCasilla: (id) => id == 'nori'
+                                ? l.cuartoTocarNori
+                                : nombreCasilla(l, id),
+                            // La zona acaba 4·k por encima de `hoja_desde`: se baja
+                            // esa franja para que el aire de abajo sea exacto.
+                            botones: hoja
+                                ? null
+                                : Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: Transform.translate(
+                                      offset: Offset(0, 4 * g.k),
+                                      child: _botonesCuarto(context, l),
+                                    ),
+                                  ),
+                          ),
+                        ),
                   ),
                   // La burbuja, fuera del cuarto y pegada a Nori.
                   Positioned(
@@ -1543,6 +1558,87 @@ class _MascotaScreenState extends State<MascotaScreen> {
         child: zona,
       ),
     );
+  }
+
+  // ---- Entrada del cuarto entero (T-241) -----------------------------------
+
+  /// Lo que espera la primera entrada a que lleguen las piezas y las prendas.
+  static const Duration _esperaEntrada = Duration(milliseconds: 1500);
+
+  /// El fundido con el que aparece el cuarto tras esperar.
+  static const Duration _fundidoEntrada = AppMovimiento.entrada;
+
+  /// `true` cuando ya no se espera más (nada que esperar, todo en la caché,
+  /// llegó todo o pasó el plazo). Una vez, para toda la vida de la pantalla.
+  bool _entradaResuelta = false;
+  Timer? _timerEntrada;
+  final Set<String> _entradaPedidas = {};
+  final Set<String> _entradaLlegadas = {};
+
+  /// Las imágenes que el cuarto necesita para verse entero: las de la casa
+  /// puesta y las de las prendas puestas. `null` si hay algo puesto y el
+  /// manifiesto aún no ha llegado (no se sabe qué hay que esperar).
+  List<String>? _rutasDeEntrada() {
+    final manifiesto = manifiestoArteNotifier.value;
+    final casa = _casaPuesta();
+    final prendas = prendasEquipadasNotifier.value;
+    if (casa.isEmpty && prendas.isEmpty) return const [];
+    if (manifiesto.objetos.isEmpty && manifiesto.prendas.isEmpty) return null;
+    return [
+      ...rutasDelCuarto(casa),
+      ...rutasDePrendasPuestas(
+        puestas: prendas,
+        manifiesto: manifiesto,
+        fase: _fase,
+        estado: _estado,
+      ),
+    ];
+  }
+
+  void _terminarEntrada() {
+    _timerEntrada?.cancel();
+    _timerEntrada = null;
+    if (_entradaResuelta) return;
+    if (mounted) setState(() => _entradaResuelta = true);
+  }
+
+  /// Se llama al pintar el cuarto, sin `setState`. Decide si ya se puede
+  /// enseñar entero y, si no, pide lo que falta y arranca el plazo.
+  void _evaluarEntrada() {
+    if (_entradaResuelta) return;
+    final rutas = _rutasDeEntrada();
+    final servicio = ArtePrendasService();
+    final faltan = rutas == null
+        ? null
+        : [
+            for (final r in rutas)
+              if (servicio.imagenYaEncontrada(r) == null &&
+                  !_entradaLlegadas.contains(r))
+                r,
+          ];
+    if (faltan != null && faltan.isEmpty) {
+      _entradaResuelta = true;
+      _timerEntrada?.cancel();
+      _timerEntrada = null;
+      return;
+    }
+    _timerEntrada ??= Timer(_esperaEntrada, _terminarEntrada);
+    final pedir = widget.imagenArte ?? servicio.imagen;
+    for (final r in faltan ?? const <String>[]) {
+      if (!_entradaPedidas.add(r)) continue;
+      unawaited(() async {
+        File? fichero;
+        try {
+          fichero = await pedir(r);
+        } catch (_) {
+          fichero = null;
+        }
+        // Si no llega, no cuenta: el plazo se encarga.
+        if (fichero == null) return;
+        _entradaLlegadas.add(r);
+        if (mounted && !_entradaResuelta) setState(() {});
+      }());
+    }
   }
 
   /// Lo que hay puesto en cada casilla de [casillasCasa].

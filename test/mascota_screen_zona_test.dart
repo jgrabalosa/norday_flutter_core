@@ -20,6 +20,7 @@ import 'package:norday_flutter_core/models/escaparate_tienda.dart';
 import 'package:norday_flutter_core/screens/recetario_screen.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
+import 'package:norday_flutter_core/services/arte_prendas_service.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/casa_nori.dart';
@@ -277,6 +278,7 @@ void main() {
     Widget? ayudaAnimo,
     Future<bool> Function(String id)? intentarPista,
     void Function(String id)? cerrarPista,
+    Future<File?> Function(String ruta)? imagenArte,
   }) async {
     tester.view.physicalSize = pantalla;
     tester.view.devicePixelRatio = 1;
@@ -301,12 +303,138 @@ void main() {
             ayudaAnimo: ayudaAnimo,
             intentarPista: intentarPista,
             cerrarPista: cerrarPista,
+            imagenArte: imagenArte,
           ),
         ),
       ),
     );
     await asentar(tester);
   }
+
+  group('el cuarto se abre entero (T-241)', () {
+    const rutaVentana = 'objetos/ventana_y.webp';
+    final escena = find.byKey(const ValueKey('escena_cuarto'));
+
+    double opacidad(WidgetTester tester) => tester
+        .widget<Opacity>(
+          find.descendant(of: escena, matching: find.byType(Opacity)).first,
+        )
+        .opacity;
+
+    void prepararArte() {
+      // Que la recarga de la pantalla no pise el manifiesto de prueba.
+      servicioManifiesto = () => throw StateError('sin servicio');
+      manifiestoArteNotifier.value = ManifiestoArte.fromJson({
+        'version': 1,
+        'objetos': {
+          'OBJETO_VENTANA_Y': {'sitio': 'ventana', 'imagen': rutaVentana},
+        },
+      });
+      aplicarCasaEquipada(const {'ventana': 'OBJETO_VENTANA_Y'});
+    }
+
+    File fichero() {
+      final carpeta = Directory.systemTemp.createTempSync('entrada_');
+      addTearDown(() => carpeta.deleteSync(recursive: true));
+      return File('${carpeta.path}/v.webp')..writeAsBytesSync(const [0, 1]);
+    }
+
+    tearDown(ArtePrendasService.vaciarEncontradas);
+
+    testWidgets('con todo ya en la caché común, se ve en el primer pump', (
+      tester,
+    ) async {
+      prepararArte();
+      ArtePrendasService.registrarEncontrada(rutaVentana, fichero());
+      final pedidas = <String>[];
+      tester.view.physicalSize = const Size(520, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          home: Scaffold(
+            body: MascotaScreen(
+              usuarioId: _usuarioId,
+              embebida: true,
+              disenoZona: true,
+              imagenArte: (r) {
+                pedidas.add(r);
+                return Completer<File?>().future;
+              },
+            ),
+          ),
+        ),
+      );
+      // Ya cargada la pantalla: la primera vez que se pinta el cuarto.
+      await asentar(tester);
+      expect(escena, findsOneWidget);
+      expect(opacidad(tester), 1.0);
+    });
+
+    testWidgets('con una pieza que tarda: velado y, al llegar, fundido', (
+      tester,
+    ) async {
+      prepararArte();
+      final llega = Completer<File?>();
+      await montar(tester, sinAnimar: false, imagenArte: (_) => llega.future);
+      expect(opacidad(tester), 0.0);
+      // Los botones no se velan.
+      expect(find.byType(CuartoNori), findsOneWidget);
+      llega.complete(fichero());
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 125));
+      final medias = opacidad(tester);
+      expect(medias, greaterThan(0.0));
+      expect(medias, lessThan(1.0));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(opacidad(tester), 1.0);
+    });
+
+    testWidgets('con una pieza que no llega nunca, a los 1,5 s se enseña', (
+      tester,
+    ) async {
+      prepararArte();
+      await montar(tester, imagenArte: (_) => Completer<File?>().future);
+      // `montar` ya ha dejado pasar 0,5 s.
+      expect(opacidad(tester), 0.0);
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(opacidad(tester), 0.0);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(opacidad(tester), 1.0);
+    });
+
+    testWidgets('con reducir movimiento, aparece de golpe', (tester) async {
+      prepararArte();
+      final llega = Completer<File?>();
+      await montar(tester, imagenArte: (_) => llega.future);
+      expect(opacidad(tester), 0.0);
+      llega.complete(fichero());
+      await tester.pump();
+      await tester.pump();
+      expect(opacidad(tester), 1.0);
+    });
+
+    testWidgets('después de la primera vez no se vuelve a esperar', (
+      tester,
+    ) async {
+      prepararArte();
+      final llega = Completer<File?>();
+      await montar(tester, imagenArte: (_) => llega.future);
+      llega.complete(fichero());
+      await tester.pump();
+      await tester.pump();
+      expect(opacidad(tester), 1.0);
+      aplicarCasaEquipada(const {'ventana': 'OTRO_NO_CONOCIDO'});
+      await asentar(tester);
+      expect(opacidad(tester), 1.0);
+    });
+  });
 
   group('pistas de la primera vez (T-207)', () {
     final pista = find.byKey(const ValueKey('pista_cuarto'));
