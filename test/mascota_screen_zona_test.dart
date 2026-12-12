@@ -232,8 +232,12 @@ void main() {
   http.runWithClient(() => ApiServiceCore.cliente, () => falso);
 
   final identidadInicial = identidadEquipadaNotifier.value;
+  final descomprimirDeFabrica = MascotaScreen.descomprimirImagen;
 
   setUp(() {
+    // Leer un fichero de verdad no acaba dentro de un testWidgets: por defecto
+    // descomprimir es inmediato (los tests de la entrada lo controlan).
+    MascotaScreen.descomprimirImagen = (_, _) async {};
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({'token': 'tok'});
     aplicarPrendasEquipadas(const {});
@@ -250,6 +254,7 @@ void main() {
     limpiarProgresoDia();
     faseMascotaNotifier.value = null;
     MascotaScreen.cargarCasillas = CasillasCuarto.cargar;
+    MascotaScreen.descomprimirImagen = descomprimirDeFabrica;
     reiniciarManifiestoParaTest();
     reiniciarEstadoComidaParaTest();
   });
@@ -419,6 +424,65 @@ void main() {
       await tester.pump();
       expect(opacidad(tester), 1.0);
     });
+
+    testWidgets(
+      'con el fichero ya encontrado, velado hasta que se descomprime',
+      (tester) async {
+        prepararArte();
+        ArtePrendasService.registrarEncontrada(rutaVentana, fichero());
+        final descomprimida = Completer<void>();
+        MascotaScreen.descomprimirImagen = (_, _) => descomprimida.future;
+        await montar(tester, imagenArte: (_) => Completer<File?>().future);
+        // El fichero está, pero aún no se puede pintar entero.
+        expect(opacidad(tester), 0.0);
+        descomprimida.complete();
+        await tester.pump();
+        await tester.pump();
+        expect(opacidad(tester), 1.0);
+      },
+    );
+
+    testWidgets(
+      'descomprime con la misma clave con la que la pinta ObjetoCasa',
+      (tester) async {
+        prepararArte();
+        final f = fichero();
+        final pedidas = <ImageProvider>[];
+        MascotaScreen.descomprimirImagen = (imagen, _) async =>
+            pedidas.add(imagen);
+        // El mismo fichero para la entrada y para ObjetoCasa, que así se pinta.
+        await montar(tester, imagenArte: (_) async => f);
+        expect(opacidad(tester), 1.0);
+        final pintadas = [
+          for (final i in tester.widgetList<Image>(
+            find.descendant(
+              of: find.byType(ObjetoCasa),
+              matching: find.byType(Image),
+            ),
+          ))
+            i.image,
+        ];
+        expect(pintadas, isNotEmpty);
+        expect(pedidas, isNotEmpty);
+        // Si no coincidiera (otro ancho), la caché no la reconocería y se
+        // volvería a descomprimir al pintar: la pieza saldría tarde.
+        for (final p in pintadas) {
+          expect(pedidas, contains(p));
+        }
+      },
+    );
+
+    testWidgets(
+      'una imagen que no se puede descomprimir no deja el cuarto velado',
+      (tester) async {
+        prepararArte();
+        ArtePrendasService.registrarEncontrada(rutaVentana, fichero());
+        MascotaScreen.descomprimirImagen = (_, _) async =>
+            throw StateError('imagen rota');
+        await montar(tester, imagenArte: (_) => Completer<File?>().future);
+        expect(opacidad(tester), 1.0);
+      },
+    );
 
     testWidgets('después de la primera vez no se vuelve a esperar', (
       tester,

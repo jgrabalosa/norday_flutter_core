@@ -35,9 +35,14 @@ List<String> rutasDePrendasPuestas({
 final Map<int, Future<void>> _enMarcha = {};
 
 /// Deja listo el cuarto de Nori antes de entrar en él (T-241): asegura el
-/// manifiesto, resuelve el fichero de cada pieza de la casa puesta y de cada
-/// prenda puesta (quedan en la caché común de `ArtePrendasService`) y los
-/// decodifica en la caché de imágenes, al ancho de la pantalla.
+/// manifiesto y resuelve el fichero de cada pieza de la casa puesta y de cada
+/// prenda puesta (quedan en la caché común de `ArtePrendasService`).
+///
+/// No las descomprime: cada pieza se descomprime al ancho de su casilla, que
+/// solo se sabe al pintar el cuarto, y lo hace la entrada del cuarto
+/// (`MascotaScreen`). Descomprimirlas aquí al ancho de la pantalla (como se
+/// hacía) gastaba memoria sin servir de nada: la caché de imágenes no las
+/// reconocía con otro ancho. [context] se queda por compatibilidad.
 ///
 /// Se llama con `unawaited` mientras el usuario está en otra pestaña. Nunca
 /// lanza y no bloquea. Dos llamadas seguidas para el mismo [usuarioId] comparten
@@ -66,11 +71,6 @@ Future<void> _precargar(
   Map<String, String>? prendas,
 ) async {
   try {
-    // Lo que depende del contexto, antes de esperar nada.
-    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
-    final ancho = MediaQuery.maybeSizeOf(context)?.width ?? 400.0;
-    final anchoPx = (ancho * ratio).ceil().clamp(1, 4096);
-
     await asegurarManifiesto();
     final manifiesto = manifiestoArteNotifier.value;
     final rutas = <String>{
@@ -89,12 +89,6 @@ Future<void> _precargar(
             final fichero = await pedir(ruta);
             if (fichero == null) return;
             ArtePrendasService.registrarEncontrada(ruta, fichero);
-            if (!context.mounted) return;
-            await precacheImage(
-              ResizeImage(FileImage(fichero), width: anchoPx),
-              context,
-              onError: (_, _) {},
-            );
           } catch (_) {
             // Una pieza que no llega se pinta luego como siempre.
           }

@@ -47,6 +47,14 @@ class ObjetoCasa extends StatefulWidget {
     this.tarjeta = false,
   });
 
+  /// El ancho en píxeles al que se descomprime una pieza que se pinta a
+  /// [ancho] puntos con [densidad]: el ancho de su caja, no el de la imagen
+  /// entera. Lo usa también la entrada del cuarto para descomprimirla antes con
+  /// la misma clave de la caché de imágenes (si no coincide, se descomprime dos
+  /// veces).
+  static int anchoDescodificado(double ancho, double densidad) =>
+      max(1, (ancho * densidad).ceil());
+
   @override
   State<ObjetoCasa> createState() => _ObjetoCasaState();
 }
@@ -146,9 +154,9 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
               // Se abre al ancho al que se pinta, no al de la imagen entera.
               final ancho = caja.maxWidth;
               final int? cacheWidth = ancho.isFinite && ancho > 0
-                  ? max(
-                      1,
-                      (ancho * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                  ? ObjetoCasa.anchoDescodificado(
+                      ancho,
+                      MediaQuery.devicePixelRatioOf(context),
                     )
                   : null;
               return Image.file(

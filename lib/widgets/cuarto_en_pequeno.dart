@@ -89,6 +89,49 @@ List<String> rutasDelCuarto(Map<String, String> mapa) {
   return rutas;
 }
 
+/// Las imágenes de las piezas de [mapa] tal como las pinta `CuartoNori` con la
+/// geometría [g]: por casilla, su ruta en el manifiesto y el ancho en píxeles
+/// al que [ObjetoCasa] la descomprime ([ObjetoCasa.anchoDescodificado]). Mismo
+/// criterio que [piezasDelCuarto]: pared, suelo y techo, en la caja del tamaño
+/// de su fondo (el `FittedBox` la escala después); el resto, en el rectángulo
+/// de su casilla. Una pieza sin ruta, sin fondo o sin casilla no entra.
+///
+/// Sirve para descomprimir el cuarto antes de enseñarlo (T-241): con otro
+/// ancho, la caché de imágenes no la reconocería y se volvería a descomprimir.
+Map<String, ({String ruta, int ancho})> imagenesDelCuarto(
+  Map<String, String> mapa,
+  CasillasCuarto casillas,
+  GeometriaCuarto g,
+  double densidad,
+) {
+  final objetos = manifiestoArteNotifier.value.objetos;
+  final res = <String, ({String ruta, int ancho})>{};
+  for (final c in casillasCasa) {
+    final codigo = mapa[c];
+    if (codigo == null || !casillaDisponible(c, mapa)) continue;
+    final ruta = objetos[codigo]?.imagen;
+    if (ruta == null) continue;
+    final double ancho;
+    final fondo = casillas.fondos[c];
+    if (fondo != null) {
+      final px = fondo.px;
+      if (px == null) continue;
+      ancho = px.width;
+    } else if (c == 'pared' || c == 'suelo' || c == 'techo') {
+      continue;
+    } else {
+      final r = g.casillas[c];
+      if (r == null || !(r.width > 0)) continue;
+      ancho = r.width;
+    }
+    res[c] = (
+      ruta: ruta,
+      ancho: ObjetoCasa.anchoDescodificado(ancho, densidad),
+    );
+  }
+  return res;
+}
+
 /// La forma de cada pieza de [mapa] (silueta, base y patas del manifiesto,
 /// entre el lienzo de su casilla). Una pieza a la que le falte la silueta o la
 /// base no lleva forma: sin sombra. Sin Nori: la añade quien la pinta.

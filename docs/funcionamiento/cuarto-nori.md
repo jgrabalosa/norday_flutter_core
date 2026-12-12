@@ -617,12 +617,20 @@ Dos piezas para que el cuarto no se vea montándose pieza a pieza:
   (`rutasDelCuarto`, con el mismo criterio que `piezasDelCuarto`) y de las
   prendas puestas (`rutasDePrendasPuestas`, la misma decisión que
   `NoriVestida`), las resuelve con `ArtePrendasService().imagen` (quedan en la
-  caché común de T-240) y hace `precacheImage(ResizeImage(FileImage, width:
-  ancho de pantalla × ratio))`. Nunca lanza; una segunda llamada con la primera
-  en marcha devuelve el mismo `Future`. Seams: `imagen`, `casa` y `prendas`.
+  caché común de T-240). **No descomprime** (desde el 12-dic): antes hacía
+  `precacheImage` al ancho de la pantalla, pero cada pieza se pinta al ancho de
+  su casilla y la caché de imágenes distingue por ancho, así que no servía y
+  gastaba memoria. Nunca lanza; una segunda llamada con la primera en marcha
+  devuelve el mismo `Future`. Seams: `imagen`, `casa` y `prendas`.
 - **El fundido de entrada** en `MascotaScreen` (modo zona). Al pintar el cuarto
-  por primera vez, si todas las piezas y prendas puestas están ya en la caché
-  común, se ve como siempre. Si no, `CuartoNori.opacidadEscena` es 0 (la
+  por primera vez, con su geometría, cada pieza de la casa cuenta cuando está
+  **descomprimida al ancho al que la pinta `ObjetoCasa`**
+  (`imagenesDelCuarto`: la casilla, o la caja de su fondo en pared, suelo y
+  techo; `ObjetoCasa.anchoDescodificado`), con la misma clave de la caché que
+  `Image.file(cacheWidth:)`; si no, las piezas salían de una en una al levantar
+  el velo (Quim, 12-dic). Una prenda cuenta cuando está su fichero. Seam:
+  `MascotaScreen.descomprimirImagen` (por defecto `precacheImage`; una imagen
+  rota cuenta como lista). Si todo está listo, se ve como siempre. Si no, `CuartoNori.opacidadEscena` es 0 (la
   `escena_cuarto`: fondo, piezas, Nori y sombras; los botones, la hoja, las
   áreas tocables y la barra no se velan) hasta que llegue todo o pasen 1,5 s, y
   entonces sube a 1 en 250 ms. Con «reducir movimiento», de golpe. Una vez
