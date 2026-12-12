@@ -5,8 +5,15 @@ está en `git log`.
 
 ## Sin publicar
 
+## 0.65.0 — 19-dic-2026
+
+La que sale con Norday Habits 2.0: el cuarto de Nori, la Tienda nueva, Logros
+con series y medallas, la cuenta de invitado, la bienvenida de tres
+opciones, el widget de Nori y la auditoría de diseño.
+
 ### Cambios
 
+- **La hoja del widget, sin el Grande, elige el Mediano (12-dic)**: si la app no ofrece el Grande (Habits 2.0 lo tiene apagado), `HojaWidgetNori` abre con el Mediano elegido (si tampoco hay Mediano, el primero que haya); con el Grande, como antes. El subtítulo ya no dice «los tres»: «Puedes poner más de uno» (es, en y pt).
 - **La hoja del widget ofrece los tres tamaños (T-256a)**: `HojaWidgetNori` enseña una lista de tres tarjetas (Pequeño 2×1, Mediano 2×2, Grande 4×2) con su dibujo a escala, una línea cada una y la etiqueta «Marca desde aquí» en el grande (que se pulsa desde fuera de la app); va elegido el Grande y el botón, ahora «Añadir a la pantalla de inicio» (antes «Añadir a Nori»; fuera `hojaWidgetAnadir`), ancla el elegido. Si no se puede anclar, el paso 3 nombra el tamaño. Nuevo `TamanoWidgetNori` y `WidgetNori.iniciar(receptoresPorTamano:)` (opcional: sin él, todo como antes), `tamanosDisponibles`, `tamanosPuestos()`, `rutaCuartoCompuesto` y `anclar({tamano})`. **`tieneWidget()` es `true` con cualquiera de los receptores puesto** (antes solo miraba el primero: quien tenía solo el 4×2 volvía a ver la oferta). `AnalyticsCore.widgetAnadirPulsado(origen, {tamano})` manda `tamano`. `TextosApp.registrar` gana `widgetGrande` (la línea del grande; caída neutra sin la palabra «hábitos»). Textos nuevos `hojaWidget…` en es, en y pt.
 - **Las pestañas de la Tienda no parten una palabra (T-255)**: «Identidades» salía como «Identidade / s». `PestanasBotones` mide la palabra más larga de cada nombre (`escalaParaPalabras`, pública) y, si no cabe en el botón, baja la letra solo en ese botón, con suelo del 60 %; si ni así cabe, se queda como antes. El nombre sigue partiendo entre palabras. Icono, alto, colores, claves y `Semantics` no cambian.
 - **La Nori de Logros ya no sale triste (T-254)**: la cabecera pintaba `NoriVestida` sin `estado` y caía en el estado por defecto («triste»). Ahora pasa `estado: 'feliz'` y `fase ?? 'CRIA'`, como el resto de sitios. El estado por defecto no cambia.
