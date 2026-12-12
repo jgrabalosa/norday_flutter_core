@@ -32,20 +32,23 @@ class ApiServiceCore {
 
   /// Qué app del ecosistema es esta. Viaja en la cabecera `X-Norday-App` de
   /// los dos catálogos, para que el backend filtre lo que es exclusivo de otra
-  /// app (lo compartido lo ven todas), y del registro del token de avisos,
+  /// app (lo compartido lo ven todas), del registro del token de avisos,
   /// para que el backend guarde un token por app y cada push llegue a la app
-  /// que toca.
+  /// que toca, y de las cuatro altas (registro, login con Google y las dos
+  /// conversiones de invitado), para que el correo de bienvenida sea el de la
+  /// app desde la que se crea la cuenta.
   ///
   /// Cada app lo fija antes de `runApp`:
   /// `ApiServiceCore.appId = 'habitos';`
   ///
   /// El motor no asume ninguna app concreta. Si se deja vacío, no se envía la
   /// cabecera: los catálogos llegan sin filtrar y el backend guarda el token
-  /// como de `habitos`, que es lo que hacía antes de existir la cabecera.
+  /// como de `habitos`, y las altas mandan el correo de bienvenida de Habits,
+  /// que es lo que hacía antes de existir la cabecera.
   static String appId = '';
 
-  /// Cabecera de identificación de app. Solo la llevan los catálogos y el
-  /// token de avisos: el inventario y los logros de un usuario ya vienen
+  /// Cabecera de identificación de app. Solo la llevan los catálogos, el
+  /// token de avisos y las cuatro altas: el inventario y los logros de un usuario ya vienen
   /// acotados por quién es, no por desde dónde mira.
   static Map<String, String> get _cabeceraApp =>
       appId.isEmpty ? const {} : {'X-Norday-App': appId};
@@ -409,7 +412,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/registro'),
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ..._cabeceraApp},
         body: jsonEncode({
           'nombre': nombre,
           'username': username,
@@ -849,7 +852,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/login-google'),
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ..._cabeceraApp},
         body: jsonEncode({'idToken': idToken}),
       ),
       timeout: timeoutAuth,
@@ -1093,7 +1096,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/$id/convertir'),
-        headers: headers,
+        headers: {...headers, ..._cabeceraApp},
         body: jsonEncode({
           'nombre': ?nombre,
           'email': email,
@@ -1116,7 +1119,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/$id/convertir-google'),
-        headers: headers,
+        headers: {...headers, ..._cabeceraApp},
         body: jsonEncode({'idToken': idToken}),
       ),
       timeout: timeoutAuth,
