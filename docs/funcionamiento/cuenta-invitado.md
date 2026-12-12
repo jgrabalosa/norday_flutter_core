@@ -116,6 +116,10 @@ hoja. «Entrar y traer lo de aquí» (principal) junta al invitado con esa cuent
   `GuardaANori.juntarConCorreo`).
 - Si fue con Google, no hay campo y llama a `juntarInvitadoConGoogle` (seam
   `GuardaANori.juntarConGoogle`); `null` = canceló, aviso `loginCancelado`.
+- Si fue con correo, el diálogo lleva además «¿Creaste esa cuenta con Google?»
+  y «Continuar con Google» (T-231): una cuenta hecha con Google no tiene
+  contraseña. Junta con `juntarConGoogle` (nunca `juntarConCorreo`), sin pedir
+  la contraseña; cancelar o fallar deja el diálogo abierto.
 - Bien: la hoja se cierra con `guardada` (mismos eventos que al guardar).
 - Contraseña mala (400) o sin red: el error bajo el campo (`MensajesError.de`),
   el diálogo y la hoja siguen abiertos.

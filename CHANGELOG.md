@@ -7,6 +7,9 @@ está en `git log`.
 
 ### Corregido
 
+- T-231: el diálogo del correo ocupado (409 al guardar con correo) lleva
+  «Continuar con Google» además de la contraseña: quien creó esa cuenta con
+  Google no tiene contraseña y se quedaba sin salida. Con Google, igual.
 - T-219 (H-01): `FondoIdentidad` pinta siempre `t.bg` debajo de sus adornos
   (`mundo` y `habitacion`). Antes los fondos solo dibujaban lo suyo y una
   pantalla con el `Scaffold` transparente se quedaba sin fondo (en Dulce,

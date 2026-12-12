@@ -360,6 +360,79 @@ void main() {
     expect(eventos.last.$2, {'origen': 'menu', 'metodo': 'google'});
   });
 
+  Finder botonGoogleDelDialogo() => find.descendant(
+    of: find.byType(AlertDialog),
+    matching: find.widgetWithText(BotonGoogle, l.guardaJuntarConGoogle),
+  );
+
+  testWidgets('409 con correo: «Continuar con Google» junta con Google', (
+    tester,
+  ) async {
+    respuesta = () => http.Response('', 409);
+    var conGoogle = 0;
+    var conCorreo = 0;
+    GuardaANori.juntarConGoogle = () async {
+      conGoogle++;
+      return ana();
+    };
+    GuardaANori.juntarConCorreo =
+        ({required String email, required String contrasena}) async {
+          conCorreo++;
+          return ana();
+        };
+    await abrir(tester);
+    await rellenarCorreo(tester);
+
+    expect(find.text(l.guardaJuntarGoogleNota), findsOneWidget);
+    expect(botonGoogleDelDialogo(), findsOneWidget);
+
+    await tester.tap(botonGoogleDelDialogo());
+    await bombear(tester);
+
+    expect(conGoogle, 1);
+    expect(conCorreo, 0);
+    expect(resultado, ResultadoGuardaANori.guardada);
+    expect(eventos.last.$2, {'origen': 'menu', 'metodo': 'google'});
+  });
+
+  testWidgets(
+    '409 con correo y Google cancelado: loginCancelado, sigue abierto',
+    (tester) async {
+      respuesta = () => http.Response('', 409);
+      GuardaANori.juntarConGoogle = () async => null;
+      await abrir(tester);
+      await rellenarCorreo(tester);
+      await tester.tap(botonGoogleDelDialogo());
+      await bombear(tester);
+
+      expect(terminado, isFalse);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(l.loginCancelado),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('409 con Google: el diálogo no lleva el botón nuevo', (
+    tester,
+  ) async {
+    GuardaANori.convertirConGoogle = () async => throw const ApiException(
+      TipoErrorApi.peticionInvalida,
+      codigoEstado: 409,
+    );
+    await abrir(tester);
+    await tester.tap(find.widgetWithText(BotonGoogle, l.guardaConGoogle));
+    await bombear(tester);
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text(l.guardaJuntarGoogleNota), findsNothing);
+    expect(botonGoogleDelDialogo(), findsNothing);
+  });
+
   testWidgets('«Más tarde»: masTarde y muro_mas_tarde', (tester) async {
     await abrir(tester);
     await tester.tap(find.text(l.guardaMasTarde));
