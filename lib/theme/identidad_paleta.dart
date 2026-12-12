@@ -33,9 +33,14 @@ enum FondoIdentidadTipo {
   acumulacion,
 }
 
+/// Cuánta luz conserva el fondo en el nivel [NivelFondo.habitacion], igual en
+/// los tres fondos. H38: subió de 0,55 a 0,8 porque las pantallas secundarias
+/// se veían «poco acompañadas». Un solo sitio para ajustarlo o revertirlo.
+const double atenuacionFondoHabitacion = 0.8;
+
 /// A qué distancia está el mundo en esta pantalla.
 ///
-/// No es un número a propósito. El 0.55 con el que Profundidad atenúa su cielo
+/// No es un número a propósito. La atenuación con la que Profundidad apaga su cielo
 /// sólo significa algo para un campo de estrellas: Neotokyo+ apagará su ciudad.
 /// Aquí se dice el nivel; la traducción es de cada
 /// identidad.

@@ -148,9 +148,10 @@ class _FondoCiudadState extends State<FondoCiudad>
   double? _desde;
 
   /// La ciudad más apagada, que es como Neotokyo+ dice "esto está más lejos".
-  /// El mismo 0.55 que Profundidad aplica a su cielo, y por el mismo motivo:
-  /// es la misma ciudad, no otra.
-  double get _atenuacion => widget.nivel == NivelFondo.mundo ? 1.0 : 0.55;
+  /// La misma atenuación que Profundidad aplica a su cielo (H38: 0,8), y por
+  /// el mismo motivo: es la misma ciudad, no otra.
+  double get _atenuacion =>
+      widget.nivel == NivelFondo.mundo ? 1.0 : atenuacionFondoHabitacion;
 
   @override
   void initState() {
