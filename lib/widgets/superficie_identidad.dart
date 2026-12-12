@@ -182,6 +182,15 @@ class SuperficieIdentidad extends StatelessWidget {
   /// pintan relleno.
   final double opacidadSuperficie;
 
+  /// Modo «elegible»: la superficie es una opción que se toca para elegir, y
+  /// tiene que parecer un botón. En Profundidad, la secundaria pinta relleno
+  /// `surface` a 0,5 y el filo claro (blanco a 0,08) de la protagonista; sin
+  /// el modo no pinta ni uno ni otro. En Neotokyo+ y Dulce no cambia nada
+  /// (ya llevan filo y relleno propios). Por defecto `false`: las filas de
+  /// lectura (historial, filas de Hoy) siguen sin caja. En la protagonista no
+  /// tiene efecto.
+  final bool elegible;
+
   const SuperficieIdentidad({
     super.key,
     required this.child,
@@ -192,6 +201,7 @@ class SuperficieIdentidad extends StatelessWidget {
     this.filo,
     this.filoNeon = FiloNeon.fijo,
     this.opacidadSuperficie = 1.0,
+    this.elegible = false,
   });
 
   @override
@@ -222,7 +232,7 @@ class SuperficieIdentidad extends StatelessWidget {
         // ahora sólo lo lleva la protagonista: la secundaria de
         // Profundidad ya no tiene superficie que enmarcar.
         FormaIdentidad.glass =>
-          protagonista
+          protagonista || elegible
               ? BorderSide(color: Colors.white.withValues(alpha: 0.08))
               : BorderSide.none,
         FormaIdentidad.chamfer => filoNeotokyo(
@@ -274,6 +284,8 @@ class SuperficieIdentidad extends StatelessWidget {
           FormaIdentidad.glass =>
             protagonista
                 ? t.surfaceAlta.withValues(alpha: opacidadSuperficie)
+                : elegible
+                ? t.surface.withValues(alpha: 0.5)
                 : null,
           FormaIdentidad.chamfer => protagonista ? t.surface : null,
           FormaIdentidad.pill => t.surface,

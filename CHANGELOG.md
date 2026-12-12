@@ -17,6 +17,7 @@ está en `git log`.
 
 ### Añadido
 
+- **Aro y superficie «elegible» (T-221, H-07, H-14, H-04)**: `AroCuentaAtras` pinta la cifra con `textScaler` limitado a ×1,3 (con ×2 casi tocaba el trazo; el lector sigue oyendo los minutos) y gana `estiloCifra` (`TextStyle?`, por defecto el de siempre) para que una app ponga una cifra mayor. `SuperficieIdentidad` gana `elegible` (`false` por defecto): en Profundidad, la secundaria pinta relleno `surface` a 0,5 y el filo claro (blanco a 0,08); en Neotokyo+ y Dulce, como siempre. Las filas de lectura siguen sin caja; Habits no cambia.
 - **Alargar la sesión en curso (T-218a)**: `SesionConcentracion.alargar(extra, {maximo})` devuelve la misma sesión con `duracionObjetivo + extra` (solo contando o en la gracia, si no `StateError`; si pasa de `maximo`, o `extra` no es positiva, `ArgumentError`) y `MotorSesion.alargar(extra, {maximo = 120 min})` la guarda, notifica `sesion`, pone al día `restante` y mueve el aviso de fin (`cancelarFin` + `programarFin`; en la gracia, el fin vuelve al volver). Sin sesión activa devuelve `null`; si la meta acababa de llegar, gana completar. `AroCuentaAtras` mueve el aro con `AppMovimiento.medio` cuando cambia el total (sin animación con «reducir movimiento»); `AnilloIdentidad` gana `duracion` (por defecto 700 ms, como antes).
 
 ### Cambios

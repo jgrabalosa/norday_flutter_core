@@ -161,6 +161,46 @@ void main() {
     semantica.dispose();
   });
 
+  testWidgets('con letra ×2 la cifra cabe dentro del aro (escala tope ×1,3)', (
+    tester,
+  ) async {
+    Widget con(double escala) => MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(escala)),
+      child: montar(
+        const AroCuentaAtras(
+          restante: Duration(minutes: 25),
+          total: Duration(minutes: 25),
+          tamano: 300,
+        ),
+      ),
+    );
+    await tester.pumpWidget(con(2));
+    await tester.pumpAndSettle();
+    final doble = tester.getSize(find.text('25:00')).width;
+    await tester.pumpWidget(con(1.3));
+    await tester.pumpAndSettle();
+    final tope = tester.getSize(find.text('25:00')).width;
+    expect(doble, closeTo(tope, 0.01));
+    // Cabe en el diámetro interior (el trazo llega a 13 dp por lado).
+    expect(doble, lessThanOrEqualTo(300 - 2 * 13));
+  });
+
+  testWidgets('estiloCifra se aplica a la cifra', (tester) async {
+    await tester.pumpWidget(
+      montar(
+        const AroCuentaAtras(
+          restante: Duration(minutes: 25),
+          total: Duration(minutes: 25),
+          estiloCifra: TextStyle(fontSize: 48, color: Color(0xFF123456)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final texto = tester.widget<Text>(find.text('25:00'));
+    expect(texto.style?.fontSize, 48);
+    expect(texto.style?.color, const Color(0xFF123456));
+  });
+
   testWidgets('pinta lo que se le ponga en el centro, encima de la cifra', (
     tester,
   ) async {

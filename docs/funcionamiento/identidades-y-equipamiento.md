@@ -70,7 +70,11 @@ lee `MediaQuery.maybeDisableAnimationsOf`, como ya hacía `MascotaAnimadaViva`.
 y `CampoIdentidad` (`widgets/`) ya resuelven los tres tratamientos, y
 `formaIdentidad`/`BordeChaflan` dan la figura para botones, recortes e
 insignias. En Neotokyo+ las secundarias son transparentes y el filo puede ir
-`fijo`, `latiendo` o `encendido` (`FiloNeon`). Un `Card` de Material en medio
+`fijo`, `latiendo` o `encendido` (`FiloNeon`). En Profundidad la secundaria tampoco
+pinta caja, salvo con `elegible: true` (T-221): relleno `surface` a 0,5 y el
+filo claro de la protagonista, para las opciones que se tocan para elegir; las
+filas de lectura (historial, Hoy) no lo llevan. En Neotokyo+ y Dulce `elegible`
+no cambia nada. Un `Card` de Material en medio
 de una pantalla achaflanada canta, y cuatro copias del mismo `switch` acaban
 divergiendo. Es el equivalente aquí de `identidad_ui.dart` en la app de
 hábitos.
