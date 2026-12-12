@@ -100,17 +100,6 @@ class TiendaScreen extends StatefulWidget {
   /// la preparan con `SharedPreferences.setMockInitialValues`.
   static const clavePistaVista = 'pista_vista_tienda';
 
-  /// La clave en `SharedPreferences` de si la franja está abierta (T-156).
-  static const claveFranjaAbierta = 'tienda_abierta_franja';
-
-  /// La clave de si la colección [codigo] está abierta en la pestaña Casa.
-  static String claveColeccionAbierta(String codigo) =>
-      'tienda_abierta_coleccion_$codigo';
-
-  /// Al abrir la Tienda por primera vez (H6, Quim, 9-dic): Brote y Básica,
-  /// plegadas; la franja y lo demás (la temporada), abiertos.
-  static const coleccionesPlegadasDeEntrada = {'CASA', 'BROTE'};
-
   /// Seam de test: la fecha del móvil, con la que se elige la oferta vigente.
   @visibleForTesting
   static DateTime Function() ahora = DateTime.now;
@@ -169,11 +158,13 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// las abre la casilla inicial.
   final Set<String> _tocadas = {};
 
-  /// Qué cabeceras plegables están abiertas (T-156): la franja y cada colección
-  /// de la pestaña Casa, por su clave de `SharedPreferences`. Lo que no está,
-  /// lleva lo de entrada.
+  /// Qué cabeceras plegables están abiertas: la franja y cada colección de la
+  /// pestaña Casa. H42: todo plegado al entrar, sin recordar; lo que no está
+  /// aquí, está plegado, y lo tocado se queda mientras viva la pantalla.
   final Map<String, bool> _abiertas = {};
-  bool _abiertasLeidas = false;
+
+  static const _claveFranja = 'franja';
+  static String _claveColeccion(String codigo) => 'coleccion_$codigo';
 
   /// Avisa a la ficha abierta de que algo cambió (saldo, inventario o una
   /// compra en curso): la hoja no se reconstruye con el `setState` de la
@@ -236,9 +227,6 @@ class _TiendaScreenState extends State<TiendaScreen>
           'equipado': up['equipado'],
         };
       }
-
-      // Antes de pintar: el primer fotograma ya sale como lo dejó el usuario.
-      await _leerAbiertas();
 
       if (!mounted) return;
       setState(() {
@@ -892,12 +880,9 @@ class _TiendaScreenState extends State<TiendaScreen>
         : cuenta[0].toUpperCase() + cuenta.substring(1);
     // Sin nombre no hay cabecera que toque: ni se pliega.
     if (codigo == null || nombre.isEmpty) return [_rejilla(visibles)];
-    final clave = TiendaScreen.claveColeccionAbierta(codigo);
-    final deEntrada = !TiendaScreen.coleccionesPlegadasDeEntrada.contains(
-      codigo,
-    );
-    final abierta = _abiertaColeccion(clave, deEntrada: deEntrada);
-    void alternar() => _alternarColeccion(clave, deEntrada);
+    final clave = _claveColeccion(codigo);
+    final abierta = _abiertaColeccion(clave);
+    void alternar() => _alternarColeccion(clave);
     return [
       if (imagen != null)
         Padding(
@@ -956,61 +941,30 @@ class _TiendaScreenState extends State<TiendaScreen>
     );
   }
 
-  /// Si la cabecera [clave] está abierta: lo que dejó el usuario o, sin nada,
-  /// lo de entrada.
-  bool _abierta(String clave, {required bool deEntrada}) =>
-      _abiertas[clave] ?? deEntrada;
+  /// Si la cabecera [clave] está abierta (H42): plegada salvo que se haya
+  /// tocado en esta visita.
+  bool _abierta(String clave) => _abiertas[clave] ?? false;
 
-  /// Pliega o despliega [clave] y lo recuerda. Si no se puede guardar, en la
-  /// pantalla cambia igual.
   /// Una colección de Casa: con la casilla inicial (T-155) puesta en el filtro,
   /// abierta mientras no se toque su cabecera; si no, como [_abierta]. Al
   /// grupo solo se llega si tiene algo que pasa el filtro.
-  bool _abiertaColeccion(String clave, {required bool deEntrada}) {
+  bool _abiertaColeccion(String clave) {
     final porCasilla =
         widget.casillaInicial != null &&
         _filtroEfectivo == widget.casillaInicial &&
         !_tocadas.contains(clave);
-    return porCasilla || _abierta(clave, deEntrada: deEntrada);
+    return porCasilla || _abierta(clave);
   }
 
-  void _alternarColeccion(String clave, bool deEntrada) {
-    final nuevo = !_abiertaColeccion(clave, deEntrada: deEntrada);
+  void _alternarColeccion(String clave) {
+    final nuevo = !_abiertaColeccion(clave);
     _tocadas.add(clave);
     setState(() => _abiertas[clave] = nuevo);
-    unawaited(_guardarAbierta(clave, nuevo));
   }
 
-  void _alternar(String clave, bool deEntrada) {
-    final nuevo = !_abierta(clave, deEntrada: deEntrada);
+  void _alternar(String clave) {
+    final nuevo = !_abierta(clave);
     setState(() => _abiertas[clave] = nuevo);
-    unawaited(_guardarAbierta(clave, nuevo));
-  }
-
-  Future<void> _guardarAbierta(String clave, bool valor) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(clave, valor);
-    } catch (e) {
-      debugPrint('Tienda: no se pudo guardar $clave: $e');
-    }
-  }
-
-  /// Lee lo que dejó el usuario (una sola vez por apertura). Un fallo deja lo
-  /// de entrada.
-  Future<void> _leerAbiertas() async {
-    if (_abiertasLeidas) return;
-    _abiertasLeidas = true;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      for (final k in prefs.getKeys()) {
-        if (!k.startsWith('tienda_abierta_')) continue;
-        final v = prefs.getBool(k);
-        if (v != null) _abiertas[k] = v;
-      }
-    } catch (e) {
-      debugPrint('Tienda: no se pudo leer lo plegado: $e');
-    }
   }
 
   /// La rejilla de 3 columnas del escaparate (D-98), con las mismas tarjetas
@@ -1206,8 +1160,8 @@ class _TiendaScreenState extends State<TiendaScreen>
   ) {
     final texto = Theme.of(context).textTheme;
     final tarjetas = franja.deTemporada;
-    final abierta = _abierta(TiendaScreen.claveFranjaAbierta, deEntrada: true);
-    void alternar() => _alternar(TiendaScreen.claveFranjaAbierta, true);
+    final abierta = _abierta(_claveFranja);
+    void alternar() => _alternar(_claveFranja);
     final coleccion = franja.coleccion == null
         ? ''
         : CatalogosCore.coleccion(context, franja.coleccion, '');

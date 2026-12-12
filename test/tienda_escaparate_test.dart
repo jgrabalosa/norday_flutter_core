@@ -762,13 +762,13 @@ void main() {
 
     testWidgets('el filtro, solo con las casillas que tienen algo, deja una '
         'casilla y no cambia la cuenta de la colección', (tester) async {
-      // Brote, abierta (el filtro no abre nada).
-      SharedPreferences.setMockInitialValues({
-        'pista_vista_tienda': true,
-        TiendaScreen.claveColeccionAbierta('BROTE'): true,
-      });
+      // Brote, abierta a mano (H42: de entrada todo plegado; el filtro no abre
+      // nada).
       await montar(tester);
       await irA(tester, 'Casa');
+      await tester.tap(find.byKey(const ValueKey('tienda_coleccion_BROTE')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.byKey(const ValueKey('tienda_filtro_todas')), findsOneWidget);
       expect(find.byKey(const ValueKey('tienda_filtro_cama')), findsOneWidget);
@@ -815,9 +815,11 @@ void main() {
       expect(find.text('Sillón brote'), findsNothing);
       final prefs = await SharedPreferences.getInstance();
       expect(
-        prefs.getBool(TiendaScreen.claveColeccionAbierta('BROTE')),
-        isNull,
+        prefs.getKeys().where((k) => k.startsWith('tienda_abierta_')),
+        isEmpty,
       );
+      // La franja, plegada también aquí.
+      expect(find.byKey(const ValueKey('escaparate_franja')), findsNothing);
 
       // Tocar su cabecera la pliega, aunque la casilla siga elegida.
       await tester.tap(find.byKey(const ValueKey('tienda_coleccion_BROTE')));
@@ -903,6 +905,18 @@ void main() {
       );
     });
 
+    /// H42: la franja sale plegada; se abre tocando su cabecera (la de imagen
+    /// hasta el 7-ene, el título de texto después).
+    Future<void> abrirFranja(WidgetTester tester) async {
+      final cabecera = find.byKey(
+        const ValueKey('escaparate_cabecera_temporada'),
+      );
+      final titulo = find.byKey(const ValueKey('escaparate_titulo_franja'));
+      await tester.tap(cabecera.evaluate().isNotEmpty ? cabecera : titulo);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
     testWidgets('la franja con una temporada: su «Hasta el» y el título', (
       tester,
     ) async {
@@ -919,6 +933,7 @@ void main() {
         ),
       ];
       await montar(tester);
+      await abrirFranja(tester);
 
       // Hasta el 7-ene, la cabecera de imagen lleva el título.
       expect(
@@ -953,6 +968,7 @@ void main() {
         'y el texto', (tester) async {
       catalogo = catalogoTemporada();
       await montar(tester);
+      await abrirFranja(tester);
 
       expect(cabeceraTemporada(), findsOneWidget);
       expect(
@@ -995,6 +1011,7 @@ void main() {
       await montar(tester);
       await tester.pumpAndSettle();
       expect(cabeceraTemporada(), findsNothing);
+      await abrirFranja(tester);
       // La franja sigue como siempre, con su título.
       expect(
         find.descendant(
@@ -1062,6 +1079,7 @@ void main() {
         ),
       ];
       await montar(tester);
+      await abrirFranja(tester);
 
       expect(
         find.descendant(
@@ -1095,6 +1113,7 @@ void main() {
         ),
       ];
       await montar(tester);
+      await abrirFranja(tester);
 
       expect(find.byKey(const ValueKey('franja_1')), findsOneWidget);
       expect(find.byKey(const ValueKey('franja_2')), findsNothing);
@@ -1106,6 +1125,7 @@ void main() {
     ) async {
       catalogo = [_piezaTemporada()];
       await montar(tester);
+      await abrirFranja(tester);
       final objeto = tester.widget<ObjetoCasa>(
         find.descendant(
           of: find.byKey(const ValueKey('franja_2')),
@@ -1145,6 +1165,7 @@ void main() {
     ) async {
       catalogo = [_piezaTemporada()];
       await montar(tester);
+      await abrirFranja(tester);
       await tester.tap(find.byKey(const ValueKey('franja_2')));
       await tester.pump(const Duration(milliseconds: 400));
 
@@ -1182,6 +1203,7 @@ void main() {
       (tester) async {
         catalogo = catalogoConTurron();
         await montar(tester);
+        await abrirFranja(tester);
 
         for (final id in [2, 3]) {
           final tarjeta = tester.widget<TarjetaObjeto>(
@@ -1205,6 +1227,7 @@ void main() {
       (tester) async {
         catalogo = catalogoConTurron();
         await montar(tester);
+        await abrirFranja(tester);
 
         final franja = find.byKey(const ValueKey('franja_3'));
         expect(
@@ -1227,6 +1250,7 @@ void main() {
         'pestañas', (tester) async {
       catalogo = catalogoConTurron();
       await montar(tester);
+      await abrirFranja(tester);
 
       final abajo = [2, 3]
           .map(
@@ -1328,21 +1352,24 @@ void main() {
     Future<bool?> guardado(String clave) async =>
         (await SharedPreferences.getInstance()).getBool(clave);
 
-    testWidgets('de entrada: la franja abierta, Brote y Básica plegadas y la '
-        'colección de temporada abierta', (tester) async {
+    testWidgets('H42, de entrada todo plegado: la franja, Brote, Básica y la '
+        'colección de temporada', (tester) async {
       await montar(tester);
-      expect(tarjetaFranja, findsOneWidget);
+      expect(cabeceraTemporada, findsOneWidget);
+      expect(tarjetaFranja, findsNothing);
+      expect(find.byKey(const ValueKey('escaparate_franja')), findsNothing);
 
       await irA(tester, 'Casa');
       expect(brote, findsOneWidget);
       expect(basica, findsOneWidget);
+      expect(navidad, findsOneWidget);
       expect(find.text('Cama brote'), findsNothing);
       expect(find.text('Cama básica'), findsNothing);
-      // En la franja y en la rejilla de su colección.
-      expect(find.text('Pieza navidad'), findsNWidgets(2));
+      // Ni en la franja ni en la rejilla de su colección.
+      expect(find.text('Pieza navidad'), findsNothing);
     });
 
-    testWidgets('tocar Brote la abre y lo guarda; otra vez, la pliega', (
+    testWidgets('tocar Brote la abre; otra vez, la pliega; y no escribe nada', (
       tester,
     ) async {
       await montar(tester);
@@ -1350,26 +1377,45 @@ void main() {
 
       await tocar(tester, brote);
       expect(find.text('Cama brote'), findsOneWidget);
-      expect(await guardado('tienda_abierta_coleccion_BROTE'), isTrue);
+      expect(await guardado('tienda_abierta_coleccion_BROTE'), isNull);
 
       await tocar(tester, brote);
       expect(find.text('Cama brote'), findsNothing);
-      expect(await guardado('tienda_abierta_coleccion_BROTE'), isFalse);
+      expect(await guardado('tienda_abierta_coleccion_BROTE'), isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getKeys().where((k) => k.startsWith('tienda_abierta_')),
+        isEmpty,
+      );
     });
 
-    testWidgets('tocar la cabecera de la franja la pliega y lo guarda; otra '
-        'vez, la abre', (tester) async {
+    testWidgets('dentro de la visita se queda como se puso al cambiar de '
+        'pestaña y volver', (tester) async {
       await montar(tester);
+      await irA(tester, 'Casa');
+      await tocar(tester, brote);
+      expect(find.text('Cama brote'), findsOneWidget);
+
+      await irA(tester, 'Identidades');
+      await irA(tester, 'Casa');
+      expect(find.text('Cama brote'), findsOneWidget);
+      expect(find.text('Cama básica'), findsNothing);
+    });
+
+    testWidgets('tocar la cabecera de la franja la abre y no escribe nada; '
+        'otra vez, la pliega', (tester) async {
+      await montar(tester);
+      expect(tarjetaFranja, findsNothing);
 
       await tocar(tester, cabeceraTemporada);
       expect(cabeceraTemporada, findsOneWidget);
-      expect(tarjetaFranja, findsNothing);
-      expect(find.byKey(const ValueKey('escaparate_franja')), findsNothing);
-      expect(await guardado(TiendaScreen.claveFranjaAbierta), isFalse);
+      expect(tarjetaFranja, findsOneWidget);
+      expect(await guardado('tienda_abierta_franja'), isNull);
 
       await tocar(tester, cabeceraTemporada);
-      expect(tarjetaFranja, findsOneWidget);
-      expect(await guardado('tienda_abierta_franja'), isTrue);
+      expect(tarjetaFranja, findsNothing);
+      expect(find.byKey(const ValueKey('escaparate_franja')), findsNothing);
+      expect(await guardado('tienda_abierta_franja'), isNull);
     });
 
     testWidgets('desde el 8-ene la franja se pliega con su título de texto', (
@@ -1391,36 +1437,35 @@ void main() {
       ];
       await montar(tester);
       expect(cabeceraTemporada, findsNothing);
-      expect(tarjetaFranja, findsOneWidget);
+      expect(tituloFranja, findsOneWidget);
+      expect(tarjetaFranja, findsNothing);
 
       await tocar(tester, tituloFranja);
       expect(tituloFranja, findsOneWidget);
-      expect(tarjetaFranja, findsNothing);
-      expect(await guardado(TiendaScreen.claveFranjaAbierta), isFalse);
+      expect(tarjetaFranja, findsOneWidget);
+      expect(await guardado('tienda_abierta_franja'), isNull);
 
       await tocar(tester, tituloFranja);
-      expect(tarjetaFranja, findsOneWidget);
+      expect(tarjetaFranja, findsNothing);
     });
 
-    testWidgets('se recuerda: sale como se dejó en el primer fotograma', (
+    testWidgets('ya no se recuerda: con lo viejo guardado, sale todo plegado', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({
         'pista_vista_tienda': true,
         'tienda_abierta_coleccion_BROTE': true,
         'tienda_abierta_coleccion_CASA': true,
-        'tienda_abierta_franja': false,
+        'tienda_abierta_franja': true,
       });
-      cieloQuieto = false;
       await montar(tester);
       expect(tarjetaFranja, findsNothing);
       expect(cabeceraTemporada, findsOneWidget);
-      // Sin animar: lo de la franja nunca llegó a estar abierto.
-      expect(find.byType(AnimatedSize), findsWidgets);
 
       await irA(tester, 'Casa');
-      expect(find.text('Cama brote'), findsOneWidget);
-      expect(find.text('Cama básica'), findsOneWidget);
+      expect(find.text('Cama brote'), findsNothing);
+      expect(find.text('Cama básica'), findsNothing);
+      expect(find.text('Pieza navidad'), findsNothing);
     });
 
     testWidgets('la cabecera es un botón con estado y su pista, que cambian al '
@@ -1459,10 +1504,10 @@ void main() {
 
       expect(navidad, findsOneWidget);
       expect(tester.getSize(navidad).height, greaterThanOrEqualTo(48));
-      expect(find.text('Pieza navidad'), findsNWidgets(2));
+      expect(find.text('Pieza navidad'), findsNothing);
       await tocar(tester, navidad);
       expect(find.text('Pieza navidad'), findsOneWidget);
-      expect(await guardado('tienda_abierta_coleccion_NAVIDAD_2026'), isFalse);
+      expect(await guardado('tienda_abierta_coleccion_NAVIDAD_2026'), isNull);
     });
 
     testWidgets('con «reducir movimiento» no se anima; sin él, sí', (
@@ -1477,6 +1522,7 @@ void main() {
 
       cieloQuieto = false;
       await montar(tester);
+      await tocar(tester, cabeceraTemporada);
       await irA(tester, 'Casa');
       expect(tamanos(), isNotEmpty);
       expect(tamanos().every((a) => a.duration > Duration.zero), isTrue);
@@ -1523,6 +1569,8 @@ void main() {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       await montar(tester, pantalla: const Size(360, 1600));
       await tester.pumpAndSettle();
+      await tester.tap(cabeceraTemporada);
+      await tester.pumpAndSettle();
       expect(tarjetaFranja, findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -1532,10 +1580,7 @@ void main() {
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearAllTestValues);
-      SharedPreferences.setMockInitialValues({
-        'pista_vista_tienda': true,
-        'tienda_abierta_franja': false,
-      });
+      SharedPreferences.setMockInitialValues({'pista_vista_tienda': true});
       await montar(tester, pantalla: const Size(360, 640));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

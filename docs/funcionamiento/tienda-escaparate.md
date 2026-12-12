@@ -140,15 +140,13 @@ Decidido por Quim el 9-dic (H5 y H6).
   pestaña Casa (Temporada, Brote, Básica, otras). Lo que no tiene colección (o
   una colección que el cliente no sabe nombrar) no tiene cabecera y no se pliega.
   La pestaña Nori no se pliega.
-- **De entrada** (sin nada guardado): la franja y lo de temporada, abiertos;
-  Brote y Básica, plegadas (`TiendaScreen.coleccionesPlegadasDeEntrada`). Una
-  colección de temporada nueva estrena clave y sale abierta.
-- **Se recuerda** en `SharedPreferences`: `TiendaScreen.claveFranjaAbierta`
-  (`tienda_abierta_franja`) y `TiendaScreen.claveColeccionAbierta(código)`
-  (`tienda_abierta_coleccion_<código>`). Se leen en `_cargarDatos`, antes de
-  quitar el «cargando», para que el primer fotograma ya salga como se dejó. Un
-  fallo al leer o al guardar no rompe nada (`debugPrint`): en pantalla cambia
-  igual.
+- **De entrada, todo plegado** (H42, Quim, 12-dic): la franja y todas las
+  colecciones. Dentro de la visita, lo que se toque se queda así (mapa
+  `_abiertas` en memoria; cambiar de pestaña y volver no lo pierde). **No se
+  recuerda entre visitas**: nada en `SharedPreferences`; las claves viejas
+  `tienda_abierta_*` de los móviles ni se leen ni se borran. Excepción: con
+  `casillaInicial` (T-155), las colecciones con algo de esa casilla salen
+  abiertas hasta que se toque su cabecera; la franja, plegada.
 - **La cabecera:** con imagen (`CabeceraColeccion` con `abierta`, más
   `pistaAbrir`/`pistaPlegar`), la flecha (`LucideIcons.chevronDown`, 20) al final
   de la línea, dentro del `FittedBox`; abierta, girada media vuelta. Sin imagen
