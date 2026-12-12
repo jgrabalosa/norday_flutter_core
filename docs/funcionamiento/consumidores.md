@@ -1,15 +1,22 @@
 # Consumidores del core
 
-Movido del `CLAUDE.md` (cabecera). En el `CLAUDE.md` queda un resumen.
+Movido del `CLAUDE.md` (cabecera). En el `CLAUDE.md` queda un resumen. **Al día
+el 12-dic-2026.**
 
 - `habitos_app_mobile` (Norday Habits) — por tag (`ref: vX.Y.Z`):
-  `v0.60.0` desde el 21-nov-2026, tras la 1.3.0+11 (el check vivo, tu Nori
-  como avatar, «Compartir» en el cierre del día y la prenda del login). La
-  1.3.0+11 de Play salió con `v0.59.1` (D-41: el letrero y el ramo del día
-  en su sitio de la lista de Hoy; los sonidos más bajos; el letrero de la
-  lista espera a que se vaya el velo del cierre).
-- `enfoque_app_mobile` (Norday Focus) — `ref: v0.55.0`. Con ese core no ve
-  las prendas de Nori (el backend no se las da: versión mínima 0.56.0).
+  - **`main`: `v0.63.0`** (la 1.4.0+12 de Play salió con este core).
+  - **La 2.0** se prueba con la rama `wip-prueba-4dic` de este repo (Habits la
+    fija por commit en su propia `wip-prueba-4dic`; nunca se mergea) y sale con
+    **`v0.65.0`** (`version:` del `pubspec.yaml` y `versionCore`), con el tag que
+    sube Quim (`docs/procedimientos/publicar-version.md`).
+- `enfoque_app_mobile` (Norday Focus) — **`main`: `v0.62.0`**. Su rama de prueba
+  (`wip-prueba-focus`) fija un commit de la cadena del core de Focus
+  (`wip-prueba-4dic` → T-214 → … → T-231), que se une después de la 2.0 de
+  Habits. Hasta subir de core, no ve lo que el backend da a partir de una versión
+  mínima mayor (las prendas, la casa, las comidas nuevas).
 - `conocimiento_app_mobile` (Norday Conocimiento) — fijado al commit
   `a873d8f`, del 12-ago-2026, anterior a `v0.1.0`. No recibe nada de lo que
-  se ha hecho aquí desde entonces.
+  se ha hecho aquí desde entonces. Lo lleva su propio proyecto.
+
+**Antes de cambiar una firma pública**, buscar quién la usa en las tres apps
+(`CLAUDE.md`, «Compilar y probar»).

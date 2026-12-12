@@ -199,12 +199,14 @@ Seams de test: `sistemaPermiteAnclar`, `pedirAnclar`, `clasesInstaladas` y
 (`lib/widgets/hoja_widget_nori.dart`) abre una hoja inferior (desplazable):
 
 - **Con `tamanosDisponibles`** (T-256a): «Nori en tu pantalla de inicio»,
-  «Elige el tamaño. Puedes poner los tres.» y una lista de tres tarjetas, una
-  por tamaño (radio accesible: `Semantics(inMutuallyExclusiveGroup, checked,
+  «Elige el tamaño. Puedes poner más de uno.» y una tarjeta por tamaño que la
+  app ofrezca (radio accesible: `Semantics(inMutuallyExclusiveGroup, checked,
   button)`; toda la tarjeta se toca), cada una con su dibujo a escala, el
   nombre con la medida («Grande · 4×2») y una línea. Al abrir va elegido el
-  **Grande** (supuesto; el que se pulsa desde fuera de la app, y por eso lleva
-  la etiqueta «Marca desde aquí»). La elegida lleva el filo en `primary` (con
+  **Grande** si la app lo ofrece (el que se pulsa desde fuera de la app, con la
+  etiqueta «Marca desde aquí»); si no, el **Mediano**; si no, el primero.
+  **Habits, en la 2.0, ofrece solo Pequeño y Mediano** (el 4×2, apagado: su
+  receptor con `enabled="false"` y `widgetGrandeDisponible = false` en la app). La elegida lleva el filo en `primary` (con
   el resplandor en Neotokyo+); las otras, el filo apagado. Con letra ≥ 1,3 (o
   si no cabe a 320 dp) el dibujo va encima del texto.
 - **Los dibujos** son de Flutter (el nativo no se puede pintar aquí): fondo del

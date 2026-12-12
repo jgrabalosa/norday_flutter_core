@@ -41,6 +41,9 @@ TextosApp.registrar(
   lemaLogin: (context) => ...,
   actualizacionObligatoria: (context) => ...,
   eliminarCuenta: (context) => ...,
+  // Opcionales: las pestañas de la vista previa de identidades y la línea
+  // del widget grande en la hoja del widget.
+  // pestanas: [...], widgetGrande: (context) => ...,
 );
 
 // 1. El navigator del motor, en vez de uno propio.
@@ -73,6 +76,17 @@ usuario lleve puesto según el backend:
 ```dart
 await Equipamiento.cargarDeUsuarioSiSePuede(usuarioId);
 ```
+
+Con el cuarto de Nori (modo zona), la app puede dejar resueltos los ficheros
+del cuarto mientras el usuario está en otra pestaña:
+
+```dart
+unawaited(precargarCuarto(context, usuarioId: usuarioId));
+```
+
+Y con el widget de Nori, `WidgetNori.iniciar(nombresAndroid: …,
+receptoresPorTamano: …)` antes de `runApp` (ver
+`docs/funcionamiento/widget-nori.md`).
 
 ## Desarrollo
 

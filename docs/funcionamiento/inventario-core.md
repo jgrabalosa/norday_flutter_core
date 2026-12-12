@@ -232,3 +232,48 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
 **En la app (disparadores):** `ApiServiceHabitos`, `AnalyticsHabitos`,
 `Habito`, `HomeShell`, dashboard, hábitos, detalle de hábito, alta/edición de
 hábito, `Catalogos` (categorías y logros de hábito), y `assets/branding/`.
+
+## Al día con la 2.0 (12-dic-2026): lo que faltaba en este inventario
+
+Repasado contra `lib/` de `wip-prueba-4dic`. Una línea por pieza; el detalle,
+en el documento que se cita.
+
+**Pantallas (`screens/`)**
+- `BienvenidaScreen`: la primera pantalla sin sesión, Nori y tres salidas (Google, correo, sin cuenta; D-99). `cuenta-invitado.md`.
+- `LoginScreen` y `RecuperacionScreen`: el login con correo o Google y la recuperación de contraseña; tras entrar, `destinoTrasLogin` (`puntos-de-extension.md`).
+- `EleccionIdentidadScreen`: la identidad gratis del alta (carrusel).
+- `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituye a `ColeccionScreen`, que se retira con T-151).
+- `TiendaScreen`: el escaparate de cuatro pestañas, la ficha con el cuarto en pequeño y «Ponérmelo ahora». `tienda-escaparate.md`.
+- `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes». `logros.md`.
+- `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, borrar cuenta).
+- `MascotaScreen`: el cuarto de Nori (modo zona) con sus hojas; la entrada espera a piezas y prendas descomprimidas a su ancho. `cuarto-nori.md`.
+- `RecetarioScreen`: el libro de comidas de Nori. `recetario.md`.
+
+**El cuarto y Nori (`widgets/`, `models/`, `theme/`)**
+- `ObjetoCasa` (una pieza del cuarto; `anchoDescodificado`), `decorar_casa.dart` (las tarjetas de una casilla de Decorar), `sombras_cuarto.dart` (las sombras de contacto y de patas), `PaletaCuarto` / `EnElCuarto` (los colores fijos del cuarto). `cuarto-nori.md`, `casa-nori.md`, `objetos.md`.
+- `forma_pieza.dart`: `FormaPieza`, `cajaNori` y `formaNori` (la silueta y la base de cada pieza y de Nori en su casilla).
+- `precarga_cuarto.dart`: `precargarCuarto` (resuelve ficheros, no descomprime) y `rutasDePrendasPuestas`.
+- `capas_nori.dart`: qué prendas se pintan sobre Nori según fase y estado (lo comparten `NoriVestida`, la precarga y el widget).
+- `comidas.dart`, `DibujoComida`, `ParticulasComida`, `estado_comida.dart` (hipo y mimoso): la comida. `recetario.md`.
+- `HaloIdentidad`, `TerrarioIdentidad`, `mascota_refresh.dart`: la mascota fuera del cuarto (pantalla de hoy y modo antiguo).
+- `NovedadesNori`: lo «nuevo» de las hojas de Nori, por usuario.
+
+**La tienda, los logros y la marca**
+- `escaparate_tienda.dart` (las cuatro pestañas y la franja), `preview_identidad_tienda.dart` (`ChipIdentidad`, la vista previa de una identidad en la ficha).
+- `MedallaLogro` (el PNG de cada metal) y `AnimacionPuntos` («+X» flotando).
+- `SplashGenerico` (el arranque con Nori), `BotonGoogle` (el único botón de Google, blanco), `TituloConFirma` (los títulos con la marca de la identidad).
+
+**El día y las identidades**
+- `CheckCircular` (el gesto de marcar), `check_vivo.dart` (la vuelta de la figura al marcar), `cierre_del_dia.dart` (el cierre al completar el día), `capa_constelacion.dart` (la constelación de Profundidad, por encima del contenido), `AnilloProgreso`.
+- Los fondos de cada identidad: `fondo_ciudad.dart` (Neotokyo+) y `fondo_burbujas.dart` (Dulce); el de Profundidad, en `fondo_estelar.dart`.
+- `ValoracionSheet`: el diálogo genérico de valoración tras una acción.
+
+**El widget de Nori**
+- `HojaWidgetNori`: la hoja que lo ofrece; con `receptoresPorTamano`, la lista de tamaños (en Habits, Pequeño y Mediano mientras el 4×2 está apagado). `widget-nori.md`.
+- `cuarto_widget_nori.dart` y `retrato_widget_nori.dart`: el cuarto y Nori compuestos en PNG para el widget nativo.
+
+**El invitado y la tarjeta**
+- `sesion_invitado.dart` (entrar sin cuenta, juntar con la cuenta, preferencias tras entrar) y `GuardaANori` (la hoja «Guarda a Nori»). `cuenta-invitado.md`.
+- `preparacion_tarjeta_nori.dart`: deja lista la postal de «Compartir mi Nori» antes de capturarla. `tarjeta-nori.md`.
+
+`colores_app.dart` (colores de marca sueltos) y `coleccion_screen.dart` (se retira, T-151) quedan por inercia.

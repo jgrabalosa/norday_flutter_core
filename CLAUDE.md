@@ -6,8 +6,10 @@ dependencia Git.
 
 Consumidores hoy (detalle en `docs/funcionamiento/consumidores.md`):
 
-- `habitos_app_mobile` (Norday Habits) — por tag (`ref: vX.Y.Z`), hoy `v0.60.0`.
-- `enfoque_app_mobile` (Norday Focus) — `ref: v0.55.0`; no ve las prendas de Nori.
+- `habitos_app_mobile` (Norday Habits) — por tag: `main`, `v0.63.0`; la 2.0
+  se prueba con la rama `wip-prueba-4dic` de aquí y sale con `v0.65.0`.
+- `enfoque_app_mobile` (Norday Focus) — `main`, `v0.62.0`; su rama de prueba,
+  un commit de la cadena de Focus (después de la 2.0 de Habits).
 - `conocimiento_app_mobile` (Norday Conocimiento) — fijado al commit `a873d8f`
   (12-ago-2026, anterior a `v0.1.0`); no recibe nada de lo hecho desde entonces.
 
@@ -34,8 +36,17 @@ Este fichero solo lleva lo que vale en cada sesión. El resto está en `docs/`:
   `docs/funcionamiento/sesion-concentracion.md`.
 - Antes de tocar **la sesión, el login o `ApiServiceCore`** (token, caducidad,
   `logout`, cuenta de invitado), lee `docs/funcionamiento/cuenta-invitado.md`.
-- Antes de tocar `CuartoNori`, `casillas_nori_v1.json` o el ejemplo, lee
-  `docs/funcionamiento/cuarto-nori.md`.
+- Antes de tocar `CuartoNori`, `casillas_nori_v1.json`, `MascotaScreen` en modo
+  zona o el ejemplo, lee `docs/funcionamiento/cuarto-nori.md`; las piezas de la
+  casa y su catálogo, `casa-nori.md` y `objetos.md`.
+- Antes de tocar `AyudaCampo`, `escribirANorday` o una pista de la primera vez
+  (`pista_vista_*`, `AnalyticsCore.pistaVista`), lee
+  `docs/funcionamiento/ayudas-y-pistas.md`.
+- Antes de tocar la Tienda (`TiendaScreen`, pestañas, ficha, escaparate), lee
+  `docs/funcionamiento/tienda-escaparate.md`; la comida y el libro de comidas,
+  `recetario.md`; la postal de «Compartir», `tarjeta-nori.md`; el check y la
+  figura del día, `check-vivo.md`; los tokens y piezas comunes,
+  `sistema-de-diseno.md`.
 - Antes de tocar **temas, identidades, `Equipamiento`, `TextTheme`, `aroCheck`
   o los notifiers de tema**, lee `docs/funcionamiento/identidades-y-equipamiento.md`.
 - Antes de tocar **`theme/prendas.dart`, `NoriVestida`, `VestidorNori`, la
@@ -139,24 +150,6 @@ crudo.
 - Un tamaño o animación sobre un área calculada: protege el recorrido con
   `max(0.0, …)` antes de usarlo en `clamp`, divisor o `width`/`height`
   (detalle en `flutter-y-tests.md`).
-
-## Ayudas y pistas
-
-- **`AyudaCampo.alSaberMas`** (`VoidCallback?`): con él, la nota lleva
-  «Saber más →»; tocarla cierra la nota y llama al callback. Sin él, igual que
-  siempre. Qué abre lo decide la app.
-- **`escribirANorday({direccion, asunto})`** (`services/escribir_a_norday.dart`):
-  abre un `mailto:` con el cuerpo «dos líneas en blanco + app, versión y
-  sistema». La dirección la pone la app (el core no conoce ninguna). Devuelve
-  `false` si no hay app de correo y nunca lanza. Seams de test: `infoAppCorreo`,
-  `sistemaCorreo`, `lanzarCorreo` y `correoANorday` (construye el `Uri`).
-- **Pistas de la primera vez**: una marca booleana en `SharedPreferences`, que
-  se guarda **al mostrar** la pista (no al cerrarla: salir sin tocarla no la
-  repite) y sólo con la pantalla cargada, no con error. Se registra con
-  `AnalyticsCore.pistaVista(id)` (evento `pista_vista`, parámetro `pista`). La
-  de la tienda: clave `TiendaScreen.clavePistaVista` (`pista_vista_tienda`),
-  `BurbujaContexto` junto al saldo, id `tienda`. Los tests la preparan con
-  `SharedPreferences.setMockInitialValues`.
 
 ## Formato del código
 
