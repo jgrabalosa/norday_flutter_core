@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -98,6 +100,65 @@ double _ruido(int bloque, int columna, int fila) {
 /// los bloques son el equivalente del cielo, no del progreso.
 double _fraccionDe(ProgresoDia p) => p.total > 0 ? p.avance * 0.55 : 0.0;
 
+/// Las «ventanas de ambiente» (T-236, H38; propuesta para probar): unas pocas
+/// ventanas que se encienden y se apagan despacio por su cuenta, sin relación
+/// con el progreso. Ajustes aquí; para quitarlas, `_ventanasAmbiente = 0`.
+const int _ventanasAmbiente = 9;
+const int _semillaAmbiente = 38;
+const int _periodoMinimo = 5;
+const int _periodoMaximo = 11;
+
+/// Lo que dura el fundido de encendido y de apagado, en segundos.
+const double _fundidoAmbiente = 0.8;
+
+/// Alfa de una ventana de ambiente a pleno (antes de la atenuación).
+const double _alfaAmbiente = 0.25;
+
+/// Los periodos son segundos enteros, así que el bucle del controlador, que dura
+/// el mínimo común múltiplo de 5..11, empalma sin salto.
+const int _bucleAmbienteSegundos = 27720;
+
+/// Una ventana de ambiente: dónde (bloque y posición relativa en su rejilla) y
+/// cuándo (periodo y fase en segundos).
+class _Ambiente {
+  final int bloque;
+  final double u;
+  final double v;
+  final int periodo;
+  final double fase;
+
+  const _Ambiente(this.bloque, this.u, this.v, this.periodo, this.fase);
+}
+
+final List<_Ambiente> _ambiente = () {
+  final azar = Random(_semillaAmbiente);
+  return [
+    for (var i = 0; i < _ventanasAmbiente; i++)
+      () {
+        final periodo =
+            _periodoMinimo + azar.nextInt(_periodoMaximo - _periodoMinimo + 1);
+        return _Ambiente(
+          // 3 y 10 son primos entre sí: cada ventana en un edificio distinto.
+          (i * 3) % _bloques.length,
+          azar.nextDouble(),
+          azar.nextDouble(),
+          periodo,
+          azar.nextDouble() * periodo,
+        );
+      }(),
+  ];
+}();
+
+/// Cuánta luz (0..1) tiene una ventana de ambiente a los [segundos] dados:
+/// encendida la primera mitad de su periodo, con un fundido de
+/// [_fundidoAmbiente] al encenderse y otro al apagarse, y apagada la segunda.
+double _luzAmbiente(_Ambiente a, double segundos) {
+  final ciclo = (segundos + a.fase) % a.periodo;
+  final mitad = a.periodo / 2;
+  if (ciclo >= mitad) return 0.0;
+  return min(1.0, min(ciclo, mitad - ciclo) / _fundidoAmbiente);
+}
+
 /// Un solo parpadeo de neón al encenderse una ventana: se enciende, se va un
 /// instante y vuelve para quedarse. Una vez y nada más: por debajo de los tres
 /// destellos por segundo de WCAG 2.3.1.
@@ -134,12 +195,34 @@ class FondoCiudad extends StatefulWidget {
 }
 
 class _FondoCiudadState extends State<FondoCiudad>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _gesto = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 600),
     value: 1,
   );
+
+  /// El bucle de las ventanas de ambiente, aparte del gesto. Su valor, por
+  /// [_bucleAmbienteSegundos], son los segundos.
+  late final AnimationController _bucle = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: _bucleAmbienteSegundos),
+  );
+
+  bool _sinMovimiento = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Con «reducir movimiento» no corre ningún ticker: las ventanas quedan
+    // quietas (ver [_luzAmbiente] y el painter).
+    _sinMovimiento = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_sinMovimiento) {
+      _bucle.stop();
+    } else if (!_bucle.isAnimating) {
+      _bucle.repeat();
+    }
+  }
 
   ProgresoDia _progreso = progresoDiaNotifier.value;
 
@@ -181,13 +264,14 @@ class _FondoCiudadState extends State<FondoCiudad>
   void dispose() {
     progresoDiaNotifier.removeListener(_alCambiar);
     _gesto.dispose();
+    _bucle.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _gesto,
+      animation: Listenable.merge([_gesto, _bucle]),
       builder: (context, _) => CustomPaint(
         painter: _FondoCiudadPainter(
           widget.tokens,
@@ -195,6 +279,8 @@ class _FondoCiudadState extends State<FondoCiudad>
           _progreso,
           desde: _desde,
           gesto: _gesto.value,
+          segundos: _bucle.value * _bucleAmbienteSegundos,
+          quieto: _sinMovimiento,
         ),
       ),
     );
@@ -212,13 +298,77 @@ class _FondoCiudadPainter extends CustomPainter {
   /// De 0 a 1, el recorrido del parpadeo de las ventanas nuevas.
   final double gesto;
 
+  /// El tiempo del bucle de las ventanas de ambiente, en segundos.
+  final double segundos;
+
+  /// Sin movimiento: la mitad de las ventanas de ambiente encendidas (las de
+  /// índice par) y quietas.
+  final bool quieto;
+
   const _FondoCiudadPainter(
     this.tokens,
     this.atenuacion,
     this.progreso, {
     this.desde,
     this.gesto = 1.0,
+    this.segundos = 0.0,
+    this.quieto = false,
   });
+
+  /// Las ventanas de ambiente, encima de la ciudad. Una que cae en una ventana
+  /// ya encendida por el progreso no se pinta: esas no cambian de significado.
+  void _pintarAmbiente(
+    Canvas canvas,
+    Size size,
+    double fraccion,
+    double suelo,
+    double banda,
+  ) {
+    for (var k = 0; k < _ambiente.length; k++) {
+      final a = _ambiente[k];
+      final luz = quieto ? (k.isEven ? 1.0 : 0.0) : _luzAmbiente(a, segundos);
+      if (luz <= 0) continue;
+      final b = _bloques[a.bloque];
+      final izquierda = b.x * size.width;
+      final ancho = b.ancho * size.width;
+      final arriba = suelo - b.alto * banda;
+
+      var columnas = 0;
+      for (
+        var vx = izquierda + _margenLateral;
+        vx + _ventanaAncho <= izquierda + ancho - _margenLateral;
+        vx += _pasoX
+      ) {
+        columnas++;
+      }
+      var filas = 0;
+      for (
+        var vy = arriba + _margenSuperior;
+        vy + _ventanaAlto <= suelo;
+        vy += _pasoY
+      ) {
+        filas++;
+      }
+      if (columnas == 0 || filas == 0) continue;
+
+      final columna = min(columnas - 1, (a.u * columnas).floor());
+      final fila = min(filas - 1, (a.v * filas).floor());
+      if (_ruido(a.bloque, columna, fila) < fraccion) continue;
+
+      canvas.drawRect(
+        Rect.fromLTWH(
+          izquierda + _margenLateral + columna * _pasoX,
+          arriba + _margenSuperior + fila * _pasoY,
+          _ventanaAncho,
+          _ventanaAlto,
+        ),
+        Paint()
+          ..color = tokens.textMuted.withValues(
+            alpha: _alfaAmbiente * atenuacion * luz,
+          ),
+      );
+    }
+  }
 
   /// Ver [_fraccionDe].
   double get _fraccionEncendida => _fraccionDe(progreso);
@@ -322,6 +472,7 @@ class _FondoCiudadPainter extends CustomPainter {
         columna++;
       }
     }
+    _pintarAmbiente(canvas, size, fraccion, suelo, banda);
   }
 
   // Mismo motivo que en `_FondoEstelarPainter`: `TokensContextuales` no define
@@ -335,5 +486,8 @@ class _FondoCiudadPainter extends CustomPainter {
       oldDelegate.atenuacion != atenuacion ||
       oldDelegate.progreso != progreso ||
       oldDelegate.desde != desde ||
-      oldDelegate.gesto != gesto;
+      oldDelegate.gesto != gesto ||
+      oldDelegate.tokens.textMuted != tokens.textMuted ||
+      oldDelegate.segundos != segundos ||
+      oldDelegate.quieto != quieto;
 }
