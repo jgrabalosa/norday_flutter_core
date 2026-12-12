@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -61,8 +62,11 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
   /// reconstrucción. Se olvidan si cambia el código.
   final Set<String> _pedidas = {};
 
-  /// Los ficheros que ya llegaron, por ruta.
-  final Map<String, File> _llegados = {};
+  /// El fichero ya encontrado de [ruta] en la caché común, salvo que el
+  /// `imagen` venga inyectado (los tests controlan cuándo llega).
+  File? _yaEncontrado(String ruta) => widget.imagen != null
+      ? null
+      : ArtePrendasService().imagenYaEncontrada(ruta);
 
   @override
   void initState() {
@@ -86,7 +90,6 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
       _ruta = null;
       _fichero = null;
       _pedidas.clear();
-      _llegados.clear();
     }
     _actualizar();
   }
@@ -113,7 +116,7 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
     }
     if (ruta == _ruta) return;
     _ruta = ruta;
-    _fichero = _llegados[ruta];
+    _fichero = _yaEncontrado(ruta);
     if (_fichero == null && _pedidas.add(ruta)) _pedir(ruta);
   }
 
@@ -129,7 +132,6 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
         fichero = null;
       }
       if (fichero == null) return;
-      _llegados[ruta] = fichero;
       if (!mounted || _ruta != ruta) return;
       setState(() => _fichero = fichero);
     }());
@@ -139,7 +141,24 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
   Widget build(BuildContext context) {
     final fichero = _fichero;
     final Widget dibujo = fichero != null
-        ? Image.file(fichero, fit: BoxFit.contain, gaplessPlayback: true)
+        ? LayoutBuilder(
+            builder: (context, caja) {
+              // Se abre al ancho al que se pinta, no al de la imagen entera.
+              final ancho = caja.maxWidth;
+              final int? cacheWidth = ancho.isFinite && ancho > 0
+                  ? max(
+                      1,
+                      (ancho * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                    )
+                  : null;
+              return Image.file(
+                fichero,
+                fit: BoxFit.contain,
+                gaplessPlayback: true,
+                cacheWidth: cacheWidth,
+              );
+            },
+          )
         : widget.conReserva
         ? CustomPaint(painter: _DibujoReserva(widget.sitio))
         : const SizedBox.shrink();

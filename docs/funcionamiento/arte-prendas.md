@@ -102,6 +102,13 @@ validar al leerlo).
   imagen. Quien la pide mientras ya se está bajando espera a esa descarga,
   aunque use otro `ArtePrendasService`. Antes, la segunda petición recibía
   `null`.
+- **Los ficheros ya encontrados se recuerdan para toda la app (T-240)**:
+  `imagen` guarda en un mapa estático cada fichero que devuelve, y
+  `imagenYaEncontrada(ruta)` lo da **síncrono**. `ObjetoCasa` y `NoriVestida`
+  lo miran primero y pintan en el mismo `build`, así que al volver al cuarto no
+  se «monta» pieza a pieza. Sin límite (son rutas, no imágenes); con un `imagen`
+  inyectado (tests) no se usa. `ObjetoCasa` además descomprime al ancho al que
+  se pinta (`cacheWidth` = ancho × `devicePixelRatio`), no a tamaño completo.
 - Para siempre: no hay caducidad ni limpieza. Las imágenes viejas (huella
   antigua) quedan huérfanas; son pocas y pequeñas.
 - La ruta se valida porque el manifiesto viene de fuera: si trae `..`, empieza

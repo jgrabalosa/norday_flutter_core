@@ -209,6 +209,75 @@ void main() {
     expect(subidaBrote(tester), closeTo(24 * 200 / 1024, 0.001));
   });
 
+  group('caché común de ficheros (T-240)', () {
+    setUp(ArtePrendasService.vaciarEncontradas);
+    tearDown(ArtePrendasService.vaciarEncontradas);
+
+    Future<void> encontrar(WidgetTester tester) async {
+      File('${carpeta.path}/prendas/lana_cria.webp')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(const [0, 1, 2, 3]);
+      final servicio = ArtePrendasService(
+        cliente: MockClient((_) async => http.Response('', 404)),
+        urlBase: 'https://servidor.test/api',
+        carpetaCache: () async => carpeta,
+      );
+      final f = await tester.runAsync(
+        () => servicio.imagen('prendas/lana_cria.webp'),
+      );
+      expect(f, isNotNull);
+    }
+
+    Widget sinInyectar() => app(
+      NoriVestida(
+        fase: 'CRIA',
+        estado: 'feliz',
+        tamano: 200,
+        prendas: prendas,
+        manifiesto: manifiesto,
+      ),
+    );
+
+    testWidgets('una prenda ya encontrada se pinta en el primer pump', (
+      tester,
+    ) async {
+      prendas.value = const {'Cabeza': 'PRENDA_GORRO_LANA'};
+      await encontrar(tester);
+
+      await tester.pumpWidget(sinInyectar());
+      expect(capas(tester), ['cuerpo', 'prenda_Cabeza', 'brote']);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(sinInyectar());
+      expect(capas(tester), ['cuerpo', 'prenda_Cabeza', 'brote']);
+    });
+
+    testWidgets('con imagen inyectada, la caché común no interviene', (
+      tester,
+    ) async {
+      prendas.value = const {'Cabeza': 'PRENDA_GORRO_LANA'};
+      await encontrar(tester);
+
+      await tester.pumpWidget(
+        app(
+          NoriVestida(
+            fase: 'CRIA',
+            estado: 'feliz',
+            tamano: 200,
+            prendas: prendas,
+            manifiesto: manifiesto,
+            imagen: imagen,
+          ),
+        ),
+      );
+      expect(capas(tester).single, startsWith('original:'));
+      await tester.pump();
+      await tester.pump();
+      expect(capas(tester), ['cuerpo', 'prenda_Cabeza', 'brote']);
+      expect(pedidas, ['prendas/lana_cria.webp']);
+    });
+  });
+
   testWidgets('gorro de Papá Noel: oculta el brote', (tester) async {
     prendas.value = const {'Cabeza': 'PRENDA_GORRO_NOEL'};
     await montar(tester);
