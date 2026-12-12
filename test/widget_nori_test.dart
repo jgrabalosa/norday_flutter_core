@@ -292,26 +292,97 @@ void main() {
     expect(repintados, ['a', 'b']);
   });
 
-  test('los hábitos de hoy: como mucho 4, en orden, con n y h', () async {
+  test('los hábitos de hoy: en orden, con n, h y t; sin i, c ni m', () async {
     await iniciar();
     publicarProgresoDia(
-      hechos: 2,
-      total: 5,
+      hechos: 1,
+      total: 2,
       fecha: DateTime(2026, 11, 21),
       habitos: [
-        for (var i = 1; i <= 5; i++)
-          HabitoDelDia(nombre: 'Hábito $i', hecho: i.isOdd),
+        HabitoDelDia(nombre: 'Hábito 1', hecho: true),
+        HabitoDelDia(nombre: 'Hábito 2', hecho: false),
       ],
     );
     await WidgetNori.pendiente;
 
     expect(jsonDecode(guardado['nori_habitos_hoy'] as String), [
-      {'n': 'Hábito 1', 'h': true},
-      {'n': 'Hábito 2', 'h': false},
-      {'n': 'Hábito 3', 'h': true},
-      {'n': 'Hábito 4', 'h': false},
+      {'n': 'Hábito 1', 'h': true, 't': false},
+      {'n': 'Hábito 2', 'h': false, 't': false},
     ]);
     expect(guardado['nori_progreso_fecha'], '2026-11-21');
+  });
+
+  test('los hábitos de hoy llevan i, t, c y m cuando existen', () async {
+    await iniciar();
+    publicarProgresoDia(
+      hechos: 0,
+      total: 1,
+      fecha: DateTime(2026, 11, 21),
+      habitos: [
+        HabitoDelDia(
+          nombre: 'Agua',
+          hecho: false,
+          id: 7,
+          tocable: true,
+          completados: 1,
+          meta: 3,
+        ),
+      ],
+    );
+    await WidgetNori.pendiente;
+
+    expect(jsonDecode(guardado['nori_habitos_hoy'] as String), [
+      {'n': 'Agua', 'h': false, 'i': 7, 't': true, 'c': 1, 'm': 3},
+    ]);
+  });
+
+  test('con 25 hábitos, salen 20', () async {
+    await iniciar();
+    publicarProgresoDia(
+      hechos: 0,
+      total: 25,
+      fecha: DateTime(2026, 11, 21),
+      habitos: [
+        for (var i = 1; i <= 25; i++)
+          HabitoDelDia(nombre: 'Hábito $i', hecho: false),
+      ],
+    );
+    await WidgetNori.pendiente;
+
+    final lista =
+        jsonDecode(guardado['nori_habitos_hoy'] as String) as List<dynamic>;
+    expect(lista.length, 20);
+    expect((lista.last as Map)['n'], 'Hábito 20');
+  });
+
+  test('HabitoDelDia: igual con los mismos datos, distinto con otro id', () {
+    const a = HabitoDelDia(
+      nombre: 'x',
+      hecho: false,
+      id: 1,
+      tocable: true,
+      completados: 1,
+      meta: 2,
+    );
+    const b = HabitoDelDia(
+      nombre: 'x',
+      hecho: false,
+      id: 1,
+      tocable: true,
+      completados: 1,
+      meta: 2,
+    );
+    const c = HabitoDelDia(
+      nombre: 'x',
+      hecho: false,
+      id: 2,
+      tocable: true,
+      completados: 1,
+      meta: 2,
+    );
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    expect(a, isNot(c));
   });
 
   test('sin hábitos publicados, nori_habitos_hoy es []', () async {

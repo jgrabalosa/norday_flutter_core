@@ -60,8 +60,9 @@ class WidgetNori {
   /// JSON con los hábitos de hoy (como mucho [maxHabitosHoy]).
   static const String claveHabitosHoy = 'nori_habitos_hoy';
 
-  /// Cuántos hábitos se dejan en [claveHabitosHoy].
-  static const int maxHabitosHoy = 4;
+  /// Cuántos hábitos se dejan en [claveHabitosHoy]: el widget 4×2 se
+  /// desplaza, así que caben hasta 20.
+  static const int maxHabitosHoy = 20;
 
   /// Los cuatro ánimos del backend: de cada uno hay un dibujo y una frase.
   static const List<String> _animos = [
@@ -518,7 +519,14 @@ class WidgetNori {
       claveProgresoFecha: _fecha(f),
       claveHabitosHoy: jsonEncode([
         for (final h in p.habitos.take(maxHabitosHoy))
-          {'n': h.nombre, 'h': h.hecho},
+          {
+            'n': h.nombre,
+            'h': h.hecho,
+            if (h.id != null) 'i': h.id,
+            't': h.tocable,
+            if (h.completados != null) 'c': h.completados,
+            if (h.meta != null) 'm': h.meta,
+          },
       ]),
     };
   }

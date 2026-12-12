@@ -92,18 +92,45 @@ class HabitoDelDia {
   final String nombre;
   final bool hecho;
 
-  const HabitoDelDia({required this.nombre, required this.hecho});
+  /// El id que la app da a la fila; null si no lo publica.
+  final int? id;
+
+  /// Si un toque en el widget lo marca (true) o solo abre la app (false).
+  /// Lo decide la app, no el core.
+  final bool tocable;
+
+  /// Veces hechas hoy y meta, para el aro a medias («1/3»). Null si no aplica.
+  final int? completados;
+  final int? meta;
+
+  const HabitoDelDia({
+    required this.nombre,
+    required this.hecho,
+    this.id,
+    this.tocable = false,
+    this.completados,
+    this.meta,
+  });
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is HabitoDelDia && other.nombre == nombre && other.hecho == hecho;
+      other is HabitoDelDia &&
+          other.nombre == nombre &&
+          other.hecho == hecho &&
+          other.id == id &&
+          other.tocable == tocable &&
+          other.completados == completados &&
+          other.meta == meta;
 
   @override
-  int get hashCode => Object.hash(nombre, hecho);
+  int get hashCode =>
+      Object.hash(nombre, hecho, id, tocable, completados, meta);
 
   @override
-  String toString() => 'HabitoDelDia($nombre, $hecho)';
+  String toString() =>
+      'HabitoDelDia($nombre, $hecho, id: $id, tocable: $tocable, '
+      '$completados/$meta)';
 }
 
 /// El progreso del día que la app está mostrando ahora mismo.

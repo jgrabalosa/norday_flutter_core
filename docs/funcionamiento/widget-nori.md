@@ -65,7 +65,7 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 | `nori_imagen_dormida`, `_feliz`, `_exultante`, `_triste` | String | Ruta **absoluta** del PNG de Nori vestida y recortada de cada cara (ver «El retrato de Nori»). Si falta, usar `nori_asset_*` |
 | `nori_imagen_fase` | String | La fase (`HUEVO`, `CRIA`, `ADULTO`) con la que se dibujaron los cuatro PNG |
 | `nori_imagen_cuarto` | String | Ruta **absoluta** del PNG (640 × 640) del cuarto sin techo y sin Nori (ver «El cuarto del widget»). Si falta, el widget usa su fondo de siempre |
-| `nori_habitos_hoy` | String (JSON) | Los hábitos de hoy, `[{"n": "Leer 10 min", "h": true}, …]`: como mucho 4, en el orden en que la app los publicó; `[]` sin hábitos. Misma fecha que `nori_progreso_fecha` |
+| `nori_habitos_hoy` | String (JSON) | Los hábitos de hoy, `[{"n": "Leer 10 min", "h": true, "i": 7, "t": true, "c": 1, "m": 3}, …]`: como mucho 20 (`maxHabitosHoy`), en el orden en que la app los publicó (pendientes primero); `[]` sin hábitos. `n` nombre, `h` hecho, `t` si un toque lo marca (true) o solo abre la app (false), siempre presente. `i` (id del hábito), `c` (completados) y `m` (meta, para el aro a medias «1/3») faltan —clave ausente, no `null`— cuando la app no los publica. Misma fecha que `nori_progreso_fecha` |
 | `nori_hechos`, `nori_total` | int | Progreso de hoy |
 | `nori_avance` | double | De 0 a 1, el mismo `avance` de `ProgresoDia` |
 | `nori_progreso_fecha` | String `yyyy-MM-dd` | El día del progreso guardado |
