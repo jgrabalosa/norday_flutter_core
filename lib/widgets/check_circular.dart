@@ -242,10 +242,12 @@ class _CheckCircularState extends State<CheckCircular>
                     color: widget.color,
                     colorAro: t.aroCheck,
                     colorBase: t.surface,
-                    // En Dulce el check va en el color del texto, no en blanco.
+                    // En Dulce el check va en el color del texto; en el resto,
+                    // en la tinta del éxito (blanco, salvo en Neotokyo+, donde
+                    // sobre el cian vale el oscuro).
                     colorCheck: identidad(context).forma == FormaIdentidad.pill
                         ? t.text
-                        : Colors.white,
+                        : t.tintaExito,
                     forma: identidad(context).forma,
                     chaflan: identidad(context).chaflan,
                   ),

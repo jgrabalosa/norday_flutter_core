@@ -211,6 +211,30 @@ void main() {
     }
   });
 
+  test(
+    'nori_color_exito es el cian en Neotokyo+ y la tinta va en la suya',
+    () async {
+      await iniciar();
+      final codigos = [
+        ...catalogoIdentidades.keys.where((c) => c != 'TEMA_PROFUNDIDAD'),
+        'TEMA_PROFUNDIDAD',
+      ];
+      for (final codigo in codigos) {
+        aplicarIdentidadEquipada(codigo);
+        await WidgetNori.pendiente;
+        expect(
+          guardado['nori_color_tinta_exito'],
+          catalogoIdentidades[codigo]!.tokens.tintaExito.toARGB32(),
+          reason: codigo,
+        );
+        if (codigo == 'TEMA_NEOTOKYO_PLUS') {
+          expect(guardado['nori_color_exito'], 0xFF00E5FF);
+          expect(guardado['nori_color_tinta_exito'], 0xFF00141A);
+        }
+      }
+    },
+  );
+
   test('cerrar sesión borra nori_color_exito', () async {
     await iniciar();
     aplicarIdentidadEquipada('TEMA_DULCE');
@@ -278,7 +302,7 @@ void main() {
   });
 
   test('todas las claves del contrato están en la lista de borrado', () {
-    expect(WidgetNori.todasLasClaves.toSet().length, 39);
+    expect(WidgetNori.todasLasClaves.toSet().length, 40);
   });
 
   test('con nombresAndroid, un cambio de progreso repinta todos', () async {

@@ -30,6 +30,21 @@ sigue con `activo = false`.
 esqueleto, pero Norday Habits no los usa y el backend los tiene inactivos.
 El avatar del usuario es Nori.
 
+**Neotokyo+: lo hecho en cian, lo semanal en rosa** (T-251, Quim, 12-dic).
+`success` es `#00E5FF` (antes rosa, igual que `primary`): la única cosa de
+estado en cian, para que se vea de un vistazo qué está hecho (13.03 / 12.48 /
+12.05 sobre bg / surface / surface2; vale como relleno y como texto, así que no
+declara `successText`). Lo semanal pasa a rosa con dos papeles nuevos,
+`semanal` y `semanalText` (`#FF2E88`; 5.72 / 5.48 / 5.29), que por defecto
+siguen a `streak` / `streakText` (Profundidad y Dulce no cambian). `streak` NO
+se toca: sigue siendo el cian que pinta la decoración (ciudad, letreros, cohete
+de la burbuja, celebración, cierre del día, vuelta del check, iconos del Menú).
+Encima del cian no vale el blanco (1.54), así que `tintaExito` (por defecto
+blanco; en Neotokyo+ `#00141A`, 12.24) es la tinta de lo que va sobre `success`
+cuando es relleno: la marca de `CheckCircular` (salvo en Dulce, que usa `text`),
+la casilla hecha de la vista previa de la tienda y la clave del widget
+`nori_color_tinta_exito`.
+
 **`aroCheck` y `aroVacio`** (`TokensContextuales`): `aroVacio` es el contorno
 de lo vacío en general (`ColorScheme.outline`, estrellas de valoración,
 `IndicadorNivel`, campos). `aroCheck` es solo el aro del `CheckCircular` vacío

@@ -236,7 +236,16 @@ void main() {
       );
       expect(
         pintado,
-        paints..something((nombre, args) => dibuja(nombre, args, Colors.white)),
+        paints..something(
+          (nombre, args) => dibuja(
+            nombre,
+            args,
+            // Sobre el cian de Neotokyo+ el blanco no vale (1.54): va la tinta.
+            codigo == 'TEMA_NEOTOKYO_PLUS'
+                ? const Color(0xFF00141A)
+                : Colors.white,
+          ),
+        ),
         reason: codigo,
       );
     }

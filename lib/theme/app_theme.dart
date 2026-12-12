@@ -266,6 +266,31 @@ class TokensContextuales {
   /// Quien no lo declare se queda en `surface2`, que es como estaba.
   final Color fondoNota;
 
+  /// Lo que marca un hábito semanal y lo que habla de días o semanas: el chip
+  /// semanal, la cabecera «Esta semana», el objetivo programado.
+  ///
+  /// Existe aparte de [streak] porque en Neotokyo+ `streak` es el cian que
+  /// pinta además toda la decoración, y el cian de los estados es sólo «lo
+  /// hecho» ([success]). Cambiar `streak` arrastraría la decoración.
+  ///
+  /// Quien no lo declare se queda en [streak], que es como estaba.
+  final Color semanal;
+
+  /// [semanal] cuando se pinta como TEXTO. Mismo criterio que [streakText].
+  ///
+  /// Quien no lo declare se queda en [semanal], o en [streakText] si tampoco
+  /// hay `semanal`.
+  final Color semanalText;
+
+  /// La tinta que va ENCIMA de `success` cuando `success` es relleno: el
+  /// check hecho. Se rige por AA, 4.5.
+  ///
+  /// Existe porque en Neotokyo+ `success` es cian y el blanco sobre él da
+  /// 1.54.
+  ///
+  /// Quien no lo declare se queda en blanco, que es como estaba.
+  final Color tintaExito;
+
   const TokensContextuales({
     required this.primary,
     required this.success,
@@ -286,6 +311,9 @@ class TokensContextuales {
     Color? tinta,
     Color? primaryTrazo,
     Color? fondoNota,
+    Color? semanal,
+    Color? semanalText,
+    Color? tintaExito,
   }) : successText = successText ?? success,
        streakText = streakText ?? streak,
        pointsText = pointsText ?? points,
@@ -295,7 +323,10 @@ class TokensContextuales {
        aroCheck = aroCheck ?? aroVacio ?? surface2,
        tinta = tinta ?? Colors.white,
        primaryTrazo = primaryTrazo ?? primary,
-       fondoNota = fondoNota ?? surface2;
+       fondoNota = fondoNota ?? surface2,
+       semanal = semanal ?? streak,
+       semanalText = semanalText ?? semanal ?? streakText ?? streak,
+       tintaExito = tintaExito ?? Colors.white;
 }
 
 /// Los colores de la identidad "Profundidad", la de serie.

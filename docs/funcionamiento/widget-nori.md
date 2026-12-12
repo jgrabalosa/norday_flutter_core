@@ -71,7 +71,8 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 | `nori_progreso_fecha` | String `yyyy-MM-dd` | El día del progreso guardado |
 | `nori_identidad` | String | Código de la identidad equipada (`TEMA_PROFUNDIDAD`…) |
 | `nori_color_fondo`, `_superficie`, `_acento`, `_texto`, `_texto_suave` | int (ARGB) | Colores de esa identidad: `tokens.bg`, `surface`, `primary`, `text`, `textMuted` |
-| `nori_color_exito` | int (ARGB) | `tokens.success` de la identidad equipada: lo hecho en el widget. Sin ella, el widget usa `nori_color_acento` |
+| `nori_color_exito` | int (ARGB) | `tokens.success` de la identidad equipada: lo hecho en el widget (en Neotokyo+, el cian `#00E5FF`). Sin ella, el widget usa `nori_color_acento` |
+| `nori_color_tinta_exito` | int (ARGB) | `tokens.tintaExito`: lo que va ENCIMA de `nori_color_exito` cuando es relleno (el check). Blanco salvo en Neotokyo+ (`#00141A`; el blanco sobre el cian da 1.54). Sin ella, blanco |
 | `nori_frase_dormida`, `_feliz`, `_exultante`, `_triste`, `_huevo` | String | `mascotaAnimoAtencion`, `mascotaAnimoFeliz`, `mascotaAnimoExultante`, `mascotaAnimoTriste` y `mascotaAnimoHuevo`, en el idioma de la app |
 | `nori_texto_empieza`, `nori_texto_sin_sesion`, `nori_texto_todo_hecho`, `nori_texto_progreso`, `nori_texto_progreso_corto`, `nori_texto_accesible` | String | Textos del widget, ya traducidos |
 

@@ -278,9 +278,11 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
         ? Icon(
             LucideIcons.check,
             size: 14,
-            color: id.forma == FormaIdentidad.pill
-                ? Colors.white
-                : sobrePrimary,
+            color: switch (id.forma) {
+              FormaIdentidad.pill => Colors.white,
+              FormaIdentidad.chamfer => p.tintaExito,
+              FormaIdentidad.glass => sobrePrimary,
+            },
           )
         : null;
     final Decoration decoracion = switch (id.forma) {
@@ -290,7 +292,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
         border: hecha ? null : Border.all(color: p.aroCheck, width: 2),
       ),
       FormaIdentidad.chamfer => ShapeDecoration(
-        color: hecha ? p.primary : null,
+        color: hecha ? p.success : null,
         shape: BordeChaflan(
           chaflan: 5,
           side: hecha
