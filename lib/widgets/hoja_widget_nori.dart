@@ -101,11 +101,14 @@ class _ContenidoHojaState extends State<_ContenidoHoja> {
   /// Los tamaños que ofrece la app; vacío: un solo dibujo, como siempre.
   final List<TamanoWidgetNori> _tamanos = WidgetNori.tamanosDisponibles;
 
-  /// El elegido: el grande al abrir (el que se toca desde fuera de la app).
+  /// El elegido al abrir: el grande (el que se toca desde fuera de la app);
+  /// si la app no lo ofrece, el mediano (el de siempre); si no, el primero.
   late TamanoWidgetNori? _elegido = _tamanos.isEmpty
       ? null
       : (_tamanos.contains(TamanoWidgetNori.grande)
             ? TamanoWidgetNori.grande
+            : _tamanos.contains(TamanoWidgetNori.mediano)
+            ? TamanoWidgetNori.mediano
             : _tamanos.first);
 
   Future<void> _anadir() async {

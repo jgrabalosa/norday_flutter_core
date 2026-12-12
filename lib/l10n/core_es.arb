@@ -1152,7 +1152,7 @@
   "@hojaWidgetTexto": {
     "description": "Hoja que ofrece el widget de Nori: explicación"
   },
-  "hojaWidgetSubtitulo": "Elige el tamaño. Puedes poner los tres.",
+  "hojaWidgetSubtitulo": "Elige el tamaño. Puedes poner más de uno.",
   "@hojaWidgetSubtitulo": {
     "description": "Hoja del widget de Nori: indicación sobre la lista de tamaños"
   },

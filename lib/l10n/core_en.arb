@@ -515,7 +515,7 @@
   "widgetNoriAccesible": "Nori, {frase}. {hechos} of {total} today. Tap to open Norday.",
   "hojaWidgetTitulo": "Nori on your home screen",
   "hojaWidgetTexto": "Bring Nori to your home screen. You'll see how he's doing and how your day is going without opening the app.",
-  "hojaWidgetSubtitulo": "Pick a size. You can add all three.",
+  "hojaWidgetSubtitulo": "Pick a size. You can add more than one.",
   "hojaWidgetTamanoPequeno": "Small",
   "hojaWidgetTamanoMediano": "Medium",
   "hojaWidgetTamanoGrande": "Large",

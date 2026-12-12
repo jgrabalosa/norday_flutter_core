@@ -515,7 +515,7 @@
   "widgetNoriAccesible": "Nori, {frase}. {hechos} de {total} hoje. Toca para abrir o Norday.",
   "hojaWidgetTitulo": "O Nori no teu ecrã inicial",
   "hojaWidgetTexto": "Leva o Nori para o teu ecrã inicial. Vais ver como ele está e como vai o teu dia sem abrir a app.",
-  "hojaWidgetSubtitulo": "Escolhe o tamanho. Podes pôr os três.",
+  "hojaWidgetSubtitulo": "Escolhe o tamanho. Podes pôr mais do que um.",
   "hojaWidgetTamanoPequeno": "Pequeno",
   "hojaWidgetTamanoMediano": "Médio",
   "hojaWidgetTamanoGrande": "Grande",
