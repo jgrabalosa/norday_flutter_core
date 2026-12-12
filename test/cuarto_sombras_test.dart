@@ -7,6 +7,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:norday_flutter_core/widgets/cuarto_nori.dart'
+    show PintorLuzCasa;
 import 'package:norday_flutter_core/widgets/sombras_cuarto.dart';
 
 /// T-112d2: las sombras del cuarto (contacto, pared y patas, con las fórmulas
@@ -343,6 +345,37 @@ void main() {
       expect(clave('capa_luz_casa'), findsOneWidget);
     });
 
+    testWidgets('el pintor continúa la luz con su última fila hasta abajo', (
+      tester,
+    ) async {
+      final img = (await tester.runAsync(() async {
+        final rec = ui.PictureRecorder();
+        Canvas(rec).drawRect(
+          const Rect.fromLTWH(0, 0, 4, 10),
+          Paint()..color = const Color(0xFFFFFFFF),
+        );
+        return rec.endRecording().toImage(4, 10);
+      }))!;
+      const rect = Rect.fromLTRB(0, 0, 100, 400);
+
+      final dos = _CanvasGrabador();
+      PintorLuzCasa(img, rect).paint(dos, const Size(100, 500));
+      expect(dos.dibujos, hasLength(2));
+      expect(dos.dibujos[0].dst, rect);
+      expect(dos.dibujos[0].src, const Rect.fromLTWH(0, 0, 4, 10));
+      expect(dos.dibujos[1].src, const Rect.fromLTWH(0, 9, 4, 1));
+      expect(dos.dibujos[1].dst, const Rect.fromLTRB(0, 400, 100, 500));
+      expect(dos.dibujos[1].paint.blendMode, BlendMode.multiply);
+
+      final una = _CanvasGrabador();
+      PintorLuzCasa(img, rect).paint(una, const Size(100, 400));
+      expect(una.dibujos, hasLength(1));
+
+      final nada = _CanvasGrabador();
+      PintorLuzCasa(null, rect).paint(nada, const Size(100, 500));
+      expect(nada.dibujos, isEmpty);
+    });
+
     testWidgets('con la imagen del core se pinta multiplicando', (
       tester,
     ) async {
@@ -569,6 +602,19 @@ class _Espia implements Canvas {
       ..add(p2);
     grosores.add(paint.strokeWidth);
     colores.add(paint.color);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// Un canvas que solo apunta los `drawImageRect`.
+class _CanvasGrabador implements Canvas {
+  final dibujos = <({Rect src, Rect dst, Paint paint})>[];
+
+  @override
+  void drawImageRect(ui.Image image, Rect src, Rect dst, Paint paint) {
+    dibujos.add((src: src, dst: dst, paint: paint));
   }
 
   @override
