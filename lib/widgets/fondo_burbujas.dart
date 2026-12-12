@@ -55,6 +55,110 @@ final List<_Burbuja> _burbujas = _generarBurbujas();
 int _visiblesDe(ProgresoDia p) =>
     p.total > 0 ? (_totalBurbujas * p.avance * 0.8).round() : 0;
 
+/// Los garabatos del cuaderno (H38). Una propuesta para probar en el móvil:
+/// para quitarlos, vaciar [_garabatos]; para ajustarlos, las constantes de aquí.
+enum _FormaGarabato { estrella, corazon, espiral, nube, flecha }
+
+/// Un garabato: [x] e [y] son fracciones de la pantalla (su centro), [lado] va
+/// en píxeles lógicos (18 a 30) y [giro] en radianes. Todo escrito a mano: son
+/// los mismos en cada arranque y en cada montaje.
+class _Garabato {
+  final _FormaGarabato forma;
+  final double x;
+  final double y;
+  final double lado;
+  final double giro;
+
+  const _Garabato(this.forma, this.x, this.y, this.lado, this.giro);
+}
+
+/// Alfa de `textMuted` de los garabatos, antes de la atenuación.
+const double _alfaGarabatos = 0.18;
+
+/// Grosor del trazo de los garabatos.
+const double _grosorGarabatos = 1.4;
+
+/// Siempre en los márgenes (franjas de los lados y de arriba), lejos del centro
+/// donde va el contenido.
+const List<_Garabato> _garabatos = [
+  _Garabato(_FormaGarabato.estrella, 0.07, 0.12, 24, -0.3),
+  _Garabato(_FormaGarabato.corazon, 0.92, 0.06, 20, 0.25),
+  _Garabato(_FormaGarabato.espiral, 0.08, 0.45, 26, 0.6),
+  _Garabato(_FormaGarabato.nube, 0.89, 0.30, 30, -0.1),
+  _Garabato(_FormaGarabato.estrella, 0.36, 0.035, 18, 0.4),
+  _Garabato(_FormaGarabato.flecha, 0.92, 0.62, 28, -0.5),
+  _Garabato(_FormaGarabato.corazon, 0.07, 0.78, 22, -0.2),
+  _Garabato(_FormaGarabato.estrella, 0.66, 0.03, 20, 0.15),
+];
+
+/// Los garabatos, para que los tests comprueben cuántos hay y dónde.
+@visibleForTesting
+List<({String forma, double x, double y, double lado})> get garabatosDeDulce =>
+    [
+      for (final g in _garabatos)
+        (forma: g.forma.name, x: g.x, y: g.y, lado: g.lado),
+    ];
+
+/// El contorno de un garabato, de un solo trazo y centrado en el origen.
+Path _caminoGarabato(_FormaGarabato forma, double lado) {
+  final r = lado / 2;
+  final p = Path();
+  switch (forma) {
+    case _FormaGarabato.estrella:
+      for (var i = 0; i < 10; i++) {
+        final a = -pi / 2 + i * pi / 5;
+        final rr = i.isEven ? r : r * 0.42;
+        final o = Offset(rr * cos(a), rr * sin(a));
+        if (i == 0) {
+          p.moveTo(o.dx, o.dy);
+        } else {
+          p.lineTo(o.dx, o.dy);
+        }
+      }
+      p.close();
+    case _FormaGarabato.corazon:
+      p.moveTo(0, r * 0.85);
+      p.cubicTo(-r * 1.3, r * 0.1, -r * 0.8, -r * 0.95, 0, -r * 0.3);
+      p.cubicTo(r * 0.8, -r * 0.95, r * 1.3, r * 0.1, 0, r * 0.85);
+      p.close();
+    case _FormaGarabato.espiral:
+      const vueltas = 2.5;
+      for (var i = 0; i <= 60; i++) {
+        final t = i / 60;
+        final a = t * vueltas * 2 * pi;
+        final rr = r * t;
+        final o = Offset(rr * cos(a), rr * sin(a));
+        if (i == 0) {
+          p.moveTo(o.dx, o.dy);
+        } else {
+          p.lineTo(o.dx, o.dy);
+        }
+      }
+    case _FormaGarabato.nube:
+      final h = r * 0.5;
+      p.moveTo(-r * 0.7, h);
+      p.arcToPoint(
+        Offset(-r * 0.6, -h * 0.1),
+        radius: Radius.circular(r * 0.4),
+      );
+      p.arcToPoint(Offset(0, -h), radius: Radius.circular(r * 0.5));
+      p.arcToPoint(
+        Offset(r * 0.6, -h * 0.1),
+        radius: Radius.circular(r * 0.45),
+      );
+      p.arcToPoint(Offset(r * 0.7, h), radius: Radius.circular(r * 0.4));
+      p.close();
+    case _FormaGarabato.flecha:
+      p.moveTo(-r, r * 0.4);
+      p.quadraticBezierTo(0, -r * 0.9, r * 0.8, -r * 0.2);
+      p.lineTo(r * 0.45, -r * 0.55);
+      // Un solo contorno: el trazo vuelve a la punta para sacar la otra ala.
+      p.lineTo(r * 0.8, -r * 0.2);
+      p.lineTo(r * 0.35, r * 0.1);
+  }
+  return p;
+}
+
 /// Tope de tinta de cada burbuja: la burbuja entera se pinta dentro de una capa
 /// con esta opacidad (por la atenuación). Con tres burbujas solapadas bajo una
 /// letra, `textMuted` sobre `bg` se queda en 4,53 (AA). Con 0,20 bajaría a 3,9.
@@ -197,6 +301,9 @@ class _FondoBurbujasPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Detrás de todo y siempre, también con el día sin empezar.
+    _pintarGarabatos(canvas, size);
+
     final cuantas = _visibles;
     if (cuantas == 0) return;
 
@@ -220,6 +327,42 @@ class _FondoBurbujasPainter extends CustomPainter {
         Size(lado, lado),
         (c) => _pintarBurbuja(c, b.radio, i),
         desborde: 3,
+      );
+      canvas.restore();
+    }
+  }
+
+  /// Los garabatos, quietos. Cada uno se graba una vez en una capa con la
+  /// tinta de `textMuted` a [_alfaGarabatos] × atenuación y se gira al pintarlo.
+  void _pintarGarabatos(Canvas canvas, Size size) {
+    for (var i = 0; i < _garabatos.length; i++) {
+      final g = _garabatos[i];
+      canvas.save();
+      canvas.translate(g.x * size.width, g.y * size.height);
+      canvas.rotate(g.giro);
+      canvas.translate(-g.lado / 2, -g.lado / 2);
+      pintarConCache(
+        canvas,
+        ('garabato', i, tokens.textMuted, atenuacion),
+        Size(g.lado, g.lado),
+        (c) {
+          final centro = Offset(g.lado / 2, g.lado / 2);
+          c.saveLayer(
+            Rect.fromCircle(center: centro, radius: g.lado),
+            Paint()
+              ..color = Color.fromRGBO(0, 0, 0, _alfaGarabatos * atenuacion),
+          );
+          c.translate(centro.dx, centro.dy);
+          pintarTrazoLapiz(
+            c,
+            _caminoGarabato(g.forma, g.lado),
+            color: tokens.textMuted.withValues(alpha: 1),
+            grosor: _grosorGarabatos,
+            semilla: 11 * i + 2,
+          );
+          c.restore();
+        },
+        desborde: 6,
       );
       canvas.restore();
     }
@@ -263,6 +406,7 @@ class _FondoBurbujasPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _FondoBurbujasPainter oldDelegate) =>
       oldDelegate.tokens.primaryTrazo != tokens.primaryTrazo ||
+      oldDelegate.tokens.textMuted != tokens.textMuted ||
       oldDelegate.atenuacion != atenuacion ||
       oldDelegate.progreso != progreso ||
       oldDelegate.desde != desde ||
