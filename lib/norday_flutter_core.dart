@@ -105,6 +105,7 @@ export 'widgets/ramo_del_dia.dart';
 export 'widgets/letrero_del_dia.dart';
 export 'widgets/letreros.dart' show nombreLetrero;
 export 'widgets/coach_mark.dart';
+export 'widgets/titulo_con_firma.dart';
 export 'widgets/estrella_valoracion.dart';
 export 'widgets/figura_del_dia.dart';
 export 'widgets/fondo_identidad.dart';

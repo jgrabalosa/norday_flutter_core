@@ -18,6 +18,7 @@ import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/superficie_identidad.dart';
+import '../widgets/titulo_con_firma.dart';
 
 class LogrosScreen extends StatefulWidget {
   final int usuarioId;
@@ -164,9 +165,14 @@ class _LogrosScreenState extends State<LogrosScreen> {
 
     Widget seccion(String texto) => Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
-      child: Text(
-        texto,
-        style: estilos.titleSmall?.copyWith(color: t.textMuted),
+      child: TituloConFirma(
+        titulo: Text(
+          texto,
+          style: estiloTituloFirma(
+            context,
+            estilos.titleSmall?.copyWith(color: t.textMuted),
+          ),
+        ),
       ),
     );
 
@@ -175,9 +181,14 @@ class _LogrosScreenState extends State<LogrosScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: Text(
-            titulo,
-            style: estilos.labelLarge?.copyWith(color: t.textMuted),
+          child: TituloConFirma(
+            titulo: Text(
+              titulo,
+              style: estiloTituloFirma(
+                context,
+                estilos.labelLarge?.copyWith(color: t.textMuted),
+              ),
+            ),
           ),
         ),
         ...filas.map((c) => _filaConseguida(l, id, t, c, ahora)),

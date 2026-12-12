@@ -138,3 +138,9 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
   forma de la identidad en las tres; hoja con la forma solo arriba y asa 32 × 4.
 - **`BotonGoogle`** (`widgets/boton_google.dart`): el único botón de Google
   (fondo blanco, borde #747775, texto #1F1F1F, según las guías de marca).
+- **`TituloConFirma`** y **`estiloTituloFirma`** (`widgets/titulo_con_firma.dart`,
+  T-238): el título de sección con la firma de la identidad (por
+  `identidad(context).fondo`): estrellita y línea dorada en Profundidad, línea
+  de neón con resplandor en Neotokyo+, subrayado a lápiz en Dulce. Quien lo usa
+  pone el texto; `estiloTituloFirma` añade letras espaciadas (Profundidad) o la
+  sombra de neón (Neotokyo+). Constantes `tituloFirma…` al principio del fichero.
