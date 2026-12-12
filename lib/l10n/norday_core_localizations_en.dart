@@ -1749,7 +1749,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'Bring Nori to your home screen. You\'ll see how he\'s doing and how your day is going without opening the app.';
 
   @override
-  String get hojaWidgetSubtitulo => 'Pick a size. You can add all three.';
+  String get hojaWidgetSubtitulo => 'Pick a size. You can add more than one.';
 
   @override
   String get hojaWidgetTamanoPequeno => 'Small';

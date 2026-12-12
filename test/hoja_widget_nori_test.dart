@@ -253,7 +253,7 @@ void main() {
         WidgetNori.iniciar(receptoresPorTamano: mapa);
         await abrir(t);
         expect(
-          find.text('Elige el tamaño. Puedes poner los tres.'),
+          find.text('Elige el tamaño. Puedes poner más de uno.'),
           findsOneWidget,
         );
         expect(find.text('Pequeño · 2×1'), findsOneWidget);
@@ -348,6 +348,27 @@ void main() {
         await t.pump(const Duration(seconds: 1));
         expect(ancladas, ['com.x.Grande']);
       });
+
+      testWidgets(
+        'sin el Grande: dos opciones y sin tocar nada ancla el Mediano',
+        (t) async {
+          WidgetNori.iniciar(
+            receptoresPorTamano: {
+              TamanoWidgetNori.pequeno: 'com.x.Pequeno',
+              TamanoWidgetNori.mediano: 'com.x.Mediano',
+            },
+          );
+          await abrir(t);
+          expect(find.text('Pequeño · 2×1'), findsOneWidget);
+          expect(find.text('Mediano · 2×2'), findsOneWidget);
+          expect(find.text('Grande · 4×2'), findsNothing);
+          expect(find.text('Marca desde aquí'), findsNothing);
+          await t.tap(find.text('Añadir a la pantalla de inicio'));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          expect(ancladas, ['com.x.Mediano']);
+        },
+      );
 
       testWidgets('no se puede anclar: pasos, lista y el 3 nombra el tamaño', (
         t,

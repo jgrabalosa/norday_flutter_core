@@ -3040,7 +3040,7 @@ abstract class NordayCoreLocalizations {
   /// Hoja del widget de Nori: indicación sobre la lista de tamaños
   ///
   /// In es, this message translates to:
-  /// **'Elige el tamaño. Puedes poner los tres.'**
+  /// **'Elige el tamaño. Puedes poner más de uno.'**
   String get hojaWidgetSubtitulo;
 
   /// Hoja del widget de Nori: nombre del tamaño 2×1

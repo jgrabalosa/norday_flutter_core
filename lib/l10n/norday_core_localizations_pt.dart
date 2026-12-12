@@ -1756,7 +1756,8 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
       'Leva o Nori para o teu ecrã inicial. Vais ver como ele está e como vai o teu dia sem abrir a app.';
 
   @override
-  String get hojaWidgetSubtitulo => 'Escolhe o tamanho. Podes pôr os três.';
+  String get hojaWidgetSubtitulo =>
+      'Escolhe o tamanho. Podes pôr mais do que um.';
 
   @override
   String get hojaWidgetTamanoPequeno => 'Pequeno';
