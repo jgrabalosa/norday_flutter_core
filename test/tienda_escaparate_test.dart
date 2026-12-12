@@ -79,6 +79,9 @@ Map<String, dynamic> _inv(int productoId) => {
   'equipado': false,
 };
 
+/// Ver `app`: si el cielo de fondo va quieto (reducir movimiento) en el test.
+bool cieloQuieto = true;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -143,6 +146,7 @@ void main() {
   });
 
   tearDown(() {
+    cieloQuieto = true;
     TiendaScreen.reiniciarParaTest();
     Equipamiento.reiniciarParaTest();
     reiniciarManifiestoParaTest();
@@ -155,6 +159,15 @@ void main() {
     localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
     supportedLocales: NordayCoreLocalizations.supportedLocales,
     theme: AppTheme.deTema(temaEquipadoNotifier.value),
+    // H38: el cielo de fondo anima en bucle y `pumpAndSettle` no terminaría;
+    // con «reducir movimiento» queda quieto. Los tests que miran las
+    // animaciones de la propia pantalla lo apagan con `cieloQuieto = false`.
+    builder: (context, child) => cieloQuieto
+        ? MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          )
+        : child!,
     home: home,
   );
 
@@ -1398,6 +1411,7 @@ void main() {
         'tienda_abierta_coleccion_CASA': true,
         'tienda_abierta_franja': false,
       });
+      cieloQuieto = false;
       await montar(tester);
       expect(tarjetaFranja, findsNothing);
       expect(cabeceraTemporada, findsOneWidget);
@@ -1461,6 +1475,7 @@ void main() {
         ),
       );
 
+      cieloQuieto = false;
       await montar(tester);
       await irA(tester, 'Casa');
       expect(tamanos(), isNotEmpty);

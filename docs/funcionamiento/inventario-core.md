@@ -161,7 +161,10 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     pantalla. No recibe toques ni semántica; la app lo monta en Dulce;
   - fondos y cierre del día (12): `FondoIdentidad` y `CapaProgresoIdentidad`
     (las únicas puertas al fondo y a la capa de la constelación), los tres
-    dibujos —cielo estelar, ciudad y burbujas—, el catálogo de
+    dibujos —cielo estelar (vivo desde H38: parpadeo y estrella fugaz en un
+    solo `AnimationController`, quieto con «reducir movimiento»; ajustes en
+    las constantes de arriba de `fondo_estelar.dart`), ciudad y burbujas, los
+    tres a `atenuacionFondoHabitacion` = 0,8 en las pantallas de nivel 2—, el catálogo de
     constelaciones, su capa, el cierre del día, el ramo de Dulce
     (`RamoDulce`, con `boceto` a grafito, y `nombreRamo`) y el letrero de
     Neotokyo+ (`letreros.dart` con sus datos generados en

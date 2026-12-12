@@ -120,8 +120,10 @@ class _FondoBurbujasState extends State<FondoBurbujas>
   int? _desde;
 
   /// Las mismas burbujas, más tenues: así dice Dulce que esto está más lejos.
-  /// El mismo 0.55 que Profundidad aplica a su cielo y Neotokyo+ a su ciudad.
-  double get _atenuacion => widget.nivel == NivelFondo.mundo ? 1.0 : 0.55;
+  /// La misma atenuación que Profundidad aplica a su cielo y Neotokyo+ a su
+  /// ciudad (H38: 0,8).
+  double get _atenuacion =>
+      widget.nivel == NivelFondo.mundo ? 1.0 : atenuacionFondoHabitacion;
 
   @override
   void initState() {

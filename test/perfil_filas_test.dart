@@ -59,6 +59,12 @@ void main() {
         locale: const Locale('es'),
         localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
         supportedLocales: NordayCoreLocalizations.supportedLocales,
+        // H38: el cielo de fondo anima en bucle y `pumpAndSettle` no
+        // terminaría; con «reducir movimiento» queda quieto.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
         home: PerfilScreen(
           usuarioId: 7,
           destinoTrasLogin: (_, _) => const Text('destino'),
