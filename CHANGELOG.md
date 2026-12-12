@@ -5,6 +5,10 @@ está en `git log`.
 
 ## Sin publicar
 
+### Añadido
+
+- **Alargar la sesión en curso (T-218a)**: `SesionConcentracion.alargar(extra, {maximo})` devuelve la misma sesión con `duracionObjetivo + extra` (solo contando o en la gracia, si no `StateError`; si pasa de `maximo`, o `extra` no es positiva, `ArgumentError`) y `MotorSesion.alargar(extra, {maximo = 120 min})` la guarda, notifica `sesion`, pone al día `restante` y mueve el aviso de fin (`cancelarFin` + `programarFin`; en la gracia, el fin vuelve al volver). Sin sesión activa devuelve `null`; si la meta acababa de llegar, gana completar. `AroCuentaAtras` mueve el aro con `AppMovimiento.medio` cuando cambia el total (sin animación con «reducir movimiento»); `AnilloIdentidad` gana `duracion` (por defecto 700 ms, como antes).
+
 ### Cambios
 
 - **Textos del invitado y pie de la bienvenida por app (T-217a)**: `TextosApp` gana `invitadoGuardar`, `invitadoPerfil` e `invitadoBorrar` (con `invitadoGuardarDe`, `invitadoPerfilDe` e `invitadoBorrarDe`), que caen en `guardaTexto`, `perfilInvitadoTexto` y `perfilInvitadoBorrarCuerpo` (los de siempre: Habits no cambia), y `pieBienvenida` (`pieBienvenidaDe`, `null` sin registrar): un texto pequeño bajo las tres opciones de `BienvenidaScreen`, dentro del mismo desplazamiento. `GuardaANori` y `PerfilScreen` usan los `…De`. Sin textos nuevos en los `.arb`.

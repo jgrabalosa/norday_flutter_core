@@ -54,3 +54,24 @@ Movido del `CLAUDE.md` (punto de extensión 12). Código:
    en `SharedPreferences` (`sesion_concentracion_actual`); una sesión
    acabada se queda guardada hasta que la app la recoge y llama a
    `MotorSesion.cerrar()`. Una sola sesión a la vez.
+
+   **Alargar la sesión** (T-218a). La duración se fija al empezar, pero la app
+   puede alargar la misma sesión (el «+5 min» de Focus; el core no sabe de eso):
+   - `SesionConcentracion.alargar(extra, {required maximo})`: otra sesión con
+     `duracionObjetivo + extra`; todo lo demás igual (clave, inicio, gracia).
+     Solo `corriendo` o `enGracia` (si no, `StateError`); `extra` no positiva
+     o un objetivo que pase de `maximo` → `ArgumentError`. No mira el reloj.
+     Se guarda con el objetivo nuevo (`objetivoMs`), así que al recomponer
+     tras reiniciar la app sigue alargada; el formato no cambia.
+   - `MotorSesion.alargar(extra, {maximo = 120 min})`, en la cola como las
+     demás. Primero aplica el tiempo (`actualizar`): si la meta acababa de
+     llegar (o la gracia venció), esa sesión se completa o se pierde y
+     devuelve `null`; gana completar. Sin sesión, o ya final, `null` sin
+     lanzar. Si alarga: guarda, notifica `sesion`, `restante` al momento, y
+     `cancelarFin` + `programarFin(fin nuevo)`; en la gracia solo
+     `cancelarFin` (el fin se programa al volver, como siempre). El tope de
+     120 min es el del backend (de 10 a 120, de 5 en 5); lo que sea múltiplo
+     de 5 lo decide la app.
+   - `AroCuentaAtras`: si cambia `total`, el aro recorre con
+     `AppMovimiento.medio` (`AnilloIdentidad.duracion`); con «reducir
+     movimiento», salta.

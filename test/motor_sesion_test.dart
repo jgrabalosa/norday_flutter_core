@@ -610,6 +610,154 @@ void main() {
     });
   });
 
+  group('alargar', () {
+    const cinco = Duration(minutes: 5);
+
+    testWidgets('a los 23 de 25, +5: 30, restante 7, guarda, notifica y '
+        'mueve el aviso de fin', (tester) async {
+      final motor = await empezado(tester);
+      reloj.avanzar(const Duration(minutes: 23));
+      avisos.llamadas.clear();
+      var avisosDeSesion = 0;
+      motor.sesion.addListener(() => avisosDeSesion++);
+
+      final s = await motor.alargar(cinco);
+      expect(s!.duracionObjetivo, const Duration(minutes: 30));
+      expect(motor.sesion.value, s);
+      expect(avisosDeSesion, 1);
+      expect(motor.restante.value, const Duration(minutes: 7));
+      expect((await guardada())!['objetivoMs'], 30 * 60 * 1000);
+      expect(avisos.llamadas, ['-fin', 'fin']);
+      expect(avisos.ultimoFin, reloj.utc.add(const Duration(minutes: 7)));
+      motor.dispose();
+    });
+
+    testWidgets('dos veces seguidas suma 10', (tester) async {
+      final motor = await empezado(tester);
+      await motor.alargar(cinco);
+      final s = await motor.alargar(cinco);
+      expect(s!.duracionObjetivo, const Duration(minutes: 35));
+      expect(motor.restante.value, const Duration(minutes: 35));
+      motor.dispose();
+    });
+
+    testWidgets('pasar del máximo lanza y no cambia nada', (tester) async {
+      final motor = await empezado(tester);
+      await expectLater(
+        motor.alargar(const Duration(minutes: 100)),
+        throwsArgumentError,
+      );
+      expect(motor.sesion.value!.duracionObjetivo, const Duration(minutes: 25));
+      // Con otro máximo, sí.
+      final s = await motor.alargar(
+        const Duration(minutes: 100),
+        maximo: const Duration(minutes: 200),
+      );
+      expect(s!.duracionObjetivo, const Duration(minutes: 125));
+      motor.dispose();
+    });
+
+    testWidgets('la meta antigua ya no completa; la nueva sí', (tester) async {
+      final motor = await empezado(tester);
+      reloj.avanzar(const Duration(minutes: 24));
+      await motor.alargar(cinco);
+      reloj.avanzar(const Duration(minutes: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+      reloj.avanzar(const Duration(minutes: 5));
+      await tester.pump(const Duration(seconds: 1));
+      expect(motor.sesion.value!.estado, EstadoSesion.completada);
+      motor.dispose();
+    });
+
+    testWidgets('en la gracia no programa el fin hasta que vuelve', (
+      tester,
+    ) async {
+      final motor = await empezado(tester);
+      await ciclo(tester, irse);
+      await segundaConsulta(tester);
+      expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+      avisos.llamadas.clear();
+
+      final s = await motor.alargar(cinco);
+      expect(s!.estado, EstadoSesion.enGracia);
+      expect(s.duracionObjetivo, const Duration(minutes: 30));
+      expect(avisos.llamadas, ['-fin']);
+
+      reloj.avanzar(const Duration(seconds: 3));
+      await ciclo(tester, volver);
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+      expect(avisos.llamadas.last, 'fin');
+      final restante = motor.sesion.value!.restante(reloj.mono);
+      expect(avisos.ultimoFin, reloj.utc.add(restante));
+      expect(restante > const Duration(minutes: 29), isTrue);
+      motor.dispose();
+    });
+
+    testWidgets('sin sesión devuelve null sin lanzar', (tester) async {
+      final motor = nuevoMotor(tester);
+      await motor.iniciar();
+      expect(await motor.alargar(cinco), isNull);
+      motor.dispose();
+    });
+
+    testWidgets('completada, perdida o terminada: null y no cambia', (
+      tester,
+    ) async {
+      // Perdida.
+      var motor = await empezado(tester);
+      await motor.rendirse();
+      expect(await motor.alargar(cinco), isNull);
+      expect(motor.sesion.value!.duracionObjetivo, const Duration(minutes: 25));
+      expect(motor.sesion.value!.estado, EstadoSesion.perdida);
+      await motor.cerrar();
+      motor.dispose();
+
+      // Terminada.
+      motor = await empezado(tester);
+      reloj.avanzar(const Duration(minutes: 15));
+      await motor.terminar();
+      expect(motor.sesion.value!.estado, EstadoSesion.terminada);
+      expect(await motor.alargar(cinco), isNull);
+      expect(motor.sesion.value!.duracionObjetivo, const Duration(minutes: 25));
+      await motor.cerrar();
+      motor.dispose();
+    });
+
+    testWidgets('la carrera: la meta llegó en ese instante, gana completar', (
+      tester,
+    ) async {
+      final motor = await empezado(tester);
+      // El tictac aún no ha saltado, pero el reloj ya está en la meta.
+      reloj.avanzar(const Duration(minutes: 25));
+      avisos.llamadas.clear();
+      expect(await motor.alargar(cinco), isNull);
+      final s = motor.sesion.value!;
+      expect(s.estado, EstadoSesion.completada);
+      expect(s.duracionObjetivo, const Duration(minutes: 25));
+      expect(avisos.llamadas, isNot(contains('fin')));
+      motor.dispose();
+    });
+
+    testWidgets('al reiniciar la app se recompone con el objetivo alargado', (
+      tester,
+    ) async {
+      final primero = await empezado(tester);
+      await primero.alargar(cinco);
+      primero.dispose();
+      reloj.avanzar(const Duration(minutes: 23));
+      avisos.llamadas.clear();
+
+      final motor = nuevoMotor(tester);
+      final s = await motor.iniciar();
+      expect(s!.estado, EstadoSesion.corriendo);
+      expect(s.duracionObjetivo, const Duration(minutes: 30));
+      expect(motor.restante.value, const Duration(minutes: 7));
+      expect(avisos.ultimoFin, reloj.utc.add(const Duration(minutes: 7)));
+      motor.dispose();
+    });
+  });
+
   group('recomposición al reabrir', () {
     testWidgets('muerto en la ventana de 400 ms y reabierto tras la meta: '
         'perdida', (tester) async {

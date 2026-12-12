@@ -262,6 +262,103 @@ void main() {
     });
   });
 
+  group('alargar', () {
+    const max = Duration(minutes: 120);
+    const cinco = Duration(minutes: 5);
+
+    test('suma al objetivo, conserva todo lo demás y no toca la original', () {
+      final s = corriendo();
+      final l = s.alargar(cinco, maximo: max);
+      expect(l.duracionObjetivo, const Duration(minutes: 30));
+      expect(l.clave, s.clave);
+      expect(l.estado, EstadoSesion.corriendo);
+      expect(l.inicioMonoMs, s.inicioMonoMs);
+      expect(l.metaMonoMs, inicio + 30 * min);
+      expect(s.duracionObjetivo, const Duration(minutes: 25));
+    });
+
+    test('a los 23 de 25, +5 deja 30 y quedan 7', () {
+      final l = corriendo().alargar(cinco, maximo: max);
+      expect(l.restante(inicio + 23 * min), const Duration(minutes: 7));
+      // La meta vieja ya no completa.
+      expect(l.actualizar(inicio + 25 * min).estado, EstadoSesion.corriendo);
+      expect(l.actualizar(inicio + 30 * min).estado, EstadoSesion.completada);
+    });
+
+    test('dos veces seguidas suma 10', () {
+      final l = corriendo()
+          .alargar(cinco, maximo: max)
+          .alargar(cinco, maximo: max);
+      expect(l.duracionObjetivo, const Duration(minutes: 35));
+    });
+
+    test('en la gracia vale y sigue en gracia', () {
+      final s = corriendo().salir(inicio + 5 * min);
+      final l = s.alargar(cinco, maximo: max);
+      expect(l.estado, EstadoSesion.enGracia);
+      expect(l.salidaMonoMs, s.salidaMonoMs);
+      expect(l.duracionObjetivo, const Duration(minutes: 30));
+    });
+
+    test('hasta el máximo exacto vale; pasarse lanza ArgumentError', () {
+      final s = corriendo(objetivo: const Duration(minutes: 115));
+      expect(
+        s.alargar(cinco, maximo: max).duracionObjetivo,
+        const Duration(minutes: 120),
+      );
+      expect(
+        () => s.alargar(const Duration(minutes: 6), maximo: max),
+        throwsArgumentError,
+      );
+    });
+
+    test('una extra que no es positiva lanza ArgumentError', () {
+      expect(
+        () => corriendo().alargar(Duration.zero, maximo: max),
+        throwsArgumentError,
+      );
+      expect(
+        () => corriendo().alargar(const Duration(minutes: -5), maximo: max),
+        throwsArgumentError,
+      );
+    });
+
+    test('preparada o final lanza StateError', () {
+      final preparada = SesionConcentracion.preparar(
+        duracionObjetivo: const Duration(minutes: 25),
+      );
+      final estados = [
+        preparada,
+        corriendo().actualizar(inicio + 25 * min),
+        corriendo().terminar(inicio + 15 * min),
+        corriendo().terminar(inicio + min),
+        corriendo().rendirse(inicio + min),
+      ];
+      for (final s in estados) {
+        expect(
+          () => s.alargar(cinco, maximo: max),
+          throwsStateError,
+          reason: '${s.estado}',
+        );
+      }
+    });
+
+    test('guardada y releída conserva el objetivo nuevo', () {
+      final l = corriendo().alargar(cinco, maximo: max);
+      final vuelta = SesionConcentracion.fromJson(
+        jsonDecode(jsonEncode(l.toJson())) as Map<String, Object?>,
+      )!;
+      expect(vuelta.duracionObjetivo, const Duration(minutes: 30));
+      expect(vuelta, l);
+      final r = vuelta.recomponer(
+        monoMs: inicio + 23 * min,
+        ahoraUtc: inicioUtc.add(const Duration(minutes: 23)),
+      );
+      expect(r.estado, EstadoSesion.corriendo);
+      expect(r.restante(inicio + 23 * min), const Duration(minutes: 7));
+    });
+  });
+
   group('reinicio y recomposición', () {
     test('monótono por debajo del inicio: perdida por reinicio', () {
       final s = corriendo().actualizar(5 * seg);

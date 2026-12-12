@@ -96,6 +96,41 @@ void main() {
     }
   });
 
+  testWidgets('si el total cambia (se alarga), el aro se mueve con '
+      'AppMovimiento.medio', (tester) async {
+    Widget aro(Duration total) => montar(
+      AroCuentaAtras(restante: const Duration(minutes: 7), total: total),
+    );
+    await tester.pumpWidget(aro(const Duration(minutes: 25)));
+    await tester.pumpAndSettle();
+    AnilloIdentidad anillo() =>
+        tester.widget<AnilloIdentidad>(find.byType(AnilloIdentidad));
+    expect(anillo().duracion, const Duration(milliseconds: 700));
+
+    await tester.pumpWidget(aro(const Duration(minutes: 30)));
+    expect(anillo().duracion, AppMovimiento.medio);
+    expect(anillo().pct, closeTo(7 / 30, 1e-9));
+    // Está en marcha, y a medio camino no ha llegado.
+    await tester.pump(AppMovimiento.corto);
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('con reducir movimiento, el cambio de total salta sin '
+      'animación', (tester) async {
+    Widget aro(Duration total) => MediaQuery(
+      data: const MediaQueryData(disableAnimations: true),
+      child: montar(
+        AroCuentaAtras(restante: const Duration(minutes: 7), total: total),
+      ),
+    );
+    await tester.pumpWidget(aro(const Duration(minutes: 25)));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(aro(const Duration(minutes: 30)));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('el lector oye los minutos que faltan, no la cifra', (
     tester,
   ) async {

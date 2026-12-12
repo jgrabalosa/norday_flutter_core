@@ -298,6 +298,44 @@ class SesionConcentracion {
     return this;
   }
 
+  /// Alarga la misma sesión: devuelve otra con `duracionObjetivo + extra`.
+  /// Solo contando o en la gracia ([StateError] en cualquier otro estado).
+  /// Lanza [ArgumentError] si [extra] no es positiva o si el objetivo nuevo
+  /// pasaría de [maximo].
+  ///
+  /// No mira el reloj: quien la llame debe haber aplicado antes [actualizar],
+  /// para que una sesión que ya llegó a la meta no se alargue (la meta que
+  /// pasó es de la completada).
+  SesionConcentracion alargar(Duration extra, {required Duration maximo}) {
+    if (!estado.activa) {
+      throw StateError('Solo se alarga una sesión activa ($estado)');
+    }
+    if (extra <= Duration.zero) {
+      throw ArgumentError.value(extra, 'extra', 'tiene que ser positiva');
+    }
+    final nuevo = duracionObjetivo + extra;
+    if (nuevo > maximo) {
+      throw ArgumentError.value(
+        extra,
+        'extra',
+        'el objetivo ($nuevo) pasaría del máximo ($maximo)',
+      );
+    }
+    return SesionConcentracion._(
+      clave: clave,
+      duracionObjetivo: nuevo,
+      reglas: reglas,
+      datosApp: datosApp,
+      estado: estado,
+      inicioUtc: inicioUtc,
+      inicioMonoMs: inicioMonoMs,
+      salidaMonoMs: salidaMonoMs,
+      salidaPendienteMonoMs: salidaPendienteMonoMs,
+      finMonoMs: finMonoMs,
+      motivoPerdida: motivoPerdida,
+    );
+  }
+
   /// Deja la marca provisional de salida en [monoMs] (sustituye a la que
   /// hubiera). Solo en una sesión corriendo; en cualquier otra, nada.
   SesionConcentracion marcarSalidaPendiente(int monoMs) {
