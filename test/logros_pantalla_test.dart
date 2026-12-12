@@ -5,7 +5,9 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/l10n/catalogos_core.dart';
 import 'package:norday_flutter_core/models/logros_progreso.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/theme/mascota_refresh.dart';
 import 'package:norday_flutter_core/widgets/barra_progreso.dart';
+import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/medalla_logro.dart';
 import 'package:norday_flutter_core/screens/logros_screen.dart';
 import 'package:norday_flutter_core/services/fuente_logros.dart';
@@ -167,6 +169,23 @@ void main() {
     );
     expect(find.text('Conseguido'), findsNothing);
     expect(find.text('Por conseguir'), findsOneWidget);
+  });
+
+  testWidgets('la Nori de la cabecera está contenta, con y sin fase', (
+    tester,
+  ) async {
+    addTearDown(() => faseMascotaNotifier.value = null);
+    faseMascotaNotifier.value = null;
+    await montar(tester);
+    var nori = tester.widget<NoriVestida>(find.byType(NoriVestida).first);
+    expect(nori.estado, 'feliz');
+    expect(nori.fase, 'CRIA');
+
+    faseMascotaNotifier.value = 'ADULTA';
+    await tester.pump();
+    nori = tester.widget<NoriVestida>(find.byType(NoriVestida).first);
+    expect(nori.estado, 'feliz');
+    expect(nori.fase, 'ADULTA');
   });
 
   testWidgets('«Antes» plegado si hay algo reciente, y se despliega', (

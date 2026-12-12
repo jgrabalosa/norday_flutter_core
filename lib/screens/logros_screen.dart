@@ -262,7 +262,8 @@ class _LogrosScreenState extends State<LogrosScreen> {
       children: [
         ValueListenableBuilder<String?>(
           valueListenable: faseMascotaNotifier,
-          builder: (context, fase, _) => NoriVestida(fase: fase, tamano: 48),
+          builder: (context, fase, _) =>
+              NoriVestida(fase: fase ?? 'CRIA', estado: 'feliz', tamano: 48),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
