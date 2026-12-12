@@ -7,6 +7,14 @@ está en `git log`.
 
 ### Añadido
 
+- T-227a (H-03, H-10, D-109): `OpcionElegible` (`widgets/opcion_elegible.dart`),
+  una sola pieza para «opción que se elige» (`titulo`, `subtitulo?`, `inicio?`,
+  `fin?`, `elegida`, `alPulsar`, `habilitada`). Elegida: relleno `primary` a
+  `AppOpacidad.seleccion`, filo `primaryTrazo` y título en `successText`; en
+  Dulce, además, las rayas del indicador de la barra (`BordeLapiz.rayas`). No
+  elegida: `SuperficieIdentidad(elegible: true)`. 48 dp como mínimo y
+  `Semantics.selected`. El parámetro del estado a la derecha se llama `fin`
+  (`final` es palabra reservada). Es nuevo: Habits no cambia.
 - T-226a (H-26, D-109): `PanelMenuNorday` y `EntradaMenuNorday`
   (`widgets/panel_menu_norday.dart`), el Menú común como panel sobre la barra:
   entradas de 48 dp como mínimo, iconos en `textMuted`, en Dulce sin sombra y

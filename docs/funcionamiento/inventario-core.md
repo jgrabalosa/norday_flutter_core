@@ -147,6 +147,11 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     manifiesto del arte, `ManifiestoArte.prendasLogin`; nunca lo equipado de
     nadie; el splash no se viste), `WordmarkIdentidad` y `LogoGoogle`;
   - superficies (2): `SuperficieIdentidad` y `CampoIdentidad`;
+  - opción elegible (1): `OpcionElegible` (`widgets/opcion_elegible.dart`,
+    T-227a): la fila que se toca para elegir (destino, sonido, técnica).
+    Elegida = relleno `primary` a `AppOpacidad.seleccion` + filo `primaryTrazo`
+    + título `successText` (en Dulce, con rayas); no elegida =
+    `SuperficieIdentidad(elegible: true)`. Estado a la derecha: `fin`;
   - menú (1): `PanelMenuNorday` y `EntradaMenuNorday`
     (`widgets/panel_menu_norday.dart`, T-226a): el Menú como panel sobre la
     barra. La app pasa las entradas (`icono`, `texto`, `alPulsar`, `destacada`)
