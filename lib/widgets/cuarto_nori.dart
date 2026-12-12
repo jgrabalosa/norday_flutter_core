@@ -652,9 +652,7 @@ class CuartoNori extends StatelessWidget {
       g.cuarto.right,
       casillas.recorteCuartoHasta * g.k,
     );
-    return IgnorePointer(
-      child: CustomPaint(painter: _PintorLuzCasa(luz, rect)),
-    );
+    return IgnorePointer(child: CustomPaint(painter: PintorLuzCasa(luz, rect)));
   }
 
   /// El fondo [id]: su pieza al ANCHO del rectángulo y alineada arriba
@@ -1213,28 +1211,38 @@ class _RecorteHasta extends CustomClipper<Rect> {
   bool shouldReclip(_RecorteHasta old) => old.hasta != hasta;
 }
 
-/// La luz de la casa: la imagen entera en [rect], multiplicando.
-class _PintorLuzCasa extends CustomPainter {
+/// La luz de la casa: la imagen entera en [rect], multiplicando. Por debajo de
+/// [rect] (desde [rect].bottom hasta el borde de abajo de la capa) sigue con la
+/// última fila de la imagen estirada, para que el suelo detrás de los botones
+/// se oscurezca igual que el resto del cuarto.
+@visibleForTesting
+class PintorLuzCasa extends CustomPainter {
   final ui.Image? imagen;
   final Rect rect;
-  const _PintorLuzCasa(this.imagen, this.rect);
+  const PintorLuzCasa(this.imagen, this.rect);
 
   @override
   void paint(Canvas canvas, Size size) {
     final img = imagen;
     if (img == null || rect.isEmpty) return;
-    canvas.drawImageRect(
-      img,
-      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
-      rect,
-      Paint()
-        ..blendMode = BlendMode.multiply
-        ..filterQuality = FilterQuality.medium,
-    );
+    final w = img.width.toDouble();
+    final h = img.height.toDouble();
+    final paint = Paint()
+      ..blendMode = BlendMode.multiply
+      ..filterQuality = FilterQuality.medium;
+    canvas.drawImageRect(img, Rect.fromLTWH(0, 0, w, h), rect, paint);
+    if (size.height > rect.bottom) {
+      canvas.drawImageRect(
+        img,
+        Rect.fromLTWH(0, h - 1, w, 1),
+        Rect.fromLTRB(rect.left, rect.bottom, rect.right, size.height),
+        paint,
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(_PintorLuzCasa old) =>
+  bool shouldRepaint(PintorLuzCasa old) =>
       old.imagen != imagen || old.rect != rect;
 }
 
