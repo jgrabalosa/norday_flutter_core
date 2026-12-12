@@ -131,6 +131,11 @@ class ArtePrendasService {
   /// Síncrono: sirve para pintar en el mismo `build`.
   File? imagenYaEncontrada(String ruta) => _encontrados[ruta];
 
+  /// Anota un fichero como ya encontrado (lo que hace [imagen] al encontrarlo;
+  /// la precarga del cuarto lo usa con una [imagen] inyectada).
+  static void registrarEncontrada(String ruta, File fichero) =>
+      _encontrados[ruta] = fichero;
+
   /// Vacía la caché común de ficheros encontrados.
   @visibleForTesting
   static void vaciarEncontradas() => _encontrados.clear();

@@ -297,6 +297,11 @@ class CuartoNori extends StatelessWidget {
   /// Sin máscara no se usa.
   final Rect? cajaCristal;
 
+  /// La opacidad del cuarto en sí (fondo, piezas, Nori, sombras y luz): con 0
+  /// no se ve, pero los botones, la hoja y las áreas tocables quedan como
+  /// siempre. La usa la pantalla de Nori en su fundido de entrada (T-241).
+  final double opacidadEscena;
+
   const CuartoNori({
     super.key,
     required this.casillas,
@@ -319,6 +324,7 @@ class CuartoNori extends StatelessWidget {
     this.formas = const {},
     this.luzPorHora = false,
     this.luzCasaImagen,
+    this.opacidadEscena = 1.0,
   });
 
   /// ¿Hay ventana que pintar (con pieza, o provisional)?
@@ -354,10 +360,15 @@ class CuartoNori extends StatelessWidget {
         );
         final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         final hijos = <Widget>[];
-        for (final id in ordenCapasCuarto) {
+        final escena = <Widget>[];
+        final finEscena = ordenCapasCuarto.indexOf('casillas_tocables');
+        for (var i = 0; i < ordenCapasCuarto.length; i++) {
+          final id = ordenCapasCuarto[i];
           final capa = _capa(context, id, g, reducir, mascara, luz);
           if (capa == null) continue;
-          hijos.add(
+          // Hasta `casillas_tocables`, el cuarto en sí; va todo en una sola
+          // capa para poder velarlo sin tocar botones ni hoja.
+          (i < finEscena ? escena : hijos).add(
             Positioned.fill(
               key: ValueKey('capa_$id'),
               child: _capasConSemantica.contains(id)
@@ -366,6 +377,20 @@ class CuartoNori extends StatelessWidget {
             ),
           );
         }
+        hijos.insert(
+          0,
+          Positioned.fill(
+            key: const ValueKey('escena_cuarto'),
+            child: Opacity(
+              opacity: opacidadEscena.clamp(0.0, 1.0),
+              child: Stack(
+                clipBehavior: Clip.none,
+                fit: StackFit.expand,
+                children: escena,
+              ),
+            ),
+          ),
+        );
         final dep = depuracion;
         if (dep != null && dep.activa) {
           hijos.add(

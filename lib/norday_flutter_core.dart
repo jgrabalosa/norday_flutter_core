@@ -128,6 +128,7 @@ export 'widgets/superficie_identidad.dart';
 export 'widgets/estado_error.dart';
 export 'widgets/estado_vacio.dart';
 export 'widgets/preparacion_tarjeta_nori.dart';
+export 'widgets/precarga_cuarto.dart' show precargarCuarto;
 export 'widgets/tarjeta_nori.dart';
 export 'widgets/barra_progreso.dart';
 export 'widgets/tarjeta_novedad.dart';

@@ -73,6 +73,22 @@ Map<String, Widget> piezasDelCuarto(
   return piezas;
 }
 
+/// Las rutas (en el manifiesto) de las imágenes de las piezas de [mapa], con el
+/// mismo criterio que [piezasDelCuarto]: una por casilla con algo puesto y
+/// disponible, sin repetir. Una pieza sin entrada o sin imagen en el manifiesto
+/// no aporta ruta.
+List<String> rutasDelCuarto(Map<String, String> mapa) {
+  final objetos = manifiestoArteNotifier.value.objetos;
+  final rutas = <String>[];
+  for (final c in casillasCasa) {
+    final codigo = mapa[c];
+    if (codigo == null || !casillaDisponible(c, mapa)) continue;
+    final ruta = objetos[codigo]?.imagen;
+    if (ruta != null && !rutas.contains(ruta)) rutas.add(ruta);
+  }
+  return rutas;
+}
+
 /// La forma de cada pieza de [mapa] (silueta, base y patas del manifiesto,
 /// entre el lienzo de su casilla). Una pieza a la que le falte la silueta o la
 /// base no lleva forma: sin sombra. Sin Nori: la añade quien la pinta.

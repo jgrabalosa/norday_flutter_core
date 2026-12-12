@@ -590,3 +590,26 @@ cargado, o si fallan las casillas, sale `ErrorCuarto` (Nori, `cuartoError` y
 partida. Si la mascota ya había cargado y falla al volver a la pestaña, se
 quedan los datos y sale el `SnackBar` de siempre. La pantalla antigua (sin
 `disenoZona`) no cambia. Seam de test: `MascotaScreen.cargarCasillas`.
+
+## La primera entrada, entera (T-241, H39)
+
+Dos piezas para que el cuarto no se vea montándose pieza a pieza:
+
+- **`precargarCuarto(context, {usuarioId})`** (`widgets/precarga_cuarto.dart`,
+  en el barrel). La app la llama con `unawaited` mientras el usuario está en
+  Hoy. Asegura el manifiesto, saca las rutas de la casa puesta
+  (`rutasDelCuarto`, con el mismo criterio que `piezasDelCuarto`) y de las
+  prendas puestas (`rutasDePrendasPuestas`, la misma decisión que
+  `NoriVestida`), las resuelve con `ArtePrendasService().imagen` (quedan en la
+  caché común de T-240) y hace `precacheImage(ResizeImage(FileImage, width:
+  ancho de pantalla × ratio))`. Nunca lanza; una segunda llamada con la primera
+  en marcha devuelve el mismo `Future`. Seams: `imagen`, `casa` y `prendas`.
+- **El fundido de entrada** en `MascotaScreen` (modo zona). Al pintar el cuarto
+  por primera vez, si todas las piezas y prendas puestas están ya en la caché
+  común, se ve como siempre. Si no, `CuartoNori.opacidadEscena` es 0 (la
+  `escena_cuarto`: fondo, piezas, Nori y sombras; los botones, la hoja, las
+  áreas tocables y la barra no se velan) hasta que llegue todo o pasen 1,5 s, y
+  entonces sube a 1 en 250 ms. Con «reducir movimiento», de golpe. Una vez
+  resuelta, no se vuelve a esperar en la vida de la pantalla (cambiar una pieza
+  en Decorar se ve al momento). Si hay algo puesto y el manifiesto aún no ha
+  llegado, también se espera (con el mismo plazo).

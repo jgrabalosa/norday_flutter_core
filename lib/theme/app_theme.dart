@@ -123,6 +123,9 @@ class AppMovimiento {
   /// Un cambio que mueve algo de sitio: una hoja, una tarjeta que entra.
   static const Duration medio = Duration(milliseconds: 280);
 
+  /// Un cuarto o una escena entera que aparece de golpe: el fundido de entrada.
+  static const Duration entrada = Duration(milliseconds: 250);
+
   /// La curva de todo lo que entra o se mueve.
   static const Curve curva = Curves.easeOutCubic;
 }
