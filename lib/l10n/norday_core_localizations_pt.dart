@@ -1783,7 +1783,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
       'A tua lista de hoje. Marca-a sem abrir a app.';
 
   @override
-  String get hojaWidgetMarcaDesdeAqui => 'Marque daqui';
+  String get hojaWidgetMarcaDesdeAqui => 'Marca daqui';
 
   @override
   String get hojaWidgetAnadirInicio => 'Adicionar ao ecrã inicial';
