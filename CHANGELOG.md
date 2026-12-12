@@ -7,6 +7,7 @@ está en `git log`.
 
 ### Cambios
 
+- **La app se identifica en todas las peticiones (T-258)**: `X-Norday-App` viaja en `getHeaders()` (y por tanto en todas las de las apps) y en las peticiones sin sesión (login, recuperación, restablecimiento, altas e invitado), para que el backend sepa qué app usa cada usuario. Con `appId` vacío, nada.
 - **Las cuatro altas llevan `X-Norday-App` (T-233)**: `registro`, `loginConGoogle`, `convertirInvitado` y `convertirInvitadoConGoogle` mandan la cabecera (con `appId` vacío, nada), para que el correo de bienvenida sea el de la app desde la que se crea la cuenta y no siempre el de Habits. El login con correo y el resto de peticiones no cambian.
 - **Dos pistas de la primera vez en el cuarto (T-207)**: «Este es el cuarto de Nori…» sobre los botones y «¡Su primera comida!…» sobre el libro en la hoja Comer. Nuevos `MascotaScreen.intentarPista` / `cerrarPista` y `PistasCuarto`; la app decide si salen. Textos `pistaCuarto` y `pistaPrimeraComida` (es, en, pt).
 - **La hoja Comer, «la comida primero» (T-205, H33)**: título «Comer» y «Tienda ›» como en Decorar (sin el botón verde «Comprar»); debajo, «Hoy puede comer» con un punto por comida del día (llenos los dados) y «N más» o «Por hoy ya ha comido»; la comida en rejilla de tres; al pie, la fila «El libro de comidas · N de M ›» que abre el libro. Fuera la `BarraProgreso`. Textos nuevos `comerHoyPuede`, `comerQuedan`, `comerHoyListo` y `comerLibro` (es, en, pt).

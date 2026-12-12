@@ -91,10 +91,10 @@ void main() {
     expect(p.headers['Authorization'], 'Bearer tok-invitado');
   });
 
-  test('el login con correo no la lleva', () async {
+  test('el login con correo también la lleva (T-258)', () async {
     ApiServiceCore.appId = 'enfoque';
     await ApiServiceCore.login('ana@example.com', 'clave-1');
 
-    expect(peticiones.single.headers.containsKey('X-Norday-App'), isFalse);
+    expect(peticiones.single.headers['X-Norday-App'], 'enfoque');
   });
 }
