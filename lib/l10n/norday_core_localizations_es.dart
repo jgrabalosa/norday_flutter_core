@@ -739,6 +739,12 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get guardaEntrarYTraer => 'Entrar y traer lo de aquí';
 
   @override
+  String get guardaJuntarGoogleNota => '¿Creaste esa cuenta con Google?';
+
+  @override
+  String get guardaJuntarConGoogle => 'Continuar con Google';
+
+  @override
   String get recTitulo => 'Recuperar contraseña';
 
   @override

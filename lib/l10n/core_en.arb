@@ -218,6 +218,8 @@
   "guardaCorreoOcupadoTexto": "Sign in to it and what you've done here without an account moves to your account.",
   "guardaUsarOtro": "Use another email",
   "guardaEntrarYTraer": "Sign in and bring what's here",
+  "guardaJuntarGoogleNota": "Did you create that account with Google?",
+  "guardaJuntarConGoogle": "Continue with Google",
   "recTitulo": "Reset password",
   "recIntro": "Enter your account email and we'll send you a code to reset your password.",
   "recCodigoEnviado": "Check your inbox. If the email is registered, we've sent you a 6-digit code (it expires in 15 minutes).",

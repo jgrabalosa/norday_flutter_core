@@ -1369,6 +1369,18 @@ abstract class NordayCoreLocalizations {
   /// **'Entrar y traer lo de aquí'**
   String get guardaEntrarYTraer;
 
+  /// Nota sobre el botón de Google en el diálogo del correo ocupado: esa cuenta puede no tener contraseña.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Creaste esa cuenta con Google?'**
+  String get guardaJuntarGoogleNota;
+
+  /// Botón del diálogo del correo ocupado que junta al invitado con esa cuenta mediante Google.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get guardaJuntarConGoogle;
+
   /// No description provided for @recTitulo.
   ///
   /// In es, this message translates to:

@@ -382,6 +382,7 @@ class _DialogoJuntarState extends State<_DialogoJuntar> {
   final _contrasena = TextEditingController();
   bool _ocultar = true;
   bool _ocupado = false;
+  bool _conGoogle = false;
   String? _error;
 
   @override
@@ -390,19 +391,23 @@ class _DialogoJuntarState extends State<_DialogoJuntar> {
     super.dispose();
   }
 
-  Future<void> _juntar() async {
+  /// Junta por correo (con la contraseña del campo) o, con [conGoogle], por
+  /// Google: la cuenta hecha con Google no tiene contraseña.
+  Future<void> _juntar({required bool conGoogle}) async {
     final l = NordayCoreLocalizations.of(context)!;
     final correo = widget.correo;
-    if (correo != null && _contrasena.text.isEmpty) {
+    final porCorreo = correo != null && !conGoogle;
+    if (porCorreo && _contrasena.text.isEmpty) {
       setState(() => _error = l.loginError);
       return;
     }
     setState(() {
       _ocupado = true;
+      _conGoogle = conGoogle;
       _error = null;
     });
     try {
-      final usuario = correo != null
+      final usuario = porCorreo
           ? await GuardaANori.juntarConCorreo(
               email: correo,
               contrasena: _contrasena.text,
@@ -418,7 +423,7 @@ class _DialogoJuntarState extends State<_DialogoJuntar> {
       }
       Navigator.pop(
         context,
-        _Juntada(correo != null ? 'correo' : 'google', usuario.usuarioId),
+        _Juntada(porCorreo ? 'correo' : 'google', usuario.usuarioId),
       );
     } catch (e) {
       if (!mounted) return;
@@ -462,6 +467,19 @@ class _DialogoJuntarState extends State<_DialogoJuntar> {
                     onPressed: () => setState(() => _ocultar = !_ocultar),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l.guardaJuntarGoogleNota,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: t.textMuted),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                BotonGoogle(
+                  alPulsar: _ocupado ? null : () => _juntar(conGoogle: true),
+                  texto: l.guardaJuntarConGoogle,
+                  cargando: _ocupado && _conGoogle,
+                ),
               ],
               if (_error != null) ...[
                 const SizedBox(height: AppSpacing.sm),
@@ -482,7 +500,7 @@ class _DialogoJuntarState extends State<_DialogoJuntar> {
             child: Text(l.guardaUsarOtro),
           ),
           FilledButton(
-            onPressed: _ocupado ? null : _juntar,
+            onPressed: _ocupado ? null : () => _juntar(conGoogle: false),
             child: Text(l.guardaEntrarYTraer),
           ),
         ],

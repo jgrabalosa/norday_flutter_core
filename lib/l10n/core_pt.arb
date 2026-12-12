@@ -218,6 +218,8 @@
   "guardaCorreoOcupadoTexto": "Entra nela e o que fizeste aqui sem conta passa para a tua conta.",
   "guardaUsarOtro": "Usar outro email",
   "guardaEntrarYTraer": "Entrar e trazer o que está aqui",
+  "guardaJuntarGoogleNota": "Criaste essa conta com o Google?",
+  "guardaJuntarConGoogle": "Continuar com o Google",
   "recTitulo": "Recuperar palavra-passe",
   "recIntro": "Escreve o e-mail da tua conta e enviaremos um código para redefinires a palavra-passe.",
   "recCodigoEnviado": "Confirma o teu e-mail. Se o endereço estiver registado, enviamos um código de 6 dígitos (expira em 15 minutos).",
