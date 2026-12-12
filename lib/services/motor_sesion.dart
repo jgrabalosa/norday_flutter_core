@@ -276,6 +276,36 @@ class MotorSesion {
   /// Rendirse: perdida.
   Future<SesionConcentracion?> rendirse() => _aplicar((s, m) => s.rendirse(m));
 
+  /// Alarga la sesión en curso en [extra]: la misma sesión, con el objetivo
+  /// más grande. Guarda, notifica [sesion], pone al día [restante] y mueve el
+  /// aviso de fin (en la gracia, el fin no se programa hasta que vuelva).
+  ///
+  /// Devuelve la sesión nueva, o `null` si no hay sesión activa que alargar,
+  /// sin lanzar: sin sesión, o si la meta ya llegó (primero se aplica el
+  /// tiempo, y gana completar) o la gracia venció. Lanza [ArgumentError] si
+  /// [extra] no es positiva o si el objetivo pasaría de [maximo].
+  Future<SesionConcentracion?> alargar(
+    Duration extra, {
+    Duration maximo = const Duration(minutes: 120),
+  }) => _enCola(() async {
+    final s = _sesion.value;
+    if (s == null || _desechado || !s.estado.activa) return null;
+    final mono = await reloj.monotonicoMs();
+    final al = s.actualizar(mono);
+    if (!al.estado.activa) {
+      await _poner(al, anterior: s, mono: mono);
+      return null;
+    }
+    final nueva = al.alargar(extra, maximo: maximo);
+    await _poner(nueva, anterior: s, mono: mono);
+    await _seguro(avisos.cancelarFin);
+    if (nueva.estado == EstadoSesion.corriendo) {
+      final fin = reloj.ahoraUtc().add(nueva.restante(mono));
+      await _seguro(() => avisos.programarFin(fin));
+    }
+    return nueva;
+  });
+
   /// Olvida la sesión acabada, cuando la app ya la ha recogido. Lanza
   /// [StateError] si sigue activa: una sesión en curso se termina o se
   /// rinde, no se borra.

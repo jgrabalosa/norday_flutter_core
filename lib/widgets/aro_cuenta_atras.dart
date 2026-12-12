@@ -80,7 +80,11 @@ class AroCuentaAtras extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            AnilloIdentidad(tamano: tamano, pct: fraccion(restante, total)),
+            _AroSuave(
+              tamano: tamano,
+              pct: fraccion(restante, total),
+              total: total,
+            ),
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -94,6 +98,45 @@ class AroCuentaAtras extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// El aro, que cambia de sitio con suavidad cuando cambia el [total] (la
+/// sesión se alarga): ese recorrido es un cambio que mueve algo, y dura
+/// [AppMovimiento.medio]. Con «reducir movimiento», salta.
+class _AroSuave extends StatefulWidget {
+  final double tamano;
+  final double pct;
+  final Duration total;
+
+  const _AroSuave({
+    required this.tamano,
+    required this.pct,
+    required this.total,
+  });
+
+  @override
+  State<_AroSuave> createState() => _AroSuaveState();
+}
+
+class _AroSuaveState extends State<_AroSuave> {
+  bool _cambioElTotal = false;
+
+  @override
+  void didUpdateWidget(_AroSuave anterior) {
+    super.didUpdateWidget(anterior);
+    _cambioElTotal = anterior.total != widget.total;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnilloIdentidad(
+      tamano: widget.tamano,
+      pct: widget.pct,
+      duracion: _cambioElTotal
+          ? AppMovimiento.medio
+          : const Duration(milliseconds: 700),
     );
   }
 }

@@ -32,12 +32,17 @@ class AnilloIdentidad extends StatelessWidget {
   /// decisión de tema desde fuera de la paleta: piénsalo dos veces.
   final Color? colorPista;
 
+  /// Lo que dura el recorrido del arco hacia un valor nuevo. Por defecto,
+  /// 700 ms. Con «reducir movimiento» no hay recorrido, sea cual sea.
+  final Duration duracion;
+
   const AnilloIdentidad({
     super.key,
     required this.tamano,
     required this.pct,
     this.color,
     this.colorPista,
+    this.duracion = const Duration(milliseconds: 700),
   });
 
   @override
@@ -55,9 +60,7 @@ class AnilloIdentidad extends StatelessWidget {
         // El arco crece hasta su valor al cargar y al avanzar. Con "reducir
         // movimiento" salta directo al valor final: la duración a cero deja el
         // widget exactamente igual de correcto, sólo que sin recorrido.
-        duration: sinAnimaciones
-            ? Duration.zero
-            : const Duration(milliseconds: 700),
+        duration: sinAnimaciones ? Duration.zero : duracion,
         curve: Curves.easeOutCubic,
         builder: (context, progreso, _) => CustomPaint(
           painter: _AnilloIdentidadPainter(
