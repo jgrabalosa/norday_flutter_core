@@ -1767,12 +1767,13 @@ class _MascotaScreenState extends State<MascotaScreen> {
       );
     }
     if (!_animoVisible || hojaAbierta) return const SizedBox.shrink();
+    // H41: forma de la identidad, a prueba en el móvil; la alternativa A
+    // (cuarto en dos niveles con barra de XP) está en el ROADMAP.
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Flexible(
           child: BurbujaContexto(
-            enCuarto: true,
             texto: MensajesMascota.contexto(
               l,
               codigoFase: _fase,

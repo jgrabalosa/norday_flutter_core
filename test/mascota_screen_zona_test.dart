@@ -1380,6 +1380,28 @@ void main() {
       'TEMA_NEOTOKYO_PLUS',
       'TEMA_DULCE',
     ]) {
+      testWidgets('la burbuja de ánimo lleva la forma de la identidad '
+          '($identidad, H41)', (tester) async {
+        aplicarIdentidadEquipada(identidad);
+        await montarA(tester);
+        await tester.tap(find.byKey(const ValueKey('casilla_nori')));
+        await tester.pump();
+        final burbuja = find.byType(BurbujaContexto);
+        expect(burbuja, findsOneWidget);
+        final w = tester.widget<BurbujaContexto>(burbuja);
+        expect(w.enCuarto, isFalse);
+        expect(find.byKey(const ValueKey('burbuja_pico')), findsNothing);
+        if (identidad == 'TEMA_NEOTOKYO_PLUS') {
+          expect(
+            find.descendant(
+              of: burbuja,
+              matching: find.text(w.texto.toUpperCase()),
+            ),
+            findsOneWidget,
+          );
+        }
+      });
+
       testWidgets('360 × 640 con letra ×2 ($identidad): sin desbordes, plegada '
           'y con cada hoja', (tester) async {
         aplicarIdentidadEquipada(identidad);
