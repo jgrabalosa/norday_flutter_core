@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
+import 'package:norday_flutter_core/widgets/fondo_ciudad.dart';
 import 'package:norday_flutter_core/widgets/fondo_identidad.dart';
 
 /// Que los tres fondos aguanten un avance a medias y el paso a una unidad
@@ -60,6 +61,20 @@ void main() {
     }
   });
 
+  /// Si el gesto de marcar sigue en marcha. En Neotokyo+ el bucle de las
+  /// ventanas de ambiente (T-236) hace que `hasRunningAnimations` sea siempre
+  /// cierto, así que ahí se mira el gesto del painter y no los tickers.
+  bool gestoEnCurso(WidgetTester tester, String codigo) {
+    if (codigo != 'TEMA_NEOTOKYO_PLUS') return tester.hasRunningAnimations;
+    final custom = tester.widget<CustomPaint>(
+      find.descendant(
+        of: find.byType(FondoCiudad),
+        matching: find.byType(CustomPaint),
+      ),
+    );
+    return ((custom.painter as dynamic).gesto as double) < 1.0;
+  }
+
   Widget montar(String codigo, {bool sinMovimiento = false}) => MaterialApp(
     key: ValueKey('$codigo-$sinMovimiento'),
     theme: AppTheme.deTema(temaEquipadoNotifier.value),
@@ -84,10 +99,10 @@ void main() {
       publicarProgresoDia(hechos: 2, total: 3, fecha: fecha, avance: 2 / 3);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(tester.hasRunningAnimations, isTrue, reason: codigo);
+      expect(gestoEnCurso(tester, codigo), isTrue, reason: codigo);
 
       await tester.pump(const Duration(seconds: 1));
-      expect(tester.hasRunningAnimations, isFalse, reason: codigo);
+      expect(gestoEnCurso(tester, codigo), isFalse, reason: codigo);
       expect(tester.takeException(), isNull, reason: codigo);
     }
   });
@@ -115,7 +130,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(tester.hasRunningAnimations, isFalse, reason: '$codigo, día');
+      expect(gestoEnCurso(tester, codigo), isFalse, reason: '$codigo, día');
 
       // Marcar con «Quitar animaciones».
       final fecha = DateTime(2026, 10, 15);
@@ -125,7 +140,11 @@ void main() {
       publicarProgresoDia(hechos: 1, total: 3, fecha: fecha, avance: 1 / 3);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(tester.hasRunningAnimations, isFalse, reason: '$codigo, sin mov.');
+      expect(
+        gestoEnCurso(tester, codigo),
+        isFalse,
+        reason: '$codigo, sin mov.',
+      );
     }
   });
 }
