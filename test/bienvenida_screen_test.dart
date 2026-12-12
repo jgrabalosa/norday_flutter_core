@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/l10n/textos_app.dart';
 import 'package:norday_flutter_core/models/usuario.dart';
 import 'package:norday_flutter_core/screens/bienvenida_screen.dart';
 import 'package:norday_flutter_core/screens/eleccion_identidad_screen.dart';
@@ -109,6 +110,58 @@ void main() {
     expect(google < correo, isTrue);
     expect(correo < sin, isTrue);
     expect(find.text(l.bienvenidaSinCuentaNota), findsOneWidget);
+  });
+
+  testWidgets('sin registrar, la bienvenida no lleva pie', (tester) async {
+    await montar(tester);
+    expect(find.text('Pie de la app'), findsNothing);
+  });
+
+  testWidgets('con pie: sale debajo de las tres opciones y de la nota', (
+    tester,
+  ) async {
+    addTearDown(TextosApp.reiniciar);
+    TextosApp.registrar(pieBienvenida: (_) => 'Pie de la app');
+    await montar(tester);
+    final pie = tester.getTopLeft(find.text('Pie de la app')).dy;
+    expect(
+      pie > tester.getTopLeft(find.text(l.bienvenidaSinCuenta)).dy,
+      isTrue,
+    );
+    expect(
+      pie > tester.getTopLeft(find.text(l.bienvenidaSinCuentaNota)).dy,
+      isTrue,
+    );
+  });
+
+  testWidgets('con pie, a 360×640 y letra ×2: sin desbordes y se alcanza', (
+    tester,
+  ) async {
+    addTearDown(TextosApp.reiniciar);
+    TextosApp.registrar(pieBienvenida: (_) => 'Pie de la app');
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+        supportedLocales: NordayCoreLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: BienvenidaScreen(destinoTrasLogin: (_, _) => const Text('d')),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Pie de la app'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text(l.bienvenidaEntrarCorreo), findsOneWidget);
   });
 
   testWidgets('Google bueno va al destino', (tester) async {

@@ -104,6 +104,44 @@ void main() {
     expect(TextosApp.eliminarCuenta, isNull);
   });
 
+  testWidgets('invitado y pie: caídas de siempre; registrados, los de la app', (
+    tester,
+  ) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      app(
+        Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final l = NordayCoreLocalizations.of(ctx)!;
+    expect(TextosApp.pieBienvenidaDe(ctx), isNull);
+    expect(TextosApp.invitadoGuardarDe(ctx), l.guardaTexto);
+    expect(TextosApp.invitadoPerfilDe(ctx), l.perfilInvitadoTexto);
+    expect(TextosApp.invitadoBorrarDe(ctx), l.perfilInvitadoBorrarCuerpo);
+
+    TextosApp.registrar(
+      pieBienvenida: (_) => 'Pie',
+      invitadoGuardar: (_) => 'G',
+      invitadoPerfil: (_) => 'P',
+      invitadoBorrar: (_) => 'B',
+    );
+    expect(TextosApp.pieBienvenidaDe(ctx), 'Pie');
+    expect(TextosApp.invitadoGuardarDe(ctx), 'G');
+    expect(TextosApp.invitadoPerfilDe(ctx), 'P');
+    expect(TextosApp.invitadoBorrarDe(ctx), 'B');
+
+    TextosApp.registrar();
+    expect(TextosApp.pieBienvenidaDe(ctx), isNull);
+    expect(TextosApp.invitadoGuardarDe(ctx), l.guardaTexto);
+    expect(TextosApp.invitadoPerfilDe(ctx), l.perfilInvitadoTexto);
+    expect(TextosApp.invitadoBorrarDe(ctx), l.perfilInvitadoBorrarCuerpo);
+  });
+
   testWidgets('la actualización obligatoria pinta el texto de la app', (
     tester,
   ) async {

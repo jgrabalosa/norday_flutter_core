@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/l10n/textos_app.dart';
 import 'package:norday_flutter_core/screens/perfil_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/widgets/campo_identidad.dart';
@@ -90,6 +91,31 @@ void main() {
     await tester.tap(find.text('Borrar mis datos'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('¿Borrar tus datos?'), findsOneWidget);
+  });
+
+  testWidgets('invitado: sin registrar, los textos de siempre', (tester) async {
+    await montar(tester, 'INVITADO');
+    final l = lookupNordayCoreLocalizations(const Locale('es'));
+    expect(find.text(l.perfilInvitadoTexto), findsOneWidget);
+    await tester.tap(find.text('Borrar mis datos'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(l.perfilInvitadoBorrarCuerpo), findsOneWidget);
+  });
+
+  testWidgets('invitado: registrados, los textos de la app', (tester) async {
+    addTearDown(TextosApp.reiniciar);
+    TextosApp.registrar(
+      invitadoPerfil: (_) => 'Perfil de Focus',
+      invitadoBorrar: (_) => 'Borrar de Focus',
+    );
+    await montar(tester, 'INVITADO');
+    final l = lookupNordayCoreLocalizations(const Locale('es'));
+    expect(find.text('Perfil de Focus'), findsOneWidget);
+    expect(find.text(l.perfilInvitadoTexto), findsNothing);
+    await tester.tap(find.text('Borrar mis datos'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Borrar de Focus'), findsOneWidget);
+    expect(find.text(l.perfilInvitadoBorrarCuerpo), findsNothing);
   });
 
   testWidgets('cuenta LOCAL: como siempre', (tester) async {
