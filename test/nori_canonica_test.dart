@@ -5,7 +5,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Nori canónica (Nori vestida, N-1): los 12 dibujos de Nori separados en
+/// Nori canónica (Nori vestida, N-1): los 18 dibujos de Nori (las 12 caras y
+/// las 6 de comer, 10-dic) separados en
 /// cuerpo y brote (`tool/nori_canonica/separar_brote.py`). Es un contrato
 /// (`docs/funcionamiento/nori-canonica.md`): las prendas se dibujan sobre
 /// esta geometría. Si alguien cambia los originales sin volver a separarlos,
@@ -15,7 +16,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// se pinten), así que se leen del disco y no del bundle.
 void main() {
   const fases = ['huevo', 'cria', 'adulto'];
-  const estados = ['sonriente', 'dormido', 'triste', 'exultante'];
+  const estados = [
+    'sonriente',
+    'dormido',
+    'triste',
+    'exultante',
+    'comiendo_bocado',
+    'comiendo_mastica',
+  ];
   const dir = 'assets/mascota';
 
   /// RGBA sin premultiplicar, de 1024 × 1024.
@@ -71,7 +79,7 @@ void main() {
   });
 
   test(
-    'la geometría tiene los 12 estados y el brote se apoya en la cabeza',
+    'la geometría tiene los 18 estados y el brote se apoya en la cabeza',
     () {
       final geo =
           jsonDecode(File('$dir/canonica/geometria.json').readAsStringSync())
@@ -79,7 +87,7 @@ void main() {
       expect(geo['version'], 1);
       expect(geo['lado'], 1024);
       final porEstado = geo['estados'] as Map<String, dynamic>;
-      expect(porEstado.length, 12);
+      expect(porEstado.length, 18);
       for (final fase in fases) {
         for (final estado in estados) {
           final g = porEstado['${fase}_$estado'] as Map<String, dynamic>;

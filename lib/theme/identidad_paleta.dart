@@ -33,9 +33,14 @@ enum FondoIdentidadTipo {
   acumulacion,
 }
 
+/// Cuánta luz conserva el fondo en el nivel [NivelFondo.habitacion], igual en
+/// los tres fondos. H38: subió de 0,55 a 0,8 porque las pantallas secundarias
+/// se veían «poco acompañadas». Un solo sitio para ajustarlo o revertirlo.
+const double atenuacionFondoHabitacion = 0.8;
+
 /// A qué distancia está el mundo en esta pantalla.
 ///
-/// No es un número a propósito. El 0.55 con el que Profundidad atenúa su cielo
+/// No es un número a propósito. La atenuación con la que Profundidad apaga su cielo
 /// sólo significa algo para un campo de estrellas: Neotokyo+ apagará su ciudad.
 /// Aquí se dice el nivel; la traducción es de cada
 /// identidad.
@@ -159,7 +164,19 @@ class IdentidadPaleta {
   /// Quien no lo declare se queda en `Curves.easeOutCubic`.
   final Curve curvaTransicion;
 
+  /// Colores de la insignia «Nuevo» de la tienda (marketing, contraste ≥ 5,8:1).
+  final Color insigniaNuevoFondo;
+  final Color insigniaNuevoTexto;
+
+  /// Colores de la insignia «Temporada» de la tienda.
+  final Color insigniaTemporadaFondo;
+  final Color insigniaTemporadaTexto;
+
   const IdentidadPaleta({
+    required this.insigniaNuevoFondo,
+    required this.insigniaNuevoTexto,
+    required this.insigniaTemporadaFondo,
+    required this.insigniaTemporadaTexto,
     required this.codigo,
     required this.nombre,
     required this.tokens,

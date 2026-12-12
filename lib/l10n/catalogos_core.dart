@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import '../models/logros_progreso.dart';
 import 'norday_core_localizations.dart';
 
 /// Traducción de los catálogos que manda el backend.
@@ -100,6 +101,8 @@ class CatalogosCore {
     return {
       'INVIERNO_2026': l.coleccionInvierno,
       'NAVIDAD_2026': l.coleccionNavidad,
+      'CASA': l.coleccionBasica,
+      'BROTE': l.coleccionBrote,
     };
   }
 
@@ -139,11 +142,58 @@ class CatalogosCore {
   /// Categoría y nivel del logro no viajan por código: el backend manda el
   /// literal en español ('Constancia', 'Facil'). Se traducen por ese valor,
   /// que aquí hace de clave.
+  ///
+  /// La clave se busca sin distinguir mayúsculas ni tildes. Un valor que no se
+  /// conoce y tiene pinta de código (`HABITOS`) da `''`: nunca se enseña crudo.
   static String logroCategoria(BuildContext context, String categoriaBackend) =>
-      traducir(_logrosCategoria(context), categoriaBackend, categoriaBackend);
+      _traducirLogro(_logrosCategoria(context), categoriaBackend);
 
-  static String logroNivel(BuildContext context, String nivelBackend) =>
-      traducir(_logrosNivel(context), nivelBackend, nivelBackend);
+  /// Como [logroCategoria]; el nivel acepta además la medalla (`BRONCE` →
+  /// «Bronce»).
+  static String logroNivel(BuildContext context, String nivelBackend) {
+    final mapa = _logrosNivel(context);
+    final clave = _normalizar(nivelBackend);
+    for (final e in mapa.entries) {
+      if (_normalizar(e.key) == clave) return e.value;
+    }
+    if (Medalla.deCodigo(nivelBackend.toUpperCase()) != null) {
+      final l = NordayCoreLocalizations.of(context)!;
+      final nombre = switch (Medalla.deCodigo(nivelBackend.toUpperCase())!) {
+        Medalla.bronce => l.medallaBronce,
+        Medalla.plata => l.medallaPlata,
+        Medalla.oro => l.medallaOro,
+        Medalla.diamante => l.medallaDiamante,
+      };
+      return nombre.isEmpty
+          ? nombre
+          : nombre[0].toUpperCase() + nombre.substring(1);
+    }
+    return _sinCodigoCrudo(nivelBackend);
+  }
+
+  static String _traducirLogro(Map<String, String> mapa, String backend) {
+    final clave = _normalizar(backend);
+    for (final e in mapa.entries) {
+      if (_normalizar(e.key) == clave) return e.value;
+    }
+    return _sinCodigoCrudo(backend);
+  }
+
+  static final _pintaDeCodigo = RegExp(r'^[A-Z0-9_]+$');
+
+  static String _sinCodigoCrudo(String valor) =>
+      _pintaDeCodigo.hasMatch(valor) ? '' : valor;
+
+  static String _normalizar(String s) {
+    const de = 'áàäâéèëêíìïîóòöôúùüû';
+    const a = 'aaaaeeeeiiiioooouuuu';
+    final b = StringBuffer();
+    for (final c in s.toLowerCase().split('')) {
+      final i = de.indexOf(c);
+      b.write(i >= 0 ? a[i] : c);
+    }
+    return b.toString();
+  }
 
   /// Origen de un logro tal como lo manda el backend (`origenApp`): `habitos`,
   /// `enfoque` o `null` si es compartido. Un logro sin el campo cuenta como
@@ -162,6 +212,32 @@ class CatalogosCore {
       null => l.logroOrigenAmbas,
       'habitos' => l.logroOrigenHabits,
       'enfoque' => l.logroOrigenFocus,
+      _ => null,
+    };
+  }
+
+  /// Las apps cuyos logros cuentan en los compartidos, en este orden. Al salir
+  /// Conocimiento con logros, se añade `'conocimiento'`.
+  static const appsConLogros = ['habitos', 'enfoque'];
+
+  /// Apps a las que pertenece un logro: la suya si `origenApp` es conocido,
+  /// todas las de [appsConLogros] si es `null` (compartido), ninguna si es
+  /// desconocido.
+  static List<String> origenesDeLogro(Map<dynamic, dynamic> logro) {
+    final origen = origenDeLogro(logro);
+    if (origen == null) return appsConLogros;
+    return appsConLogros.contains(origen) || origen == 'conocimiento'
+        ? [origen]
+        : [];
+  }
+
+  /// Nombre de una app para su etiqueta; `null` si no se conoce.
+  static String? etiquetaApp(BuildContext context, String app) {
+    final l = NordayCoreLocalizations.of(context)!;
+    return switch (app) {
+      'habitos' => l.logroOrigenHabits,
+      'enfoque' => l.logroOrigenFocus,
+      'conocimiento' => l.logroOrigenConocimiento,
       _ => null,
     };
   }
@@ -190,6 +266,8 @@ class CatalogosCore {
       'IDENTIDAD_PROFUNDIDAD': l.logroIdentidadProfundidad,
       'IDENTIDAD_NEOTOKYO_PLUS': l.logroIdentidadNeotokyoPlus,
       'IDENTIDAD_DULCE': l.logroIdentidadDulce,
+      'RECETARIO_3': l.logroRecetario3,
+      'RECETARIO_COMPLETO': l.logroRecetarioCompleto,
       'MASCOTA_CRIA': l.logroMascotaCria,
       'MASCOTA_ADULTO': l.logroMascotaAdulto,
       'PRIMER_HABITO': l.logroHabitosPrimerHabito,
@@ -215,6 +293,10 @@ class CatalogosCore {
       'RACHA_85': l.logroHabitosRacha85,
       'RACHA_90': l.logroHabitosRacha90,
       'RACHA_100': l.logroHabitosRacha100,
+      'RACHA_150': l.logroHabitosRacha150,
+      'RACHA_200': l.logroHabitosRacha200,
+      'RACHA_250': l.logroHabitosRacha250,
+      'RACHA_300': l.logroHabitosRacha300,
       'RACHA_365': l.logroHabitosRacha365,
       'HABITOS_ACTIVOS_3': l.logroHabitosHabitosActivos3,
       'HABITOS_ACTIVOS_5': l.logroHabitosHabitosActivos5,
@@ -264,6 +346,8 @@ class CatalogosCore {
       'IDENTIDAD_PROFUNDIDAD': l.logroDescIdentidadProfundidad,
       'IDENTIDAD_NEOTOKYO_PLUS': l.logroDescIdentidadNeotokyoPlus,
       'IDENTIDAD_DULCE': l.logroDescIdentidadDulce,
+      'RECETARIO_3': l.logroDescRecetario3,
+      'RECETARIO_COMPLETO': l.logroDescRecetarioCompleto,
       'MASCOTA_CRIA': l.logroDescMascotaCria,
       'MASCOTA_ADULTO': l.logroDescMascotaAdulto,
       'PRIMER_HABITO': l.logroDescHabitosPrimerHabito,
@@ -289,6 +373,10 @@ class CatalogosCore {
       'RACHA_85': l.logroDescHabitosRacha85,
       'RACHA_90': l.logroDescHabitosRacha90,
       'RACHA_100': l.logroDescHabitosRacha100,
+      'RACHA_150': l.logroDescHabitosRacha150,
+      'RACHA_200': l.logroDescHabitosRacha200,
+      'RACHA_250': l.logroDescHabitosRacha250,
+      'RACHA_300': l.logroDescHabitosRacha300,
       'RACHA_365': l.logroDescHabitosRacha365,
       'HABITOS_ACTIVOS_3': l.logroDescHabitosHabitosActivos3,
       'HABITOS_ACTIVOS_5': l.logroDescHabitosHabitosActivos5,

@@ -15,6 +15,7 @@ import '../theme/comidas.dart';
 import '../theme/equipamiento.dart';
 import 'tienda_screen.dart';
 import '../widgets/ayuda_campo.dart';
+import '../widgets/barra_progreso.dart';
 import '../widgets/dibujo_comida.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/skeleton.dart';
@@ -288,22 +289,17 @@ class _ColeccionScreenState extends State<ColeccionScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.navColeccion),
+            Flexible(
+              child: Text(l.navColeccion, overflow: TextOverflow.ellipsis),
+            ),
+            const SizedBox(width: AppSpacing.xs),
             AyudaCampo(
               id: 'coleccion',
               texto: l.colAyuda,
               etiquetaSemantica: l.colAyudaEtiqueta,
-              superindice: true,
             ),
           ],
         ),
-        // Transparente para que la nebulosa verde —centrada contra el borde
-        // superior— se vea a través de la barra en vez de quedar tapada.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        // Imprescindible: sin esto Material 3 tiñe el AppBar en cuanto hay
-        // scroll debajo y vuelve a tapar la nebulosa.
-        scrolledUnderElevation: 0,
       ),
       body: Stack(
         // Un hijo no posicionado de Stack recibe constraints holgadas, no
@@ -519,15 +515,7 @@ class _ColeccionScreenState extends State<ColeccionScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: total == 0 ? 0 : poseidos / total,
-            minHeight: 4,
-            backgroundColor: t.inactivo,
-            valueColor: AlwaysStoppedAnimation(t.successText),
-          ),
-        ),
+        BarraProgreso(valor: total == 0 ? 0.0 : poseidos / total),
       ],
     );
   }

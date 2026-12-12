@@ -89,6 +89,20 @@ ShapeBorder formaIdentidad(
   ),
 };
 
+/// La forma de un botón en esta identidad: una sola, para que el login, el
+/// perfil, el tema de Material y el botón de Google no diverjan.
+OutlinedBorder formaBotonIdentidad(
+  IdentidadPaleta id, {
+  BorderSide lado = BorderSide.none,
+}) => switch (id.forma) {
+  FormaIdentidad.glass => RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(id.radioSecundario),
+    side: lado,
+  ),
+  FormaIdentidad.chamfer => BordeChaflan(chaflan: id.chaflan, side: lado),
+  FormaIdentidad.pill => BordeLapiz(radio: AppRadius.capsula, side: lado),
+};
+
 /// Cómo luce el filo de neón de Neotokyo+. En las demás identidades no
 /// tiene efecto.
 enum FiloNeon {
@@ -113,6 +127,42 @@ int Function() relojFilo = () => DateTime.now().millisecondsSinceEpoch;
 const double _filoFijo = 0.70;
 const double _filoEncendido = 1.0;
 const double _filoGrosor = 1.2;
+
+/// El resplandor del neón (T-236, H38; propuesta para probar). Para quitarlo
+/// basta con que `_resplandorFijo` y `_resplandorEncendido` valgan 0, o con
+/// borrar el `CustomPaint` de `_superficie`.
+const double _resplandorFijo = 0.35;
+const double _resplandorEncendido = 0.55;
+const double _resplandorGrosor = 3.0;
+const double _resplandorDifuminado = 5.0;
+
+/// La clave del resplandor, para los tests.
+@visibleForTesting
+const Key claveResplandorNeon = ValueKey('resplandor-neon');
+
+/// El alfa del resplandor que le toca a un alfa del filo: lo lleva de
+/// [_filoFijo]..[_filoEncendido] a [_resplandorFijo]..[_resplandorEncendido],
+/// así que late en la misma fase que el filo.
+double _resplandorDeFilo(double alfaFilo) {
+  final t = ((alfaFilo - _filoFijo) / (_filoEncendido - _filoFijo)).clamp(
+    0.0,
+    1.0,
+  );
+  return _resplandorFijo + (_resplandorEncendido - _resplandorFijo) * t;
+}
+
+/// El filo de neón de Neotokyo+, el mismo para la superficie y para los
+/// botones que lo piden.
+BorderSide filoNeotokyo(TokensContextuales t, {bool encendido = false}) =>
+    BorderSide(
+      // 0.70 y no menos: el filo es lo que dibuja la tarjeta. A 0.55
+      // daba 2.37; a 0.70, 3.23 sobre el fondo y 3.18 sobre `surface`
+      // (WCAG 1.4.11).
+      color: t.primary.withValues(
+        alpha: encendido ? _filoEncendido : _filoFijo,
+      ),
+      width: _filoGrosor,
+    );
 
 /// Una superficie —tarjeta, panel, fila de lista— en el lenguaje de la
 /// identidad equipada.
@@ -180,10 +230,25 @@ class SuperficieIdentidad extends StatelessWidget {
       return _FiloLatiente(
         duracion: id.duracionAnimacionFirma,
         color: t.primary,
-        construir: (lado) => _superficie(id, t, lado),
+        construir: (lado) => _superficie(
+          id,
+          t,
+          lado,
+          resplandor: _resplandorDeFilo(lado.color.a),
+        ),
       );
     }
-    return _superficie(id, t, _ladoDe(id, t));
+    return _superficie(
+      id,
+      t,
+      _ladoDe(id, t),
+      // Sólo con el filo de la identidad: uno explícito no es el neón.
+      resplandor: filo == null && id.forma == FormaIdentidad.chamfer
+          ? (filoNeon == FiloNeon.encendido
+                ? _resplandorEncendido
+                : _resplandorFijo)
+          : null,
+    );
   }
 
   /// El filo que pide esta superficie cuando nadie lo pone. Un [filo] explícito
@@ -198,14 +263,9 @@ class SuperficieIdentidad extends StatelessWidget {
           protagonista
               ? BorderSide(color: Colors.white.withValues(alpha: 0.08))
               : BorderSide.none,
-        FormaIdentidad.chamfer => BorderSide(
-          // 0.70 y no menos: el filo es lo que dibuja la tarjeta. A 0.55
-          // daba 2.37; a 0.70, 3.23 sobre el fondo y 3.18 sobre `surface`
-          // (WCAG 1.4.11).
-          color: t.primary.withValues(
-            alpha: filoNeon == FiloNeon.encendido ? _filoEncendido : _filoFijo,
-          ),
-          width: _filoGrosor,
+        FormaIdentidad.chamfer => filoNeotokyo(
+          t,
+          encendido: filoNeon == FiloNeon.encendido,
         ),
         // El filo de Dulce es el trazo a lápiz: el rosa de trazo, no el de
         // relleno, que no llega a 3.0 sobre el fondo.
@@ -217,8 +277,9 @@ class SuperficieIdentidad extends StatelessWidget {
   Widget _superficie(
     IdentidadPaleta id,
     TokensContextuales t,
-    BorderSide lado,
-  ) {
+    BorderSide lado, {
+    double? resplandor,
+  }) {
     final forma = formaIdentidad(
       id,
       radio: protagonista ? id.radioHero : id.radioSecundario,
@@ -282,6 +343,18 @@ class SuperficieIdentidad extends StatelessWidget {
             ),
     );
 
+    if (resplandor != null) {
+      return CustomPaint(
+        key: claveResplandorNeon,
+        painter: ResplandorNeonPainter(
+          forma: forma,
+          margen: margen,
+          color: t.primary,
+          alfa: resplandor,
+        ),
+        child: caja,
+      );
+    }
     if (id.forma != FormaIdentidad.pill) return caja;
     return CustomPaint(
       painter: _SombraLapiz(
@@ -372,6 +445,53 @@ class _SombraLapiz extends CustomPainter {
       viejo.radio != radio || viejo.margen != margen || viejo.color != color;
 }
 
+/// El resplandor del filo de neón: el contorno de la superficie trazado otra
+/// vez, más grueso y difuminado, detrás de la caja. Sigue el chaflán (no es un
+/// `BoxShadow`, que sería un rectángulo) y se sale de la caja sin recortar nada
+/// ni cambiar su tamaño.
+@visibleForTesting
+class ResplandorNeonPainter extends CustomPainter {
+  ResplandorNeonPainter({
+    required this.forma,
+    required this.margen,
+    required this.color,
+    required this.alfa,
+  });
+
+  final ShapeBorder forma;
+  final EdgeInsets margen;
+  final Color color;
+  final double alfa;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final caja = Rect.fromLTRB(
+      margen.left,
+      margen.top,
+      max(margen.left, size.width - margen.right),
+      max(margen.top, size.height - margen.bottom),
+    );
+    canvas.drawPath(
+      forma.getOuterPath(caja),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _resplandorGrosor
+        ..color = color.withValues(alpha: alfa)
+        ..maskFilter = const MaskFilter.blur(
+          BlurStyle.normal,
+          _resplandorDifuminado,
+        ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(ResplandorNeonPainter viejo) =>
+      viejo.forma != forma ||
+      viejo.margen != margen ||
+      viejo.color != color ||
+      viejo.alfa != alfa;
+}
+
 /// La superficie de Neotokyo+ con el filo latiendo. Es el único caso con
 /// estado: el resto de la superficie se construye igual, y sólo cambia el alfa
 /// del borde en cada fotograma.
@@ -379,7 +499,6 @@ class _FiloLatiente extends StatefulWidget {
   final Duration duracion;
   final Color color;
   final Widget Function(BorderSide lado) construir;
-
   const _FiloLatiente({
     required this.duracion,
     required this.color,

@@ -311,7 +311,7 @@ class CoachMark extends StatelessWidget {
       children: List.generate(
         total,
         (i) => AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: AppMovimiento.corto,
           width: 8,
           height: 8,
           margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -349,7 +349,19 @@ class _VeloState extends State<_Velo> with SingleTickerProviderStateMixin {
   late final AnimationController _pulso = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
-  )..repeat(reverse: true);
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Con «reducir movimiento» el aro se queda quieto en su punto más visible.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pulso.stop();
+      _pulso.value = 1;
+    } else if (!_pulso.isAnimating) {
+      _pulso.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {

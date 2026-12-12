@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -20,12 +21,21 @@ class ObjetoCasa extends StatefulWidget {
   /// Código de producto del objeto (la clave de `objetos` del manifiesto).
   final String codigo;
 
-  /// El sitio donde está (`Suelo`, `Izquierda`, `Derecha`, `Arriba`): elige el
+  /// El sitio donde está (una casilla de `casillasCasa`): elige el
   /// dibujo de reserva.
   final String sitio;
 
   final ValueListenable<ManifiestoArte>? manifiesto;
   final Future<File?> Function(String ruta)? imagen;
+
+  /// Con `false`, mientras no hay fichero (sin manifiesto, sin entrada, sin
+  /// red o aún bajando) no se pinta el dibujo de reserva: un hueco vacío. Con
+  /// fichero, igual que siempre. Por defecto `true`.
+  final bool conReserva;
+
+  /// Con `true`, pinta la tarjeta del objeto (`ObjetoArte.tarjeta`); si no
+  /// trae tarjeta, la imagen de siempre. Por defecto `false`.
+  final bool tarjeta;
 
   const ObjetoCasa({
     super.key,
@@ -33,7 +43,17 @@ class ObjetoCasa extends StatefulWidget {
     required this.sitio,
     this.manifiesto,
     this.imagen,
+    this.conReserva = true,
+    this.tarjeta = false,
   });
+
+  /// El ancho en píxeles al que se descomprime una pieza que se pinta a
+  /// [ancho] puntos con [densidad]: el ancho de su caja, no el de la imagen
+  /// entera. Lo usa también la entrada del cuarto para descomprimirla antes con
+  /// la misma clave de la caché de imágenes (si no coincide, se descomprime dos
+  /// veces).
+  static int anchoDescodificado(double ancho, double densidad) =>
+      max(1, (ancho * densidad).ceil());
 
   @override
   State<ObjetoCasa> createState() => _ObjetoCasaState();
@@ -50,8 +70,11 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
   /// reconstrucción. Se olvidan si cambia el código.
   final Set<String> _pedidas = {};
 
-  /// Los ficheros que ya llegaron, por ruta.
-  final Map<String, File> _llegados = {};
+  /// El fichero ya encontrado de [ruta] en la caché común, salvo que el
+  /// `imagen` venga inyectado (los tests controlan cuándo llega).
+  File? _yaEncontrado(String ruta) => widget.imagen != null
+      ? null
+      : ArtePrendasService().imagenYaEncontrada(ruta);
 
   @override
   void initState() {
@@ -70,11 +93,11 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
       _manifiesto.removeListener(_alCambiar);
       _manifiesto = manifiesto..addListener(_alCambiar);
     }
-    if (anterior.codigo != widget.codigo) {
+    if (anterior.codigo != widget.codigo ||
+        anterior.tarjeta != widget.tarjeta) {
       _ruta = null;
       _fichero = null;
       _pedidas.clear();
-      _llegados.clear();
     }
     _actualizar();
   }
@@ -93,7 +116,7 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
   /// Mira el manifiesto y pide el fichero si la ruta cambió o aún no llegó.
   void _actualizar() {
     final objeto = _manifiesto.value.objetos[widget.codigo];
-    final ruta = objeto?.imagen;
+    final ruta = (widget.tarjeta ? objeto?.tarjeta : null) ?? objeto?.imagen;
     if (ruta == null) {
       _ruta = null;
       _fichero = null;
@@ -101,7 +124,7 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
     }
     if (ruta == _ruta) return;
     _ruta = ruta;
-    _fichero = _llegados[ruta];
+    _fichero = _yaEncontrado(ruta);
     if (_fichero == null && _pedidas.add(ruta)) _pedir(ruta);
   }
 
@@ -117,7 +140,6 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
         fichero = null;
       }
       if (fichero == null) return;
-      _llegados[ruta] = fichero;
       if (!mounted || _ruta != ruta) return;
       setState(() => _fichero = fichero);
     }());
@@ -127,8 +149,27 @@ class _ObjetoCasaState extends State<ObjetoCasa> {
   Widget build(BuildContext context) {
     final fichero = _fichero;
     final Widget dibujo = fichero != null
-        ? Image.file(fichero, fit: BoxFit.contain, gaplessPlayback: true)
-        : CustomPaint(painter: _DibujoReserva(widget.sitio));
+        ? LayoutBuilder(
+            builder: (context, caja) {
+              // Se abre al ancho al que se pinta, no al de la imagen entera.
+              final ancho = caja.maxWidth;
+              final int? cacheWidth = ancho.isFinite && ancho > 0
+                  ? ObjetoCasa.anchoDescodificado(
+                      ancho,
+                      MediaQuery.devicePixelRatioOf(context),
+                    )
+                  : null;
+              return Image.file(
+                fichero,
+                fit: BoxFit.contain,
+                gaplessPlayback: true,
+                cacheWidth: cacheWidth,
+              );
+            },
+          )
+        : widget.conReserva
+        ? CustomPaint(painter: _DibujoReserva(widget.sitio))
+        : const SizedBox.shrink();
     final nombre = CatalogosCore.producto(context, widget.codigo, '');
     final pieza = SizedBox.expand(child: dibujo);
     if (nombre.isEmpty) return pieza;
@@ -160,7 +201,7 @@ class _DibujoReserva extends CustomPainter {
       ..color = _trazo;
 
     switch (sitio) {
-      case 'Suelo':
+      case 'alfombra':
         // Una alfombra vista de lado: una elipse ancha y baja.
         final rect = Rect.fromLTWH(
           size.width * 0.02,
@@ -170,7 +211,7 @@ class _DibujoReserva extends CustomPainter {
         );
         canvas.drawOval(rect, relleno);
         canvas.drawOval(rect, trazo);
-      case 'Izquierda':
+      case 'planta':
         // Una maceta con un tallo y tres hojas.
         final base = size.height * 0.95;
         final borde = size.height * 0.55;
@@ -209,7 +250,7 @@ class _DibujoReserva extends CustomPainter {
           canvas.drawOval(hoja, relleno);
           canvas.drawOval(hoja, trazo);
         }
-      case 'Derecha':
+      case 'lampara_leer':
         // Un poste con una pantalla arriba (una lámpara).
         final poste = Rect.fromLTWH(
           size.width * 0.47,
@@ -227,28 +268,19 @@ class _DibujoReserva extends CustomPainter {
           ..close();
         canvas.drawPath(pantalla, relleno);
         canvas.drawPath(pantalla, trazo);
-      case 'Arriba':
-        // Una guirnalda: una línea y cinco triángulos colgando.
-        final linea = Path()
-          ..moveTo(0, size.height * 0.1)
-          ..quadraticBezierTo(
-            size.width * 0.5,
-            size.height * 0.3,
-            size.width,
+      default:
+        // Cualquier otra casilla: un rectángulo redondeado neutro.
+        final caja = RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            size.width * 0.1,
             size.height * 0.1,
-          );
-        canvas.drawPath(linea, trazo);
-        for (var i = 0; i < 5; i++) {
-          final x = size.width * (0.1 + i * 0.2);
-          final y = size.height * (0.12 + 0.06 * (i.isEven ? 1 : 0));
-          final banderin = Path()
-            ..moveTo(x - size.width * 0.08, y)
-            ..lineTo(x + size.width * 0.08, y)
-            ..lineTo(x, y + size.height * 0.45)
-            ..close();
-          canvas.drawPath(banderin, i.isEven ? relleno : oscuro);
-          canvas.drawPath(banderin, trazo);
-        }
+            size.width * 0.8,
+            size.height * 0.8,
+          ),
+          Radius.circular(size.shortestSide * 0.18),
+        );
+        canvas.drawRRect(caja, relleno);
+        canvas.drawRRect(caja, trazo);
     }
   }
 

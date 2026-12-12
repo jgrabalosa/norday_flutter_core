@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -8,6 +9,7 @@ import '../l10n/catalogos_core.dart';
 import '../l10n/mensajes_error.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/escaparate_tienda.dart';
+import '../models/estado_objeto.dart';
 import '../models/precio_tienda.dart';
 import '../services/api_error.dart';
 import '../services/analytics_service.dart';
@@ -20,37 +22,54 @@ import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/avatares.dart';
 import '../theme/equipamiento.dart';
-import '../theme/peticion_hoja_nori.dart';
 import '../theme/prendas.dart';
 import '../widgets/ayuda_campo.dart';
 import '../widgets/burbuja_contexto.dart';
+import '../widgets/cuarto_en_pequeno.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/nori_vestida.dart';
+import '../widgets/objeto/boton_precio.dart';
+import '../widgets/objeto/cabecera_coleccion.dart';
+import '../widgets/objeto/dibujo_objeto.dart';
+import '../widgets/objeto/icono_moneda.dart';
+import '../widgets/objeto/insignia_tienda.dart';
+import '../widgets/objeto/pastilla_saldo.dart';
+import '../widgets/objeto/pestanas_botones.dart';
+import '../widgets/objeto/pestanas_objeto.dart';
+import '../widgets/objeto/titulo_plegable.dart';
+import '../widgets/objeto/tarjeta_objeto.dart';
+import '../widgets/objeto_casa.dart';
 import '../widgets/preview_identidad_tienda.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/dibujo_comida.dart';
-import '../widgets/escena_nori.dart';
+import '../widgets/estado_error.dart';
 
 class TiendaScreen extends StatefulWidget {
   final int usuarioId;
 
   /// El escaparate (T-069a1): el saldo pequeño en la cabecera, la franja
-  /// «Temporada y novedades» y cuatro pestañas (Nori, Casa, Identidades y
+  /// «Temporada» y cuatro pestañas (Nori, Casa, Identidades y
   /// Comida y pausas). Por defecto, `false`: la tienda de siempre, con el
   /// saldo grande y el «Catálogo» de una lista. Focus usa la tienda de siempre
   /// y no tiene casa, así que el catálogo de siempre no enseña fondos ni objetos
   /// (van al escaparate y a Decorar).
   final bool escaparate;
 
-  /// Cómo volver a la pantalla de Nori (T-069a2): con el escaparate y esto, un
-  /// «Probar» de lo que no es tuyo pone la petición (`peticionHojaNoriNotifier`)
-  /// y llama a esto; quien abre la tienda lo cierra (p. ej. hace `pop`). Sin
-  /// esto, el «Probar» de siempre.
+  /// Cómo volver a la pantalla de Nori: «Ponérmelo ahora» de una prenda o de
+  /// una pieza de la casa vuelve con esto al cuarto; quien abre la tienda lo
+  /// cierra (p. ej. hace `pop`).
   final VoidCallback? alIrANori;
 
   /// La pestaña en la que se abre el escaparate (T-070a). Solo cuenta con
   /// `escaparate: true`; sin ella, Nori.
   final PestanaTienda? pestanaInicial;
+
+  /// La casilla del filtro de Casa con la que se abre el escaparate (T-155:
+  /// «Más en la tienda» de Decorar). Solo cuenta con `escaparate: true`; si esa
+  /// casilla no tiene nada, «Todas». Las colecciones con algo de esa casilla
+  /// salen abiertas, sin guardarlo, hasta que se toque su cabecera.
+  final String? casillaInicial;
 
   const TiendaScreen({
     super.key,
@@ -58,6 +77,7 @@ class TiendaScreen extends StatefulWidget {
     this.escaparate = false,
     this.alIrANori,
     this.pestanaInicial,
+    this.casillaInicial,
   });
 
   /// Seams de test: todo lo que la tienda pide al backend pasa por aquí (y por
@@ -102,6 +122,12 @@ class _TiendaScreenState extends State<TiendaScreen>
     with SingleTickerProviderStateMixin {
   bool _loading = true;
 
+  /// Ya cargó bien alguna vez; solo si no, un fallo sale como pantalla de error.
+  bool _cargada = false;
+
+  /// El fallo de la primera carga (T-180a).
+  Object? _errorCarga;
+
   /// Las pestañas del escaparate. Solo existen con `escaparate: true`.
   TabController? _pestanas;
   int _saldo = 0;
@@ -122,11 +148,36 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// recargas tras comprar o equipar no vuelven a preguntar.
   bool _pistaDecidida = false;
 
+  /// La casilla elegida en el filtro de la pestaña Casa; `null`, todas.
+  String? _filtroCasilla;
+
+  /// El filtro que se aplica de verdad (el elegido, si esa casilla tiene algo);
+  /// lo apunta `_contenidoCasa` al pintar.
+  String? _filtroEfectivo;
+
+  /// Las cabeceras de Casa que se han tocado en esta apertura (T-155): ya no
+  /// las abre la casilla inicial.
+  final Set<String> _tocadas = {};
+
+  /// Qué cabeceras plegables están abiertas: la franja y cada colección de la
+  /// pestaña Casa. H42: todo plegado al entrar, sin recordar; lo que no está
+  /// aquí, está plegado, y lo tocado se queda mientras viva la pantalla.
+  final Map<String, bool> _abiertas = {};
+
+  static const _claveFranja = 'franja';
+  static String _claveColeccion(String codigo) => 'coleccion_$codigo';
+
+  /// Avisa a la ficha abierta de que algo cambió (saldo, inventario o una
+  /// compra en curso): la hoja no se reconstruye con el `setState` de la
+  /// pantalla.
+  final ValueNotifier<int> _cambios = ValueNotifier(0);
+
   @override
   void dispose() {
     for (final n in _soloPrenda.values) {
       n.dispose();
     }
+    _cambios.dispose();
     _pestanas?.dispose();
     super.dispose();
   }
@@ -158,6 +209,7 @@ class _TiendaScreenState extends State<TiendaScreen>
         vsync: this,
         initialIndex: widget.pestanaInicial?.index ?? 0,
       );
+      _filtroCasilla = widget.casillaInicial;
     }
     _cargarDatos();
   }
@@ -183,13 +235,33 @@ class _TiendaScreenState extends State<TiendaScreen>
         _catalogo = catalogo;
         _inventario = mapaInventario;
         _loading = false;
+        _cargada = true;
+        _errorCarga = null;
       });
+      _cambios.value++;
       await _decidirPista();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _mostrarError(e);
+      if (_cargada) {
+        // Ya había datos (p. ej. la recarga tras comprar): se quedan y se avisa.
+        setState(() => _loading = false);
+        _mostrarError(e);
+      } else {
+        setState(() {
+          _loading = false;
+          _errorCarga = e;
+        });
+      }
     }
+  }
+
+  /// «Reintentar» del error de carga.
+  void _reintentar() {
+    setState(() {
+      _loading = true;
+      _errorCarga = null;
+    });
+    _cargarDatos();
   }
 
   /// Sale si es la primera vez (no hay marca en `SharedPreferences`), y sólo
@@ -213,6 +285,7 @@ class _TiendaScreenState extends State<TiendaScreen>
 
   Future<void> _comprar(int productoId) async {
     setState(() => _procesando = productoId);
+    _cambios.value++;
     List<String> logros = const [];
     try {
       logros = await TiendaScreen.comprar(widget.usuarioId, productoId);
@@ -240,7 +313,10 @@ class _TiendaScreenState extends State<TiendaScreen>
     } catch (e) {
       _mostrarError(e);
     } finally {
-      if (mounted) setState(() => _procesando = null);
+      if (mounted) {
+        setState(() => _procesando = null);
+        _cambios.value++;
+      }
     }
     // Después de recargar, para que al cerrar el diálogo la tienda ya muestre
     // el producto como poseído. Y fuera del try: si falla la recarga, la
@@ -248,13 +324,24 @@ class _TiendaScreenState extends State<TiendaScreen>
     if (mounted) await CelebracionService.mostrar(logros);
   }
 
-  Future<void> _equipar(
+  /// Pone [productoId]. Devuelve si el backend lo aceptó (un fallo ya se ha
+  /// dicho en pantalla).
+  Future<bool> _equipar(
     int productoId,
     String? codigo,
     String categoria,
   ) async {
+    // Sin la casilla que necesita (el despertador sin mesilla) no se pone.
+    if (codigo != null &&
+        casillasCasa.contains(categoria) &&
+        !casillaDisponible(categoria, casaEquipadaNotifier.value)) {
+      _avisar(NordayCoreLocalizations.of(context)!.casaNecesitaMesilla);
+      return false;
+    }
     setState(() => _procesando = productoId);
+    _cambios.value++;
     List<String> logros = const [];
+    var puesto = false;
     try {
       if (categoria == 'Tema') {
         logros = await Equipamiento.equiparTema(
@@ -271,16 +358,46 @@ class _TiendaScreenState extends State<TiendaScreen>
           codigo,
           categoria,
         );
+      } else if (casillasCasa.contains(categoria) && codigo != null) {
+        logros = await Equipamiento.equiparCasa(
+          widget.usuarioId,
+          productoId,
+          codigo,
+          categoria,
+        );
       }
+      puesto = true;
       await _cargarDatos();
     } catch (e) {
       _mostrarError(e);
     } finally {
-      if (mounted) setState(() => _procesando = null);
+      if (mounted) {
+        setState(() => _procesando = null);
+        _cambios.value++;
+      }
     }
     // Fuera del try y tras recargar, igual que en _comprar: si falla la
     // recarga, el equipado sí ocurrió y su logro se celebra igual.
     if (mounted) await CelebracionService.mostrar(logros);
+    return puesto;
+  }
+
+  /// «Ponérmelo ahora» (D-98): lo pone, cierra la ficha y, si es de la casa o
+  /// una prenda y quien abrió la tienda sabe volver a Nori (`alIrANori`), lleva
+  /// al cuarto, donde ya se ve puesto. Una identidad o un avatar se quedan en
+  /// la tienda, ya puestos.
+  Future<void> _ponermeloAhora(BuildContext hoja, Map producto) async {
+    final categoria = producto['categoria'] as String;
+    final puesto = await _equipar(
+      producto['productoId'] as int,
+      producto['codigo'] as String?,
+      categoria,
+    );
+    if (!puesto || !mounted) return;
+    if (hoja.mounted) Navigator.pop(hoja);
+    final alCuarto =
+        casillasCasa.contains(categoria) || sitiosPrenda.contains(categoria);
+    if (alCuarto) widget.alIrANori?.call();
   }
 
   void _avisar(String texto) {
@@ -310,22 +427,17 @@ class _TiendaScreenState extends State<TiendaScreen>
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.tiendaTitulo),
+            Flexible(
+              child: Text(l.tiendaTitulo, overflow: TextOverflow.ellipsis),
+            ),
+            const SizedBox(width: AppSpacing.xs),
             AyudaCampo(
               id: 'tienda',
               texto: l.tiendaAyuda,
               etiquetaSemantica: l.tiendaAyudaEtiqueta,
-              superindice: true,
             ),
           ],
         ),
-        // Transparente para que la nebulosa verde —centrada contra el borde
-        // superior— se vea a través de la barra en vez de quedar tapada.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        // Imprescindible: sin esto Material 3 tiñe el AppBar en cuanto hay
-        // scroll debajo y vuelve a tapar la nebulosa.
-        scrolledUnderElevation: 0,
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -337,26 +449,33 @@ class _TiendaScreenState extends State<TiendaScreen>
           const Positioned.fill(child: FondoIdentidad.habitacion()),
           SafeArea(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? _esqueletoTienda()
+                : _errorCarga != null
+                ? EstadoError(
+                    texto: MensajesError.de(
+                      context,
+                      _errorCarga!,
+                      generico: l.tiendaError,
+                    ),
+                    alReintentar: _reintentar,
+                  )
                 : widget.escaparate
                 ? _cuerpoEscaparate(l, t)
                 : RefreshIndicator(
                     onRefresh: _cargarDatos,
                     child: ListView(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       children: [
                         SuperficieIdentidad(
                           protagonista: true,
-                          opacidadSuperficie: 0.75,
-                          relleno: const EdgeInsets.all(20),
+                          opacidadSuperficie: 0.75, // Sin token: 0,75 (T-187a)
+                          relleno: const EdgeInsets.all(
+                            AppSpacing.md + AppSpacing.xs,
+                          ),
                           child: Column(
                             children: [
-                              Icon(
-                                LucideIcons.coins,
-                                color: t.points,
-                                size: 40,
-                              ),
-                              const SizedBox(height: 8),
+                              const IconoMoneda(lado: 40),
+                              const SizedBox(height: AppSpacing.sm),
                               Text(
                                 '$_saldo',
                                 style: Theme.of(context).textTheme.displaySmall
@@ -371,21 +490,21 @@ class _TiendaScreenState extends State<TiendaScreen>
                           ),
                         ),
                         if (_pistaVisible) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpacing.sm),
                           GestureDetector(
                             onTap: () => setState(() => _pistaVisible = false),
                             child: BurbujaContexto(texto: l.tiendaPista),
                           ),
                         ],
                         ..._seccionNori(l, t),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.md),
                         Text(
                           l.tiendaCatalogo,
                           style: Theme.of(
                             context,
                           ).textTheme.headlineSmall?.copyWith(color: t.text),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpacing.sm),
                         // Los fondos y los objetos no salen aquí: se ven en el
                         // escaparate y en Decorar (Focus usa esta tienda y no
                         // tiene casa).
@@ -405,36 +524,110 @@ class _TiendaScreenState extends State<TiendaScreen>
 
   /// El saldo pequeño de la cabecera del escaparate.
   Widget _saldoCabecera(TokensContextuales t) => Padding(
-    padding: const EdgeInsets.only(right: 16),
-    child: Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.coins, color: t.points, size: 20),
-          const SizedBox(width: 4),
-          Text(
-            '$_saldo',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(color: t.text),
-          ),
-        ],
-      ),
-    ),
+    padding: const EdgeInsets.only(right: AppSpacing.md),
+    child: Center(child: PastillaSaldo(saldo: _saldo)),
   );
 
-  /// El escaparate (T-069a1): la pista, la franja «Temporada y novedades» y las
-  /// cuatro pestañas. La compra se hace en la pestaña, no en la franja.
+  /// El escaparate (T-069a1): la pista, la franja «Temporada» y las cuatro
+  /// pestañas. La compra se hace en la pestaña, no en la franja.
+  /// Esqueleto de la carga inicial: imita el escaparate (franja, pestañas y
+  /// rejilla de 3 columnas) o la tienda antigua (saldo y lista).
+  Widget _esqueletoTienda() {
+    if (!widget.escaparate) {
+      return const SkeletonPulso(
+        key: Key('esqueleto_tienda'),
+        child: SingleChildScrollView(
+          physics: NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            children: [
+              SkeletonBox(height: 120, radius: AppRadius.lg),
+              SizedBox(height: AppSpacing.sm),
+              SkeletonCard(),
+              SkeletonCard(),
+              SkeletonCard(),
+              SkeletonCard(),
+            ],
+          ),
+        ),
+      );
+    }
+    Widget fila() => const Row(
+      children: [
+        Expanded(child: SkeletonBox(height: 128, radius: AppRadius.lg)),
+        SizedBox(width: AppSpacing.sm),
+        Expanded(child: SkeletonBox(height: 128, radius: AppRadius.lg)),
+        SizedBox(width: AppSpacing.sm),
+        Expanded(child: SkeletonBox(height: 128, radius: AppRadius.lg)),
+      ],
+    );
+    return SkeletonPulso(
+      key: const Key('esqueleto_tienda'),
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          children: [
+            LayoutBuilder(
+              builder: (_, c) => Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SkeletonBox(
+                  width: max(0.0, (c.maxWidth - 2 * AppSpacing.sm) / 3),
+                  height: 128,
+                  radius: AppRadius.lg,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            // Las pestañas reales se desplazan en horizontal; en 360 de ancho
+            // las cuatro no caben (344 > 328), así que esta fila también.
+            const SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: NeverScrollableScrollPhysics(),
+              child: Row(
+                children: [
+                  SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
+                  SizedBox(width: AppSpacing.sm),
+                  SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
+                  SizedBox(width: AppSpacing.sm),
+                  SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
+                  SizedBox(width: AppSpacing.sm),
+                  SkeletonBox(width: 80, height: 32, radius: AppRadius.capsula),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            fila(),
+            const SizedBox(height: AppSpacing.sm),
+            fila(),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _cuerpoEscaparate(NordayCoreLocalizations l, TokensContextuales t) {
     final pestanas = _pestanas!;
     final franja = franjaEscaparate(_catalogo, TiendaScreen.ahora());
-    final hayFranja = franja.coleccion != null || franja.novedades.isNotEmpty;
+    // Las novedades no se enseñan por ahora (H5, Quim, 9-dic): todo sale junto
+    // en la 2.0. `franjaEscaparate` las sigue calculando.
+    final hayFranja = franja.deTemporada.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_pistaVisible)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
             child: GestureDetector(
               onTap: () => setState(() => _pistaVisible = false),
               child: BurbujaContexto(texto: l.tiendaPista),
@@ -442,21 +635,52 @@ class _TiendaScreenState extends State<TiendaScreen>
           ),
         if (hayFranja)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
             child: _franja(l, t, franja),
           ),
-        TabBar(
-          controller: pestanas,
-          isScrollable: true,
-          labelColor: t.text,
-          unselectedLabelColor: t.textMuted,
-          tabs: [
-            Tab(text: l.tiendaPestanaNori),
-            Tab(text: l.tiendaPestanaCasa),
-            Tab(text: l.tiendaPestanaIdentidades),
-            Tab(text: l.tiendaPestanaComida),
-          ],
+        // La elegida sigue al controlador (también al deslizar el
+        // `TabBarView`); tocar una llama a `animateTo`.
+        AnimatedBuilder(
+          animation: pestanas,
+          builder: (context, _) => Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: PestanasBotones(
+              prefijoClave: 'tienda_',
+              pestanas: [
+                PestanaObjeto(
+                  id: PestanaTienda.nori.name,
+                  nombre: l.tiendaPestanaNori,
+                  icono: LucideIcons.shirt,
+                ),
+                PestanaObjeto(
+                  id: PestanaTienda.casa.name,
+                  nombre: l.tiendaPestanaCasa,
+                  icono: LucideIcons.sofa,
+                ),
+                PestanaObjeto(
+                  id: PestanaTienda.identidades.name,
+                  nombre: l.tiendaPestanaIdentidades,
+                  icono: LucideIcons.palette,
+                ),
+                PestanaObjeto(
+                  id: PestanaTienda.comida.name,
+                  nombre: l.tiendaPestanaComida,
+                  icono: LucideIcons.apple,
+                ),
+              ],
+              elegida: PestanaTienda.values[pestanas.index].name,
+              alElegir: (id) => pestanas.animateTo(
+                PestanaTienda.values.indexWhere((p) => p.name == id),
+              ),
+            ),
+          ),
         ),
+        const SizedBox(height: AppSpacing.xs),
         Expanded(
           child: TabBarView(
             controller: pestanas,
@@ -482,24 +706,40 @@ class _TiendaScreenState extends State<TiendaScreen>
         if (p is Map && pestanaDe(p) == pestana && _precioHoy(p) != null) p,
     ];
     final List<Widget> contenido = switch (pestana) {
-      PestanaTienda.nori => _seccionNori(l, t, conTitulo: false),
+      PestanaTienda.nori => _contenidoNori(t, productos),
       PestanaTienda.casa => _contenidoCasa(l, t, productos),
-      _ => [for (final p in productos) _productoCard(l, p, t)],
+      _ => productos.isEmpty ? const [] : [_rejilla(productos)],
     };
     return RefreshIndicator(
       onRefresh: _cargarDatos,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.lg,
+        ),
         children: contenido.isEmpty
             ? [
                 Padding(
-                  padding: const EdgeInsets.only(top: 24),
-                  child: Text(
-                    l.tiendaPestanaVacia,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
+                  padding: const EdgeInsets.only(top: AppSpacing.lg),
+                  child: Column(
+                    children: [
+                      Image.asset(
+                        'assets/tienda/tienda_vacia.png',
+                        package: 'norday_flutter_core',
+                        height: 160,
+                        excludeFromSemantics: true,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        l.tiendaPestanaVacia,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
+                      ),
+                    ],
                   ),
                 ),
               ]
@@ -508,158 +748,554 @@ class _TiendaScreenState extends State<TiendaScreen>
     );
   }
 
-  /// La pestaña Casa: primero los fondos y luego los objetos, agrupados por
-  /// sitio en el orden de `sitiosCasa`, con el nombre del sitio de subtítulo.
+  /// El código de la colección básica de la casa: las piezas del primer día.
+  static const coleccionBasica = 'CASA';
+
+  /// Los productos por colección, en el orden en que llegan; los que no tienen
+  /// colección, con la clave `null`.
+  Map<String?, List<Map>> _porColeccion(List<Map> productos) {
+    final grupos = <String?, List<Map>>{};
+    for (final p in productos) {
+      final c = p['coleccion'];
+      grupos.putIfAbsent(c is String ? c : null, () => []).add(p);
+    }
+    return grupos;
+  }
+
+  /// El título de un grupo de la rejilla.
+  Widget _tituloGrupo(TokensContextuales t, String texto, {Key? key}) =>
+      Padding(
+        key: key,
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Text(
+          texto,
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(color: t.textMuted),
+        ),
+      );
+
+  /// La pestaña Nori (D-98): las prendas en rejilla, por colección en el orden
+  /// del catálogo y las que no tienen colección al final. Una colección que
+  /// este cliente no sabe nombrar va sin título, nunca con el código crudo.
+  List<Widget> _contenidoNori(TokensContextuales t, List<Map> productos) {
+    final grupos = _porColeccion(productos);
+    final sinColeccion = grupos.remove(null);
+    return [
+      for (final MapEntry(key: codigo, value: lista) in grupos.entries) ...[
+        if (CatalogosCore.coleccion(context, codigo, '') case final nombre
+            when nombre.isNotEmpty)
+          _tituloGrupo(t, nombre),
+        _rejilla(lista),
+      ],
+      if (sinColeccion != null) ...[
+        const SizedBox(height: AppSpacing.sm),
+        _rejilla(sinColeccion),
+      ],
+    ];
+  }
+
+  /// La pestaña Casa (D-98): arriba, el filtro por casilla (solo las casillas
+  /// con algo); debajo, una rejilla por colección con «N de M tuyas» o «tuya
+  /// entera», las que no tienen colección después y la básica plegada al
+  /// final («Ver las N»).
   List<Widget> _contenidoCasa(
     NordayCoreLocalizations l,
     TokensContextuales t,
     List<Map> productos,
   ) {
-    final texto = Theme.of(context).textTheme;
+    if (productos.isEmpty) return const [];
+    final casillas = [
+      for (final sitio in casillasCasa)
+        if (productos.any((p) => p['categoria'] == sitio)) sitio,
+    ];
+    final filtro = casillas.contains(_filtroCasilla) ? _filtroCasilla : null;
+    _filtroEfectivo = filtro;
+    bool pasa(Map p) => filtro == null || p['categoria'] == filtro;
+    final grupos = _porColeccion(productos);
+    final basica = grupos.remove(coleccionBasica);
+    final sinColeccion = grupos.remove(null);
     return [
-      for (final sitio in sitiosCasa)
-        if (productos.any((p) => p['categoria'] == sitio)) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 8),
-            child: Text(
-              nombreSitioCasa(l, sitio),
-              style: texto.titleSmall?.copyWith(color: t.textMuted),
-            ),
-          ),
-          for (final p in productos)
-            if (p['categoria'] == sitio) _productoCard(l, p, t),
-        ],
+      if (casillas.length > 1) _filtroCasillas(l, casillas, filtro),
+      for (final MapEntry(key: codigo, value: lista) in grupos.entries)
+        ..._grupoCasa(l, t, codigo, lista, pasa),
+      if (sinColeccion != null) ..._grupoCasa(l, t, null, sinColeccion, pasa),
+      if (basica != null) ..._grupoCasa(l, t, coleccionBasica, basica, pasa),
     ];
   }
 
-  /// La franja «Temporada y novedades»: una fila con scroll de tarjetas
-  /// pequeñas, primero la temporada y luego las novedades.
+  /// Las fichas del filtro por casilla: «Todas» y una por casilla con algo.
+  Widget _filtroCasillas(
+    NordayCoreLocalizations l,
+    List<String> casillas,
+    String? filtro,
+  ) {
+    return SingleChildScrollView(
+      key: const ValueKey('tienda_filtro_casillas'),
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Row(
+        children: [
+          for (final sitio in <String?>[null, ...casillas])
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+              child: ChoiceChip(
+                key: ValueKey('tienda_filtro_${sitio ?? 'todas'}'),
+                label: Text(
+                  sitio == null ? l.tiendaFiltroTodas : nombreCasilla(l, sitio),
+                ),
+                selected: filtro == sitio,
+                onSelected: (_) => setState(() => _filtroCasilla = sitio),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Una colección de la pestaña Casa: su título con lo que ya es tuyo (sobre
+  /// la colección entera, no solo lo filtrado) y su rejilla con lo que pasa
+  /// el filtro. Sin nada que pase el filtro, no sale. Con nombre, se pliega
+  /// desde su cabecera (T-156); el filtro no abre ni pliega nada.
+  List<Widget> _grupoCasa(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    String? codigo,
+    List<Map> lista,
+    bool Function(Map) pasa,
+  ) {
+    final visibles = [
+      for (final p in lista)
+        if (pasa(p)) p,
+    ];
+    if (visibles.isEmpty) return const [];
+    final tuyas = lista
+        .where((p) => _inventario.containsKey(p['productoId']))
+        .length;
+    final nombre = codigo == null
+        ? ''
+        : CatalogosCore.coleccion(context, codigo, '');
+    final cuenta = tuyas == lista.length
+        ? l.tiendaColeccionEntera
+        : l.tiendaColeccionTuyas(tuyas, lista.length);
+    final imagen = switch (codigo) {
+      coleccionBasica => 'coleccion_basica.png',
+      'BROTE' => 'coleccion_brote.png',
+      _ => null,
+    };
+    final lineaCuenta = cuenta.isEmpty
+        ? cuenta
+        : cuenta[0].toUpperCase() + cuenta.substring(1);
+    // Sin nombre no hay cabecera que toque: ni se pliega.
+    if (codigo == null || nombre.isEmpty) return [_rejilla(visibles)];
+    final clave = _claveColeccion(codigo);
+    final abierta = _abiertaColeccion(clave);
+    void alternar() => _alternarColeccion(clave);
+    return [
+      if (imagen != null)
+        Padding(
+          padding: const EdgeInsets.only(
+            top: AppSpacing.sm,
+            bottom: AppSpacing.sm,
+          ),
+          child: CabeceraColeccion(
+            key: ValueKey('tienda_coleccion_$codigo'),
+            imagen: imagen,
+            nombre: nombre,
+            linea: lineaCuenta,
+            abierta: abierta,
+            pistaAbrir: l.tiendaDesplegar,
+            pistaPlegar: l.tiendaPlegar,
+            alTocar: alternar,
+          ),
+        )
+      else
+        TituloPlegable(
+          key: ValueKey('tienda_coleccion_$codigo'),
+          texto: '$nombre · $cuenta',
+          abierta: abierta,
+          alTocar: alternar,
+          pistaAbrir: l.tiendaDesplegar,
+          pistaPlegar: l.tiendaPlegar,
+          estilo: Theme.of(context).textTheme.titleSmall,
+          color: t.textMuted,
+        ),
+      _plegable(abierta, _rejilla(visibles)),
+    ];
+  }
+
+  /// Lo que se pliega (T-156): su altura se anima hacia arriba; plegado, no
+  /// queda nada. Con «reducir movimiento», sin animar. `easeOutCubic` y no la
+  /// curva de la identidad: en Dulce rebota y una altura que rebota hace saltar
+  /// la lista.
+  Widget _plegable(bool abierta, Widget hijo, {Key? key}) {
+    final duracion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : identidad(context).duracionTransicion;
+    final contenido = abierta ? hijo : const SizedBox(width: double.infinity);
+    // Con «reducir movimiento», sin `AnimatedSize`: con duración cero su
+    // controlador avisa durante el `performLayout` y salta una aserción.
+    if (duracion == Duration.zero) {
+      return KeyedSubtree(key: key, child: contenido);
+    }
+    return ClipRect(
+      child: AnimatedSize(
+        key: key,
+        alignment: Alignment.topCenter,
+        duration: duracion,
+        curve: Curves.easeOutCubic,
+        child: contenido,
+      ),
+    );
+  }
+
+  /// Si la cabecera [clave] está abierta (H42): plegada salvo que se haya
+  /// tocado en esta visita.
+  bool _abierta(String clave) => _abiertas[clave] ?? false;
+
+  /// Una colección de Casa: con la casilla inicial (T-155) puesta en el filtro,
+  /// abierta mientras no se toque su cabecera; si no, como [_abierta]. Al
+  /// grupo solo se llega si tiene algo que pasa el filtro.
+  bool _abiertaColeccion(String clave) {
+    final porCasilla =
+        widget.casillaInicial != null &&
+        _filtroEfectivo == widget.casillaInicial &&
+        !_tocadas.contains(clave);
+    return porCasilla || _abierta(clave);
+  }
+
+  void _alternarColeccion(String clave) {
+    final nuevo = !_abiertaColeccion(clave);
+    _tocadas.add(clave);
+    setState(() => _abiertas[clave] = nuevo);
+  }
+
+  void _alternar(String clave) {
+    final nuevo = !_abierta(clave);
+    setState(() => _abiertas[clave] = nuevo);
+  }
+
+  /// La rejilla de 3 columnas del escaparate (D-98), con las mismas tarjetas
+  /// que las hojas del cuarto. Va dentro de la lista de la pestaña: no
+  /// desplaza por su cuenta.
+  Widget _rejilla(List<Map> productos) => GridView.builder(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 3,
+      mainAxisSpacing: AppSpacing.sm,
+      crossAxisSpacing: AppSpacing.sm,
+      mainAxisExtent:
+          128 + max(0.0, 4 * (MediaQuery.textScalerOf(context).scale(14) - 14)),
+    ),
+    itemCount: productos.length,
+    itemBuilder: (_, i) => _tarjetaRejilla(productos[i]),
+  );
+
+  bool _esConsumible(Map producto) => producto['tipo'] == 'CONSUMIBLE';
+
+  /// El estado de un producto en el escaparate. Lo consumible nunca es
+  /// «Tuyo»: se puede volver a comprar (cuántos tienes va en el detalle).
+  EstadoObjeto _estadoDe(Map producto) {
+    final info = _inventario[producto['productoId']];
+    final precio = _precioHoy(producto)!;
+    final consumible = _esConsumible(producto);
+    return EstadoObjeto.de(
+      precio: precio.precio,
+      saldo: _saldo,
+      tuyo: !consumible && info != null,
+      equipado: !consumible && info?['equipado'] == true,
+      hasta: precio.hasta,
+    );
+  }
+
+  /// «×N» de lo consumible que ya tienes; `null` en lo demás.
+  String? _detalleDe(NordayCoreLocalizations l, Map producto) {
+    final cantidad = _cantidadDe(producto);
+    return cantidad == null ? null : l.objetoPor(cantidad);
+  }
+
+  /// Lo mismo para TalkBack: «Tienes N».
+  String? _detalleLectorDe(NordayCoreLocalizations l, Map producto) {
+    final cantidad = _cantidadDe(producto);
+    return cantidad == null ? null : l.objetoTienes(cantidad);
+  }
+
+  int? _cantidadDe(Map producto) {
+    if (!_esConsumible(producto)) return null;
+    final cantidad = _inventario[producto['productoId']]?['cantidad'];
+    return cantidad is int && cantidad > 0 ? cantidad : null;
+  }
+
+  String _nombreDe(Map producto) => CatalogosCore.producto(
+    context,
+    producto['codigo'] as String?,
+    producto['nombre'] as String? ?? '',
+  );
+
+  /// Una tarjeta de la rejilla: no compra; al tocarla, la ficha.
+  Widget _tarjetaRejilla(Map producto) {
+    final l = NordayCoreLocalizations.of(context)!;
+    final productoId = producto['productoId'] as int;
+    return TarjetaObjeto.compacta(
+      key: ValueKey('tienda_objeto_$productoId'),
+      clave: 'tienda_$productoId',
+      nombre: _nombreDe(producto),
+      dibujo: DibujoObjeto(
+        codigo: producto['codigo'] as String?,
+        categoria: producto['categoria'] as String,
+      ),
+      estado: _estadoDe(producto),
+      detalle: _detalleDe(l, producto),
+      detalleLector: _detalleLectorDe(l, producto),
+      conFondo: true,
+      ocupada: _procesando == productoId,
+      alTocar: () => _abrirFicha(producto),
+    );
+  }
+
+  /// La ficha de un producto (D-98): una hoja desde abajo con su vista, su
+  /// estado y una sola acción, `BotonPrecio` (sin «Probar»: la ficha ya lo
+  /// enseña). Sigue abierta tras comprar y pasa a «Tuyo» con el saldo nuevo;
+  /// «Seguir mirando» la cierra.
+  void _abrirFicha(Map producto) {
+    final productoId = producto['productoId'] as int;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (hoja) => ValueListenableBuilder<int>(
+        valueListenable: _cambios,
+        builder: (context, _, _) {
+          // Tras recargar, el producto es otro objeto: se busca de nuevo.
+          final actual = _catalogo.firstWhere(
+            (p) => p is Map && p['productoId'] == productoId,
+            orElse: () => producto,
+          );
+          return _FichaTienda(
+            key: ValueKey('tienda_ficha_$productoId'),
+            clave: 'tienda_ficha_$productoId',
+            nombre: _nombreDe(actual as Map),
+            subtitulo: _subtituloFicha(actual),
+            descripcion: CatalogosCore.productoDescripcion(
+              context,
+              actual['codigo'],
+              actual['descripcion'],
+            ),
+            vista: _vistaFicha(actual),
+            estado: _estadoDe(actual),
+            detalle: _detalleDe(NordayCoreLocalizations.of(context)!, actual),
+            saldo: _saldo,
+            comprando: _procesando == productoId,
+            alComprar: _sePuedeComprar(actual)
+                ? () => _comprar(productoId)
+                : null,
+            alPonermelo: _sePuedePoner(actual)
+                ? () => _ponermeloAhora(hoja, actual)
+                : null,
+            precio: _precioHoy(actual)?.precio ?? 0,
+            alSeguirMirando: () => Navigator.pop(hoja),
+          );
+        },
+      ),
+    );
+  }
+
+  /// «Ponérmelo ahora»: lo tuyo que no es consumible y no llevas puesto.
+  bool _sePuedePoner(Map producto) {
+    if (_esConsumible(producto)) return false;
+    final info = _inventario[producto['productoId']];
+    return info != null && info['equipado'] != true;
+  }
+
+  /// Se compra lo que no es tuyo y lo consumible.
+  bool _sePuedeComprar(Map producto) =>
+      _esConsumible(producto) ||
+      !_inventario.containsKey(producto['productoId']);
+
+  /// Debajo del nombre: la colección y, en la casa, la casilla.
+  String? _subtituloFicha(Map producto) {
+    final l = NordayCoreLocalizations.of(context)!;
+    final coleccion = CatalogosCore.coleccion(
+      context,
+      producto['coleccion'] as String?,
+      '',
+    );
+    final categoria = producto['categoria'] as String;
+    final casilla = casillasCasa.contains(categoria)
+        ? nombreCasilla(l, categoria)
+        : '';
+    final partes = [
+      if (coleccion.isNotEmpty) coleccion,
+      if (casilla.isNotEmpty) casilla,
+    ];
+    return partes.isEmpty ? null : partes.join(' · ');
+  }
+
+  /// Lo que enseña la ficha: una identidad, su vista previa; una pieza de la
+  /// casa, tu cuarto en pequeño con ella puesta; una prenda, Nori llevándola
+  /// con lo demás que lleva; lo demás, su dibujo en grande.
+  Widget _vistaFicha(Map producto) {
+    final codigo = producto['codigo'] as String?;
+    final categoria = producto['categoria'] as String;
+    final identidad = codigo != null ? catalogoIdentidades[codigo] : null;
+    if (identidad != null) return MaquetaPreviewIdentidad(identidad: identidad);
+    if (codigo != null && casillasCasa.contains(categoria)) {
+      // Tu cuarto con esta pieza en su casilla; si aún no la llevas, con el
+      // filo discontinuo de «Probando».
+      final casa = casaEquipadaNotifier.value;
+      return CuartoEnPequeno(
+        casa: {...casa, categoria: codigo},
+        casillaProbando: casa[categoria] == codigo ? null : categoria,
+      );
+    }
+    if (codigo != null && sitiosPrenda.contains(categoria)) {
+      return _NoriConPrenda(sitio: categoria, codigo: codigo);
+    }
+    return Center(
+      child: DibujoObjeto(codigo: codigo, categoria: categoria, lado: 120),
+    );
+  }
+
+  /// La franja «Temporada»: una fila con scroll de tarjetas pequeñas de lo de
+  /// temporada (las novedades no se enseñan por ahora, H5), plegable desde su
+  /// cabecera (T-156).
   Widget _franja(
     NordayCoreLocalizations l,
     TokensContextuales t,
     FranjaEscaparate franja,
   ) {
     final texto = Theme.of(context).textTheme;
-    final tarjetas = [...franja.deTemporada, ...franja.novedades];
+    final tarjetas = franja.deTemporada;
+    final abierta = _abierta(_claveFranja);
+    void alternar() => _alternar(_claveFranja);
     final coleccion = franja.coleccion == null
         ? ''
         : CatalogosCore.coleccion(context, franja.coleccion, '');
     final hasta = franja.hasta;
-    return SuperficieIdentidad(
+    final subtitulo = [
+      if (coleccion.isNotEmpty) coleccion,
+      if (hasta != null) l.tiendaHastaEl(_fechaCorta(hasta)),
+    ].join(' · ');
+    final conCabecera = franja.coleccion != null && _cabeceraTemporadaVigente();
+    // Cada tarjeta mide lo que una columna de la rejilla; la fila, lo que la
+    // más alta (también con letra grande).
+    final fila = LayoutBuilder(
       key: const ValueKey('escaparate_franja'),
-      relleno: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l.tiendaTemporadaNovedades,
-            style: texto.titleMedium?.copyWith(color: t.text),
-          ),
-          if (coleccion.isNotEmpty || hasta != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              [
-                if (coleccion.isNotEmpty) coleccion,
-                if (hasta != null) l.tiendaHastaEl(_fechaCorta(hasta)),
-              ].join(' · '),
-              style: texto.labelMedium?.copyWith(color: t.textMuted),
+      builder: (context, c) {
+        final ancho = max(0.0, (c.maxWidth - 2 * AppSpacing.sm) / 3);
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < tarjetas.length; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.sm),
+                  SizedBox(width: ancho, child: _tarjetaFranja(l, tarjetas[i])),
+                ],
+              ],
             ),
-          ],
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 168,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: tarjetas.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (_, i) => _tarjetaFranja(
-                l,
-                t,
-                tarjetas[i],
-                nueva: franja.novedades.contains(tarjetas[i]),
-              ),
+          ),
+        );
+      },
+    );
+    if (!conCabecera) {
+      // El título pliega; el «colección · Hasta el…» y las tarjetas se pliegan
+      // con él.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TituloPlegable(
+            key: const ValueKey('escaparate_titulo_franja'),
+            texto: l.tiendaTemporada,
+            abierta: abierta,
+            alTocar: alternar,
+            pistaAbrir: l.tiendaDesplegar,
+            pistaPlegar: l.tiendaPlegar,
+            estilo: texto.titleMedium,
+            color: t.text,
+          ),
+          _plegable(
+            abierta,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (subtitulo.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    subtitulo,
+                    style: texto.labelMedium?.copyWith(color: t.textMuted),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.ms),
+                fila,
+              ],
             ),
           ),
         ],
-      ),
+      );
+    }
+    // Con cabecera, el título y la línea ya van en ella, y plegada solo queda
+    // la cabecera.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CabeceraColeccion(
+          key: const ValueKey('escaparate_cabecera_temporada'),
+          imagen: 'coleccion_temporada.png',
+          integrada: true,
+          nombre: l.tiendaTemporada,
+          linea: subtitulo,
+          abierta: abierta,
+          pistaAbrir: l.tiendaDesplegar,
+          pistaPlegar: l.tiendaPlegar,
+          alTocar: alternar,
+        ),
+        _plegable(
+          abierta,
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: fila,
+          ),
+        ),
+      ],
     );
   }
 
-  /// Una tarjeta pequeña de la franja: su dibujo, el nombre, «Nuevo» si es una
-  /// novedad, y su precio de hoy o «Tuyo». Tocarla cambia a su pestaña.
-  Widget _tarjetaFranja(
-    NordayCoreLocalizations l,
-    TokensContextuales t,
-    Map producto, {
-    required bool nueva,
-  }) {
+  /// El último día (incluido) en que se enseña la cabecera de temporada: el
+  /// 7-ene-2027. Es de Navidad (árbol y regalos); después, la franja sigue
+  /// como siempre, sin cabecera.
+  static final DateTime cabeceraTemporadaHasta = DateTime(2027, 1, 7);
+
+  bool _cabeceraTemporadaVigente() {
+    final hoy = TiendaScreen.ahora();
+    return !DateTime(
+      hoy.year,
+      hoy.month,
+      hoy.day,
+    ).isAfter(cabeceraTemporadaHasta);
+  }
+
+  /// Una tarjeta de la franja: la misma `TarjetaObjeto` que la rejilla, con la
+  /// insignia de temporada. Tocarla cambia a su pestaña.
+  Widget _tarjetaFranja(NordayCoreLocalizations l, Map producto) {
     final productoId = producto['productoId'] as int;
-    final codigo = producto['codigo'] as String?;
-    final categoria = producto['categoria'] as String;
-    final texto = Theme.of(context).textTheme;
-    final nombre = CatalogosCore.producto(
-      context,
-      codigo,
-      producto['nombre'] as String? ?? '',
-    );
-    final precio = _precioHoy(producto)!;
-    final poseido = _inventario.containsKey(productoId);
-    final Widget dibujo = esPrenda(producto) && codigo != null
-        ? SizedBox(
-            width: 40,
-            height: 40,
-            child: NoriVestida(
-              fase: 'CRIA',
-              estado: 'feliz',
-              tamano: 40,
-              prendas: _notifierSolo(categoria, codigo),
-            ),
-          )
-        : _iconoProducto(
-            categoria,
-            codigo,
-            iconosCategoria[categoria] ?? iconoCategoriaDesconocida,
-          );
-    final detalle = poseido
-        ? l.tiendaTuyo
-        : precio.gratis
-        ? l.tiendaGratis
-        : l.tiendaPrecio(precio.precio);
-    return SizedBox(
-      width: 144,
-      child: SuperficieIdentidad(
-        key: ValueKey('franja_$productoId'),
-        relleno: const EdgeInsets.all(12),
-        onTap: () => _pestanas?.animateTo(pestanaDe(producto).index),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                dibujo,
-                const Spacer(),
-                if (nueva)
-                  Text(
-                    l.tiendaNuevo,
-                    style: texto.labelMedium?.copyWith(color: t.successText),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              nombre,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: texto.titleSmall?.copyWith(color: t.text),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              detalle,
-              style: texto.labelMedium?.copyWith(color: t.textMuted),
-            ),
-          ],
-        ),
+    return TarjetaObjeto.compacta(
+      key: ValueKey('franja_$productoId'),
+      clave: 'franja_$productoId',
+      nombre: _nombreDe(producto),
+      dibujo: DibujoObjeto(
+        codigo: producto['codigo'] as String?,
+        categoria: producto['categoria'] as String,
       ),
+      estado: _estadoDe(producto),
+      detalle: _detalleDe(l, producto),
+      detalleLector: _detalleLectorDe(l, producto),
+      insignia: TipoInsigniaTienda.temporada,
+      conFondo: true,
+      alTocar: () => _pestanas?.animateTo(pestanaDe(producto).index),
     );
   }
 
@@ -684,8 +1320,8 @@ class _TiendaScreenState extends State<TiendaScreen>
     return SuperficieIdentidad(
       // Es un elemento de lista, no el protagonista de la pantalla: radio
       // secundario.
-      margen: const EdgeInsets.only(bottom: 8),
-      relleno: const EdgeInsets.all(16),
+      margen: const EdgeInsets.only(bottom: AppSpacing.sm),
+      relleno: const EdgeInsets.all(AppSpacing.md),
       // Sólo los temas se pueden previsualizar: del resto no hay nada que
       // enseñar que no esté ya en la propia tarjeta.
       //
@@ -704,7 +1340,7 @@ class _TiendaScreenState extends State<TiendaScreen>
               codigo != null && esComida(producto)
                   ? DibujoComida(codigo: codigo, tamano: 24)
                   : _iconoProducto(categoria, codigo, icono),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   CatalogosCore.producto(
@@ -720,12 +1356,12 @@ class _TiendaScreenState extends State<TiendaScreen>
               if (equipado)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: t.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(999),
+                    color: t.primary.withValues(alpha: AppOpacidad.seleccion),
+                    borderRadius: BorderRadius.circular(AppRadius.capsula),
                   ),
                   child: Text(
                     l.tiendaEquipado,
@@ -736,7 +1372,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             CatalogosCore.productoDescripcion(
               context,
@@ -748,7 +1384,7 @@ class _TiendaScreenState extends State<TiendaScreen>
             ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
           ),
           if (identidad != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.ms),
             Row(
               children: [
                 ChipIdentidad(identidad: identidad),
@@ -758,7 +1394,7 @@ class _TiendaScreenState extends State<TiendaScreen>
               ],
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.ms),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -774,7 +1410,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                   ).textTheme.labelMedium?.copyWith(color: t.textMuted),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               // Lo de la casa que ya es tuyo se pone desde Decorar, no aquí.
               if (esDeCasa(producto) && poseido)
                 Text(
@@ -783,48 +1419,21 @@ class _TiendaScreenState extends State<TiendaScreen>
                     context,
                   ).textTheme.labelMedium?.copyWith(color: t.textMuted),
                 )
-              else if (esDeCasa(producto) && _probarEnNori && codigo != null)
-                // Lo de casa que no es tuyo se prueba en Decorar (T-069a2).
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextButton(
-                      onPressed: () => _irAProbarEnNori(
-                        hoja: HojaPedida.decorar,
-                        producto: producto,
-                        precio: precioHoy,
-                        nombre: CatalogosCore.producto(
-                          context,
-                          codigo,
-                          producto['nombre'] as String? ?? '',
-                        ),
-                      ),
-                      child: Text(l.tiendaProbar),
-                    ),
-                    _botonAccion(
-                      l,
-                      productoId,
-                      tipo,
-                      poseido,
-                      equipado,
-                      codigo,
-                      categoria,
-                      procesandoEste,
-                      precioHoy,
-                    ),
-                  ],
-                )
               else
-                _botonAccion(
-                  l,
-                  productoId,
-                  tipo,
-                  poseido,
-                  equipado,
-                  codigo,
-                  categoria,
-                  procesandoEste,
-                  precioHoy,
+                // Flexible: «Te faltan N monedas» es largo; el botón cede en
+                // vez de desbordar la fila.
+                Flexible(
+                  child: _botonAccion(
+                    l,
+                    productoId,
+                    tipo,
+                    poseido,
+                    equipado,
+                    codigo,
+                    categoria,
+                    procesandoEste,
+                    precioHoy,
+                  ),
                 ),
             ],
           ),
@@ -836,10 +1445,30 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// Los avatares se ven, no se describen: si el código está en el catálogo se
   /// pinta el PNG real. Cualquier otra cosa —incluido un avatar que este
   /// cliente aún no conozca— cae al icono de su categoría.
+  ///
+  /// Una pieza de la casa (su categoría es una casilla de `casillasCasa`) se ve
+  /// con su tarjeta, en el mismo hueco del icono.
   Widget _iconoProducto(String categoria, String? codigo, IconData icono) {
+    if (codigo != null && casillasCasa.contains(categoria)) {
+      return SizedBox(
+        width: 24,
+        height: 24,
+        child: ObjetoCasa(codigo: codigo, sitio: categoria, tarjeta: true),
+      );
+    }
     final avatar = categoria == 'Avatar' && codigo != null
         ? catalogoAvatares[codigo]
         : null;
+    if (categoria == 'Protección') {
+      return Image.asset(
+        'assets/tienda/pausa.png',
+        package: 'norday_flutter_core',
+        width: 24,
+        height: 24,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+      );
+    }
     if (avatar == null) {
       return Icon(icono, size: 24, color: tokens(context).text);
     }
@@ -872,7 +1501,6 @@ class _TiendaScreenState extends State<TiendaScreen>
     final poseido = info != null;
     final equipado = info?['equipado'] == true;
     final precio = _precioHoy(producto as Map)?.precio ?? 0;
-    final faltan = !poseido && precio > 0 ? precio - _saldo : 0;
 
     showModalBottomSheet(
       context: context,
@@ -886,15 +1514,20 @@ class _TiendaScreenState extends State<TiendaScreen>
         builder: (_, controlador) => SafeArea(
           child: ListView(
             controller: controlador,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
             children: [
               Text(
                 CatalogosCore.producto(context, codigo, producto['nombre']),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               MaquetaPreviewIdentidad(identidad: identidad),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
@@ -905,27 +1538,24 @@ class _TiendaScreenState extends State<TiendaScreen>
                   ),
                   // Ya equipado no hay nada que ofrecer: sólo mirarlo.
                   if (!equipado) ...[
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.ms),
                     Expanded(
-                      child: ElevatedButton(
-                        onPressed: faltan > 0
-                            ? null
-                            : () {
+                      child: poseido
+                          ? ElevatedButton(
+                              onPressed: () {
                                 Navigator.pop(hoja);
-                                if (poseido) {
-                                  _equipar(productoId, codigo, categoria);
-                                } else {
-                                  _comprar(productoId);
-                                }
+                                _equipar(productoId, codigo, categoria);
                               },
-                        child: Text(
-                          poseido
-                              ? l.tiendaEquipar
-                              : faltan > 0
-                              ? l.tiendaTeFaltan(faltan)
-                              : l.tiendaComprar,
-                        ),
-                      ),
+                              child: Text(l.tiendaEquipar),
+                            )
+                          : BotonPrecio(
+                              precio: precio,
+                              saldo: _saldo,
+                              alComprar: () {
+                                Navigator.pop(hoja);
+                                _comprar(productoId);
+                              },
+                            ),
                     ),
                   ],
                 ],
@@ -935,29 +1565,6 @@ class _TiendaScreenState extends State<TiendaScreen>
         ),
       ),
     );
-  }
-
-  /// ¿«Probar» lleva a la pantalla de Nori? Solo con el escaparate y
-  /// `alIrANori`.
-  bool get _probarEnNori => widget.escaparate && widget.alIrANori != null;
-
-  /// Pone la petición para la pantalla de Nori y vuelve a ella. No compra: lo
-  /// único que hace es probar.
-  void _irAProbarEnNori({
-    required HojaPedida hoja,
-    required Map producto,
-    required int precio,
-    required String nombre,
-  }) {
-    peticionHojaNoriNotifier.value = PeticionHojaNori(
-      hoja: hoja,
-      sitio: producto['categoria'] as String,
-      codigo: producto['codigo'] as String,
-      productoId: producto['productoId'] as int,
-      precio: precio,
-      nombre: nombre,
-    );
-    widget.alIrANori!();
   }
 
   Widget _botonAccion(
@@ -998,19 +1605,12 @@ class _TiendaScreenState extends State<TiendaScreen>
     return _botonComprar(l, productoId, precio);
   }
 
-  /// «Comprar», o, si hoy no es gratis y el saldo no llega, un botón
-  /// deshabilitado con lo que falta.
+  /// El botón de precio: solo el precio; apagado, con lo que falta.
   Widget _botonComprar(NordayCoreLocalizations l, int productoId, int precio) {
-    final faltan = precio > 0 ? precio - _saldo : 0;
-    if (faltan > 0) {
-      return ElevatedButton(
-        onPressed: null,
-        child: Text(l.tiendaTeFaltan(faltan)),
-      );
-    }
-    return ElevatedButton(
-      onPressed: () => _comprar(productoId),
-      child: Text(l.tiendaComprar),
+    return BotonPrecio(
+      precio: precio,
+      saldo: _saldo,
+      alComprar: () => _comprar(productoId),
     );
   }
 
@@ -1042,23 +1642,23 @@ class _TiendaScreenState extends State<TiendaScreen>
     final texto = Theme.of(context).textTheme;
     return [
       if (conTitulo) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
         Text(
           l.tiendaSeccionNori,
           style: texto.headlineSmall?.copyWith(color: t.text),
         ),
       ],
       for (final MapEntry(key: codigo, value: prendas) in grupos.entries) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         if (CatalogosCore.coleccion(context, codigo, '') case final nombre
             when nombre.isNotEmpty) ...[
           Text(nombre, style: texto.titleSmall?.copyWith(color: t.textMuted)),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
         ],
         for (final p in prendas) _prendaCard(l, p, t),
       ],
       if (sinColeccion != null) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         for (final p in sinColeccion) _prendaCard(l, p, t),
       ],
     ];
@@ -1109,8 +1709,8 @@ class _TiendaScreenState extends State<TiendaScreen>
 
     return SuperficieIdentidad(
       key: ValueKey('tienda_prenda_$productoId'),
-      margen: const EdgeInsets.only(bottom: 8),
-      relleno: const EdgeInsets.all(16),
+      margen: const EdgeInsets.only(bottom: AppSpacing.sm),
+      relleno: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
           SizedBox(
@@ -1125,18 +1725,18 @@ class _TiendaScreenState extends State<TiendaScreen>
                     prendas: _notifierSolo(sitio, codigo),
                   ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.ms),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(nombre, style: texto.titleMedium?.copyWith(color: t.text)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   detalle,
                   style: texto.labelMedium?.copyWith(color: t.textMuted),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 // Wrap: «Te faltan N puntos» es un botón ancho y en una tarjeta
                 // estrecha baja de línea en vez de desbordar.
                 Wrap(
@@ -1145,20 +1745,7 @@ class _TiendaScreenState extends State<TiendaScreen>
                   children: [
                     if (codigo != null)
                       TextButton(
-                        onPressed: () {
-                          // Lo que no es tuyo se prueba en la pantalla de Nori
-                          // (T-069a2); lo tuyo, en la hoja de hoy.
-                          if (!poseido && _probarEnNori) {
-                            _irAProbarEnNori(
-                              hoja: HojaPedida.vestir,
-                              producto: producto,
-                              precio: precio.precio,
-                              nombre: nombre,
-                            );
-                          } else {
-                            _abrirProbar(nombre, sitio, codigo);
-                          }
-                        },
+                        onPressed: () => _abrirProbar(nombre, sitio, codigo),
                         child: Text(l.tiendaProbar),
                       ),
                     if (equipado)
@@ -1245,7 +1832,12 @@ class _HojaProbarState extends State<_HojaProbar> {
     final lado = (MediaQuery.sizeOf(context).width * 0.6).clamp(120.0, 280.0);
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1254,7 +1846,7 @@ class _HojaProbarState extends State<_HojaProbar> {
               widget.nombre,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             Center(
               child: SizedBox(
                 width: lado,
@@ -1267,11 +1859,197 @@ class _HojaProbarState extends State<_HojaProbar> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             OutlinedButton(
               onPressed: () => Navigator.pop(context),
               child: Text(l.comunCerrar),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nori, en la ficha de una prenda: con lo que ya lleva y esta prenda en su
+/// sitio. Fijo mientras la ficha está abierta.
+class _NoriConPrenda extends StatefulWidget {
+  final String sitio;
+  final String codigo;
+
+  const _NoriConPrenda({required this.sitio, required this.codigo});
+
+  @override
+  State<_NoriConPrenda> createState() => _NoriConPrendaState();
+}
+
+class _NoriConPrendaState extends State<_NoriConPrenda> {
+  late final ValueNotifier<Map<String, String>> _puesta = ValueNotifier(
+    Map.unmodifiable({
+      ...prendasEquipadasNotifier.value,
+      widget.sitio: widget.codigo,
+    }),
+  );
+
+  @override
+  void dispose() {
+    _puesta.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lado = (MediaQuery.sizeOf(context).width * 0.5).clamp(120.0, 240.0);
+    return Center(
+      child: SizedBox(
+        width: lado,
+        height: lado,
+        child: NoriVestida(
+          fase: 'CRIA',
+          estado: 'feliz',
+          tamano: lado,
+          prendas: _puesta,
+        ),
+      ),
+    );
+  }
+}
+
+/// La ficha de un producto del escaparate (D-98): el nombre y la colección,
+/// el saldo, la vista, el estado y la descripción. Mientras se puede comprar,
+/// solo `BotonPrecio`; lo tuyo sin poner, «Ponérmelo ahora» y «Seguir
+/// mirando»; lo puesto, solo «Seguir mirando».
+class _FichaTienda extends StatelessWidget {
+  final String clave;
+  final String nombre;
+  final String? subtitulo;
+  final String descripcion;
+  final Widget vista;
+  final EstadoObjeto estado;
+  final String? detalle;
+  final int saldo;
+  final int precio;
+  final bool comprando;
+
+  /// `null`: ya es tuyo y no se vuelve a comprar.
+  final VoidCallback? alComprar;
+
+  /// «Ponérmelo ahora»; `null` si no hay nada que poner (no es tuyo, ya está
+  /// puesto o es consumible).
+  final VoidCallback? alPonermelo;
+  final VoidCallback alSeguirMirando;
+
+  const _FichaTienda({
+    super.key,
+    required this.clave,
+    required this.nombre,
+    required this.subtitulo,
+    required this.descripcion,
+    required this.vista,
+    required this.estado,
+    required this.detalle,
+    required this.saldo,
+    required this.precio,
+    required this.comprando,
+    required this.alComprar,
+    required this.alPonermelo,
+    required this.alSeguirMirando,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = NordayCoreLocalizations.of(context)!;
+    final t = tokens(context);
+    final texto = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toString();
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nombre,
+                        style: texto.headlineSmall?.copyWith(color: t.text),
+                      ),
+                      if (subtitulo != null)
+                        Text(
+                          subtitulo!,
+                          style: texto.labelMedium?.copyWith(
+                            color: t.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.ms),
+                PastillaSaldo(saldo: saldo),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            vista,
+            const SizedBox(height: AppSpacing.ms),
+            Text(
+              estado.texto(l, locale),
+              key: ValueKey('${clave}_estado'),
+              style: texto.titleSmall?.copyWith(color: estado.color(t)),
+            ),
+            if (detalle != null)
+              Text(
+                detalle!,
+                style: texto.labelMedium?.copyWith(color: t.textMuted),
+              ),
+            if (descripcion.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                descripcion,
+                style: texto.bodyMedium?.copyWith(color: t.textMuted),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            if (alComprar != null)
+              BotonPrecio(
+                key: ValueKey('${clave}_comprar'),
+                precio: precio,
+                saldo: saldo,
+                comprando: comprando,
+                alto: 48,
+                alComprar: alComprar,
+              )
+            else ...[
+              if (alPonermelo != null)
+                FilledButton(
+                  key: ValueKey('${clave}_ponermelo'),
+                  onPressed: comprando ? null : alPonermelo,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: comprando
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l.tiendaPonermeloAhora),
+                ),
+              TextButton(
+                key: ValueKey('${clave}_seguir'),
+                onPressed: alSeguirMirando,
+                child: Text(l.tiendaSeguirMirando),
+              ),
+            ],
           ],
         ),
       ),

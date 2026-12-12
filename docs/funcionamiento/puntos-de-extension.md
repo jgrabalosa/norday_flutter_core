@@ -28,9 +28,21 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
 4. **`MascotaScreen.ayudaAnimo`** y **`MascotaScreen.ayudaXp`** — `Widget?`.
    El core deja el hueco de la ayuda y la app pone el texto, porque explicar
    por qué Nori está como está o de dónde sale la XP es hablar del dominio.
+   Si son `AyudaCampo`, dentro del cuarto (`EnElCuarto`) se pintan con la
+   paleta del cuarto sin que la app haga nada (T-178a).
    **`MascotaScreen.alCompartir`** — `Future<void> Function(DatosNori)?`: con
    él sale el botón de compartir; la app captura `TarjetaNori` y la comparte
    (ver `tarjeta-nori.md`).
+   **`MascotaScreen.intentarPista`** — `Future<bool> Function(String id)?` — y
+   **`MascotaScreen.cerrarPista`** — `void Function(String id)?` (T-207): las
+   dos pistas de la primera vez del cuarto. Los ids son `PistasCuarto.cuarto`
+   (burbuja `pista_cuarto` sobre los botones, al pintar el cuarto cargado sin
+   hoja) y `PistasCuarto.primeraComida` (burbuja `pista_primera_comida` en el
+   pie de la hoja Comer, sobre el libro, tras una comida que va bien con el
+   libro a 0 probadas). El core solo pregunta: la app decide si sale (una vez
+   por cuenta, como mucho una al día, nunca con la guía) y, si dice `true`, la
+   apunta como vista. Sin `intentarPista` no sale ninguna. `cerrarPista` avisa
+   de que se fue (tocada, un botón, abrir una hoja o cerrar la de Comer).
 5. **`EleccionIdentidadScreen.alElegir`** — qué hace la app cuando el usuario
    ha elegido su identidad gratis en el onboarding.
 6. **El progreso del día**: la app publica cuántos hay y cuántos hechos con
@@ -62,7 +74,15 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    lista espera apagado mientras dura la ceremonia y se enciende al ritmo del
    velo que se va (si no, se veía doble a través del velo: 20-nov-2026). Lleva lector de pantalla (los tres textos y la acción Cerrar) y vibra al salir el nombre de la constelación. La app envuelve las páginas y la barra con `OcultoAlLectorDuranteCierre` para que el lector no llegue a lo de debajo durante la ceremonia.
 8. **`SplashGenerico.rutaImagen`** — el símbolo de cada app. Sin él, el
-   splash pinta a Nori (`NoriMarca`).
+   splash pinta a Nori (`NoriMarca`). **`rutaMarca`** (T-145): la imagen de
+   marca de la app abajo, centrada, como la `branding` de
+   `flutter_native_splash`; asset de la app, sin `package:`. Por defecto a
+   `anchoMarca` × `altoMarca` = 200 × 80 dp y a `margenInferiorMarca` = 60
+   dp del borde de abajo, lo que pinta Android 12+ (AOSP,
+   `splash_screen_view.xml` y `starting_surface_brand_image_*`); en Android
+   7-11 la app pone `branding_bottom_padding` a lo mismo. Va en un `Stack`:
+   el símbolo sigue en el centro de la pantalla. Sin `rutaMarca`, igual que
+   antes. El wordmark es opcional: quien enseña la marca no pasa `wordmark`.
 9. **`ApiServiceCore.appId`** — la cabecera `X-Norday-App` con la que el
    backend filtra los catálogos. Vale `''` por defecto: sin él no se manda
    la cabecera y `VersionMinimaService` no pregunta. Cada app lo fija antes
@@ -81,10 +101,12 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    app es, como `String Function(BuildContext)` ya traducidos: `nombre`
    (wordmark del login), `lemaLogin`, `actualizacionObligatoria` (cuerpo de
    `ActualizacionObligatoriaScreen`) y `eliminarCuenta` (primera
-   confirmación de `PerfilScreen`). La app llama a `TextosApp.registrar(...)`
-   en `main()`, antes de `runApp`; registrar sustituye los cuatro, y lo que
+   confirmación de `PerfilScreen`) y `widgetGrande` (la línea del widget 4×2 en
+   `HojaWidgetNori`). La app llama a `TextosApp.registrar(...)`
+   en `main()`, antes de `runApp`; registrar sustituye todos, y lo que
    quede a `null` cae en la caída neutra del core (`appTitulo` «Norday»,
-   `loginTagline`, `actualizacionTexto`, `perfilEliminarCuerpo`), que no
+   `loginTagline`, `actualizacionTexto`, `perfilEliminarCuerpo`,
+   `hojaWidgetLineaGrande`), que no
    nombra ningún dominio. El core lee con `TextosApp.nombreDe(context)` y
    sus hermanos, nunca la clave directamente. El título de la tarea
    (`onGenerateTitle`) es de cada app: no lo pinta el core.

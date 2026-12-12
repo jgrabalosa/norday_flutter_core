@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../widgets/lapiz.dart';
+import '../widgets/superficie_identidad.dart';
 import 'identidad_paleta.dart';
+import 'identidades_paleta.dart';
 
 /// ── Design Tokens — Identidad oficial Norday ──
 class AppColors {
@@ -83,6 +85,49 @@ class AppRadius {
   static const double md = 16; // chips, sheets
   static const double lg = 20; // cards
   static const double xl = 24; // overlays, diálogos
+
+  /// La cápsula: el radio de lo que es del todo redondo (la forma de botón de
+  /// Dulce, un chip, una barra).
+  static const double capsula = 999;
+}
+
+/// ── Opacidades con nombre ──
+///
+/// Una opacidad nueva sale de aquí; las sueltas que ya existen se irán pasando
+/// a estos valores al tocar cada pieza.
+class AppOpacidad {
+  /// Lo que está ahí pero se apaga: un asa, un icono secundario.
+  static const double apagado = 0.4;
+
+  /// Lo que no se puede pulsar.
+  static const double deshabilitado = 0.5;
+
+  /// El borde que apenas se nota, el filo claro de una superficie.
+  static const double bordeSuave = 0.12;
+
+  /// El fondo de lo seleccionado (un segmento, una fila elegida).
+  static const double seleccion = 0.16;
+
+  /// El filo de una pieza que tiene que verse (un contorno, un trazo).
+  static const double filo = 0.45;
+
+  /// El velo que atenúa lo de detrás de algo que se abre encima.
+  static const double velo = 0.54;
+}
+
+/// ── Movimiento con nombre ──
+class AppMovimiento {
+  /// Un cambio de estado pequeño: un check, un color, un asa.
+  static const Duration corto = Duration(milliseconds: 200);
+
+  /// Un cambio que mueve algo de sitio: una hoja, una tarjeta que entra.
+  static const Duration medio = Duration(milliseconds: 280);
+
+  /// Un cuarto o una escena entera que aparece de golpe: el fundido de entrada.
+  static const Duration entrada = Duration(milliseconds: 250);
+
+  /// La curva de todo lo que entra o se mueve.
+  static const Curve curva = Curves.easeOutCubic;
 }
 
 /// Colores que cambian según el tema equipado — úsalos con tokens(context)
@@ -174,11 +219,14 @@ class TokensContextuales {
   /// Existe aparte de [aroVacio] porque éste lo comparten otros: el contorno
   /// del tema (`ColorScheme.outline`), las estrellas de valoración, el
   /// indicador de nivel y los campos. Subirlo a otro color los cambiaría a
-  /// todos. En Profundidad las filas de Hoy van sin caja sobre el cielo y lo
-  /// que marca cada fila es el check, así que su aro va en amarillo (por
-  /// hacer) para pasar al verde (hecho).
+  /// todos.
   ///
-  /// Quien no lo declare se queda en su [aroVacio], que es como estaba.
+  /// Hoy ninguna identidad lo declara distinto: todas se quedan en su
+  /// [aroVacio] (en Profundidad fue amarillo hasta T-187c; en el móvil un aro
+  /// naranja en cada hábito por hacer se leía como un aviso). Se conserva el
+  /// campo por si una identidad futura lo necesita.
+  ///
+  /// Quien no lo declare se queda en su [aroVacio].
   final Color aroCheck;
 
   /// La tinta que va ENCIMA de `primary` cuando `primary` es relleno: el texto
@@ -218,6 +266,31 @@ class TokensContextuales {
   /// Quien no lo declare se queda en `surface2`, que es como estaba.
   final Color fondoNota;
 
+  /// Lo que marca un hábito semanal y lo que habla de días o semanas: el chip
+  /// semanal, la cabecera «Esta semana», el objetivo programado.
+  ///
+  /// Existe aparte de [streak] porque en Neotokyo+ `streak` es el cian que
+  /// pinta además toda la decoración, y el cian de los estados es sólo «lo
+  /// hecho» ([success]). Cambiar `streak` arrastraría la decoración.
+  ///
+  /// Quien no lo declare se queda en [streak], que es como estaba.
+  final Color semanal;
+
+  /// [semanal] cuando se pinta como TEXTO. Mismo criterio que [streakText].
+  ///
+  /// Quien no lo declare se queda en [semanal], o en [streakText] si tampoco
+  /// hay `semanal`.
+  final Color semanalText;
+
+  /// La tinta que va ENCIMA de `success` cuando `success` es relleno: el
+  /// check hecho. Se rige por AA, 4.5.
+  ///
+  /// Existe porque en Neotokyo+ `success` es cian y el blanco sobre él da
+  /// 1.54.
+  ///
+  /// Quien no lo declare se queda en blanco, que es como estaba.
+  final Color tintaExito;
+
   const TokensContextuales({
     required this.primary,
     required this.success,
@@ -238,6 +311,9 @@ class TokensContextuales {
     Color? tinta,
     Color? primaryTrazo,
     Color? fondoNota,
+    Color? semanal,
+    Color? semanalText,
+    Color? tintaExito,
   }) : successText = successText ?? success,
        streakText = streakText ?? streak,
        pointsText = pointsText ?? points,
@@ -247,7 +323,10 @@ class TokensContextuales {
        aroCheck = aroCheck ?? aroVacio ?? surface2,
        tinta = tinta ?? Colors.white,
        primaryTrazo = primaryTrazo ?? primary,
-       fondoNota = fondoNota ?? surface2;
+       fondoNota = fondoNota ?? surface2,
+       semanal = semanal ?? streak,
+       semanalText = semanalText ?? semanal ?? streakText ?? streak,
+       tintaExito = tintaExito ?? Colors.white;
 }
 
 /// Los colores de la identidad "Profundidad", la de serie.
@@ -281,9 +360,6 @@ const TokensContextuales tokensProfundidad = TokensContextuales(
   // rama de base propia (`_TrazoCheck.base`) ya calculaba al vuelo. 6.42 sobre
   // el cielo.
   aroVacio: Color(0xFF8D95A0),
-  // El amarillo de la racha y los puntos (decisión del 14-nov): 10.6 sobre
-  // `bg`. Es el aro del check vacío; `aroVacio` sigue en gris para el resto.
-  aroCheck: Color(0xFFFFB020),
   // 6.19 sobre el verde. El mismo valor que la landing.
   tinta: Color(0xFF04342C),
 );
@@ -402,6 +478,18 @@ class AppTheme {
       fuentes,
     ).apply(bodyColor: t.text, displayColor: t.text);
 
+    // La forma de los botones sale de `formaBotonIdentidad`; en Dulce lleva el
+    // trazo de 1,4.
+    final id = identidadEquipadaNotifier.value;
+    BorderSide trazoDulce(double grosor) => pill
+        ? BorderSide(color: t.primaryTrazo, width: grosor)
+        : BorderSide.none;
+    final formaBoton = formaBotonIdentidad(id, lado: trazoDulce(1.4));
+    const relleno = EdgeInsets.symmetric(
+      horizontal: AppSpacing.md,
+      vertical: 14,
+    );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -413,9 +501,13 @@ class AppTheme {
         selectionColor: t.primary.withValues(alpha: 0.30),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: t.surface,
+        // Transparente para que se vea el fondo de la identidad (la nebulosa),
+        // y sin `scrolledUnderElevation` Material 3 la tiñe al hacer scroll.
+        // Ninguna pantalla lo pone a mano.
+        backgroundColor: Colors.transparent,
         foregroundColor: t.text,
-        elevation: 1,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         // Explícito y no heredado: Material saca el título del AppBar de
         // `titleLarge`, que en esta escala es la cabecera de grupo y vale 16.
@@ -432,6 +524,7 @@ class AppTheme {
       // colores y fuentes, y este fichero es la capa de abajo, que no puede
       // importar el catálogo sin montar un ciclo.
       dialogTheme: DialogThemeData(
+        shape: formaIdentidad(id, radio: id.radioHero, lado: trazoDulce(1.6)),
         // La capa elevada: en Profundidad, `surfaceAlta`; en las demás es
         // `surface`. Sin esto Material la sacaba de un esquema oscuro y en
         // Dulce el diálogo salía negro con el título a 1.36.
@@ -439,23 +532,28 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         titleTextStyle: tipografia.headlineSmall?.copyWith(color: t.text),
         contentTextStyle: tipografia.bodyMedium?.copyWith(color: t.text),
-        shape: pill
-            ? BordeLapiz(
-                radio: 26,
-                side: BorderSide(color: t.primaryTrazo, width: 1.6),
-              )
-            : null,
       ),
+      // La hoja: la forma de la identidad, sólo arriba, y el mismo fondo en
+      // las tres. El asa, a `apagado`.
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: t.surface,
         modalBackgroundColor: t.surface,
         surfaceTintColor: Colors.transparent,
-        shape: pill
-            ? BordeLapiz(
-                radio: 26,
-                side: BorderSide(color: t.primaryTrazo, width: 1.6),
-              )
-            : null,
+        showDragHandle: true,
+        dragHandleColor: t.textMuted.withValues(alpha: AppOpacidad.apagado),
+        dragHandleSize: const Size(32, 4),
+        shape: switch (id.forma) {
+          FormaIdentidad.glass => RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(id.radioHero),
+            ),
+          ),
+          FormaIdentidad.chamfer => BordeChaflan(chaflan: id.chaflan),
+          FormaIdentidad.pill => BordeLapiz(
+            radio: id.radioHero,
+            side: trazoDulce(1.6),
+          ),
+        },
       ),
       // El aviso va invertido: el color del texto de fondo y la superficie
       // como letra. Así se separa de la pantalla en las tres identidades.
@@ -481,19 +579,47 @@ class AppTheme {
                 borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
       ),
+      // Una sola forma de botón por identidad (`formaBotonIdentidad`), 48 de
+      // alto y la letra de `labelLarge` de la identidad.
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: t.primary,
           foregroundColor: t.tinta,
-          shape: pill
-              ? BordeLapiz(
-                  radio: 999,
-                  side: BorderSide(color: t.primaryTrazo, width: 1.4),
-                )
-              : RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          minimumSize: const Size(48, 48),
+          padding: relleno,
+          shape: formaBoton,
+          textStyle: tipografia.labelLarge,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: t.primary,
+          foregroundColor: t.tinta,
+          minimumSize: const Size(48, 48),
+          padding: relleno,
+          shape: formaBoton,
+          textStyle: tipografia.labelLarge,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+          padding: WidgetStatePropertyAll(relleno),
+          shape: WidgetStatePropertyAll(formaBotonIdentidad(id)),
+          textStyle: WidgetStatePropertyAll(tipografia.labelLarge),
+          // Con `fromMap` (y no `resolveWith`): dos temas iguales tienen que ser
+          // iguales con `==`, o `AnimatedTheme` anima el tema en cada
+          // reconstrucción, también con «reducir movimiento».
+          backgroundColor: WidgetStateProperty.fromMap({
+            WidgetState.selected: t.primary.withValues(
+              alpha: AppOpacidad.seleccion,
+            ),
+            WidgetState.any: null,
+          }),
+          foregroundColor: WidgetStateProperty.fromMap({
+            WidgetState.selected: t.successText,
+            WidgetState.any: t.text,
+          }),
         ),
       ),
       // El acento ESCRITO: un botón de texto o de contorno es texto, 4.5:1.
@@ -505,13 +631,11 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: t.successText,
-          shape: pill
-              ? BordeLapiz(
-                  radio: 999,
-                  side: BorderSide(color: t.primaryTrazo, width: 1.4),
-                )
-              : null,
-          side: pill ? BorderSide(color: t.primaryTrazo, width: 1.4) : null,
+          minimumSize: const Size(48, 48),
+          padding: relleno,
+          shape: formaBoton,
+          textStyle: tipografia.labelLarge,
+          side: pill ? trazoDulce(1.4) : null,
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: t.primaryTrazo),
@@ -557,6 +681,9 @@ class AppTheme {
   /// Neotokyo+ las aplica cada pantalla donde tienen sentido —el titular, un
   /// chip, una cifra—: metidas en el tema global,
   /// Neotokyo+ pondría en mayúsculas hasta el cuerpo de un artículo.
+  static TextTheme tipografiaDe(FuentesIdentidad fuentes) =>
+      _tipografia(fuentes);
+
   static TextTheme _tipografia(FuentesIdentidad fuentes) {
     final base = ThemeData.dark().textTheme;
     // El tamaño de un rol de lectura, por la escala de la identidad.

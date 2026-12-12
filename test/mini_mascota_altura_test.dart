@@ -14,10 +14,11 @@ Future<void> _montar(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
   Widget? debajo,
+  Size area = _area,
 }) async {
   // La ventana mide lo mismo que el área, para que todo caiga a la vista y la
   // lista llegue al mismo borde.
-  tester.view.physicalSize = _area;
+  tester.view.physicalSize = area;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues(prefs);
@@ -26,11 +27,11 @@ Future<void> _montar(
       localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
       supportedLocales: NordayCoreLocalizations.supportedLocales,
       home: MediaQuery(
-        data: const MediaQueryData(size: _area, disableAnimations: true),
+        data: MediaQueryData(size: area, disableAnimations: true),
         child: Stack(
           children: [
             ?debajo,
-            const MiniMascota(usuarioId: 7, areaSize: _area),
+            MiniMascota(usuarioId: 7, areaSize: area),
           ],
         ),
       ),
@@ -55,13 +56,53 @@ Future<void> _desmontar(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 5));
 }
 
-/// La caja de 120 de Nori (la que la burbuja calcula y agarra).
+/// La caja de 112 de Nori (la que la burbuja calcula y agarra).
 Offset _esquina(WidgetTester tester) =>
     tester.getTopLeft(find.byType(AnimatedScale));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
+
+  testWidgets('T-120a: en 400×800 la caja de Nori mide 112×112', (
+    tester,
+  ) async {
+    await _montar(tester);
+
+    expect(MiniMascota.tamanoNominal, 112);
+    expect(tester.getSize(find.byType(AnimatedScale)), const Size(112, 112));
+    await _desmontar(tester);
+  });
+
+  testWidgets('T-120a: en una pantalla muy baja manda el tope del 40 %', (
+    tester,
+  ) async {
+    // 250 * 0.4 = 100, por debajo de 112.
+    await _montar(tester, area: const Size(400, 250));
+
+    expect(tester.getSize(find.byType(AnimatedScale)), const Size(100, 100));
+    await _desmontar(tester);
+  });
+
+  testWidgets(
+    'T-122a: en 360×800 la caja de Nori mide 104,4 (29 % del ancho)',
+    (tester) async {
+      await _montar(tester, area: const Size(360, 800));
+
+      final tam = tester.getSize(find.byType(AnimatedScale));
+      expect(tam.width, closeTo(104.4, 0.01));
+      expect(tam.height, closeTo(104.4, 0.01));
+      await _desmontar(tester);
+    },
+  );
+
+  testWidgets('T-122a: en 360×250 manda el alto, 100', (tester) async {
+    // alto 250 * 0.4 = 100; ancho 360 * 0.29 = 104,4.
+    await _montar(tester, area: const Size(360, 250));
+
+    expect(tester.getSize(find.byType(AnimatedScale)), const Size(100, 100));
+    await _desmontar(tester);
+  });
 
   testWidgets('arrastrada hacia arriba llega a la mitad de arriba del área', (
     tester,
@@ -84,22 +125,22 @@ void main() {
     await tester.drag(find.byType(AnimatedScale), const Offset(0, 2000));
     await tester.pump();
 
-    expect(_esquina(tester).dy, _area.height - 120 - 12);
+    expect(_esquina(tester).dy, _area.height - 112 - 12);
     await _desmontar(tester);
   });
 
   testWidgets('posición vieja: se pinta en el mismo sitio y se convierte una '
       'sola vez', (tester) async {
     // Formato viejo: abajo a la derecha del todo (mitad de abajo, franja 132).
-    // Esquina que se veía: left = 12 + (400-120-24-132) = 136,
-    // top = 412 + (800*0.5 - 120 - 24) = 668.
+    // Esquina que se veía: left = 12 + (400-112-24-132) = 144,
+    // top = 412 + (800*0.5 - 112 - 24) = 676.
     await _montar(
       tester,
       prefs: {'mini_mascota_dx': 1.0, 'mini_mascota_dy': 1.0},
     );
 
-    expect(_esquina(tester).dx, closeTo(136, 0.01));
-    expect(_esquina(tester).dy, closeTo(668, 0.01));
+    expect(_esquina(tester).dx, closeTo(144, 0.01));
+    expect(_esquina(tester).dy, closeTo(676, 0.01));
     var prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool(MiniMascota.claveFormatoNuevo), isTrue);
     final dxNuevo = prefs.getDouble('mini_mascota_dx')!;
@@ -117,8 +158,8 @@ void main() {
         MiniMascota.claveFormatoNuevo: true,
       },
     );
-    expect(_esquina(tester).dx, closeTo(136, 0.01));
-    expect(_esquina(tester).dy, closeTo(668, 0.01));
+    expect(_esquina(tester).dx, closeTo(144, 0.01));
+    expect(_esquina(tester).dy, closeTo(676, 0.01));
     prefs = await SharedPreferences.getInstance();
     expect(prefs.getDouble('mini_mascota_dx'), dxNuevo);
     expect(prefs.getDouble('mini_mascota_dy'), dyNuevo);
@@ -128,14 +169,14 @@ void main() {
   testWidgets('posición vieja a media altura: mismo sitio de la pantalla', (
     tester,
   ) async {
-    // dy viejo 0.5: top = 412 + 0.5 * 256 = 540.
+    // dy viejo 0.5: top = 412 + 0.5 * 264 = 544.
     await _montar(
       tester,
       prefs: {'mini_mascota_dx': 0.0, 'mini_mascota_dy': 0.5},
     );
 
     expect(_esquina(tester).dx, closeTo(12, 0.01));
-    expect(_esquina(tester).dy, closeTo(540, 0.01));
+    expect(_esquina(tester).dy, closeTo(544, 0.01));
     await _desmontar(tester);
   });
 

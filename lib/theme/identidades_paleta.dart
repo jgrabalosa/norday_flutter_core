@@ -10,6 +10,10 @@ import 'identidad_paleta.dart';
 /// completo a las siete paletas antiguas, que sólo se diferenciaban en color.
 const Map<String, IdentidadPaleta> catalogoIdentidades = {
   'TEMA_PROFUNDIDAD': IdentidadPaleta(
+    insigniaNuevoFondo: Color(0xFF27C76F),
+    insigniaNuevoTexto: Color(0xFF04342C),
+    insigniaTemporadaFondo: Color(0xFFFFB020),
+    insigniaTemporadaTexto: Color(0xFF3A2300),
     codigo: 'TEMA_PROFUNDIDAD',
     nombre: 'Profundidad',
     // Definidos en app_theme.dart porque son también el arranque de
@@ -27,11 +31,20 @@ const Map<String, IdentidadPaleta> catalogoIdentidades = {
   ),
 
   'TEMA_NEOTOKYO_PLUS': IdentidadPaleta(
+    insigniaNuevoFondo: Color(0xFFFF2E88),
+    insigniaNuevoTexto: Color(0xFF12000A),
+    insigniaTemporadaFondo: Color(0xFF00E5FF),
+    insigniaTemporadaTexto: Color(0xFF00141A),
     codigo: 'TEMA_NEOTOKYO_PLUS',
     nombre: 'Neotokyo+',
     tokens: TokensContextuales(
       primary: Color(0xFFFF2E88),
-      success: Color(0xFFFF2E88),
+      // Lo hecho, en cian: la única cosa de estado en cian (Quim, 12-dic). El
+      // rosa de `primary` es también el acento y los bordes, y no se veía de
+      // un vistazo qué estaba hecho. 13.03 / 12.48 / 12.05 sobre bg / surface /
+      // surface2: vale como relleno y como texto, así que no declara
+      // `successText`. Encima de él NO vale el blanco (1.54): ver `tintaExito`.
+      success: Color(0xFF00E5FF),
       // El tercer color: cian. Cierra la tríada del neón (rosa, amarillo,
       // cian) y se separa del rosa también por luminosidad (2.28). 13.03 /
       // 12.48 / 12.05 sobre bg / surface / surface2: vale también como
@@ -50,6 +63,14 @@ const Map<String, IdentidadPaleta> catalogoIdentidades = {
       aroVacio: Color(0xFF6A5D85),
       // 5.82 sobre el rosa. El mismo valor que la landing.
       tinta: Color(0xFF12000A),
+      // Lo semanal en rosa, como en Dulce desde el 18-oct; el cian de `streak`
+      // se queda para la decoración. 5.72 / 5.48 / 5.29 sobre bg / surface /
+      // surface2: vale también como texto.
+      semanal: Color(0xFFFF2E88),
+      semanalText: Color(0xFFFF2E88),
+      // Lo que va encima del cian de `success` (el check): 12.24. El mismo
+      // valor que `insigniaTemporadaTexto`.
+      tintaExito: Color(0xFF00141A),
     ),
     fontDisplay:
         'Chakra Petch', // SÓLO títulos/cifras/chips — mayúsculas+tracking
@@ -70,6 +91,10 @@ const Map<String, IdentidadPaleta> catalogoIdentidades = {
   ),
 
   'TEMA_DULCE': IdentidadPaleta(
+    insigniaNuevoFondo: Color(0xFFB01E5A),
+    insigniaNuevoTexto: Color(0xFFFFFFFF),
+    insigniaTemporadaFondo: Color(0xFFBB2E1A),
+    insigniaTemporadaTexto: Color(0xFFFFFFFF),
     codigo: 'TEMA_DULCE',
     nombre: 'Dulce',
     tokens: TokensContextuales(

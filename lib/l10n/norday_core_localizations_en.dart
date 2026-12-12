@@ -12,6 +12,21 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get hojaNada => 'None';
 
   @override
+  String get hojaMasEnTienda => 'More in the shop';
+
+  @override
+  String get hojaComprarComida => 'Buy food';
+
+  @override
+  String get hojaComprar => 'Buy';
+
+  @override
+  String get hojaTienda => 'Shop';
+
+  @override
+  String get hojaSinComida => 'You\'re out of food. There\'s more in the shop.';
+
+  @override
   String get hojaComida => 'Food';
 
   @override
@@ -34,7 +49,13 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String hojaPrecio(int n) {
-    return '$n points';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n coins',
+      one: '1 coin',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -44,34 +65,70 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String hojaPruebaPrecio(String nombre, int precio) {
-    return '$nombre · $precio points';
+    String _temp0 = intl.Intl.pluralLogic(
+      precio,
+      locale: localeName,
+      other: '$precio coins',
+      one: '1 coin',
+    );
+    return '$nombre · $_temp0';
   }
 
   @override
   String hojaPruebaQuedarian(int n) {
-    return 'You would have $n points left';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'You would have $n coins left',
+      one: 'You would have 1 coin left',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get casaSitioFondo => 'Background';
+  String get casillaAlfombra => 'Rug';
 
   @override
-  String get casaSitioSuelo => 'Floor';
+  String get casillaPlanta => 'Plant';
 
   @override
-  String get casaSitioIzquierda => 'Left';
+  String get casillaLamparaLeer => 'Reading lamp';
 
   @override
-  String get casaSitioDerecha => 'Right';
+  String get casillaCama => 'Bed';
 
   @override
-  String get casaSitioArriba => 'Top';
+  String get casillaMesilla => 'Nightstand';
+
+  @override
+  String get casillaDespertador => 'Alarm clock';
+
+  @override
+  String get casillaLibreria => 'Bookcase';
+
+  @override
+  String get casillaSillon => 'Armchair';
+
+  @override
+  String get casillaLamparaTecho => 'Ceiling lamp';
+
+  @override
+  String get casillaVentana => 'Window';
+
+  @override
+  String get casillaCortina => 'Curtain';
+
+  @override
+  String get casillaPared => 'Wall';
+
+  @override
+  String get casillaSuelo => 'Floor';
+
+  @override
+  String get casillaTecho => 'Ceiling';
 
   @override
   String get casaProbando => 'Trying on';
-
-  @override
-  String get casaFondoNoche => 'Night';
 
   @override
   String get prodFondoAtardecer => 'Sunset';
@@ -159,24 +216,19 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'A string of lights for the short days.';
 
   @override
-  String get casaZonaCasa => 'Home';
-
-  @override
-  String get casaZonaJardin => 'Garden';
-
-  @override
-  String get casaPronto => 'Coming soon';
-
-  @override
-  String casaSitiosPuestos(int n, int total) {
-    return 'Home: $n of $total spots';
-  }
-
-  @override
   String get casaComer => 'Feed';
 
   @override
+  String get casaCompartir => 'Share';
+
+  @override
   String get casaVestir => 'Dress';
+
+  @override
+  String get casaNecesitaMesilla => 'Needs a bedside table';
+
+  @override
+  String get casaIrAMesilla => 'Go to Bedside table';
 
   @override
   String get casaDecorar => 'Decorate';
@@ -366,9 +418,36 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get estadoComidaMimoso => 'Cuddly';
 
   @override
+  String comerProbadas(int n, int total) {
+    return '$n of $total tried';
+  }
+
+  @override
   String comerHoyDe(int n, int max) {
     return 'Today: $n of $max';
   }
+
+  @override
+  String get comerHoyPuede => 'Today he can eat';
+
+  @override
+  String comerQuedan(int n) {
+    return '$n more';
+  }
+
+  @override
+  String get comerHoyListo => 'He\'s eaten enough for today';
+
+  @override
+  String get comerLibro => 'The food book';
+
+  @override
+  String get pistaCuarto =>
+      'This is Nori\'s room. Use these buttons to feed him, dress him and decorate his room.';
+
+  @override
+  String get pistaPrimeraComida =>
+      'His first meal! Every new food goes into his food book.';
 
   @override
   String get preferenciasSubtitulo => 'Language and time zone';
@@ -439,6 +518,15 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String mascotaLleno(int n) {
     return 'Nori\'s full! He\'s eaten $n times today and can\'t fit in another berry. More tomorrow!';
   }
+
+  @override
+  String get cuartoBarraMostrarNivel => 'Show level';
+
+  @override
+  String get cuartoBarraOcultarNivel => 'Hide level';
+
+  @override
+  String get cuartoBarraNori => 'Nori';
 
   @override
   String mascotaNivel(int n) {
@@ -515,7 +603,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get perfilEliminarCuerpo =>
-      'Your Norday account and everything it holds in each of its apps will be gone for good: your progress, achievements and points.\n\nThis can\'t be undone.';
+      'Your Norday account and everything it holds in each of its apps will be gone for good: your progress, achievements and coins.\n\nThis can\'t be undone.';
 
   @override
   String get perfilUltimaConfirmacion => 'Last confirmation';
@@ -613,6 +701,41 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get loginCancelado => 'Sign-in wasn\'t completed. Please try again.';
 
   @override
+  String get guardaTitulo => 'Keep Nori safe';
+
+  @override
+  String get guardaTexto =>
+      'Right now Nori and your habits are only on this phone. Sign in with Google and they are saved to your account: if you switch phones or delete the app, they are still there.';
+
+  @override
+  String get guardaConGoogle => 'Save with Google';
+
+  @override
+  String get guardaConCorreo => 'I prefer to use my email';
+
+  @override
+  String get guardaGuardar => 'Save';
+
+  @override
+  String get guardaMasTarde => 'Later';
+
+  @override
+  String get guardaAvisoGuardada => 'Nori is safe in your account';
+
+  @override
+  String get guardaCorreoOcupadoTitulo => 'That email already has an account';
+
+  @override
+  String get guardaCorreoOcupadoTexto =>
+      'You can sign in to it, but what you have done on this phone without an account will be lost.';
+
+  @override
+  String get guardaUsarOtro => 'Use another';
+
+  @override
+  String get guardaEntrarEnEsa => 'Sign in to that account';
+
+  @override
   String get recTitulo => 'Reset password';
 
   @override
@@ -661,7 +784,18 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get dashCompletados => 'COMPLETED';
 
   @override
-  String get puntos => 'points';
+  String get puntos => 'coins';
+
+  @override
+  String monedasGanadas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '+$n coins',
+      one: '+1 coin',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tiendaTitulo => 'Shop';
@@ -680,17 +814,35 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String tiendaPrecio(int n) {
-    return '$n pts';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n coins',
+      one: '1 coin',
+    );
+    return '$_temp0';
   }
 
   @override
   String tiendaPrecioConCantidad(int precio, int n) {
-    return '$precio pts · you have $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      precio,
+      locale: localeName,
+      other: '$precio coins',
+      one: '1 coin',
+    );
+    return '$_temp0 · you have $n';
   }
 
   @override
   String tiendaTeFaltan(int n) {
-    return 'You need $n more points';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'You need $n more coins',
+      one: 'You need 1 more coin',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -701,6 +853,12 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get tiendaPreviewNavPerfil => 'Profile';
+
+  @override
+  String get tiendaPreviewNavNori => 'Nori';
+
+  @override
+  String get tiendaPreviewNavMenu => 'Menu';
 
   @override
   String get tiendaPreviewHabito2 => 'Meditate 5 min';
@@ -715,8 +873,169 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String logrosPuntos(int n) {
-    return '+$n pts';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '+$n coins',
+      one: '+1 coin',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get logrosNoriPrimero =>
+      'Your achievements will go here. The first one is coming soon!';
+
+  @override
+  String logrosNoriLlevas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'You have $n achievements.',
+      one: 'You have 1 achievement.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logrosNoriTeFaltan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Just $n more for the next one!',
+      one: 'Just 1 more for the next one!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logrosNoriSigue => 'Let\'s go for more!';
+
+  @override
+  String get logrosSeccionConseguido => 'Earned';
+
+  @override
+  String get logrosGrupoSemana => 'This week';
+
+  @override
+  String get logrosGrupoMes => 'This month';
+
+  @override
+  String get logrosGrupoAntes => 'Earlier';
+
+  @override
+  String logrosVerAnteriores(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Show $n older achievements',
+      one: 'Show 1 older achievement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logrosMetalYResto(String metal, String resto) {
+    return '$metal · $resto';
+  }
+
+  @override
+  String get logrosHoy => 'Today';
+
+  @override
+  String get logrosAyer => 'Yesterday';
+
+  @override
+  String logrosFechaCategoria(String fecha, String categoria) {
+    return '$fecha · $categoria';
+  }
+
+  @override
+  String get logrosSeccionPorConseguir => 'Still to earn';
+
+  @override
+  String get logrosSeccionSeries => 'Your series';
+
+  @override
+  String get logrosSerieDiasHabito => 'Days on one habit';
+
+  @override
+  String get logrosSerieRegistros => 'Check-ins';
+
+  @override
+  String get logrosSerieHabitosActivos => 'Active habits';
+
+  @override
+  String get logrosSerieCategorias => 'Categories';
+
+  @override
+  String get logrosSerieRitmo => 'A habit\'s rhythm';
+
+  @override
+  String get logrosSerieEnfoqueDias => 'Days with Focus';
+
+  @override
+  String get logrosSerieEnfoqueSeguidos => 'Focus days in a row';
+
+  @override
+  String get logrosSerieEnfoqueHoras => 'Focus hours';
+
+  @override
+  String get logrosSerieEnfoqueSesion => 'Longest session (min)';
+
+  @override
+  String get medallaBronce => 'bronze';
+
+  @override
+  String get medallaPlata => 'silver';
+
+  @override
+  String get medallaOro => 'gold';
+
+  @override
+  String get medallaDiamante => 'diamond';
+
+  @override
+  String get medallaConArticuloBronce => 'bronze';
+
+  @override
+  String get medallaConArticuloPlata => 'silver';
+
+  @override
+  String get medallaConArticuloOro => 'gold';
+
+  @override
+  String get medallaConArticuloDiamante => 'diamond';
+
+  @override
+  String logrosTeFaltanSiguiente(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n more for the next one',
+      one: '1 more for the next one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logrosTeFaltanMedalla(int n, String medalla) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n more for $medalla',
+      one: '1 more for $medalla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logrosSiguienteEs(String nombre, String medalla) {
+    return 'Next: $nombre, $medalla';
+  }
+
+  @override
+  String get logrosSerieCompleta => 'Series complete';
 
   @override
   String get colSeccionAvatares => 'Avatars';
@@ -782,6 +1101,9 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get celGenial => 'Awesome!';
+
+  @override
+  String get celVerLogros => 'See my achievements';
 
   @override
   String get selElegirGratis => 'Choose for free';
@@ -905,7 +1227,16 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get coleccionNavidad => 'Christmas';
 
   @override
+  String get coleccionBasica => 'Basic';
+
+  @override
+  String get coleccionBrote => 'Sprout';
+
+  @override
   String get mascotaSitioCabeza => 'Head';
+
+  @override
+  String get mascotaSitioFase => 'Stage';
 
   @override
   String get mascotaSitioCuerpo => 'Body';
@@ -968,10 +1299,44 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get tiendaTemporadaNovedades => 'Season & new';
 
   @override
+  String get tiendaTemporada => 'Season';
+
+  @override
+  String get tiendaDesplegar => 'expand';
+
+  @override
+  String get tiendaPlegar => 'collapse';
+
+  @override
   String get tiendaNuevo => 'New';
 
   @override
+  String get tiendaInsigniaTemporada => 'Seasonal';
+
+  @override
   String get tiendaPestanaVacia => 'Nothing for sale here right now.';
+
+  @override
+  String tiendaColeccionTuyas(int tuyas, int total) {
+    return '$tuyas of $total yours';
+  }
+
+  @override
+  String get tiendaColeccionEntera => 'all yours';
+
+  @override
+  String tiendaVerTodas(int n) {
+    return 'See all $n';
+  }
+
+  @override
+  String get tiendaFiltroTodas => 'All';
+
+  @override
+  String get tiendaPonermeloAhora => 'Put it on now';
+
+  @override
+  String get tiendaSeguirMirando => 'Keep looking';
 
   @override
   String get logroCatInicio => 'Getting started';
@@ -1077,6 +1442,29 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get identidadElegir => 'Choose this one';
 
   @override
+  String get identidadYaTengoCuenta => 'I already have an account';
+
+  @override
+  String get perfilInvitadoTexto =>
+      'Right now Nori and your habits are only on this phone. Save them to your account so you don\'t lose them.';
+
+  @override
+  String get perfilInvitadoGuardar => 'Save my account';
+
+  @override
+  String get perfilInvitadoBorrar => 'Delete my data';
+
+  @override
+  String get perfilInvitadoBorrarTitulo => 'Delete your data?';
+
+  @override
+  String get perfilInvitadoBorrarCuerpo =>
+      'Nori, your habits and everything you\'ve done will be deleted. Since you don\'t have an account yet, they can\'t be recovered.';
+
+  @override
+  String get perfilInvitadoSiBorrar => 'Yes, delete my data';
+
+  @override
   String get identidadErrorGenerico => 'Your choice could not be saved.';
 
   @override
@@ -1090,14 +1478,96 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get tiendaAyuda =>
-      'Spend your points here: food for Nori, themes, clothes and more.';
+      'Spend your coins here: food for Nori, themes, clothes and more.';
 
   @override
   String get tiendaPista =>
-      'You spend your points here. Food gives Nori experience.';
+      'You spend your coins here. Food gives Nori experience.';
 
   @override
   String get ayudaSaberMas => 'Learn more →';
+
+  @override
+  String get logroRecetario3 => 'Curious palate';
+
+  @override
+  String get logroDescRecetario3 => 'Try 3 different foods';
+
+  @override
+  String get logroRecetarioCompleto => 'Recipe book complete';
+
+  @override
+  String get logroDescRecetarioCompleto => 'Try every food Nori has';
+
+  @override
+  String get recuerdoComidaAguaFresca =>
+      'Fresh water tastes like a rainy morning.';
+
+  @override
+  String get recuerdoComidaBasica => 'Forest berries taste like a long walk.';
+
+  @override
+  String get recuerdoComidaChocolate =>
+      'Hot chocolate tastes like a blanket and a steamed-up window.';
+
+  @override
+  String get recuerdoComidaTurron =>
+      'Nougat tastes like a full table and laughter.';
+
+  @override
+  String get recuerdoComidaAguaGas => 'Sparkling water tickles me inside. Hic!';
+
+  @override
+  String get recuerdoComidaMiel =>
+      'Blossom honey tastes like a sunny afternoon in the garden.';
+
+  @override
+  String get recetarioTitulo => 'Nori\'s food book';
+
+  @override
+  String recetarioProgreso(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String recetarioEntrada(int n, int total) {
+    return 'Nori\'s recipe book · $n of $total';
+  }
+
+  @override
+  String recetarioProbo(String fecha) {
+    return 'He first tried it on $fecha';
+  }
+
+  @override
+  String recetarioVeces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'He has eaten it $n times',
+      one: 'He has eaten it 1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recetarioVacioTitulo => 'No foods yet';
+
+  @override
+  String get recetarioVacioTexto =>
+      'When Nori tries a food, it will show up here.';
+
+  @override
+  String get recetarioSinProbar => '???';
+
+  @override
+  String get recetarioPistaTienda => 'In the shop';
+
+  @override
+  String get recetarioPistaTemporada => 'Back in its season';
+
+  @override
+  String get recetarioNuevo => 'New in the food book!';
 
   @override
   String get constelacionPolar => 'North Star';
@@ -1251,7 +1721,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get widgetNoriEmpieza => 'Start whenever you like';
 
   @override
-  String get widgetNoriSinSesion => 'Sign in to see your day';
+  String get widgetNoriSinSesion => 'Open Norday and meet Nori';
 
   @override
   String get widgetNoriTodoHecho => 'All done for today!';
@@ -1270,6 +1740,67 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String widgetNoriAccesible(String frase, String hechos, String total) {
     return 'Nori, $frase. $hechos of $total today. Tap to open Norday.';
   }
+
+  @override
+  String get hojaWidgetTitulo => 'Nori on your home screen';
+
+  @override
+  String get hojaWidgetTexto =>
+      'Bring Nori to your home screen. You\'ll see how he\'s doing and how your day is going without opening the app.';
+
+  @override
+  String get hojaWidgetSubtitulo => 'Pick a size. You can add more than one.';
+
+  @override
+  String get hojaWidgetTamanoPequeno => 'Small';
+
+  @override
+  String get hojaWidgetTamanoMediano => 'Medium';
+
+  @override
+  String get hojaWidgetTamanoGrande => 'Large';
+
+  @override
+  String hojaWidgetNombreTamano(String nombre, String medida) {
+    return '$nombre · $medida';
+  }
+
+  @override
+  String get hojaWidgetLineaPequeno => 'Nori and how many you\'ve done today.';
+
+  @override
+  String get hojaWidgetLineaMediano => 'Big Nori and the day\'s ring.';
+
+  @override
+  String get hojaWidgetLineaGrande =>
+      'Your list for today. Check it off without opening the app.';
+
+  @override
+  String get hojaWidgetMarcaDesdeAqui => 'Check off from here';
+
+  @override
+  String get hojaWidgetAnadirInicio => 'Add to home screen';
+
+  @override
+  String get hojaWidgetPaso1 =>
+      'Press and hold an empty spot on your home screen';
+
+  @override
+  String get hojaWidgetPaso2 => 'Tap “Widgets” and look for Norday';
+
+  @override
+  String get hojaWidgetPaso3 => 'Drag Nori wherever you like';
+
+  @override
+  String hojaWidgetPaso3Tamano(String medida) {
+    return 'Drag the $medida one wherever you like';
+  }
+
+  @override
+  String get hojaWidgetEntendido => 'Got it';
+
+  @override
+  String get hojaWidgetAhoraNo => 'Not now';
 
   @override
   String get logroHabitosPrimerHabito => 'Your first own habit';
@@ -1339,6 +1870,18 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get logroHabitosRacha100 => 'Master of consistency';
+
+  @override
+  String get logroHabitosRacha150 => 'A hundred and fifty';
+
+  @override
+  String get logroHabitosRacha200 => 'Two hundred';
+
+  @override
+  String get logroHabitosRacha250 => 'Two hundred and fifty';
+
+  @override
+  String get logroHabitosRacha300 => 'Three hundred';
 
   @override
   String get logroHabitosRacha365 => 'Legend';
@@ -1455,6 +1998,18 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get logroDescHabitosRacha100 => 'Complete the same habit 100 times';
+
+  @override
+  String get logroDescHabitosRacha150 => 'Complete the same habit 150 times';
+
+  @override
+  String get logroDescHabitosRacha200 => 'Complete the same habit 200 times';
+
+  @override
+  String get logroDescHabitosRacha250 => 'Complete the same habit 250 times';
+
+  @override
+  String get logroDescHabitosRacha300 => 'Complete the same habit 300 times';
 
   @override
   String get logroDescHabitosRacha365 => 'Complete the same habit 365 times';
@@ -1629,8 +2184,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'Do 10 sessions in a row without losing any';
 
   @override
-  String get logroDescEnfoqueTope =>
-      'Reach the daily points limit from sessions';
+  String get logroDescEnfoqueTope => 'Reach the daily coin limit from sessions';
 
   @override
   String get logroDescEnfoqueManana => 'Start a session before 8:00';
@@ -1646,4 +2200,100 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get logroOrigenAmbas => 'Both';
+
+  @override
+  String get logroOrigenConocimiento => 'Knowledge';
+
+  @override
+  String get cuartoAvisoTitulo => 'Nori has a new room!';
+
+  @override
+  String get cuartoAvisoTexto =>
+      'It has the basics to get started. With Decorate you can change each piece, like the bed or the window, and there\'s new stuff in the shop.';
+
+  @override
+  String get novedadAhoraNo => 'Not now';
+
+  @override
+  String get cuartoAvisoBoton => 'Let\'s see!';
+
+  @override
+  String get cuartoTocarNori => 'Nori: how it\'s doing';
+
+  @override
+  String get cuartoError => 'Nori\'s room couldn\'t be opened.';
+
+  @override
+  String get objetoEquipado => 'Equipped';
+
+  @override
+  String get objetoProbando => 'Trying on';
+
+  @override
+  String get objetoTuyo => 'Yours';
+
+  @override
+  String objetoPor(int n) {
+    return '×$n';
+  }
+
+  @override
+  String objetoTienes(int n) {
+    return 'You have $n';
+  }
+
+  @override
+  String objetoPrecio(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n coins',
+      one: '1 coin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get objetoGratis => 'Free';
+
+  @override
+  String objetoTeFaltan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n more coins needed',
+      one: '1 more coin needed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String objetoTeFaltanCorto(int n) {
+    return '$n more';
+  }
+
+  @override
+  String objetoComprarPor(String precio) {
+    return 'Buy for $precio';
+  }
+
+  @override
+  String get objetoConseguirGratis => 'Get it free';
+
+  @override
+  String objetoConFecha(String texto, String fecha) {
+    return '$texto · until $fecha';
+  }
+
+  @override
+  String get objetoNada => 'None';
+
+  @override
+  String get bienvenidaEntrarCorreo => 'Sign in with my email';
+
+  @override
+  String get bienvenidaSinCuenta => 'Start without an account';
+
+  @override
+  String get bienvenidaSinCuentaNota => 'You can save Nori whenever you want';
 }

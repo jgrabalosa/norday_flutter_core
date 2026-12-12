@@ -61,14 +61,31 @@ class MascotaAnimadaViva extends StatefulWidget {
   final ValueListenable<ManifiestoArte>? manifiesto;
   final Future<File?> Function(String ruta)? imagen;
 
+  /// La cara que se pinta, si no es la de [estado]: las caras de comer
+  /// (`estadoComiendoBocado`, `estadoComiendoMastica`) o `feliz` justo después.
+  /// Solo cambia el dibujo; cómo se mueve Nori lo sigue diciendo [estado].
+  final String? estadoCara;
+
   /// El estado de juego que deja una comida (T-080): hipo o mimoso. Null, nada
   /// cambia. Es un juego encima: no toca el ánimo ni la cara de Nori.
   final EstadoComida? estadoComida;
+
+  /// Solo la respiración desde los pies, sin vaivén ni balanceo (el cuarto de
+  /// Nori, donde está de pie en el suelo). Las reacciones (el aplastón, la
+  /// comida) siguen igual.
+  final bool soloRespira;
+
+  /// Nori quieta: ninguno de los tres bucles de reposo corre y la escala, el
+  /// desplazamiento y el giro de reposo son los neutros (1, 0, 0). Las
+  /// reacciones (el aplastón del toque y de [reaccion], la comida) siguen
+  /// igual. Con [quieta], manda [quieta] sobre [soloRespira].
+  final bool quieta;
 
   const MascotaAnimadaViva({
     super.key,
     this.fase,
     this.estado,
+    this.estadoCara,
     required this.tamano,
     this.permiteToque = false,
     this.onToque,
@@ -78,6 +95,8 @@ class MascotaAnimadaViva extends StatefulWidget {
     this.manifiesto,
     this.imagen,
     this.estadoComida,
+    this.soloRespira = false,
+    this.quieta = false,
   });
 
   @override
@@ -159,8 +178,11 @@ _PerfilVida _perfilDe(String? estado) => switch (estado) {
 };
 
 /// Lo más que se estira la ilustración: la respiración más amplia de los
-/// perfiles (5,5 %) por el squish (18 %), 1,245, redondeado arriba.
-const double _margenAnimacion = 1.25;
+/// perfiles (5,5 %) por el squish (18 %), 1,245, redondeado arriba. Público
+/// para que la entrada del cuarto descomprima las prendas con el mismo ancho
+/// que `NoriVestida` (`ImagenMascota.anchoDescodificado`).
+const double margenAnimacionMascota = 1.25;
+const double _margenAnimacion = margenAnimacionMascota;
 
 class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
     with TickerProviderStateMixin {
@@ -245,7 +267,11 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
   @override
   void didUpdateWidget(covariant MascotaAnimadaViva anterior) {
     super.didUpdateWidget(anterior);
-    if (anterior.estado != widget.estado) _sincronizarBucles();
+    if (anterior.estado != widget.estado ||
+        anterior.soloRespira != widget.soloRespira ||
+        anterior.quieta != widget.quieta) {
+      _sincronizarBucles();
+    }
     if (anterior.reaccion != widget.reaccion) {
       _suscribirReaccion(widget.reaccion);
     }
@@ -267,7 +293,11 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
     _balanceo.duration = p.balanceo;
 
     for (final c in [_respiracion, _vaiven, _balanceo]) {
-      if (_animacionesDesactivadas) {
+      final apagado =
+          _animacionesDesactivadas ||
+          widget.quieta ||
+          (widget.soloRespira && c != _respiracion);
+      if (apagado) {
         c.stop();
         c.value = 0.5; // centro del recorrido: reposo exacto
       } else {
@@ -359,7 +389,8 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
   @override
   Widget build(BuildContext context) {
     final p = _perfil;
-    final imagen = assetMascota(fase: widget.fase, estado: widget.estado);
+    final cara = widget.estadoCara ?? widget.estado;
+    final imagen = assetMascota(fase: widget.fase, estado: cara);
     final e = widget.estadoComida;
 
     final cuerpo = AnimatedBuilder(
@@ -372,9 +403,15 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
         _mecer,
       ]),
       builder: (context, child) {
-        final escala = 1 + _oscilacion(_respiracion) * p.amplitudEscala;
-        final desplazamientoY = _oscilacion(_vaiven) * p.amplitudY;
-        final giro = _oscilacion(_balanceo) * p.amplitudGiro * math.pi / 180;
+        final escala = widget.quieta
+            ? 1.0
+            : 1 + _oscilacion(_respiracion) * p.amplitudEscala;
+        final desplazamientoY = (widget.soloRespira || widget.quieta)
+            ? 0.0
+            : _oscilacion(_vaiven) * p.amplitudY;
+        final giro = (widget.soloRespira || widget.quieta)
+            ? 0.0
+            : _oscilacion(_balanceo) * p.amplitudGiro * math.pi / 180;
 
         // Estado de comida (T-080): el saltito del hipo y el balanceo de la
         // mimosa. Sin estado, son cero y el dibujo es el de siempre.
@@ -411,7 +448,7 @@ class _MascotaAnimadaVivaState extends State<MascotaAnimadaViva>
       child: widget.vestida
           ? NoriVestida(
               fase: widget.fase,
-              estado: widget.estado,
+              estado: cara,
               tamano: widget.tamano,
               margen: _margenAnimacion,
               prendas: widget.prendas,

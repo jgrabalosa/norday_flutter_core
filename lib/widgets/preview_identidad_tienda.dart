@@ -3,8 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../l10n/norday_core_localizations.dart';
+import '../l10n/textos_app.dart';
 import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
+import 'objeto/icono_moneda.dart';
 import 'superficie_identidad.dart';
 
 /// Chip con el nombre de una identidad de paleta, escrito con SU propio
@@ -105,65 +107,71 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
         ? Colors.black
         : Colors.white;
 
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: ShapeDecoration(
-        color: p.bg,
-        shape: formaIdentidad(id, radio: id.radioHero),
-      ),
-      child: Stack(
-        children: [
-          // Profundidad — un par de puntos casi invisibles tipo estrella,
-          // quietos: sin certeza de hacer bien el parpadeo respetando
-          // `disableAnimations`, mejor sin animación que con una que lo
-          // ignore.
-          if (id.forma == FormaIdentidad.glass) ..._estrellasDeFondo(p),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l.navHoy,
-                        style: GoogleFonts.getFont(
-                          id.fontDisplay,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: p.text,
+    // La maqueta es un dibujo de la app a escala, no texto para leer: va sin
+    // la escala de letra del sistema (mide lo mismo a ×1 que a ×2).
+    return MediaQuery.withNoTextScaling(
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: ShapeDecoration(
+          color: p.bg,
+          shape: formaIdentidad(id, radio: id.radioHero),
+        ),
+        child: Stack(
+          children: [
+            // Profundidad — un par de puntos casi invisibles tipo estrella,
+            // quietos: sin certeza de hacer bien el parpadeo respetando
+            // `disableAnimations`, mejor sin animación que con una que lo
+            // ignore.
+            if (id.forma == FormaIdentidad.glass) ..._estrellasDeFondo(p),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.navHoy,
+                          style: GoogleFonts.getFont(
+                            id.fontDisplay,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: p.text,
+                          ),
                         ),
                       ),
-                    ),
-                    _pastilla(
-                      id: id,
-                      icono: LucideIcons.coins,
-                      texto: '120',
-                      color: p.points,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _tarjetaHabito(
-                  id: id,
-                  texto: l.plantillaBeberAgua,
-                  hecha: true,
-                  sobrePrimary: sobrePrimary,
-                ),
-                const SizedBox(height: 10),
-                _tarjetaHabito(
-                  id: id,
-                  texto: l.tiendaPreviewHabito2,
-                  hecha: false,
-                  sobrePrimary: sobrePrimary,
-                ),
-                const SizedBox(height: 16),
-                _barraNavSimulada(id, p, l),
-              ],
+                      _pastilla(
+                        id: id,
+                        icono: const IconoMoneda(lado: 16),
+                        texto: '120',
+                        color: p.points,
+                        colorTexto: p.pointsText,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _tarjetaHabito(
+                    id: id,
+                    texto: l.plantillaBeberAgua,
+                    hecha: true,
+                    sobrePrimary: sobrePrimary,
+                  ),
+                  const SizedBox(height: 10),
+                  _tarjetaHabito(
+                    id: id,
+                    texto: l.tiendaPreviewHabito2,
+                    hecha: false,
+                    sobrePrimary: sobrePrimary,
+                  ),
+                  const SizedBox(height: 16),
+                  _barraNavSimulada(context, id, p),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -270,9 +278,11 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
         ? Icon(
             LucideIcons.check,
             size: 14,
-            color: id.forma == FormaIdentidad.pill
-                ? Colors.white
-                : sobrePrimary,
+            color: switch (id.forma) {
+              FormaIdentidad.pill => Colors.white,
+              FormaIdentidad.chamfer => p.tintaExito,
+              FormaIdentidad.glass => sobrePrimary,
+            },
           )
         : null;
     final Decoration decoracion = switch (id.forma) {
@@ -282,7 +292,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
         border: hecha ? null : Border.all(color: p.aroCheck, width: 2),
       ),
       FormaIdentidad.chamfer => ShapeDecoration(
-        color: hecha ? p.primary : null,
+        color: hecha ? p.success : null,
         shape: BordeChaflan(
           chaflan: 5,
           side: hecha
@@ -307,16 +317,13 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
   }
 
   Widget _barraNavSimulada(
+    BuildContext context,
     IdentidadPaleta id,
     TokensContextuales p,
-    NordayCoreLocalizations l,
   ) {
-    final items = [
-      (LucideIcons.house, l.navHoy),
-      (LucideIcons.pawPrint, l.mascotaTitulo),
-      (LucideIcons.listChecks, l.tiendaPreviewNavHabitos),
-      (LucideIcons.userRound, l.tiendaPreviewNavPerfil),
-    ];
+    final items = TextosApp.pestanasDe(
+      context,
+    ).map((t) => (t.icono, t.texto)).toList();
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -327,29 +334,28 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          // Cada elemento reparte el ancho a partes iguales y su contenido se
-          // encoge si no cabe: con la escala de texto grande, las cuatro
-          // etiquetas no caben en 256 px y la fila se salía 129 px.
+          // Cada elemento reparte el ancho a partes iguales; la etiqueta es
+          // una línea con «…». La maqueta va sin escala de letra (es un
+          // dibujo), así que no hace falta encoger nada.
           for (final (icono, etiqueta) in items)
             Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icono, size: 18, color: p.textMuted),
-                    const SizedBox(height: 2),
-                    Text(
-                      etiqueta,
-                      style: GoogleFonts.getFont(
-                        id.fontDisplay,
-                        // 11 es el suelo de la escala (labelSmall); a 10 se salía.
-                        fontSize: 11,
-                        color: p.textMuted,
-                      ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icono, size: 18, color: p.textMuted),
+                  const SizedBox(height: 2),
+                  Text(
+                    etiqueta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.getFont(
+                      id.fontDisplay,
+                      // 11 es el suelo de la escala (labelSmall); a 10 se salía.
+                      fontSize: 11,
+                      color: p.textMuted,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
         ],
@@ -361,9 +367,10 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
   /// color que el contenido, igual que en la app de verdad.
   Widget _pastilla({
     required IdentidadPaleta id,
-    required IconData icono,
+    required Widget icono,
     required String texto,
     required Color color,
+    required Color colorTexto,
   }) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
@@ -373,7 +380,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icono, size: 13, color: color),
+        icono,
         const SizedBox(width: 4),
         Text(
           texto,
@@ -381,7 +388,7 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
             id.fontDisplay,
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: color,
+            color: colorTexto,
           ),
         ),
       ],

@@ -20,9 +20,14 @@ Los genera `tool/nori_canonica/separar_brote.py`. Solo se vuelve a lanzar si
 cambian los 12 originales. `--solo-pantallas` rehace solo las máscaras y su
 caja, sin tocar cuerpos ni brotes (así se añadieron, el 16-nov).
 
-**Los 12 originales no son todos iguales** (18-nov-2026): los 4 huevos y la
-cría triste y la dormida van a todo color; los otros 6, de paleta (256
-colores) desde el 7-sep. Las 6 a todo color las rehizo marketing con los
+**Las caras de comer (10-dic-2026, marketing):** `Nori_<fase>_comiendo_bocado.png` y `…_comiendo_mastica.png`, seis más (las tres fases), hechas sobre `sonriente`: la misma transparencia al píxel, solo cambia la pantalla; su canónica sale igual (`ESTADOS_COMER` en `separar_brote.py`) y su geometría es la de `sonriente`. No las manda el backend: las pone la pantalla de Nori al comer (`estadoComiendoBocado` y `estadoComiendoMastica` en `mascota_assets.dart`), y la ropa usa el arte de `sonriente` (`capasNori`). **Los 12 originales, a todo color desde el 9-dic-2026 (T-144).** El 18-nov
+pasaron los 4 huevos y la cría triste y la dormida; los otros 6 (la cría
+sonriente y la exultante y los 4 adultos), de paleta (256 colores) desde el
+7-sep, el 9-dic, con el alfa idéntico al de antes. Al volver a separarlos,
+la geometría del adulto se movió 1-2 px: lo alto del cuerpo y de la cabeza
+del sonriente y el exultante, de y=272 a 271; el anclaje del dormido, de
+(513, 275) a (512, 273), y el del triste, de y=274 a 273. La cría no
+cambia. Las 6 del 18-nov las rehizo marketing con los
 originales de julio (del historial de `habitos_app_mobile`), colocados sobre
 los de antes al píxel; el huevo exultante, suavizado. **Los huevos ya no
 llevan sombra debajo:** al quitarla, el borde de abajo quedó dentado y
@@ -30,6 +35,12 @@ oscuro (la sombra de contacto del dibujo), y se arregló solo en los 4
 últimos píxeles del contorno donde había sombra (alfa suavizado y el color
 del cuerpo de dentro). Las crías conservan el alfa al píxel. Si un día se
 quiere sombra, va aparte, no en el dibujo.
+
+**El 10-dic-2026 (marketing), cinco suavizadas:** el huevo exultante y los
+4 adultos, sin escalones en el sombreado y, en los adultos, sin el halo claro
+alrededor del corazón (`PEDIDO_APP_2026-12-10_nori-suavizadas`). La
+transparencia, idéntica al píxel: solo cambian el original y su `_cuerpo`;
+brote, pantalla y `geometria.json` no cambian.
 
 **En el `pubspec.yaml`, desde N-9 (T-027), uno a uno:** los 24 `…_cuerpo.png`
 y `…_brote.png` (unos 3,5 MB). `assets/mascota/` declara solo los ficheros de
@@ -114,7 +125,7 @@ Valores de hoy (x, y del anclaje y de lo alto de la cabeza):
 |---|---|---|
 | huevo (los cuatro) | (510–513, 274–276) | y 263–265 |
 | cría (los cuatro) | (515–522, 235) | y 232–233 |
-| adulto (los cuatro) | (510–513, 274–275) | y 272 |
+| adulto (los cuatro) | (510–512, 273–274) | y 271–272 |
 
 La cría dormida es la más desplazada (x 522): está sentada. Una prenda que
 valga para toda la fase tiene que caber en ese juego; si no, lleva su imagen

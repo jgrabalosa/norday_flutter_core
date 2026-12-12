@@ -24,7 +24,7 @@ class ValoracionSheet {
       barrierDismissible: true,
       barrierLabel: NordayCoreLocalizations.of(context)!.valTitulo,
       barrierColor: Colors.black.withValues(alpha: 0.25),
-      transitionDuration: const Duration(milliseconds: 250),
+      transitionDuration: AppMovimiento.medio,
       pageBuilder: (context, _, _) => _ValoracionDialogContent(
         valoracionInicial: valoracionInicial,
         notaInicial: notaInicial,
@@ -101,7 +101,7 @@ class _ValoracionDialogContentState extends State<_ValoracionDialogContent> {
     return SafeArea(
       child: Center(
         child: AnimatedPadding(
-          duration: const Duration(milliseconds: 200),
+          duration: AppMovimiento.corto,
           // Cuando sube el teclado, el diálogo se desplaza hacia arriba
           padding: EdgeInsets.only(
             left: 24,

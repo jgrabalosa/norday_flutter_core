@@ -332,12 +332,12 @@ void main() {
         pintadoDelCheck(tester),
         paints
           ..path(color: t.surface)
-          ..path(color: t.aroCheck)
-          ..path(color: t.aroCheck.withValues(alpha: 0.15)),
+          ..path(color: t.aroVacio)
+          ..path(color: t.aroVacio.withValues(alpha: 0.15)),
       );
     });
 
-    testWidgets('Profundidad, hecho: nada en aroCheck sobre el relleno', (
+    testWidgets('Profundidad, hecho: nada en aroVacio sobre el relleno', (
       tester,
     ) async {
       aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
@@ -355,7 +355,7 @@ void main() {
         paints
           ..path(color: t.surface)
           ..path(color: verde)
-          ..path(color: t.aroCheck.withValues(alpha: 0.15)),
+          ..path(color: t.aroVacio.withValues(alpha: 0.15)),
       );
       expect(
         pintadoDelCheck(tester),
@@ -364,7 +364,7 @@ void main() {
             (nombre, args) =>
                 nombre == #drawPath &&
                 (args[1] as Paint).style == PaintingStyle.stroke &&
-                (args[1] as Paint).color == t.aroCheck,
+                (args[1] as Paint).color == t.aroVacio,
           ),
         ),
       );
@@ -386,7 +386,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
 
-        // A medio relleno el aro ya no es amarillo ni todavía verde: va de
+        // A medio relleno el aro ya no es gris ni todavía verde: va de
         // uno a otro con el relleno. El aro es el segundo trazo, tras la
         // base (el orden de «Profundidad pinta base, aro e insinuado»): mirar
         // cualquier trazo valdría también para el check blanco o el
@@ -402,7 +402,7 @@ void main() {
         final aro = trazos[1];
         expect(trazos[0].color.toARGB32(), t.surface.toARGB32());
         expect(aro.style, PaintingStyle.stroke);
-        expect(aro.color.toARGB32(), isNot(t.aroCheck.toARGB32()));
+        expect(aro.color.toARGB32(), isNot(t.aroVacio.toARGB32()));
         expect(aro.color.toARGB32(), isNot(verde.toARGB32()));
       },
     );

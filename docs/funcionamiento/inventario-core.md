@@ -44,17 +44,49 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `faseMascotaNotifier` (la fase elegida de la mascota, nunca `faseReal`:
   la llenan `MiniMascota` y `MascotaScreen` al leerla bien y al elegir otra,
   la escucha `AvatarUsuario` y `ApiServiceCore` la vacía al cerrar sesión),
+  `nombreMascotaNotifier` (el nombre que el usuario le ha puesto, `null` si no
+  tiene —vacío o en blanco cuenta como `null`— o aún no se sabe: lo llena
+  `ApiServiceCore.getMascota` con cada lectura correcta y
+  `actualizarNombreMascota` al cambiarlo, y lo vacía al cerrar sesión; la app
+  lo lee para rotular la pestaña de Nori sin pedir la mascota otra vez) y
+  `nombreMascotaMax` (12, el tope del campo del nombre),
   `tonoError`, `progreso_dia.dart` (cuántos hay, cuántos hechos y cuánto se
   lleva del día con lo hecho a medias, sin decir cuáles: de ahí dibuja el
   fondo), `prendas.dart` (los sitios de las prendas de Nori y lo que lleva
   puesto, ver «Equipamiento») y `catalogoAvatares` (retirado, ver abajo).
 - `models/` — `usuario.dart`, `manifiesto_arte.dart` y `precio_tienda.dart`
   (`precioEnTienda`: el precio de hoy de un producto según sus `ofertas`, y
-  `esPrenda`).
+  `esPrenda`) y `estado_objeto.dart` (`EstadoObjeto`: el estado de un objeto,
+  con su texto y su color; ver `objetos.md`).
+- Logros (T-123): `models/logros_progreso.dart` (series, medallas y progreso),
+  `services/fuente_logros.dart` (`FuenteLogros`: de dónde saca la pantalla sus
+  datos, con respaldo para el backend viejo) y `theme/medallas.dart`
+  (`ColoresMedalla`, colores fijos); ver `docs/funcionamiento/logros.md`.
 - `widgets/` — 48 ficheros:
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña
     `AvisoActualizacion` en un diálogo, T-061b);
+  - saldo (1): `PastillaSaldo` y `ColoresPastillaSaldo`
+    (`widgets/objeto/pastilla_saldo.dart`, T-127): icono de monedas y cifra
+    en una pastilla con la forma de la identidad; colores de la identidad,
+    o, con `enCuarto: true`, solo icono y cifra en la tinta del cuarto; ver `objetos.md`;
+  - pestañas (1): `PestanasObjeto` y `PestanaObjeto`
+    (`widgets/objeto/pestanas_objeto.dart`, T-146): las pestañas de las hojas
+    del cuarto y del escaparate de la Tienda (elegida en `primary` y negrita,
+    punto de «nuevo», mínimo 48 × 48, desplazables); claves
+    `<prefijoClave>pestana_<id>` y `<prefijoClave>punto_<id>` (`hoja_` en
+    `HojaNori`); la Tienda usa `PestanasBotones`
+    (`widgets/objeto/pestanas_botones.dart`, T-246): cuatro botones con icono
+    (`PestanaObjeto.icono`), mismas claves con `tienda_`;
+  - botón de compra (1): `BotonPrecio` (`widgets/objeto/boton_precio.dart`,
+    T-128): solo el precio (monedas y cifra, «Gratis» o «Te faltan N»
+    apagado), con `primary` y `tinta` de la identidad; ver `objetos.md`;
+  - tarjeta de objeto (1): `TarjetaObjeto.compacta`
+    (`widgets/objeto/tarjeta_objeto.dart`, T-129): la tarjeta de las hojas del
+    cuarto; «Probando» lleva el filo discontinuo; ver `objetos.md`;
+  - dibujo de objeto (1): `DibujoObjeto` (`widgets/objeto/dibujo_objeto.dart`,
+    T-129): una sola forma de dibujar «Nada», una pieza de la casa, una
+    comida, una prenda, un avatar o el icono de su categoría; ver `objetos.md`;
   - figura del día (1): `FiguraDelDia`, la figura de la identidad equipada
     quieta y en su estado final (constelación encendida, ramo atado o letrero
     encendido), a un `tamano` dado, sin animación ni red. Es lo que pinta la
@@ -64,9 +96,40 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     Nori, con Nori siempre contento; la marca llega por parámetro o por
     `TextosApp`. `DatosNori` (fase, nombre, nivel) es lo que recibe
     `MascotaScreen.alCompartir` (T-063a). Ver `tarjeta-nori.md`;
-  - escena de la casa (1): `EscenaNori` (`widgets/escena_nori.dart`) y los datos
-    de `theme/casa_nori.dart` (`zonaCasa`, `casaEquipadaNotifier`). Aún no la
-    monta ninguna pantalla (T-064; ver `casa-nori.md`);
+  - tarjeta de novedad (1): `TarjetaNovedad` y `TarjetaNovedad.enCuarto`
+    (`widgets/tarjeta_novedad.dart`), el diálogo único de «mira lo nuevo»
+    (T-181). Ver `sistema-de-diseno.md`;
+  - barra de progreso (1): `BarraProgreso` y `BarraProgreso.cuarto`
+    (`widgets/barra_progreso.dart`), la única barra con valor (T-182b). Ver
+    `sistema-de-diseno.md`;
+  - fila de cuenta (1): `FilaCuenta` (`widgets/fila_cuenta.dart`, T-185a), la
+    fila de lista común (icono, etiqueta y valor con flecha, o un interruptor,
+    con `ayuda` opcional); la usa `SelectorPreferencias`;
+  - datos de la casa (1): `theme/casa_nori.dart` (`casillasCasa`,
+    `nombreCasilla`, `casaEquipadaNotifier`, `aplicarCasaEquipada`); ver
+    `casa-nori.md`;
+  - error y vacío comunes (T-180a, exportados): `EstadoError`
+    (`widgets/estado_error.dart`) y `EstadoVacio` (`widgets/estado_vacio.dart`);
+    los usan Tienda, Apariencia, Recetario y Elección de identidad (ver
+    `sistema-de-diseno.md`);
+  - esqueleto y error del cuarto (T-179, `widgets/esqueleto_cuarto.dart`, sin
+    exportar): `EsqueletoCuarto` y `ErrorCuarto`, de `MascotaScreen` en modo
+    zona (ver `cuarto-nori.md`);
+  - cuarto de Nori (1): `CuartoNori` (`widgets/cuarto_nori.dart`), con
+    `CasillasCuarto` (`models/cuarto_nori.dart`, lee
+    `assets/cuarto/casillas_nori_v1.json`), `GeometriaCuarto`,
+    `cuartoEquipadoNotifier` (`theme/cuarto_nori_estado.dart`) y
+    `DepuracionCuarto`. Lo monta `MascotaScreen` en modo zona (T-111c; ver
+    `cuarto-nori.md`);
+  - el cuarto en pequeño (1): `CuartoEnPequeno` (`widgets/cuarto_en_pequeno.dart`,
+    T-132b), para la ficha de la Tienda (D-98); el mismo fichero tiene
+    `piezasDelCuarto`, `formasDelCuarto`, `rutaCristalDelCuarto` y
+    `cajaCristalDelCuarto`, que comparte con `MascotaScreen`. Ver «El cuarto
+    en pequeño» en `cuarto-nori.md`;
+  - el exterior del cuarto (T-111b): `EstadoExterior`, `solDelDia` y
+    `estadoExterior` (`theme/exterior_cuarto.dart`, puras) y `RelojExterior`
+    (`services/reloj_exterior.dart`); ver «El exterior y la luz» en
+    `cuarto-nori.md`;
   - escena de mascota (9): `MascotaAnimadaViva` (con `vestida`, la pinta
     `NoriVestida` dentro de la misma animación; con `reaccion`, un
     `Listenable` cuyo aviso lanza el gesto del toque sin ser un toque: la
@@ -100,7 +163,10 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     pantalla. No recibe toques ni semántica; la app lo monta en Dulce;
   - fondos y cierre del día (12): `FondoIdentidad` y `CapaProgresoIdentidad`
     (las únicas puertas al fondo y a la capa de la constelación), los tres
-    dibujos —cielo estelar, ciudad y burbujas—, el catálogo de
+    dibujos —cielo estelar (vivo desde H38: parpadeo y estrella fugaz en un
+    solo `AnimationController`, quieto con «reducir movimiento»; ajustes en
+    las constantes de arriba de `fondo_estelar.dart`), ciudad y burbujas, los
+    tres a `atenuacionFondoHabitacion` = 0,8 en las pantallas de nivel 2—, el catálogo de
     constelaciones, su capa, el cierre del día, el ramo de Dulce
     (`RamoDulce`, con `boceto` a grafito, y `nombreRamo`) y el letrero de
     Neotokyo+ (`letreros.dart` con sus datos generados en
@@ -135,9 +201,10 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - tienda y vestidor (2): la vista previa de una identidad y
     `VestidorNori` (ver «Las prendas de Nori»);
   - retirado (1): `SelectorAvatarGratis`.
-- `screens/` — 9 pantallas: login, recuperación, elección de identidad
-  (onboarding), tienda, mascota, logros, colección, perfil y actualización
-  obligatoria (`ActualizacionObligatoriaScreen`).
+- `screens/` — 11 pantallas: login, recuperación, elección de identidad
+  (onboarding), tienda, mascota, logros, colección, apariencia, perfil,
+  actualización obligatoria (`ActualizacionObligatoriaScreen`) y el recetario
+  de Nori (`RecetarioScreen`, ver `recetario.md`).
 - `l10n/` — `NordayCoreLocalizations`, `CatalogosCore`, `MensajesError`
   (errores de red al idioma activo), `MensajesMascota` (fase, estado y
   frase de la mascota) y `TextosApp` (los textos que dependen de qué app es;
@@ -165,3 +232,48 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
 **En la app (disparadores):** `ApiServiceHabitos`, `AnalyticsHabitos`,
 `Habito`, `HomeShell`, dashboard, hábitos, detalle de hábito, alta/edición de
 hábito, `Catalogos` (categorías y logros de hábito), y `assets/branding/`.
+
+## Al día con la 2.0 (12-dic-2026): lo que faltaba en este inventario
+
+Repasado contra `lib/` de `wip-prueba-4dic`. Una línea por pieza; el detalle,
+en el documento que se cita.
+
+**Pantallas (`screens/`)**
+- `BienvenidaScreen`: la primera pantalla sin sesión, Nori y tres salidas (Google, correo, sin cuenta; D-99). `cuenta-invitado.md`.
+- `LoginScreen` y `RecuperacionScreen`: el login con correo o Google y la recuperación de contraseña; tras entrar, `destinoTrasLogin` (`puntos-de-extension.md`).
+- `EleccionIdentidadScreen`: la identidad gratis del alta (carrusel).
+- `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituye a `ColeccionScreen`, que se retira con T-151).
+- `TiendaScreen`: el escaparate de cuatro pestañas, la ficha con el cuarto en pequeño y «Ponérmelo ahora». `tienda-escaparate.md`.
+- `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes». `logros.md`.
+- `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, borrar cuenta).
+- `MascotaScreen`: el cuarto de Nori (modo zona) con sus hojas; la entrada espera a piezas y prendas descomprimidas a su ancho. `cuarto-nori.md`.
+- `RecetarioScreen`: el libro de comidas de Nori. `recetario.md`.
+
+**El cuarto y Nori (`widgets/`, `models/`, `theme/`)**
+- `ObjetoCasa` (una pieza del cuarto; `anchoDescodificado`), `decorar_casa.dart` (las tarjetas de una casilla de Decorar), `sombras_cuarto.dart` (las sombras de contacto y de patas), `PaletaCuarto` / `EnElCuarto` (los colores fijos del cuarto). `cuarto-nori.md`, `casa-nori.md`, `objetos.md`.
+- `forma_pieza.dart`: `FormaPieza`, `cajaNori` y `formaNori` (la silueta y la base de cada pieza y de Nori en su casilla).
+- `precarga_cuarto.dart`: `precargarCuarto` (resuelve ficheros, no descomprime) y `rutasDePrendasPuestas`.
+- `capas_nori.dart`: qué prendas se pintan sobre Nori según fase y estado (lo comparten `NoriVestida`, la precarga y el widget).
+- `comidas.dart`, `DibujoComida`, `ParticulasComida`, `estado_comida.dart` (hipo y mimoso): la comida. `recetario.md`.
+- `HaloIdentidad`, `TerrarioIdentidad`, `mascota_refresh.dart`: la mascota fuera del cuarto (pantalla de hoy y modo antiguo).
+- `NovedadesNori`: lo «nuevo» de las hojas de Nori, por usuario.
+
+**La tienda, los logros y la marca**
+- `escaparate_tienda.dart` (las cuatro pestañas y la franja), `preview_identidad_tienda.dart` (`ChipIdentidad`, la vista previa de una identidad en la ficha).
+- `MedallaLogro` (el PNG de cada metal) y `AnimacionPuntos` («+X» flotando).
+- `SplashGenerico` (el arranque con Nori), `BotonGoogle` (el único botón de Google, blanco), `TituloConFirma` (los títulos con la marca de la identidad).
+
+**El día y las identidades**
+- `CheckCircular` (el gesto de marcar), `check_vivo.dart` (la vuelta de la figura al marcar), `cierre_del_dia.dart` (el cierre al completar el día), `capa_constelacion.dart` (la constelación de Profundidad, por encima del contenido), `AnilloProgreso`.
+- Los fondos de cada identidad: `fondo_ciudad.dart` (Neotokyo+) y `fondo_burbujas.dart` (Dulce); el de Profundidad, en `fondo_estelar.dart`.
+- `ValoracionSheet`: el diálogo genérico de valoración tras una acción.
+
+**El widget de Nori**
+- `HojaWidgetNori`: la hoja que lo ofrece; con `receptoresPorTamano`, la lista de tamaños (en Habits, Pequeño y Mediano mientras el 4×2 está apagado). `widget-nori.md`.
+- `cuarto_widget_nori.dart` y `retrato_widget_nori.dart`: el cuarto y Nori compuestos en PNG para el widget nativo.
+
+**El invitado y la tarjeta**
+- `sesion_invitado.dart` (entrar sin cuenta, juntar con la cuenta, preferencias tras entrar) y `GuardaANori` (la hoja «Guarda a Nori»). `cuenta-invitado.md`.
+- `preparacion_tarjeta_nori.dart`: deja lista la postal de «Compartir mi Nori» antes de capturarla. `tarjeta-nori.md`.
+
+`colores_app.dart` (colores de marca sueltos) y `coleccion_screen.dart` (se retira, T-151) quedan por inercia.

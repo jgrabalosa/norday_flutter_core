@@ -17,7 +17,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
 
-  const pista = 'Aquí gastas tus puntos. La comida le da experiencia a Nori.';
+  const pista = 'Aquí gastas tus monedas. La comida le da experiencia a Nori.';
   final identidadInicial = identidadEquipadaNotifier.value;
   final enviarOriginal = AnalyticsCore.enviarEvento;
   final enviados = <(String, Map<String, Object>)>[];
@@ -114,7 +114,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const Key('esqueleto_tienda')), findsOneWidget);
     expect(find.text(pista), findsNothing);
     await tester.pump(const Duration(milliseconds: 100));
   });
@@ -136,11 +136,11 @@ void main() {
     expect(NordayCoreLocalizationsEs().tiendaPista, pista);
     expect(
       NordayCoreLocalizationsEn().tiendaPista,
-      'You spend your points here. Food gives Nori experience.',
+      'You spend your coins here. Food gives Nori experience.',
     );
     expect(
       NordayCoreLocalizationsPt().tiendaPista,
-      'Aqui gastas os teus pontos. A comida dá experiência ao Nori.',
+      'Aqui gastas as tuas moedas. A comida dá experiência ao Nori.',
     );
   });
 }

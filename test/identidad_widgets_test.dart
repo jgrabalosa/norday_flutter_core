@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:norday_flutter_core/theme/identidad_paleta.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:norday_flutter_core/theme/paleta_cuarto.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/burbuja_contexto.dart';
@@ -77,6 +80,61 @@ void main() {
       await tester.pump();
       expect(find.byType(Text), findsOneWidget, reason: codigo);
     }
+  });
+
+  testWidgets('la burbuja del cuarto es una sola forma en las tres '
+      'identidades (T-178a)', (tester) async {
+    for (final codigo in catalogoIdentidades.keys) {
+      aplicarIdentidadEquipada(codigo);
+      await tester.pumpWidget(
+        montar(const BurbujaContexto(texto: 'buen ritmo', enCuarto: true)),
+      );
+      await tester.pump();
+      final texto = tester.widget<Text>(find.byType(Text));
+      final base = PaletaCuarto.textoCuarto().bodyLarge!;
+      expect(texto.style?.color, PaletaCuarto.tinta, reason: codigo);
+      expect(texto.style?.fontFamily, base.fontFamily, reason: codigo);
+      expect(texto.style?.fontSize, 16, reason: codigo);
+      expect(find.text('buen ritmo'), findsOneWidget, reason: codigo);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Icon && w.icon == LucideIcons.rocket,
+        ),
+        findsNothing,
+        reason: codigo,
+      );
+      final sombras = tester.widgetList<Container>(find.byType(Container)).any((
+        c,
+      ) {
+        final d = c.decoration;
+        return d is BoxDecoration && (d.boxShadow?.isNotEmpty ?? false);
+      });
+      expect(sombras, isFalse, reason: codigo);
+      final pico = find.byKey(const ValueKey('burbuja_pico'));
+      expect(pico, findsOneWidget, reason: codigo);
+      expect(
+        tester.getCenter(pico).dx,
+        closeTo(tester.getCenter(find.byType(Text)).dx, 1),
+        reason: codigo,
+      );
+    }
+  });
+
+  testWidgets('la burbuja sin enCuarto: 14 y textMuted, con degradado '
+      '(T-160)', (tester) async {
+    aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+    await tester.pumpWidget(montar(const BurbujaContexto(texto: 'buen ritmo')));
+    await tester.pump();
+    final ctx = tester.element(find.byType(BurbujaContexto));
+    final texto = tester.widget<Text>(find.byType(Text));
+    expect(texto.style?.fontSize, tamanoLectura(identidad(ctx), 14));
+    expect(texto.style?.color, tokens(ctx).textMuted);
+    expect(
+      tester
+          .widgetList<Container>(find.byType(Container))
+          .any((c) => (c.decoration as BoxDecoration?)?.gradient != null),
+      isTrue,
+    );
   });
 
   testWidgets('la burbuja usa el color que le pasan, en las cuatro formas', (

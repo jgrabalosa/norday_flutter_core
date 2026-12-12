@@ -9,8 +9,10 @@ import '../services/celebracion_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/equipamiento.dart';
 import '../theme/identidades_paleta.dart';
+import '../widgets/estado_error.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/preview_identidad_tienda.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/superficie_identidad.dart';
 import 'tienda_screen.dart';
 
@@ -51,6 +53,10 @@ class AparienciaScreen extends StatefulWidget {
 
 class _AparienciaScreenState extends State<AparienciaScreen> {
   bool _cargando = true;
+
+  /// Ya cargó bien alguna vez; solo si no, un fallo sale como pantalla de error.
+  bool _cargada = false;
+  Object? _errorCarga;
   List<dynamic> _catalogo = const [];
 
   /// Los ids de producto que tienes, de cualquier categoría.
@@ -92,16 +98,33 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
         _catalogo = catalogo;
         _tenidos = tenidos;
         _cargando = false;
+        _cargada = true;
+        _errorCarga = null;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _cargando = false);
-      MensajesError.enSnackBar(
-        context,
-        e,
-        generico: NordayCoreLocalizations.of(context)!.tiendaError,
-      );
+      if (_cargada) {
+        setState(() => _cargando = false);
+        MensajesError.enSnackBar(
+          context,
+          e,
+          generico: NordayCoreLocalizations.of(context)!.tiendaError,
+        );
+      } else {
+        setState(() {
+          _cargando = false;
+          _errorCarga = e;
+        });
+      }
     }
+  }
+
+  void _reintentar() {
+    setState(() {
+      _cargando = true;
+      _errorCarga = null;
+    });
+    _cargarDatos();
   }
 
   /// Las identidades que tienes, en el orden del catálogo.
@@ -174,19 +197,24 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
     final t = tokens(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(l.aparienciaTitulo),
-        // Transparente, como las pantallas del Menú: la nebulosa se ve.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
+      appBar: AppBar(title: Text(l.aparienciaTitulo)),
       body: Stack(
         fit: StackFit.expand,
         children: [
           const Positioned.fill(child: FondoIdentidad.habitacion()),
           _cargando
-              ? const Center(child: CircularProgressIndicator())
+              ? SafeArea(child: _esqueletoApariencia())
+              : _errorCarga != null
+              ? SafeArea(
+                  child: EstadoError(
+                    texto: MensajesError.de(
+                      context,
+                      _errorCarga!,
+                      generico: l.tiendaError,
+                    ),
+                    alReintentar: _reintentar,
+                  ),
+                )
               : SafeArea(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 48),
@@ -218,6 +246,30 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
     );
   }
 
+  /// Esqueleto de la carga: el texto de arriba y dos tarjetas del alto de una
+  /// previa de verdad (356 desde T-184b, con la maqueta a su alto natural; medido en el test).
+  Widget _esqueletoApariencia() {
+    return const SkeletonPulso(
+      key: Key('esqueleto_apariencia'),
+      child: SingleChildScrollView(
+        physics: NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(24, 16, 24, 48),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SkeletonBox(height: 14),
+            SizedBox(height: 8),
+            SkeletonBox(width: 200, height: 14),
+            SizedBox(height: 16),
+            SkeletonBox(height: 356, radius: AppRadius.lg),
+            SizedBox(height: 12),
+            SkeletonBox(height: 356, radius: AppRadius.lg),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Una identidad que tienes: su nombre, su vista previa y, si es la
   /// equipada, el borde de su color y «En uso».
   Widget _tarjeta(NordayCoreLocalizations l, Map producto) {
@@ -234,7 +286,7 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
       margen: const EdgeInsets.only(bottom: 12),
       relleno: const EdgeInsets.all(16),
       filo: equipada
-          ? BorderSide(color: identidadTema.tokens.primary, width: 2)
+          ? BorderSide(color: identidadTema.tokens.primaryTrazo, width: 2)
           : null,
       onTap: equipada || _procesando != null
           ? null
@@ -256,7 +308,7 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
               ),
               if (equipada)
                 Text(
-                  l.hojaEnUso,
+                  l.objetoEquipado,
                   style: texto.labelMedium?.copyWith(color: t.successText),
                 ),
               if (ocupada)
@@ -268,12 +320,7 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          // La maqueta necesita su altura natural (la de la elección de
-          // identidad, que la pone con `Expanded`); aquí se le da una fija.
-          SizedBox(
-            height: 320,
-            child: MaquetaPreviewIdentidad(identidad: identidadTema),
-          ),
+          MaquetaPreviewIdentidad(identidad: identidadTema),
         ],
       ),
     );

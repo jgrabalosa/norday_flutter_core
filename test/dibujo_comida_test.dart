@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
-import 'package:norday_flutter_core/theme/comidas.dart';
+import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/widgets/dibujo_comida.dart';
 
 /// T-079a: el apartado `comidas` del manifiesto y el dibujo de una comida.
@@ -66,7 +66,11 @@ void main() {
       return f;
     }
 
-    Future<void> montar(WidgetTester tester, String codigo) async {
+    Future<void> montar(
+      WidgetTester tester,
+      String codigo, {
+      bool silueta = false,
+    }) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Center(
@@ -75,6 +79,7 @@ void main() {
               tamano: 40,
               manifiesto: manifiesto,
               imagen: imagen,
+              silueta: silueta,
             ),
           ),
         ),
@@ -95,16 +100,29 @@ void main() {
       );
     });
 
-    testWidgets('sin imagen, pinta el icono de la comida', (tester) async {
+    Finder dentro(Finder f) =>
+        find.descendant(of: find.byType(DibujoComida), matching: f);
+
+    testWidgets('sin imagen, pinta el plato (boton_comer.png) en un círculo '
+        'de inactivo, y ningún Icon', (tester) async {
       await montar(tester, 'COMIDA_BASICA');
       expect(pedidas, isEmpty);
-      final icono = tester.widget<Icon>(
-        find.descendant(
-          of: find.byType(DibujoComida),
-          matching: find.byType(Icon),
-        ),
-      );
-      expect(icono.icon, iconoComida('COMIDA_BASICA'));
+      expect(dentro(find.byType(Icon)), findsNothing);
+      final t = tokens(tester.element(find.byType(DibujoComida)));
+      final imagen = tester.widget<Image>(dentro(find.byType(Image)));
+      final proveedor = imagen.image as AssetImage;
+      expect(proveedor.assetName, 'assets/tienda/boton_comer.png');
+      expect(proveedor.package, 'norday_flutter_core');
+      expect(imagen.color, t.textMuted);
+      expect(imagen.width, 24);
+      final circulo =
+          tester
+                  .widget<DecoratedBox>(dentro(find.byType(DecoratedBox)).first)
+                  .decoration
+              as BoxDecoration;
+      expect(circulo.shape, BoxShape.circle);
+      expect(circulo.color, t.inactivo);
+      expect(tester.getSize(find.byType(DibujoComida)), const Size(40, 40));
     });
 
     testWidgets('pide la imagen una sola vez, aunque se reconstruya', (
@@ -114,6 +132,40 @@ void main() {
       await montar(tester, 'COMIDA_MIEL');
       await montar(tester, 'COMIDA_MIEL');
       expect(pedidas, ['comidas/miel.webp']);
+    });
+    // T-133: la silueta del recetario con el arte de verdad (T-135 lo sube).
+    Finder filtro() => find.descendant(
+      of: find.byType(DibujoComida),
+      matching: find.byType(ColorFiltered),
+    );
+
+    testWidgets('en silueta y con imagen, la imagen va teñida de textMuted '
+        '(srcIn)', (tester) async {
+      await montar(tester, 'COMIDA_MIEL', silueta: true);
+      expect(filtro(), findsOneWidget);
+      final f = tester.widget<ColorFiltered>(filtro());
+      final t = tokens(tester.element(find.byType(DibujoComida)));
+      expect(f.colorFilter, ColorFilter.mode(t.textMuted, BlendMode.srcIn));
+      expect(
+        find.descendant(of: filtro(), matching: find.byType(Image)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sin silueta, la imagen va sin filtro', (tester) async {
+      await montar(tester, 'COMIDA_MIEL');
+      expect(filtro(), findsNothing);
+    });
+
+    testWidgets('en silueta y sin imagen, el mismo plato y sin filtro', (
+      tester,
+    ) async {
+      await montar(tester, 'COMIDA_BASICA', silueta: true);
+      expect(filtro(), findsNothing);
+      expect(dentro(find.byType(Icon)), findsNothing);
+      final t = tokens(tester.element(find.byType(DibujoComida)));
+      final imagen = tester.widget<Image>(dentro(find.byType(Image)));
+      expect(imagen.color, t.textMuted);
     });
   });
 }

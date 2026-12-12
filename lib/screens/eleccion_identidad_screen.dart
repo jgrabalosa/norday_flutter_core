@@ -7,7 +7,23 @@ import '../services/celebracion_service.dart';
 import '../theme/equipamiento.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
+import '../widgets/estado_error.dart';
+import '../theme/app_theme.dart';
 import '../widgets/preview_identidad_tienda.dart';
+import '../widgets/skeleton.dart';
+
+/// Un punto del esqueleto del carrusel: círculo de 8 con el color de carga.
+class _PuntoEsqueleto extends StatelessWidget {
+  const _PuntoEsqueleto();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4),
+      child: SkeletonBox(width: 8, height: 8, radius: 4),
+    );
+  }
+}
 
 /// Una identidad del catálogo emparejada con el productoId que le asignó el
 /// backend. Los productoId son autogenerados por la base de datos y cambian
@@ -30,10 +46,15 @@ class EleccionIdentidadScreen extends StatefulWidget {
   /// Se llama tras elegir con éxito. La app decide a dónde ir.
   final VoidCallback alElegir;
 
+  /// Si no es `null`, debajo del botón sale el enlace «Ya tengo cuenta» y lo
+  /// llama al pulsarlo. Qué pasa después lo decide la app.
+  final VoidCallback? alTenerCuenta;
+
   const EleccionIdentidadScreen({
     super.key,
     required this.usuarioId,
     required this.alElegir,
+    this.alTenerCuenta,
   });
 
   @override
@@ -184,10 +205,39 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
           children: [
             SafeArea(
               child: _cargandoCatalogo
-                  ? const Center(child: CircularProgressIndicator())
+                  ? _esqueletoEleccion()
                   : huboFallo
                   ? _vistaErrorCatalogo(l)
                   : _vistaCarrusel(l),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Esqueleto de la carga del catálogo: título, subtítulo, la tarjeta del
+  /// carrusel y los puntos.
+  Widget _esqueletoEleccion() {
+    return const SkeletonPulso(
+      key: Key('esqueleto_eleccion'),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: Column(
+          children: [
+            SkeletonBox(width: 220, height: 28),
+            SizedBox(height: 8),
+            SkeletonBox(width: 260, height: 14),
+            SizedBox(height: 24),
+            Expanded(child: SkeletonBox(height: 0, radius: AppRadius.lg)),
+            SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _PuntoEsqueleto(),
+                _PuntoEsqueleto(),
+                _PuntoEsqueleto(),
+              ],
             ),
           ],
         ),
@@ -201,22 +251,7 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
         ? MensajesError.de(context, fallo, generico: l.identidadErrorCatalogo)
         : l.identidadErrorCatalogo;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(texto, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _cargarCatalogo,
-              child: Text(l.reintentar),
-            ),
-          ],
-        ),
-      ),
-    );
+    return EstadoError(texto: texto, alReintentar: _cargarCatalogo);
   }
 
   Widget _vistaCarrusel(NordayCoreLocalizations l) {
@@ -253,15 +288,20 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
                       horizontal: 8,
                       vertical: 12,
                     ),
-                    child: Column(
-                      children: [
-                        Expanded(child: MaquetaPreviewIdentidad(identidad: id)),
-                        const SizedBox(height: 12),
-                        Text(
-                          id.nombre,
-                          style: Theme.of(context).textTheme.titleLarge,
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MaquetaPreviewIdentidad(identidad: id),
+                            const SizedBox(height: AppSpacing.ms),
+                            Text(
+                              id.nombre,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 );
@@ -280,10 +320,8 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i == _paginaActual
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.25),
+                        ? tokens(context).primaryTrazo
+                        : tokens(context).inactivo,
                   ),
                 ),
             ],
@@ -312,6 +350,18 @@ class _EleccionIdentidadScreenState extends State<EleccionIdentidadScreen> {
               ),
             ),
           ),
+          if (widget.alTenerCuenta != null) ...[
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: _enviando ? null : widget.alTenerCuenta,
+              child: Text(
+                l.identidadYaTengoCuenta,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
           if (_errorEleccion != null) ...[
             const SizedBox(height: 12),
             Text(

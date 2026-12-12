@@ -12,15 +12,14 @@ import '../theme/tono_error.dart';
 import '../services/api_service_core.dart';
 import '../services/api_error.dart';
 import '../services/analytics_service.dart';
-import '../services/idioma_service.dart';
 import '../services/manifiesto_compartido.dart';
-import '../services/zona_service.dart';
 import '../services/notificaciones_service.dart';
 import '../services/origen_instalacion_service.dart';
+import '../services/sesion_invitado.dart';
 import '../theme/equipamiento.dart';
 import '../widgets/campo_identidad.dart';
 import '../widgets/fondo_identidad.dart';
-import '../widgets/logo_google.dart';
+import '../widgets/boton_google.dart';
 import '../widgets/nori_marca.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/wordmark_identidad.dart';
@@ -40,10 +39,20 @@ class LoginScreen extends StatefulWidget {
   /// intento de entrar.
   final bool sesionCaducada;
 
+  /// Rellena el campo de correo al empezar. Nada más.
+  final String? emailInicial;
+
+  /// Entrar con Google: `true` si la cuenta es nueva, `null` si se cancela.
+  /// Sustituible en tests, donde no hay Google.
+  @visibleForTesting
+  static Future<bool?> Function() entrarConGoogle =
+      ApiServiceCore.loginConGoogle;
+
   const LoginScreen({
     super.key,
     required this.destinoTrasLogin,
     this.sesionCaducada = false,
+    this.emailInicial,
   });
 
   @override
@@ -62,6 +71,8 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    final inicial = widget.emailInicial;
+    if (inicial != null) _emailController.text = inicial;
     // La Nori de la temporada: el manifiesto se pide sin esperarlo. Sin red,
     // Nori sale como siempre.
     unawaited(asegurarManifiesto());
@@ -87,22 +98,8 @@ class _LoginScreenState extends State<LoginScreen> {
     return MensajesError.de(context, e, generico: l.loginError);
   }
 
-  /// Tras iniciar sesion, el backend manda la ultima palabra sobre las
-  /// preferencias (puede haberlas cambiado desde otro dispositivo). En un
-  /// alta nueva aun no hay nada guardado, asi que se propone la zona del
-  /// dispositivo.
-  Future<void> _sincronizarPreferencias(int usuarioId) async {
-    await IdiomaService.reintentarPendiente(usuarioId);
-    await ZonaService.reintentarPendiente(usuarioId);
-    try {
-      final prefs = await ApiServiceCore.getPreferencias(usuarioId);
-      await IdiomaService.sincronizarDesdeBackend(prefs['idioma']);
-      await ZonaService.sincronizarDesdeBackend(prefs['zonaHoraria']);
-    } catch (_) {
-      // Sin conexion se sigue con lo que haya en local
-    }
-    await ZonaService.inicializarSiHaceFalta(usuarioId: usuarioId);
-  }
+  // Tras iniciar sesión, las preferencias se sincronizan con
+  // sincronizarPreferenciasTrasEntrar (services/sesion_invitado.dart).
 
   // ── Login ──────────────────────────────────────────────
   /// Adónde ir tras una sesión buena: si el usuario no posee identidad se
@@ -151,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
         forzar: true,
       );
       unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuario.usuarioId));
-      await _sincronizarPreferencias(usuario.usuarioId);
+      await sincronizarPreferenciasTrasEntrar(usuario.usuarioId);
       final posee = await Equipamiento.cargarDeUsuarioSiSePuede(
         usuario.usuarioId,
       );
@@ -215,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
         forzar: true,
       );
       unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuario.usuarioId));
-      await _sincronizarPreferencias(usuario.usuarioId);
+      await sincronizarPreferenciasTrasEntrar(usuario.usuarioId);
       final posee = await Equipamiento.cargarDeUsuarioSiSePuede(
         usuario.usuarioId,
       );
@@ -243,7 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-      final esNuevo = await ApiServiceCore.loginConGoogle();
+      final esNuevo = await LoginScreen.entrarConGoogle();
       // El flujo no llegó a completarse. Puede ser que el usuario cancelara
       // el selector, o que Google lo abortara por un fallo de configuración
       // que llega indistinguible de una cancelación. En ambos casos se
@@ -256,22 +253,12 @@ class _LoginScreenState extends State<LoginScreen> {
         }
         return;
       }
-      final usuarioLocal = await ApiServiceCore.getUsuarioLocal();
-      int? usuarioId;
-      bool? posee;
-      if (usuarioLocal != null && usuarioLocal['usuarioId'] != null) {
-        usuarioId = usuarioLocal['usuarioId'] as int;
-        await NotificacionesService.registrarSiHayPermiso(
-          usuarioId,
-          forzar: true,
-        );
-        unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuarioId));
-        await _sincronizarPreferencias(usuarioId);
-        posee = await Equipamiento.cargarDeUsuarioSiSePuede(usuarioId);
-      }
-      // Sin usuarioId no se puede elegir identidad: se deja pasar y ya lo
-      // resolverá el siguiente arranque.
-      _irADestino(usuarioId ?? 0, esNuevo, usuarioId == null ? null : posee);
+      final r = await completarEntradaConGoogle(esNuevo);
+      _irADestino(
+        r.usuarioId ?? 0,
+        esNuevo,
+        r.usuarioId == null ? null : r.posee,
+      );
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -323,7 +310,7 @@ class _LoginScreenState extends State<LoginScreen> {
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: ConstrainedBox(
                   // En tablet el formulario no tiene por qué cruzar la pantalla.
                   constraints: const BoxConstraints(maxWidth: 460),
@@ -331,15 +318,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _cabecera(t, l),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpacing.lg),
                       SuperficieIdentidad(
                         protagonista: true,
                         // El cielo es lo bonito de esta pantalla: la tarjeta
                         // lo deja pasar. 0,75 mantiene 1,54 de contraste
                         // sobre el fondo — por debajo de 0,70 el canto
                         // inferior vuelve a desvanecerse, que era el bug.
-                        opacidadSuperficie: 0.75,
-                        relleno: const EdgeInsets.all(24),
+                        opacidadSuperficie: 0.75, // Sin token: 0,75 (T-187b)
+                        relleno: const EdgeInsets.all(AppSpacing.lg),
                         child: _formulario(id, t, l),
                       ),
                     ],
@@ -366,13 +353,13 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       children: [
         const NoriMarca(tamano: _ladoNori, intensidadHalo: 0.7, vestida: true),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         WordmarkIdentidad(
           texto: TextosApp.nombreDe(context),
           tamano: 26,
           color: t.text,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           TextosApp.lemaLoginDe(context),
           textAlign: TextAlign.center,
@@ -392,11 +379,11 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       children: [
         _tabs(id, t, l),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.lg),
         _botonGoogle(id, t, l),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
         _separador(t, l),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
 
         if (!_isLogin) ...[
           CampoIdentidad(
@@ -404,7 +391,7 @@ class _LoginScreenState extends State<LoginScreen> {
             etiqueta: l.perfilLabelNombre,
             capitalizacion: TextCapitalization.words,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
         ],
 
         CampoIdentidad(
@@ -412,7 +399,7 @@ class _LoginScreenState extends State<LoginScreen> {
           etiqueta: l.perfilLabelEmail,
           teclado: TextInputType.emailAddress,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
 
         CampoIdentidad(
           controlador: _contrasenaController,
@@ -457,11 +444,11 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           )
         else
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
 
         if (_error != null) ...[
           _banderaError(id, _error!),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
         ],
 
         _botonPrincipal(id, t, l),
@@ -540,7 +527,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   : null,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           _indicadorTab(id, t, activo),
         ],
       ),
@@ -558,11 +545,13 @@ class _LoginScreenState extends State<LoginScreen> {
         height: 3,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(
+            2,
+          ), // Sin token: trazo fino (T-187b)
           boxShadow: activo
               ? [
                   BoxShadow(
-                    color: t.primary.withValues(alpha: 0.45),
+                    color: t.primary.withValues(alpha: AppOpacidad.filo),
                     blurRadius: 8,
                   ),
                 ]
@@ -578,7 +567,9 @@ class _LoginScreenState extends State<LoginScreen> {
         height: 4,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(
+            4,
+          ), // Sin token: trazo fino (T-187b)
         ),
       ),
     };
@@ -589,32 +580,22 @@ class _LoginScreenState extends State<LoginScreen> {
     TokensContextuales t,
     NordayCoreLocalizations l,
   ) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        onPressed: _loading ? null : _loginConGoogle,
-        icon: const LogoGoogle(lado: 18),
-        label: Text(l.loginContinuarGoogle),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: t.text,
-          side: BorderSide(color: t.textMuted.withValues(alpha: 0.45)),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: _formaBoton(id),
-          textStyle: Theme.of(context).textTheme.labelLarge,
-        ),
-      ),
+    return BotonGoogle(
+      alPulsar: _loading ? null : _loginConGoogle,
+      texto: l.loginContinuarGoogle,
     );
   }
 
   Widget _separador(TokensContextuales t, NordayCoreLocalizations l) {
-    final linea = Expanded(
-      child: Divider(color: t.textMuted.withValues(alpha: 0.35), height: 1),
-    );
+    final trazo = t.textMuted.withValues(
+      alpha: 0.35,
+    ); // Sin token: 0,35 (T-187b)
+    final linea = Expanded(child: Divider(color: trazo, height: 1));
     return Row(
       children: [
         linea,
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.ms),
           child: Text(
             l.loginO,
             style: Theme.of(
@@ -642,11 +623,11 @@ class _LoginScreenState extends State<LoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         icono,
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpacing.ms),
         Expanded(child: texto),
       ],
     );
-    const relleno = EdgeInsets.all(12);
+    const relleno = EdgeInsets.all(AppSpacing.ms);
 
     return switch (id.forma) {
       FormaIdentidad.glass => Container(
@@ -655,7 +636,9 @@ class _LoginScreenState extends State<LoginScreen> {
         decoration: BoxDecoration(
           color: tono.fondo,
           borderRadius: BorderRadius.circular(id.radioSecundario),
-          border: Border.all(color: tono.borde.withValues(alpha: 0.55)),
+          border: Border.all(
+            color: tono.borde.withValues(alpha: AppOpacidad.velo),
+          ),
         ),
         child: fila,
       ),
@@ -700,8 +683,8 @@ class _LoginScreenState extends State<LoginScreen> {
         style: ElevatedButton.styleFrom(
           backgroundColor: t.primary,
           foregroundColor: t.tinta,
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          shape: _formaBoton(id),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          shape: formaBotonIdentidad(id),
         ),
         child: _loading
             ? SizedBox(
@@ -725,14 +708,4 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-
-  /// La forma de los botones, del mismo lenguaje que la tarjeta: sería raro
-  /// un panel achaflanado con los botones redondeados.
-  OutlinedBorder _formaBoton(IdentidadPaleta id) => switch (id.forma) {
-    FormaIdentidad.glass => RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(id.radioSecundario),
-    ),
-    FormaIdentidad.chamfer => BordeChaflan(chaflan: id.chaflan),
-    FormaIdentidad.pill => const StadiumBorder(),
-  };
 }

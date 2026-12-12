@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/logros_progreso.dart';
 import '../models/usuario.dart';
 import '../theme/mascota_refresh.dart';
 import '../version_core.dart';
@@ -234,10 +236,13 @@ class ApiServiceCore {
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     final usuarioId = prefs.getInt('usuarioId');
+    final eraInvitado = await esInvitado();
     if (usuarioId != null) {
       await NotificacionesService.olvidarAlCerrarSesion(usuarioId);
     }
     await _limpiarSesionLocal();
+    // Salir de un invitado es perder la cuenta: se olvida el secreto.
+    if (eraInvitado) await _olvidarInvitado();
   }
 
   /// Las claves de la sesión: exactamente las que escribe [saveUsuario].
@@ -273,6 +278,9 @@ class ApiServiceCore {
     try {
       final token = await getToken();
       if (token == null || cabecera != 'Bearer $token') return;
+      // Un invitado no se echa: se vuelve a entrar con su secreto. La petición
+      // que falló ya ha lanzado; la siguiente irá con el token nuevo.
+      if (await esInvitado() && await renovarSesionInvitado()) return;
       await _limpiarSesionLocal(cerrarGoogle: false);
       alCaducarSesion?.call();
     } finally {
@@ -285,21 +293,42 @@ class ApiServiceCore {
   /// token, sin salir a la red, para no lanzar peticiones que el backend va a
   /// rechazar mientras la app decide a dónde ir. Un token ilegible cuenta
   /// como caducado. Sin token devuelve false: eso no es una sesión caducada.
+  ///
+  /// Con la sesión de un invitado, un token caducado se renueva con su secreto
+  /// (devuelve `true` solo si el backend lo rechaza; sin red no se borra nada).
+  /// Y si le quedan menos de 7 días, se renueva sin esperar.
   static Future<bool> descartarSesionCaducada() async {
     final token = await getToken();
     if (token == null) return false;
-    bool caducado;
+    DateTime? expira;
     try {
       final carga = token.split('.')[1];
       final datos =
           jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(carga))))
               as Map<String, dynamic>;
-      final exp = datos['exp'] as int;
-      caducado = DateTime.now().isAfter(
-        DateTime.fromMillisecondsSinceEpoch(exp * 1000),
+      expira = DateTime.fromMillisecondsSinceEpoch(
+        (datos['exp'] as int) * 1000,
       );
     } catch (_) {
-      caducado = true;
+      expira = null;
+    }
+    final ahora = DateTime.now();
+    final caducado = expira == null || ahora.isAfter(expira);
+
+    if (await esInvitado()) {
+      if (!caducado) {
+        if (expira.difference(ahora) < const Duration(days: 7)) {
+          unawaited(renovarSesionInvitado());
+        }
+        return false;
+      }
+      switch (await _renovarInvitado()) {
+        case _ResultadoRenovar.renovada:
+        case _ResultadoRenovar.sinRed:
+          return false;
+        case _ResultadoRenovar.rechazada:
+          break;
+      }
     }
     if (caducado) await _limpiarSesionLocal(cerrarGoogle: false);
     return caducado;
@@ -323,6 +352,7 @@ class ApiServiceCore {
     // `return` de Google y de cualquier `await` que pueda fallar: la cuenta
     // siguiente del mismo móvil no puede ver esta Nori.
     faseMascotaNotifier.value = null;
+    nombreMascotaNotifier.value = null;
     // Lo del widget de Nori también es de esta cuenta. No lanza, y sin
     // `WidgetNori.iniciar` no hace nada.
     await WidgetNori.alCerrarSesion();
@@ -481,7 +511,9 @@ class ApiServiceCore {
 
     // Cuenta eliminada: se limpia la sesión local como en logout(), y en
     // Google se revoca el permiso en vez de sólo cerrar sesión.
+    final eraInvitado = await esInvitado();
     await _limpiarSesionLocal(revocarGoogle: true);
+    if (eraInvitado) await _olvidarInvitado();
   }
 
   // ── Gamificación ───────────────────────────────────────
@@ -522,6 +554,37 @@ class ApiServiceCore {
     );
     verificar(response);
     return parsear(() => jsonDecode(response.body) as List<dynamic>);
+  }
+
+  /// El catálogo de logros de un usuario: compartidos y de las apps que usa,
+  /// cada logro con `serie`, `escalon` y `medalla`. Un backend viejo da 404.
+  static Future<List<dynamic>> getCatalogoLogrosUsuario(int usuarioId) async {
+    final headers = {...await getHeaders(), ..._cabeceraApp};
+    final response = await enviar(
+      () => cliente.get(
+        Uri.parse('$baseUrl/gamificacion/logros/catalogo/usuario/$usuarioId'),
+        headers: headers,
+      ),
+    );
+    verificar(response);
+    return parsear(() => jsonDecode(response.body) as List<dynamic>);
+  }
+
+  /// El progreso del usuario, una entrada por serie. Un backend viejo da 404.
+  static Future<List<ProgresoSerie>> getProgresoLogros(int usuarioId) async {
+    final headers = await getHeaders();
+    final response = await enviar(
+      () => cliente.get(
+        Uri.parse('$baseUrl/gamificacion/logros/progreso/$usuarioId'),
+        headers: headers,
+      ),
+    );
+    verificar(response);
+    return parsear(
+      () => (jsonDecode(response.body) as List<dynamic>)
+          .map((e) => ProgresoSerie.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
   }
 
   // ── Tienda ─────────────────────────────────────────────
@@ -674,8 +737,30 @@ class ApiServiceCore {
         // el campo no se anima XP, que es preferible a anunciar una cifra
         // inventada.
         'xpGanada': data['xpGanada'] ?? 0,
+        // La primera vez que el usuario come esa comida (T-108b). Un servidor
+        // anterior no lo manda: entonces es `false`.
+        'primeraVez': data['primeraVez'] == true,
       };
     });
+  }
+
+  /// El recetario de Nori (T-108b): una entrada por comida, en el orden del
+  /// catálogo. Con sesión y la cabecera `X-Norday-Core`, como el catálogo.
+  static Future<List<Map<String, dynamic>>> getRecetario(int usuarioId) async {
+    final headers = {...await getHeaders(), ..._cabeceraApp, ..._cabeceraCore};
+    final response = await enviar(
+      () => cliente.get(
+        Uri.parse('$baseUrl/gamificacion/recetario/$usuarioId'),
+        headers: headers,
+      ),
+    );
+    verificar(response);
+    return parsear(
+      () => [
+        for (final e in jsonDecode(response.body) as List<dynamic>)
+          Map<String, dynamic>.from(e as Map),
+      ],
+    );
   }
 
   // ── Mascota ────────────────────────────────────────────
@@ -694,6 +779,7 @@ class ApiServiceCore {
     // Único sitio por donde pasan todas las lecturas de la mascota: el widget
     // de Nori se entera aquí. No lanza ni espera.
     WidgetNori.alLeerMascota(data);
+    nombreMascotaNotifier.value = _nombreONulo(data['nombre']);
     return data;
   }
 
@@ -710,6 +796,13 @@ class ApiServiceCore {
       ),
     );
     verificar(response);
+    nombreMascotaNotifier.value = _nombreONulo(nombre);
+  }
+
+  /// Vacío, en blanco o que no es texto cuenta como «sin nombre».
+  static String? _nombreONulo(Object? nombre) {
+    if (nombre is! String || nombre.trim().isEmpty) return null;
+    return nombre;
   }
 
   /// Qué fase de la mascota quiere ver el usuario. Sólo cambia la imagen: el
@@ -750,21 +843,8 @@ class ApiServiceCore {
   /// —un fallo de configuración de Google llega con el mismo código que una
   /// cancelación del usuario, así que el silencio esconde errores reales.
   static Future<bool?> loginConGoogle() async {
-    await _asegurarGoogleIniciado();
-
-    final GoogleSignInAccount account;
-    try {
-      account = await GoogleSignIn.instance.authenticate();
-    } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) return null;
-      rethrow;
-    }
-
-    final String? idToken = account.authentication.idToken;
-    // Google respondio, pero sin token utilizable: no es un fallo de red.
-    if (idToken == null) {
-      throw const ApiException(TipoErrorApi.respuestaInesperada);
-    }
+    final idToken = await _idTokenDeGoogle();
+    if (idToken == null) return null;
 
     final response = await enviar(
       () => cliente.post(
@@ -782,6 +862,27 @@ class ApiServiceCore {
     await saveToken(data['token']);
     await saveUsuario(Usuario.fromJson(data));
     return data['esNuevo'] ?? false;
+  }
+
+  /// El `idToken` de Google, o `null` si el usuario cancela. Lo comparten
+  /// [loginConGoogle] y [convertirInvitadoConGoogle].
+  static Future<String?> _idTokenDeGoogle() async {
+    await _asegurarGoogleIniciado();
+
+    final GoogleSignInAccount account;
+    try {
+      account = await GoogleSignIn.instance.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return null;
+      rethrow;
+    }
+
+    final String? idToken = account.authentication.idToken;
+    // Google respondio, pero sin token utilizable: no es un fallo de red.
+    if (idToken == null) {
+      throw const ApiException(TipoErrorApi.respuestaInesperada);
+    }
+    return idToken;
   }
 
   /// Origen de la instalación (install referrer de Google Play). El backend
@@ -839,4 +940,196 @@ class ApiServiceCore {
       cuerpo: response.body,
     );
   }
+
+  // ── Cuenta de invitado ─────────────────────────────────
+  //
+  // Ver docs/funcionamiento/cuenta-invitado.md.
+
+  /// El `proveedorAuth` de una cuenta de invitado.
+  static const String proveedorInvitado = 'INVITADO';
+
+  static const _claveInvitadoSecreto = 'invitado_secreto';
+  static const _claveInvitadoId = 'invitado_usuario_id';
+
+  /// Si la sesión guardada es la de un invitado.
+  static Future<bool> esInvitado() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('proveedorAuth') == proveedorInvitado;
+  }
+
+  /// El invitado de este móvil (secreto e id), o `null` si no hay.
+  static Future<({String secreto, int usuarioId})?> _invitadoGuardado() async {
+    try {
+      final secreto = await _almacenSeguro.read(key: _claveInvitadoSecreto);
+      final id = int.tryParse(
+        await _almacenSeguro.read(key: _claveInvitadoId) ?? '',
+      );
+      if (secreto == null || secreto.isEmpty || id == null) return null;
+      return (secreto: secreto, usuarioId: id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Si este móvil tiene guardado un invitado (secreto e id).
+  static Future<bool> hayInvitadoGuardado() async =>
+      await _invitadoGuardado() != null;
+
+  static Future<void> _olvidarInvitado() async {
+    try {
+      await _almacenSeguro.delete(key: _claveInvitadoSecreto);
+      await _almacenSeguro.delete(key: _claveInvitadoId);
+    } catch (_) {
+      // Almacén ilegible: no hay nada que olvidar.
+    }
+  }
+
+  /// 32 bytes aleatorios en base64url sin `=`: 43 caracteres.
+  static String _generarSecreto() {
+    final azar = Random.secure();
+    final bytes = List<int>.generate(32, (_) => azar.nextInt(256));
+    return base64Url.encode(bytes).replaceAll('=', '');
+  }
+
+  static Future<http.Response> _postEntrarInvitado(
+    ({String secreto, int usuarioId}) invitado,
+  ) {
+    return enviar(
+      () => cliente.post(
+        Uri.parse('$baseUrl/usuarios/invitado/entrar'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'usuarioId': invitado.usuarioId,
+          'secreto': invitado.secreto,
+        }),
+      ),
+      timeout: timeoutAuth,
+    );
+  }
+
+  static Future<Usuario> _guardarSesionDeRespuesta(http.Response r) async {
+    final usuario = parsear(
+      () => Usuario.fromJson(jsonDecode(r.body) as Map<String, dynamic>),
+    );
+    await saveToken(usuario.token);
+    await saveUsuario(usuario);
+    return usuario;
+  }
+
+  /// Entra como invitado: vuelve a la cuenta de este móvil si la hay y, si
+  /// no (o si el backend ya no la reconoce), crea una nueva. Sin red o con un
+  /// 5xx lanza y no borra lo guardado.
+  static Future<Usuario> entrarComoInvitado() async {
+    final guardado = await _invitadoGuardado();
+    if (guardado != null) {
+      final r = await _postEntrarInvitado(guardado);
+      if (r.statusCode == 200) return _guardarSesionDeRespuesta(r);
+      if (r.statusCode != 401) verificar(r);
+    }
+    await _olvidarInvitado();
+
+    final secreto = _generarSecreto();
+    // Antes de llamar: si la respuesta se pierde, el secreto no se pierde.
+    await _almacenSeguro.write(key: _claveInvitadoSecreto, value: secreto);
+    final response = await enviar(
+      () => cliente.post(
+        Uri.parse('$baseUrl/usuarios/invitado'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'secreto': secreto}),
+      ),
+      timeout: timeoutAuth,
+    );
+    verificar(response, ok: const [201]);
+    final usuario = await _guardarSesionDeRespuesta(response);
+    await _almacenSeguro.write(
+      key: _claveInvitadoId,
+      value: usuario.usuarioId.toString(),
+    );
+    return usuario;
+  }
+
+  static Future<_ResultadoRenovar> _renovarInvitado() async {
+    try {
+      if (!await esInvitado()) return _ResultadoRenovar.rechazada;
+      final guardado = await _invitadoGuardado();
+      if (guardado == null) return _ResultadoRenovar.rechazada;
+      final r = await _postEntrarInvitado(guardado);
+      if (r.statusCode == 200) {
+        await _guardarSesionDeRespuesta(r);
+        return _ResultadoRenovar.renovada;
+      }
+      if (r.statusCode == 401) {
+        await _olvidarInvitado();
+        return _ResultadoRenovar.rechazada;
+      }
+      return _ResultadoRenovar.sinRed;
+    } catch (_) {
+      return _ResultadoRenovar.sinRed;
+    }
+  }
+
+  /// Renueva el token de la sesión de un invitado con su secreto. `true` si
+  /// salió bien; `false` si no (un 401 además olvida al invitado; sin red no
+  /// se borra nada). Nunca lanza.
+  static Future<bool> renovarSesionInvitado() async {
+    try {
+      return await _renovarInvitado() == _ResultadoRenovar.renovada;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Convierte la cuenta de invitado en una de correo. Un 409 (correo ya con
+  /// cuenta) o un 400 salen como [ApiException] sin tocar nada guardado.
+  static Future<Usuario> convertirInvitado({
+    String? nombre,
+    required String email,
+    required String contrasena,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getInt('usuarioId');
+    if (id == null) throw const ApiException(TipoErrorApi.noAutorizado);
+    final headers = await getHeaders();
+    final response = await enviar(
+      () => cliente.post(
+        Uri.parse('$baseUrl/usuarios/$id/convertir'),
+        headers: headers,
+        body: jsonEncode({
+          'nombre': ?nombre,
+          'email': email,
+          'contrasena': contrasena,
+        }),
+      ),
+      timeout: timeoutAuth,
+    );
+    return _terminarConversion(response);
+  }
+
+  /// Igual que [convertirInvitado], con Google. `null` si el usuario cancela.
+  static Future<Usuario?> convertirInvitadoConGoogle() async {
+    final idToken = await _idTokenDeGoogle();
+    if (idToken == null) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getInt('usuarioId');
+    if (id == null) throw const ApiException(TipoErrorApi.noAutorizado);
+    final headers = await getHeaders();
+    final response = await enviar(
+      () => cliente.post(
+        Uri.parse('$baseUrl/usuarios/$id/convertir-google'),
+        headers: headers,
+        body: jsonEncode({'idToken': idToken}),
+      ),
+      timeout: timeoutAuth,
+    );
+    return _terminarConversion(response);
+  }
+
+  static Future<Usuario> _terminarConversion(http.Response response) async {
+    verificar(response);
+    final usuario = await _guardarSesionDeRespuesta(response);
+    await _olvidarInvitado();
+    return usuario;
+  }
 }
+
+enum _ResultadoRenovar { renovada, rechazada, sinRed }

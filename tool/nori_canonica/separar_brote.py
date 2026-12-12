@@ -52,6 +52,9 @@ ORIGEN = os.path.join(RAIZ, "assets", "mascota")
 DESTINO = os.path.join(ORIGEN, "canonica")
 FASES = ["huevo", "cria", "adulto"]
 ESTADOS = ["sonriente", "dormido", "triste", "exultante"]
+# Las dos caras de comer (marketing, 10-dic): la misma silueta que «sonriente»;
+# solo cambia la pantalla. La app las alterna al dar una comida.
+ESTADOS_COMER = ["comiendo_bocado", "comiendo_mastica"]
 LADO = 1024
 VERSION = 1
 
@@ -187,7 +190,7 @@ def main():
         with open(ruta_geo, encoding="utf-8") as f:
             geo = json.load(f)
         for fase in FASES:
-            for estado in ESTADOS:
+            for estado in ESTADOS + ESTADOS_COMER:
                 ruta = os.path.join(DESTINO, f"Nori_{fase}_{estado}_cuerpo.png")
                 cuerpo = np.array(Image.open(ruta).convert("RGBA"))
                 geo["estados"][f"{fase}_{estado}"]["pantalla"] = guardar_pantalla(fase, estado, cuerpo)
@@ -195,7 +198,7 @@ def main():
     else:
         geo = {"version": VERSION, "lado": LADO, "estados": {}}
         for fase in FASES:
-            for estado in ESTADOS:
+            for estado in ESTADOS + ESTADOS_COMER:
                 _, cuerpo, brote = separar(fase, estado)
                 Image.fromarray(cuerpo).save(os.path.join(DESTINO, f"Nori_{fase}_{estado}_cuerpo.png"), optimize=True)
                 Image.fromarray(brote).save(os.path.join(DESTINO, f"Nori_{fase}_{estado}_brote.png"), optimize=True)

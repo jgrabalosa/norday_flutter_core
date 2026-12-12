@@ -109,6 +109,36 @@ abstract class NordayCoreLocalizations {
   /// **'Nada'**
   String get hojaNada;
 
+  /// Última tarjeta de Vestir y Decorar en la pantalla de Nori: abre la Tienda (T-155)
+  ///
+  /// In es, this message translates to:
+  /// **'Más en la tienda'**
+  String get hojaMasEnTienda;
+
+  /// Última tarjeta de la hoja Comer: abre la Tienda en «Comida y pausas» (T-155)
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar comida'**
+  String get hojaComprarComida;
+
+  /// Enlace de la cabecera de la hoja Comer: abre la Tienda en «Comida y pausas» (T-177). El «›» lo pone el widget
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar'**
+  String get hojaComprar;
+
+  /// Enlace de la cabecera de Vestir y Decorar: abre la Tienda (T-177). El «›» lo pone el widget
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda'**
+  String get hojaTienda;
+
+  /// Frase de la hoja Comer cuando no te queda comida (T-155)
+  ///
+  /// In es, this message translates to:
+  /// **'No te queda comida. Hay más en la tienda.'**
+  String get hojaSinComida;
+
   /// Pestaña única de la hoja Comer de la pantalla de Nori
   ///
   /// In es, this message translates to:
@@ -154,7 +184,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @hojaPrecio.
   ///
   /// In es, this message translates to:
-  /// **'{n} puntos'**
+  /// **'{n, plural, =1{1 moneda} other{{n} monedas}}'**
   String hojaPrecio(int n);
 
   /// No description provided for @hojaTienes.
@@ -166,56 +196,104 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @hojaPruebaPrecio.
   ///
   /// In es, this message translates to:
-  /// **'{nombre} · {precio} puntos'**
+  /// **'{nombre} · {precio, plural, =1{1 moneda} other{{precio} monedas}}'**
   String hojaPruebaPrecio(String nombre, int precio);
 
   /// No description provided for @hojaPruebaQuedarian.
   ///
   /// In es, this message translates to:
-  /// **'Te quedarían {n} puntos'**
+  /// **'{n, plural, =1{Te quedaría 1 moneda} other{Te quedarían {n} monedas}}'**
   String hojaPruebaQuedarian(int n);
 
-  /// Nombre del sitio Fondo de la casa de Nori en Decorar (y los otros cuatro sitios, igual)
+  /// No description provided for @casillaAlfombra.
   ///
   /// In es, this message translates to:
-  /// **'Fondo'**
-  String get casaSitioFondo;
+  /// **'Alfombra'**
+  String get casillaAlfombra;
 
-  /// No description provided for @casaSitioSuelo.
+  /// No description provided for @casillaPlanta.
+  ///
+  /// In es, this message translates to:
+  /// **'Planta'**
+  String get casillaPlanta;
+
+  /// No description provided for @casillaLamparaLeer.
+  ///
+  /// In es, this message translates to:
+  /// **'Lámpara de leer'**
+  String get casillaLamparaLeer;
+
+  /// No description provided for @casillaCama.
+  ///
+  /// In es, this message translates to:
+  /// **'Cama'**
+  String get casillaCama;
+
+  /// No description provided for @casillaMesilla.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesilla'**
+  String get casillaMesilla;
+
+  /// No description provided for @casillaDespertador.
+  ///
+  /// In es, this message translates to:
+  /// **'Despertador'**
+  String get casillaDespertador;
+
+  /// No description provided for @casillaLibreria.
+  ///
+  /// In es, this message translates to:
+  /// **'Librería'**
+  String get casillaLibreria;
+
+  /// No description provided for @casillaSillon.
+  ///
+  /// In es, this message translates to:
+  /// **'Sillón'**
+  String get casillaSillon;
+
+  /// No description provided for @casillaLamparaTecho.
+  ///
+  /// In es, this message translates to:
+  /// **'Lámpara de techo'**
+  String get casillaLamparaTecho;
+
+  /// Nombre de la casilla de la ventana del cuarto de Nori
+  ///
+  /// In es, this message translates to:
+  /// **'Ventana'**
+  String get casillaVentana;
+
+  /// No description provided for @casillaCortina.
+  ///
+  /// In es, this message translates to:
+  /// **'Cortina'**
+  String get casillaCortina;
+
+  /// No description provided for @casillaPared.
+  ///
+  /// In es, this message translates to:
+  /// **'Pared'**
+  String get casillaPared;
+
+  /// No description provided for @casillaSuelo.
   ///
   /// In es, this message translates to:
   /// **'Suelo'**
-  String get casaSitioSuelo;
+  String get casillaSuelo;
 
-  /// No description provided for @casaSitioIzquierda.
+  /// No description provided for @casillaTecho.
   ///
   /// In es, this message translates to:
-  /// **'Izquierda'**
-  String get casaSitioIzquierda;
-
-  /// No description provided for @casaSitioDerecha.
-  ///
-  /// In es, this message translates to:
-  /// **'Derecha'**
-  String get casaSitioDerecha;
-
-  /// No description provided for @casaSitioArriba.
-  ///
-  /// In es, this message translates to:
-  /// **'Arriba'**
-  String get casaSitioArriba;
+  /// **'Techo'**
+  String get casillaTecho;
 
   /// No description provided for @casaProbando.
   ///
   /// In es, this message translates to:
   /// **'Probando'**
   String get casaProbando;
-
-  /// El fondo de serie de la casa de Nori: la noche. Tarjeta «Noche» de la pestaña Fondo
-  ///
-  /// In es, this message translates to:
-  /// **'Noche'**
-  String get casaFondoNoche;
 
   /// Nombre del producto FONDO_ATARDECER (fondo de la casa)
   ///
@@ -373,41 +451,35 @@ abstract class NordayCoreLocalizations {
   /// **'Una guirnalda de luces para los días cortos.'**
   String get prodDescObjetoLucesInvierno;
 
-  /// Píldora de la zona Casa en la pantalla de Nori (la elegida)
-  ///
-  /// In es, this message translates to:
-  /// **'Casa'**
-  String get casaZonaCasa;
-
-  /// Píldora de la zona Jardín (con candado: aún no está)
-  ///
-  /// In es, this message translates to:
-  /// **'Jardín'**
-  String get casaZonaJardin;
-
-  /// Aviso al tocar una zona que aún no está (el Jardín)
-  ///
-  /// In es, this message translates to:
-  /// **'Pronto'**
-  String get casaPronto;
-
-  /// Cuántos sitios de la casa tienen algo puesto
-  ///
-  /// In es, this message translates to:
-  /// **'Casa: {n} de {total} sitios'**
-  String casaSitiosPuestos(int n, int total);
-
   /// Botón de la pantalla de Nori: dar de comer
   ///
   /// In es, this message translates to:
   /// **'Comer'**
   String get casaComer;
 
+  /// Botón de la pantalla de Nori: compartir a Nori
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get casaCompartir;
+
   /// Botón de la pantalla de Nori: vestir a Nori
   ///
   /// In es, this message translates to:
   /// **'Vestir'**
   String get casaVestir;
+
+  /// El despertador sin mesilla: aviso de Decorar y de la Tienda (T-176)
+  ///
+  /// In es, this message translates to:
+  /// **'Necesita una mesilla'**
+  String get casaNecesitaMesilla;
+
+  /// Enlace junto a «Necesita una mesilla» en Decorar: cambia a la pestaña Mesilla; el › lo pone el widget (T-176)
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Mesilla'**
+  String get casaIrAMesilla;
 
   /// Botón de la pantalla de Nori: decorar la casa
   ///
@@ -721,11 +793,53 @@ abstract class NordayCoreLocalizations {
   /// **'Mimoso'**
   String get estadoComidaMimoso;
 
+  /// Cabecera de la hoja Comer: las comidas probadas frente al total del libro de comidas
+  ///
+  /// In es, this message translates to:
+  /// **'{n} de {total} probadas'**
+  String comerProbadas(int n, int total);
+
   /// Cabecera de la hoja Comer: las comidas de hoy frente al tope del día
   ///
   /// In es, this message translates to:
   /// **'Hoy: {n} de {max}'**
   String comerHoyDe(int n, int max);
+
+  /// Hoja Comer: encabezado de los puntos de las comidas del día
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy puede comer'**
+  String get comerHoyPuede;
+
+  /// Hoja Comer: cuántas comidas le quedan hoy
+  ///
+  /// In es, this message translates to:
+  /// **'{n} más'**
+  String comerQuedan(int n);
+
+  /// Hoja Comer: ya no le queda ninguna comida hoy
+  ///
+  /// In es, this message translates to:
+  /// **'Por hoy ya ha comido'**
+  String get comerHoyListo;
+
+  /// Hoja Comer: fila que abre el libro de comidas
+  ///
+  /// In es, this message translates to:
+  /// **'El libro de comidas'**
+  String get comerLibro;
+
+  /// Pista de la primera vez en el cuarto de Nori, sobre los botones
+  ///
+  /// In es, this message translates to:
+  /// **'Este es el cuarto de Nori. Con estos botones le das de comer, lo vistes y decoras su cuarto.'**
+  String get pistaCuarto;
+
+  /// Pista tras la primera comida, en la hoja Comer sobre el libro de comidas
+  ///
+  /// In es, this message translates to:
+  /// **'¡Su primera comida! Cada comida nueva queda en su libro de comidas.'**
+  String get pistaPrimeraComida;
 
   /// No description provided for @preferenciasSubtitulo.
   ///
@@ -859,6 +973,24 @@ abstract class NordayCoreLocalizations {
   /// **'¡Nori está lleno! Hoy ya ha comido {n} veces y no le cabe ni una baya más. Mañana, más.'**
   String mascotaLleno(int n);
 
+  /// Etiqueta para el lector de pantalla de la pastilla del nombre en la barra plegada del cuarto: despliega el nivel y la experiencia
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar nivel'**
+  String get cuartoBarraMostrarNivel;
+
+  /// Etiqueta para el lector de pantalla del botón que recoge la barra desplegada del cuarto
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar nivel'**
+  String get cuartoBarraOcultarNivel;
+
+  /// Nombre en la pastilla de la barra plegada del cuarto cuando la mascota no tiene apodo
+  ///
+  /// In es, this message translates to:
+  /// **'Nori'**
+  String get cuartoBarraNori;
+
   /// No description provided for @mascotaNivel.
   ///
   /// In es, this message translates to:
@@ -982,7 +1114,7 @@ abstract class NordayCoreLocalizations {
   /// Caída neutra de la primera confirmación de borrado de cuenta. Cada app pone el suyo con TextosApp.eliminarCuenta
   ///
   /// In es, this message translates to:
-  /// **'Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus puntos.\n\nEsta acción no se puede deshacer.'**
+  /// **'Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus monedas.\n\nEsta acción no se puede deshacer.'**
   String get perfilEliminarCuerpo;
 
   /// No description provided for @perfilUltimaConfirmacion.
@@ -1171,6 +1303,72 @@ abstract class NordayCoreLocalizations {
   /// **'No se completó el inicio de sesión. Inténtalo de nuevo.'**
   String get loginCancelado;
 
+  /// No description provided for @guardaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda a Nori'**
+  String get guardaTitulo;
+
+  /// No description provided for @guardaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora Nori y tus hábitos solo están en este móvil. Entra con Google y quedan guardados en tu cuenta: si cambias de móvil o borras la app, siguen ahí.'**
+  String get guardaTexto;
+
+  /// No description provided for @guardaConGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar con Google'**
+  String get guardaConGoogle;
+
+  /// No description provided for @guardaConCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Prefiero usar mi correo'**
+  String get guardaConCorreo;
+
+  /// No description provided for @guardaGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get guardaGuardar;
+
+  /// No description provided for @guardaMasTarde.
+  ///
+  /// In es, this message translates to:
+  /// **'Más tarde'**
+  String get guardaMasTarde;
+
+  /// No description provided for @guardaAvisoGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Nori está a salvo en tu cuenta'**
+  String get guardaAvisoGuardada;
+
+  /// No description provided for @guardaCorreoOcupadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese correo ya tiene cuenta'**
+  String get guardaCorreoOcupadoTitulo;
+
+  /// No description provided for @guardaCorreoOcupadoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes entrar en ella, pero lo que has hecho en este móvil sin cuenta se perderá.'**
+  String get guardaCorreoOcupadoTexto;
+
+  /// No description provided for @guardaUsarOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar otro'**
+  String get guardaUsarOtro;
+
+  /// No description provided for @guardaEntrarEnEsa.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar en esa cuenta'**
+  String get guardaEntrarEnEsa;
+
   /// No description provided for @recTitulo.
   ///
   /// In es, this message translates to:
@@ -1264,8 +1462,14 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @puntos.
   ///
   /// In es, this message translates to:
-  /// **'puntos'**
+  /// **'monedas'**
   String get puntos;
+
+  /// Lo que sube flotando al ganar monedas
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{+1 moneda} other{+{n} monedas}}'**
+  String monedasGanadas(int n);
 
   /// No description provided for @tiendaTitulo.
   ///
@@ -1300,19 +1504,19 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @tiendaPrecio.
   ///
   /// In es, this message translates to:
-  /// **'{n} pts'**
+  /// **'{n, plural, =1{1 moneda} other{{n} monedas}}'**
   String tiendaPrecio(int n);
 
   /// No description provided for @tiendaPrecioConCantidad.
   ///
   /// In es, this message translates to:
-  /// **'{precio} pts · tienes {n}'**
+  /// **'{precio, plural, =1{1 moneda} other{{precio} monedas}} · tienes {n}'**
   String tiendaPrecioConCantidad(int precio, int n);
 
   /// No description provided for @tiendaTeFaltan.
   ///
   /// In es, this message translates to:
-  /// **'Te faltan {n} puntos'**
+  /// **'{n, plural, =1{Te falta 1 moneda} other{Te faltan {n} monedas}}'**
   String tiendaTeFaltan(int n);
 
   /// No description provided for @tiendaError.
@@ -1332,6 +1536,18 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Perfil'**
   String get tiendaPreviewNavPerfil;
+
+  /// Pestaña de Nori en la barra de abajo de la vista previa de una identidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Nori'**
+  String get tiendaPreviewNavNori;
+
+  /// Pestaña del menú en la barra de abajo de la vista previa de una identidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Menú'**
+  String get tiendaPreviewNavMenu;
 
   /// No description provided for @tiendaPreviewHabito2.
   ///
@@ -1354,8 +1570,224 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @logrosPuntos.
   ///
   /// In es, this message translates to:
-  /// **'+{n} pts'**
+  /// **'{n, plural, =1{+1 moneda} other{+{n} monedas}}'**
   String logrosPuntos(int n);
+
+  /// Frase de Nori en Logros cuando aún no hay ningún logro conseguido.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí irán tus logros. ¡El primero llega pronto!'**
+  String get logrosNoriPrimero;
+
+  /// Frase de Nori en Logros: cuántos logros lleva el usuario.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Llevas 1 logro.} other{Llevas {n} logros.}}'**
+  String logrosNoriLlevas(int n);
+
+  /// Frase de Nori en Logros: lo que falta para el siguiente escalón más cercano.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{¡Te falta 1 para el siguiente!} other{¡Te faltan {n} para el siguiente!}}'**
+  String logrosNoriTeFaltan(int n);
+
+  /// Frase de Nori en Logros cuando no hay un siguiente escalón que contar.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Vamos a por más!'**
+  String get logrosNoriSigue;
+
+  /// Título de la sección de logros conseguidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Conseguido'**
+  String get logrosSeccionConseguido;
+
+  /// Subtítulo del grupo de logros conseguidos esta semana.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get logrosGrupoSemana;
+
+  /// Subtítulo del grupo de logros conseguidos este mes (sin los de esta semana).
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get logrosGrupoMes;
+
+  /// Subtítulo del grupo de logros conseguidos antes de este mes.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes'**
+  String get logrosGrupoAntes;
+
+  /// Botón que despliega el grupo «Antes».
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Ver 1 logro más antiguo} other{Ver {n} logros más antiguos}}'**
+  String logrosVerAnteriores(int n);
+
+  /// Línea de una serie con medalla: el metal y lo que falta para la siguiente («Bronce · Te faltan 2 para la plata»).
+  ///
+  /// In es, this message translates to:
+  /// **'{metal} · {resto}'**
+  String logrosMetalYResto(String metal, String resto);
+
+  /// Fecha de un logro conseguido hoy.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get logrosHoy;
+
+  /// Fecha de un logro conseguido ayer.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get logrosAyer;
+
+  /// Línea bajo un logro conseguido: cuándo y de qué categoría.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha} · {categoria}'**
+  String logrosFechaCategoria(String fecha, String categoria);
+
+  /// Título de la sección de logros que faltan.
+  ///
+  /// In es, this message translates to:
+  /// **'Por conseguir'**
+  String get logrosSeccionPorConseguir;
+
+  /// Título de la sección de series de logros, cada una con su medalla.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus series'**
+  String get logrosSeccionSeries;
+
+  /// Nombre de la serie DIAS_HABITO.
+  ///
+  /// In es, this message translates to:
+  /// **'Días con un mismo hábito'**
+  String get logrosSerieDiasHabito;
+
+  /// Nombre de la serie REGISTROS.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros'**
+  String get logrosSerieRegistros;
+
+  /// Nombre de la serie HABITOS_ACTIVOS.
+  ///
+  /// In es, this message translates to:
+  /// **'Hábitos activos'**
+  String get logrosSerieHabitosActivos;
+
+  /// Nombre de la serie CATEGORIAS.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get logrosSerieCategorias;
+
+  /// Nombre de la serie RITMO.
+  ///
+  /// In es, this message translates to:
+  /// **'Ritmo de un hábito'**
+  String get logrosSerieRitmo;
+
+  /// Nombre de la serie ENFOQUE_DIAS.
+  ///
+  /// In es, this message translates to:
+  /// **'Días con Focus'**
+  String get logrosSerieEnfoqueDias;
+
+  /// Nombre de la serie ENFOQUE_SEGUIDOS.
+  ///
+  /// In es, this message translates to:
+  /// **'Días seguidos con Focus'**
+  String get logrosSerieEnfoqueSeguidos;
+
+  /// Nombre de la serie ENFOQUE_HORAS.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas de Focus'**
+  String get logrosSerieEnfoqueHoras;
+
+  /// Nombre de la serie ENFOQUE_SESION.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión más larga (min)'**
+  String get logrosSerieEnfoqueSesion;
+
+  /// Nombre del metal de la medalla de bronce, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'bronce'**
+  String get medallaBronce;
+
+  /// Nombre del metal de la medalla de plata, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'plata'**
+  String get medallaPlata;
+
+  /// Nombre del metal de la medalla de oro, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'oro'**
+  String get medallaOro;
+
+  /// Nombre del metal de la medalla de diamante, bajo el número.
+  ///
+  /// In es, this message translates to:
+  /// **'diamante'**
+  String get medallaDiamante;
+
+  /// El bronce, con artículo, para frases como «Te faltan 3 para el bronce».
+  ///
+  /// In es, this message translates to:
+  /// **'el bronce'**
+  String get medallaConArticuloBronce;
+
+  /// La plata, con artículo, para frases como «Te faltan 3 para la plata».
+  ///
+  /// In es, this message translates to:
+  /// **'la plata'**
+  String get medallaConArticuloPlata;
+
+  /// El oro, con artículo, para frases como «Te faltan 3 para el oro».
+  ///
+  /// In es, this message translates to:
+  /// **'el oro'**
+  String get medallaConArticuloOro;
+
+  /// El diamante, con artículo, para frases como «Te faltan 3 para el diamante».
+  ///
+  /// In es, this message translates to:
+  /// **'el diamante'**
+  String get medallaConArticuloDiamante;
+
+  /// Fila de serie: lo que falta para el siguiente escalón del mismo metal.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Te falta 1 para el siguiente} other{Te faltan {n} para el siguiente}}'**
+  String logrosTeFaltanSiguiente(int n);
+
+  /// Fila de serie: lo que falta para la siguiente medalla, de otro metal.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Te falta 1 para {medalla}} other{Te faltan {n} para {medalla}}}'**
+  String logrosTeFaltanMedalla(int n, String medalla);
+
+  /// Fila de serie que no se cuenta por unidades: el logro que viene y su medalla.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente: {nombre}, {medalla}'**
+  String logrosSiguienteEs(String nombre, String medalla);
+
+  /// Fila de serie sin más escalones.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie completa'**
+  String get logrosSerieCompleta;
 
   /// No description provided for @colSeccionAvatares.
   ///
@@ -1470,6 +1902,12 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'¡Genial!'**
   String get celGenial;
+
+  /// Enlace de la celebración de un logro: cierra el diálogo y abre la pantalla de Logros.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mis logros'**
+  String get celVerLogros;
 
   /// No description provided for @selElegirGratis.
   ///
@@ -1687,11 +2125,29 @@ abstract class NordayCoreLocalizations {
   /// **'Navidad'**
   String get coleccionNavidad;
 
+  /// Nombre de la colección CASA: las piezas básicas del cuarto, las del primer día
+  ///
+  /// In es, this message translates to:
+  /// **'Básica'**
+  String get coleccionBasica;
+
+  /// Nombre de la colección BROTE de piezas del cuarto
+  ///
+  /// In es, this message translates to:
+  /// **'Brote'**
+  String get coleccionBrote;
+
   /// Sitio de las prendas de Nori: la cabeza
   ///
   /// In es, this message translates to:
   /// **'Cabeza'**
   String get mascotaSitioCabeza;
+
+  /// Pestaña de Vestir donde se elige la fase de Nori (huevo, cría, adulto)
+  ///
+  /// In es, this message translates to:
+  /// **'Fase'**
+  String get mascotaSitioFase;
 
   /// Sitio de las prendas de Nori: el cuerpo
   ///
@@ -1729,7 +2185,7 @@ abstract class NordayCoreLocalizations {
   /// **'Hasta el {fecha}'**
   String tiendaHastaEl(String fecha);
 
-  /// Etiqueta de una prenda sin coste en puntos
+  /// Etiqueta de una prenda sin coste en monedas
   ///
   /// In es, this message translates to:
   /// **'Gratis'**
@@ -1801,17 +2257,77 @@ abstract class NordayCoreLocalizations {
   /// **'Temporada y novedades'**
   String get tiendaTemporadaNovedades;
 
+  /// Título de la franja del escaparate y de su cabecera: lo de temporada
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada'**
+  String get tiendaTemporada;
+
+  /// Pista de TalkBack de una cabecera plegada de la Tienda («Toca dos veces para desplegar»); en minúscula
+  ///
+  /// In es, this message translates to:
+  /// **'desplegar'**
+  String get tiendaDesplegar;
+
+  /// Pista de TalkBack de una cabecera abierta de la Tienda («Toca dos veces para plegar»); en minúscula
+  ///
+  /// In es, this message translates to:
+  /// **'plegar'**
+  String get tiendaPlegar;
+
   /// Etiqueta de una novedad en la franja del escaparate
   ///
   /// In es, this message translates to:
   /// **'Nuevo'**
   String get tiendaNuevo;
 
+  /// Insignia de un producto de la temporada en la franja del escaparate
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada'**
+  String get tiendaInsigniaTemporada;
+
   /// Texto de una pestaña del escaparate sin nada a la venta
   ///
   /// In es, this message translates to:
   /// **'Aquí no hay nada a la venta ahora mismo.'**
   String get tiendaPestanaVacia;
+
+  /// Cuántas piezas de una colección tiene el usuario, junto al nombre de la colección en la Tienda
+  ///
+  /// In es, this message translates to:
+  /// **'{tuyas} de {total} tuyas'**
+  String tiendaColeccionTuyas(int tuyas, int total);
+
+  /// Junto al nombre de una colección cuando el usuario ya tiene todas sus piezas («Básica · tuya entera»)
+  ///
+  /// In es, this message translates to:
+  /// **'tuya entera'**
+  String get tiendaColeccionEntera;
+
+  /// Botón que despliega una colección plegada de la Tienda (la Básica)
+  ///
+  /// In es, this message translates to:
+  /// **'Ver las {n}'**
+  String tiendaVerTodas(int n);
+
+  /// Ficha del filtro por casilla de la pestaña Casa de la Tienda que enseña todas las casillas
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get tiendaFiltroTodas;
+
+  /// Botón de la ficha de la Tienda tras comprar algo: lleva al cuarto de Nori con ello puesto
+  ///
+  /// In es, this message translates to:
+  /// **'Ponérmelo ahora'**
+  String get tiendaPonermeloAhora;
+
+  /// Botón de la ficha de la Tienda que la cierra y vuelve a la Tienda
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir mirando'**
+  String get tiendaSeguirMirando;
 
   /// No description provided for @logroCatInicio.
   ///
@@ -2005,6 +2521,48 @@ abstract class NordayCoreLocalizations {
   /// **'Elegir esta'**
   String get identidadElegir;
 
+  /// No description provided for @identidadYaTengoCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tengo cuenta'**
+  String get identidadYaTengoCuenta;
+
+  /// No description provided for @perfilInvitadoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora Nori y tus hábitos solo están en este móvil. Guárdalos en tu cuenta para no perderlos.'**
+  String get perfilInvitadoTexto;
+
+  /// No description provided for @perfilInvitadoGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar mi cuenta'**
+  String get perfilInvitadoGuardar;
+
+  /// No description provided for @perfilInvitadoBorrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar mis datos'**
+  String get perfilInvitadoBorrar;
+
+  /// No description provided for @perfilInvitadoBorrarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar tus datos?'**
+  String get perfilInvitadoBorrarTitulo;
+
+  /// No description provided for @perfilInvitadoBorrarCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrarán Nori, tus hábitos y todo lo que has hecho. Como aún no tienes cuenta, no se podrán recuperar.'**
+  String get perfilInvitadoBorrarCuerpo;
+
+  /// No description provided for @perfilInvitadoSiBorrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, borrar mis datos'**
+  String get perfilInvitadoSiBorrar;
+
   /// No description provided for @identidadErrorGenerico.
   ///
   /// In es, this message translates to:
@@ -2032,13 +2590,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @tiendaAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Gasta aquí tus puntos: comida para Nori, temas, ropa y más.'**
+  /// **'Gasta aquí tus monedas: comida para Nori, temas, ropa y más.'**
   String get tiendaAyuda;
 
   /// No description provided for @tiendaPista.
   ///
   /// In es, this message translates to:
-  /// **'Aquí gastas tus puntos. La comida le da experiencia a Nori.'**
+  /// **'Aquí gastas tus monedas. La comida le da experiencia a Nori.'**
   String get tiendaPista;
 
   /// No description provided for @ayudaSaberMas.
@@ -2046,6 +2604,132 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Saber más →'**
   String get ayudaSaberMas;
+
+  /// No description provided for @logroRecetario3.
+  ///
+  /// In es, this message translates to:
+  /// **'Paladar curioso'**
+  String get logroRecetario3;
+
+  /// No description provided for @logroDescRecetario3.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba 3 comidas distintas'**
+  String get logroDescRecetario3;
+
+  /// No description provided for @logroRecetarioCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'Recetario completo'**
+  String get logroRecetarioCompleto;
+
+  /// No description provided for @logroDescRecetarioCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba todas las comidas de Nori'**
+  String get logroDescRecetarioCompleto;
+
+  /// Frase de recuerdo de Nori en su recetario: agua fresca (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'El agua fresca sabe a mañana de lluvia.'**
+  String get recuerdoComidaAguaFresca;
+
+  /// Frase de recuerdo en el recetario: bayas del bosque (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'Las bayas del bosque saben a paseo largo.'**
+  String get recuerdoComidaBasica;
+
+  /// Frase de recuerdo en el recetario: chocolate caliente (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'El chocolate caliente sabe a manta y ventana empañada.'**
+  String get recuerdoComidaChocolate;
+
+  /// Frase de recuerdo en el recetario: turrón (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'El turrón sabe a mesa llena y risas.'**
+  String get recuerdoComidaTurron;
+
+  /// Frase de recuerdo en el recetario: agua con gas (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'El agua con gas hace cosquillas por dentro. ¡Hip!'**
+  String get recuerdoComidaAguaGas;
+
+  /// Frase de recuerdo en el recetario: miel de flor (provisional, hasta los textos de marketing)
+  ///
+  /// In es, this message translates to:
+  /// **'La miel de flor sabe a tarde de sol en el jardín.'**
+  String get recuerdoComidaMiel;
+
+  /// No description provided for @recetarioTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'El libro de comidas de Nori'**
+  String get recetarioTitulo;
+
+  /// Comidas probadas frente al total del recetario
+  ///
+  /// In es, this message translates to:
+  /// **'{n} de {total}'**
+  String recetarioProgreso(int n, int total);
+
+  /// Botón de la hoja Comer que abre el recetario, con la cuenta
+  ///
+  /// In es, this message translates to:
+  /// **'El recetario de Nori · {n} de {total}'**
+  String recetarioEntrada(int n, int total);
+
+  /// Fecha de la primera vez que Nori probó la comida
+  ///
+  /// In es, this message translates to:
+  /// **'La probó el {fecha}'**
+  String recetarioProbo(String fecha);
+
+  /// Veces que Nori se ha comido esa comida
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Se la ha comido 1 vez} other{Se la ha comido {n} veces}}'**
+  String recetarioVeces(int n);
+
+  /// Título del recetario cuando no tiene ninguna entrada
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay comidas'**
+  String get recetarioVacioTitulo;
+
+  /// Texto del recetario cuando no tiene ninguna entrada
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando Nori pruebe una comida, aparecerá aquí.'**
+  String get recetarioVacioTexto;
+
+  /// No description provided for @recetarioSinProbar.
+  ///
+  /// In es, this message translates to:
+  /// **'???'**
+  String get recetarioSinProbar;
+
+  /// No description provided for @recetarioPistaTienda.
+  ///
+  /// In es, this message translates to:
+  /// **'En la tienda'**
+  String get recetarioPistaTienda;
+
+  /// No description provided for @recetarioPistaTemporada.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve en su temporada'**
+  String get recetarioPistaTemporada;
+
+  /// No description provided for @recetarioNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Nuevo en el libro de comidas!'**
+  String get recetarioNuevo;
 
   /// No description provided for @constelacionPolar.
   ///
@@ -2311,10 +2995,10 @@ abstract class NordayCoreLocalizations {
   /// **'Empieza cuando quieras'**
   String get widgetNoriEmpieza;
 
-  /// Widget de Nori: texto cuando no hay sesión.
+  /// Widget de Nori: texto cuando no hay sesión ni cuenta: invita a abrir la app.
   ///
   /// In es, this message translates to:
-  /// **'Inicia sesión para ver tu día'**
+  /// **'Abre Norday y conoce a Nori'**
   String get widgetNoriSinSesion;
 
   /// Widget de Nori: texto cuando el progreso de hoy está completo.
@@ -2340,6 +3024,114 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Nori, {frase}. {hechos} de {total} hoy. Toca para abrir Norday.'**
   String widgetNoriAccesible(String frase, String hechos, String total);
+
+  /// Hoja que ofrece el widget de Nori: título
+  ///
+  /// In es, this message translates to:
+  /// **'Nori en tu pantalla de inicio'**
+  String get hojaWidgetTitulo;
+
+  /// Hoja que ofrece el widget de Nori: explicación
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva a Nori a tu pantalla de inicio. Verás cómo está y cómo va tu día sin abrir la app.'**
+  String get hojaWidgetTexto;
+
+  /// Hoja del widget de Nori: indicación sobre la lista de tamaños
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el tamaño. Puedes poner más de uno.'**
+  String get hojaWidgetSubtitulo;
+
+  /// Hoja del widget de Nori: nombre del tamaño 2×1
+  ///
+  /// In es, this message translates to:
+  /// **'Pequeño'**
+  String get hojaWidgetTamanoPequeno;
+
+  /// Hoja del widget de Nori: nombre del tamaño 2×2
+  ///
+  /// In es, this message translates to:
+  /// **'Mediano'**
+  String get hojaWidgetTamanoMediano;
+
+  /// Hoja del widget de Nori: nombre del tamaño 4×2
+  ///
+  /// In es, this message translates to:
+  /// **'Grande'**
+  String get hojaWidgetTamanoGrande;
+
+  /// Hoja del widget de Nori: nombre de un tamaño y su medida en casillas, p. ej. «Grande · 4×2»
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre} · {medida}'**
+  String hojaWidgetNombreTamano(String nombre, String medida);
+
+  /// Hoja del widget de Nori: qué enseña el tamaño pequeño
+  ///
+  /// In es, this message translates to:
+  /// **'Nori y cuántos llevas hoy.'**
+  String get hojaWidgetLineaPequeno;
+
+  /// Hoja del widget de Nori: qué enseña el tamaño mediano
+  ///
+  /// In es, this message translates to:
+  /// **'Nori grande y el anillo del día.'**
+  String get hojaWidgetLineaMediano;
+
+  /// Hoja del widget de Nori: qué enseña el tamaño grande, sin nombrar ningún dominio. Cada app puede poner el suyo con TextosApp.widgetGrande
+  ///
+  /// In es, this message translates to:
+  /// **'Tu lista de hoy. Márcala sin abrir la app.'**
+  String get hojaWidgetLineaGrande;
+
+  /// Hoja del widget de Nori: etiqueta del tamaño grande, que se toca desde fuera de la app
+  ///
+  /// In es, this message translates to:
+  /// **'Marca desde aquí'**
+  String get hojaWidgetMarcaDesdeAqui;
+
+  /// Hoja del widget de Nori: botón que pide al sistema anclar el tamaño elegido
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a la pantalla de inicio'**
+  String get hojaWidgetAnadirInicio;
+
+  /// Hoja del widget de Nori: paso 1 de la instalación a mano
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén pulsado un hueco de tu pantalla de inicio'**
+  String get hojaWidgetPaso1;
+
+  /// Hoja del widget de Nori: paso 2 de la instalación a mano
+  ///
+  /// In es, this message translates to:
+  /// **'Toca «Widgets» y busca Norday'**
+  String get hojaWidgetPaso2;
+
+  /// Hoja del widget de Nori: paso 3 de la instalación a mano
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra a Nori donde quieras'**
+  String get hojaWidgetPaso3;
+
+  /// Hoja del widget de Nori: paso 3 a mano con el tamaño elegido, p. ej. 4×2
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra el de {medida} donde quieras'**
+  String hojaWidgetPaso3Tamano(String medida);
+
+  /// Hoja del widget de Nori: botón que cierra tras los pasos
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get hojaWidgetEntendido;
+
+  /// Hoja del widget de Nori: descartar la oferta
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get hojaWidgetAhoraNo;
 
   /// Logro de Norday Habits: nombre
   ///
@@ -2478,6 +3270,30 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Maestro de la constancia'**
   String get logroHabitosRacha100;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Ciento cincuenta'**
+  String get logroHabitosRacha150;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Doscientas'**
+  String get logroHabitosRacha200;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Doscientas cincuenta'**
+  String get logroHabitosRacha250;
+
+  /// Logro de Norday Habits: nombre
+  ///
+  /// In es, this message translates to:
+  /// **'Trescientas'**
+  String get logroHabitosRacha300;
 
   /// Logro de Norday Habits: nombre
   ///
@@ -2706,6 +3522,30 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Completa un mismo hábito 100 veces'**
   String get logroDescHabitosRacha100;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 150 veces'**
+  String get logroDescHabitosRacha150;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 200 veces'**
+  String get logroDescHabitosRacha200;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 250 veces'**
+  String get logroDescHabitosRacha250;
+
+  /// Logro de Norday Habits: descripción
+  ///
+  /// In es, this message translates to:
+  /// **'Completa un mismo hábito 300 veces'**
+  String get logroDescHabitosRacha300;
 
   /// Logro de Norday Habits: descripción
   ///
@@ -3034,7 +3874,7 @@ abstract class NordayCoreLocalizations {
   /// Logro de Norday Focus: descripción
   ///
   /// In es, this message translates to:
-  /// **'Llega al tope de puntos de las sesiones en un día'**
+  /// **'Llega al tope de monedas de las sesiones en un día'**
   String get logroDescEnfoqueTope;
 
   /// Logro de Norday Focus: descripción
@@ -3066,6 +3906,144 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Las dos'**
   String get logroOrigenAmbas;
+
+  /// Etiqueta de un logro de Norday Conocimiento
+  ///
+  /// In es, this message translates to:
+  /// **'Conocimiento'**
+  String get logroOrigenConocimiento;
+
+  /// Título del aviso de la primera vez que Nori estrena su cuarto, en la hoja de Nori
+  ///
+  /// In es, this message translates to:
+  /// **'¡Nori estrena cuarto!'**
+  String get cuartoAvisoTitulo;
+
+  /// Texto del aviso del cuarto nuevo: explica Decorar y la tienda
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tiene lo básico para empezar. Con Decorar puedes cambiar cada pieza, como la cama o la ventana, y en la tienda hay cosas nuevas.'**
+  String get cuartoAvisoTexto;
+
+  /// Botón secundario de las tarjetas de novedad
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get novedadAhoraNo;
+
+  /// Botón del aviso del cuarto nuevo: cierra el aviso
+  ///
+  /// In es, this message translates to:
+  /// **'¡A verlo!'**
+  String get cuartoAvisoBoton;
+
+  /// Etiqueta para el lector de pantalla del área de Nori en el cuarto: al tocarla sale la burbuja con su ánimo
+  ///
+  /// In es, this message translates to:
+  /// **'Nori: cómo está'**
+  String get cuartoTocarNori;
+
+  /// Texto del error del cuarto de Nori cuando no cargan sus datos, encima de «Reintentar»
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido abrir el cuarto de Nori.'**
+  String get cuartoError;
+
+  /// Estado de un objeto: lo que está puesto
+  ///
+  /// In es, this message translates to:
+  /// **'Equipado'**
+  String get objetoEquipado;
+
+  /// Estado de un objeto: lo que se prueba sin tenerlo
+  ///
+  /// In es, this message translates to:
+  /// **'Probando'**
+  String get objetoProbando;
+
+  /// Estado de un objeto: lo que tienes sin ponerlo
+  ///
+  /// In es, this message translates to:
+  /// **'Tuyo'**
+  String get objetoTuyo;
+
+  /// Cantidad de algo que se gasta: ×2
+  ///
+  /// In es, this message translates to:
+  /// **'×{n}'**
+  String objetoPor(int n);
+
+  /// Estado de un objeto del que tienes varios
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes {n}'**
+  String objetoTienes(int n);
+
+  /// Estado de un objeto a la venta: el precio
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 moneda} other{{n} monedas}}'**
+  String objetoPrecio(int n);
+
+  /// Estado de un objeto a la venta sin precio
+  ///
+  /// In es, this message translates to:
+  /// **'Gratis'**
+  String get objetoGratis;
+
+  /// Estado de un objeto que no llega el saldo
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Te falta 1 moneda} other{Te faltan {n} monedas}}'**
+  String objetoTeFaltan(int n);
+
+  /// Texto del botón de precio apagado: lo que falta, junto al icono de monedas
+  ///
+  /// In es, this message translates to:
+  /// **'Te faltan {n}'**
+  String objetoTeFaltanCorto(int n);
+
+  /// Lectura del botón de precio para TalkBack, con el precio ya dicho en palabras
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar por {precio}'**
+  String objetoComprarPor(String precio);
+
+  /// Lectura del botón de precio para TalkBack cuando es gratis
+  ///
+  /// In es, this message translates to:
+  /// **'Conseguir gratis'**
+  String get objetoConseguirGratis;
+
+  /// El estado de un objeto de temporada, con su fecha límite
+  ///
+  /// In es, this message translates to:
+  /// **'{texto} · hasta el {fecha}'**
+  String objetoConFecha(String texto, String fecha);
+
+  /// Estado de la tarjeta que quita lo que hay en el sitio
+  ///
+  /// In es, this message translates to:
+  /// **'Nada'**
+  String get objetoNada;
+
+  /// Bienvenida: botón con contorno que abre el login de siempre
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar con mi correo'**
+  String get bienvenidaEntrarCorreo;
+
+  /// Bienvenida: enlace que entra como invitado
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar sin cuenta'**
+  String get bienvenidaSinCuenta;
+
+  /// Bienvenida: nota bajo «Empezar sin cuenta»
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás guardar a Nori cuando quieras'**
+  String get bienvenidaSinCuentaNota;
 }
 
 class _NordayCoreLocalizationsDelegate

@@ -3,7 +3,7 @@ description: >-
   Motor compartido del ecosistema Norday: red, temas, gamificación, mascota,
   onboarding y preferencias. Genérico y sin conceptos de dominio — las apps
   que lo consumen ponen los disparadores.
-version: 0.63.0
+version: 0.65.0
 publish_to: 'none'
 
 environment:
@@ -82,4 +82,22 @@ flutter:
     - assets/mascota/canonica/Nori_adulto_dormido_brote.png
     - assets/mascota/canonica/Nori_adulto_exultante_cuerpo.png
     - assets/mascota/canonica/Nori_adulto_exultante_brote.png
+    - assets/mascota/canonica/Nori_huevo_comiendo_bocado_cuerpo.png
+    - assets/mascota/canonica/Nori_huevo_comiendo_bocado_brote.png
+    - assets/mascota/canonica/Nori_huevo_comiendo_mastica_cuerpo.png
+    - assets/mascota/canonica/Nori_huevo_comiendo_mastica_brote.png
+    - assets/mascota/canonica/Nori_cria_comiendo_bocado_cuerpo.png
+    - assets/mascota/canonica/Nori_cria_comiendo_bocado_brote.png
+    - assets/mascota/canonica/Nori_cria_comiendo_mastica_cuerpo.png
+    - assets/mascota/canonica/Nori_cria_comiendo_mastica_brote.png
+    - assets/mascota/canonica/Nori_adulto_comiendo_bocado_cuerpo.png
+    - assets/mascota/canonica/Nori_adulto_comiendo_bocado_brote.png
+    - assets/mascota/canonica/Nori_adulto_comiendo_mastica_cuerpo.png
+    - assets/mascota/canonica/Nori_adulto_comiendo_mastica_brote.png
     - assets/avatares/
+    - assets/cuarto/
+    # El arte de la tienda y del cuarto (marketing, 9-dic-2026; T-138 a T-141):
+    # la moneda, la pausa, «Nada», los cinco botones, la pestaña vacía y las
+    # cabeceras de colección. Tal cual, sin recomprimir.
+    - assets/tienda/
+    - assets/logros/

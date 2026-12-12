@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,6 +10,7 @@ import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/widgets/skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// T-070a: Apariencia, la pantalla para cambiar de identidad.
@@ -98,7 +101,32 @@ void main() {
 
   String textoVerMas() => 'Ver más identidades en la tienda';
 
-  testWidgets('enseña las que tienes, no las que no, y «En uso» en la '
+  testWidgets('mientras carga: esqueleto, sin spinner; al llegar, las tarjetas '
+      'con el alto del esqueleto', (tester) async {
+    final puerta = Completer<List<dynamic>>();
+    AparienciaScreen.obtenerCatalogo = () => puerta.future;
+    await montar(tester);
+    expect(find.byKey(const Key('esqueleto_apariencia')), findsOneWidget);
+    expect(find.byType(SkeletonPulso), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(tarjeta(20), findsNothing);
+
+    // Las cajas de las tarjetas del esqueleto, con el alto de una de verdad
+    // (356 desde T-184b: la maqueta va a su alto natural).
+    final cajas = tester
+        .widgetList<SkeletonBox>(find.byType(SkeletonBox))
+        .where((c) => c.radius == AppRadius.lg);
+    expect(cajas.map((c) => c.height), everyElement(356));
+
+    puerta.complete(catalogo);
+    await asentar(tester);
+    expect(find.byKey(const Key('esqueleto_apariencia')), findsNothing);
+    expect(tarjeta(20), findsOneWidget);
+    // El esqueleto imita el alto de una tarjeta de verdad.
+    expect(tester.getSize(tarjeta(20)).height, 356);
+  });
+
+  testWidgets('enseña las que tienes, no las que no, y «Equipado» en la '
       'equipada', (tester) async {
     await montar(tester);
 
@@ -106,11 +134,11 @@ void main() {
     expect(tarjeta(21), findsOneWidget);
     expect(tarjeta(22), findsNothing);
     expect(
-      find.descendant(of: tarjeta(20), matching: find.text('En uso')),
+      find.descendant(of: tarjeta(20), matching: find.text('Equipado')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: tarjeta(21), matching: find.text('En uso')),
+      find.descendant(of: tarjeta(21), matching: find.text('Equipado')),
       findsNothing,
     );
   });
@@ -127,11 +155,11 @@ void main() {
     expect(equipados, [21]);
     expect(identidadEquipadaNotifier.value.codigo, 'TEMA_DULCE');
     expect(
-      find.descendant(of: tarjeta(21), matching: find.text('En uso')),
+      find.descendant(of: tarjeta(21), matching: find.text('Equipado')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: tarjeta(20), matching: find.text('En uso')),
+      find.descendant(of: tarjeta(20), matching: find.text('Equipado')),
       findsNothing,
     );
   });
@@ -165,6 +193,23 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(AparienciaScreen), findsOneWidget);
+  });
+
+  testWidgets('si la carga falla: estado de error y «Reintentar» enseña las '
+      'tarjetas', (tester) async {
+    final bueno = AparienciaScreen.obtenerCatalogo;
+    AparienciaScreen.obtenerCatalogo = () async => throw Exception('sin red');
+    await montar(tester);
+
+    expect(find.byKey(const ValueKey('estado_error')), findsOneWidget);
+    expect(tarjeta(20), findsNothing);
+
+    AparienciaScreen.obtenerCatalogo = bueno;
+    await tester.tap(find.byKey(const ValueKey('estado_error_reintentar')));
+    await asentar(tester);
+
+    expect(find.byKey(const ValueKey('estado_error')), findsNothing);
+    expect(tarjeta(20), findsOneWidget);
   });
 
   testWidgets('en 360 × 640, sin desbordes ni excepciones', (tester) async {

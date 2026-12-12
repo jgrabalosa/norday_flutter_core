@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/norday_core_localizations.dart';
 import '../theme/app_theme.dart';
 
 /// Widget genérico y exportable: muestra "+X" flotando hacia arriba
@@ -6,20 +7,23 @@ import '../theme/app_theme.dart';
 /// solo recibe una cantidad. Se muestra vía [AnimacionPuntos.mostrar].
 class AnimacionPuntos {
   /// Muestra "+[cantidad]" animado como overlay sobre la pantalla actual.
-  /// [simbolo] permite personalizar el texto (p. ej. "pts", "⭐").
-  static void mostrar(
-    BuildContext context,
-    int cantidad, {
-    String simbolo = 'pts',
-  }) {
+  /// Sin [simbolo], el texto es el de las monedas, traducido («+25 monedas»).
+  /// Con [simbolo] (p. ej. "XP", "⭐") es "+[cantidad] [simbolo]".
+  static void mostrar(BuildContext context, int cantidad, {String? simbolo}) {
     if (cantidad <= 0) return;
 
+    final texto = simbolo == null
+        ? NordayCoreLocalizations.of(context)!.monedasGanadas(cantidad)
+        : '+$cantidad $simbolo';
     final overlay = Overlay.of(context);
     late OverlayEntry entry;
 
+    final reducirMovimiento = MediaQuery.disableAnimationsOf(context);
+
     entry = OverlayEntry(
       builder: (_) => _PuntosFlotantes(
-        texto: '+$cantidad $simbolo',
+        texto: texto,
+        reducirMovimiento: reducirMovimiento,
         alTerminar: () => entry.remove(),
       ),
     );
@@ -32,7 +36,14 @@ class _PuntosFlotantes extends StatefulWidget {
   final String texto;
   final VoidCallback alTerminar;
 
-  const _PuntosFlotantes({required this.texto, required this.alTerminar});
+  /// Con «reducir movimiento», ni sube ni crece: solo la opacidad.
+  final bool reducirMovimiento;
+
+  const _PuntosFlotantes({
+    required this.texto,
+    required this.alTerminar,
+    required this.reducirMovimiento,
+  });
 
   @override
   State<_PuntosFlotantes> createState() => _PuntosFlotantesState();
@@ -51,6 +62,9 @@ class _PuntosFlotantesState extends State<_PuntosFlotantes>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
+      // Con «reducir movimiento» el controlador se acortaría solo y el «+X»
+      // desaparecería de golpe: la duración se respeta.
+      animationBehavior: AnimationBehavior.preserve,
     );
 
     // Sube desde el centro hacia arriba
@@ -95,9 +109,9 @@ class _PuntosFlotantesState extends State<_PuntosFlotantes>
         builder: (context, _) {
           return Center(
             child: Transform.translate(
-              offset: Offset(0, _subida.value),
+              offset: Offset(0, widget.reducirMovimiento ? 0 : _subida.value),
               child: Transform.scale(
-                scale: _escala.value,
+                scale: widget.reducirMovimiento ? 1 : _escala.value,
                 child: Opacity(
                   opacity: _opacidad.value,
                   child: Material(

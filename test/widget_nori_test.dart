@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:norday_flutter_core/services/cuarto_widget_nori.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Los datos que el core deja para el widget nativo de Nori (T-008b).
@@ -78,7 +80,7 @@ void main() {
     await WidgetNori.pendiente;
 
     expect(guardado['nori_identidad'], 'TEMA_PROFUNDIDAD');
-    expect(guardado['nori_texto_sin_sesion'], 'Inicia sesión para ver tu día');
+    expect(guardado['nori_texto_sin_sesion'], 'Abre Norday y conoce a Nori');
     expect(guardado, isNot(contains('nori_sesion')));
     expect(repintados, ['NoriWidgetProvider']);
   });
@@ -186,7 +188,72 @@ void main() {
     expect(guardado['nori_color_acento'], t.primary.toARGB32());
     expect(guardado['nori_color_texto'], t.text.toARGB32());
     expect(guardado['nori_color_texto_suave'], t.textMuted.toARGB32());
+    expect(guardado['nori_color_exito'], t.success.toARGB32());
     expect(repintados, ['NoriWidgetProvider']);
+  });
+
+  test('nori_color_exito es el success de cada identidad equipada', () async {
+    await iniciar();
+    // Profundidad ya está equipada al iniciar (y `iniciar` borra lo que se
+    // guardó al arrancar): va la última, para que equiparla sea un cambio.
+    final codigos = [
+      ...catalogoIdentidades.keys.where((c) => c != 'TEMA_PROFUNDIDAD'),
+      'TEMA_PROFUNDIDAD',
+    ];
+    for (final codigo in codigos) {
+      aplicarIdentidadEquipada(codigo);
+      await WidgetNori.pendiente;
+      expect(
+        guardado['nori_color_exito'],
+        catalogoIdentidades[codigo]!.tokens.success.toARGB32(),
+        reason: codigo,
+      );
+    }
+  });
+
+  test(
+    'nori_color_exito es el cian en Neotokyo+ y la tinta va en la suya',
+    () async {
+      await iniciar();
+      final codigos = [
+        ...catalogoIdentidades.keys.where((c) => c != 'TEMA_PROFUNDIDAD'),
+        'TEMA_PROFUNDIDAD',
+      ];
+      for (final codigo in codigos) {
+        aplicarIdentidadEquipada(codigo);
+        await WidgetNori.pendiente;
+        expect(
+          guardado['nori_color_tinta_exito'],
+          catalogoIdentidades[codigo]!.tokens.tintaExito.toARGB32(),
+          reason: codigo,
+        );
+        if (codigo == 'TEMA_NEOTOKYO_PLUS') {
+          expect(guardado['nori_color_exito'], 0xFF00E5FF);
+          expect(guardado['nori_color_tinta_exito'], 0xFF00141A);
+        }
+      }
+    },
+  );
+
+  test('cerrar sesión borra nori_color_exito', () async {
+    await iniciar();
+    aplicarIdentidadEquipada('TEMA_DULCE');
+    await WidgetNori.pendiente;
+    expect(guardado, contains('nori_color_exito'));
+
+    await ApiServiceCore.logout();
+
+    expect(guardado, isNot(contains('nori_color_exito')));
+  });
+
+  test('el texto sin sesión, en inglés y portugués', () async {
+    await iniciar();
+    IdiomaService.localeNotifier.value = const Locale('en');
+    await WidgetNori.pendiente;
+    expect(guardado['nori_texto_sin_sesion'], 'Open Norday and meet Nori');
+    IdiomaService.localeNotifier.value = const Locale('pt');
+    await WidgetNori.pendiente;
+    expect(guardado['nori_texto_sin_sesion'], 'Abre o Norday e conhece o Nori');
   });
 
   test('cambiar de idioma vuelve a guardar frases y textos', () async {
@@ -235,7 +302,202 @@ void main() {
   });
 
   test('todas las claves del contrato están en la lista de borrado', () {
-    expect(WidgetNori.todasLasClaves.toSet().length, 31);
+    expect(WidgetNori.todasLasClaves.toSet().length, 40);
+  });
+
+  test('con nombresAndroid, un cambio de progreso repinta todos', () async {
+    WidgetNori.iniciar(nombreAndroid: 'ignorado', nombresAndroid: ['a', 'b']);
+    await WidgetNori.pendiente;
+    repintados.clear();
+
+    publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 21));
+    await WidgetNori.pendiente;
+
+    expect(repintados, ['a', 'b']);
+  });
+
+  test('los hábitos de hoy: en orden, con n, h y t; sin i, c ni m', () async {
+    await iniciar();
+    publicarProgresoDia(
+      hechos: 1,
+      total: 2,
+      fecha: DateTime(2026, 11, 21),
+      habitos: [
+        HabitoDelDia(nombre: 'Hábito 1', hecho: true),
+        HabitoDelDia(nombre: 'Hábito 2', hecho: false),
+      ],
+    );
+    await WidgetNori.pendiente;
+
+    expect(jsonDecode(guardado['nori_habitos_hoy'] as String), [
+      {'n': 'Hábito 1', 'h': true, 't': false},
+      {'n': 'Hábito 2', 'h': false, 't': false},
+    ]);
+    expect(guardado['nori_progreso_fecha'], '2026-11-21');
+  });
+
+  test('los hábitos de hoy llevan i, t, c y m cuando existen', () async {
+    await iniciar();
+    publicarProgresoDia(
+      hechos: 0,
+      total: 1,
+      fecha: DateTime(2026, 11, 21),
+      habitos: [
+        HabitoDelDia(
+          nombre: 'Agua',
+          hecho: false,
+          id: 7,
+          tocable: true,
+          completados: 1,
+          meta: 3,
+        ),
+      ],
+    );
+    await WidgetNori.pendiente;
+
+    expect(jsonDecode(guardado['nori_habitos_hoy'] as String), [
+      {'n': 'Agua', 'h': false, 'i': 7, 't': true, 'c': 1, 'm': 3},
+    ]);
+  });
+
+  test('con 25 hábitos, salen 20', () async {
+    await iniciar();
+    publicarProgresoDia(
+      hechos: 0,
+      total: 25,
+      fecha: DateTime(2026, 11, 21),
+      habitos: [
+        for (var i = 1; i <= 25; i++)
+          HabitoDelDia(nombre: 'Hábito $i', hecho: false),
+      ],
+    );
+    await WidgetNori.pendiente;
+
+    final lista =
+        jsonDecode(guardado['nori_habitos_hoy'] as String) as List<dynamic>;
+    expect(lista.length, 20);
+    expect((lista.last as Map)['n'], 'Hábito 20');
+  });
+
+  test('HabitoDelDia: igual con los mismos datos, distinto con otro id', () {
+    const a = HabitoDelDia(
+      nombre: 'x',
+      hecho: false,
+      id: 1,
+      tocable: true,
+      completados: 1,
+      meta: 2,
+    );
+    const b = HabitoDelDia(
+      nombre: 'x',
+      hecho: false,
+      id: 1,
+      tocable: true,
+      completados: 1,
+      meta: 2,
+    );
+    const c = HabitoDelDia(
+      nombre: 'x',
+      hecho: false,
+      id: 2,
+      tocable: true,
+      completados: 1,
+      meta: 2,
+    );
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    expect(a, isNot(c));
+  });
+
+  test('sin hábitos publicados, nori_habitos_hoy es []', () async {
+    await iniciar();
+    publicarProgresoDia(hechos: 1, total: 2, fecha: DateTime(2026, 11, 21));
+    await WidgetNori.pendiente;
+
+    expect(guardado['nori_habitos_hoy'], '[]');
+  });
+
+  group('el cuarto del widget', () {
+    late Directory carpeta;
+    late int composiciones;
+
+    setUp(() {
+      composiciones = 0;
+      carpeta = Directory.systemTemp.createTempSync('cuarto_nori_');
+      aplicarCasaEquipada(const {});
+      WidgetNori.carpetaRetratos = () async => carpeta;
+      WidgetNori.componerCuarto =
+          ({required casa, required manifiesto, required exterior}) async {
+            composiciones++;
+            await carpeta.create(recursive: true);
+            final f = File('${carpeta.path}/cuarto.png');
+            await f.writeAsBytes([1, 2, 3]);
+            return CuartoComponido(ruta: f.path, pintadas: const {});
+          };
+    });
+
+    tearDown(() {
+      aplicarCasaEquipada(const {});
+      if (carpeta.existsSync()) carpeta.deleteSync(recursive: true);
+    });
+
+    test('con la casa puesta escribe cuarto.png y la clave; con la misma '
+        'casa no se repite; al cerrar sesión se borran', () async {
+      await iniciar();
+      aplicarCasaEquipada(const {'cama': 'OBJETO_CAMA_BASICA'});
+      await ApiServiceCore.getMascota(7);
+      await WidgetNori.pendiente;
+
+      final ruta = '${carpeta.path}/cuarto.png';
+      expect(guardado['nori_imagen_cuarto'], ruta);
+      expect(File(ruta).existsSync(), isTrue);
+      expect(composiciones, 1);
+
+      // La misma casa: no se repite.
+      await ApiServiceCore.getMascota(7);
+      aplicarCasaEquipada(const {'cama': 'OBJETO_CAMA_BASICA'});
+      await WidgetNori.pendiente;
+      expect(composiciones, 1);
+
+      // Otra casa: sí.
+      aplicarCasaEquipada(const {'cama': 'OBJETO_CAMA_BASICA', 'planta': 'P'});
+      await WidgetNori.pendiente;
+      expect(composiciones, 2);
+
+      await ApiServiceCore.logout();
+      await WidgetNori.pendiente;
+      expect(guardado, {'nori_sesion': false});
+      expect(File(ruta).existsSync(), isFalse);
+    });
+
+    test('si componer falla, se borra la clave', () async {
+      await iniciar();
+      guardado['nori_imagen_cuarto'] = 'vieja';
+      WidgetNori.componerCuarto =
+          ({required casa, required manifiesto, required exterior}) async =>
+              throw StateError('no se pudo');
+      await ApiServiceCore.getMascota(7);
+      await WidgetNori.pendiente;
+
+      expect(guardado, isNot(contains('nori_imagen_cuarto')));
+    });
+  });
+
+  test('un nombre con puntos se repinta como qualifiedAndroidName', () {
+    final p = WidgetNori.parametroDeRepintado(
+      'com.norday.habitos.widget.NoriWidgetReceiver',
+    );
+    expect(
+      p.qualifiedAndroidName,
+      'com.norday.habitos.widget.NoriWidgetReceiver',
+    );
+    expect(p.androidName, isNull);
+  });
+
+  test('un nombre sin puntos se repinta como androidName', () {
+    final p = WidgetNori.parametroDeRepintado('NoriWidgetProvider');
+    expect(p.androidName, 'NoriWidgetProvider');
+    expect(p.qualifiedAndroidName, isNull);
   });
 
   test('si guardar o repintar lanzan, nada sale hacia fuera', () async {

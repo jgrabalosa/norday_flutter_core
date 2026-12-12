@@ -33,11 +33,18 @@ class ProgresoDia {
   /// mientras no se ha cargado nada.
   final DateTime? fecha;
 
+  /// Los hábitos de ese día, con su nombre ya resuelto y si están hechos, en el
+  /// orden en que los quiera enseñar la app. Solo los lee el widget de Nori
+  /// (`nori_habitos_hoy`): los fondos no los miran. Vacío si la app no los
+  /// publica.
+  final List<HabitoDelDia> habitos;
+
   const ProgresoDia({
     this.hechos = 0,
     this.total = 0,
     this.avance = 0.0,
     this.fecha,
+    this.habitos = const [],
   });
 
   /// Estado de partida y de salida: nada cargado, nada que dibujar.
@@ -67,13 +74,63 @@ class ProgresoDia {
           other.hechos == hechos &&
           other.total == total &&
           other.avance == avance &&
-          other.fecha == fecha;
+          other.fecha == fecha &&
+          listEquals(other.habitos, habitos);
 
   @override
-  int get hashCode => Object.hash(hechos, total, avance, fecha);
+  int get hashCode =>
+      Object.hash(hechos, total, avance, fecha, Object.hashAll(habitos));
 
   @override
   String toString() => 'ProgresoDia($hechos/$total, $avance, $fecha)';
+}
+
+/// Un hábito del día para el widget de Nori: el nombre que se ve y si está
+/// hecho. El core no sabe qué es un hábito: es un texto y una marca.
+@immutable
+class HabitoDelDia {
+  final String nombre;
+  final bool hecho;
+
+  /// El id que la app da a la fila; null si no lo publica.
+  final int? id;
+
+  /// Si un toque en el widget lo marca (true) o solo abre la app (false).
+  /// Lo decide la app, no el core.
+  final bool tocable;
+
+  /// Veces hechas hoy y meta, para el aro a medias («1/3»). Null si no aplica.
+  final int? completados;
+  final int? meta;
+
+  const HabitoDelDia({
+    required this.nombre,
+    required this.hecho,
+    this.id,
+    this.tocable = false,
+    this.completados,
+    this.meta,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HabitoDelDia &&
+          other.nombre == nombre &&
+          other.hecho == hecho &&
+          other.id == id &&
+          other.tocable == tocable &&
+          other.completados == completados &&
+          other.meta == meta;
+
+  @override
+  int get hashCode =>
+      Object.hash(nombre, hecho, id, tocable, completados, meta);
+
+  @override
+  String toString() =>
+      'HabitoDelDia($nombre, $hecho, id: $id, tocable: $tocable, '
+      '$completados/$meta)';
 }
 
 /// El progreso del día que la app está mostrando ahora mismo.
@@ -96,8 +153,10 @@ void publicarProgresoDia({
   required int total,
   required DateTime fecha,
   double? avance,
+  List<HabitoDelDia> habitos = const [],
 }) {
   progresoDiaNotifier.value = ProgresoDia(
+    habitos: List<HabitoDelDia>.unmodifiable(habitos),
     hechos: hechos,
     total: total,
     avance: (avance ?? (total > 0 ? hechos / total : 0.0)).clamp(0.0, 1.0),

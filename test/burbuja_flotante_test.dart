@@ -111,6 +111,20 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('con «reducir movimiento» la burbuja no pasea', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _montar(tester, const Size(360, 600), vagabundeo: true);
+    final antes = tester.getTopLeft(find.byKey(_clave));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(tester.getTopLeft(find.byKey(_clave)), antes);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('área normal: arrastrar hacia abajo y a la derecha llega a los '
       'máximos', (tester) async {
     await _montar(tester, const Size(360, 600));

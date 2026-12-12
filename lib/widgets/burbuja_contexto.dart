@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
+import '../theme/paleta_cuarto.dart';
 
 /// La frase corta que acompaña a la mascota, resuelta con la superficie de la
 /// identidad equipada. No compone el texto: lo recibe hecho (ver
@@ -23,10 +24,23 @@ class BurbujaContexto extends StatelessWidget {
   /// frase. Sin él, cada forma pinta el suyo, que es lo que hacía siempre.
   final Color? color;
 
-  const BurbujaContexto({super.key, required this.texto, this.color});
+  /// Versión para el cuarto de Nori (D-107): una sola forma en las tres
+  /// identidades, con la [PaletaCuarto] (fondo `cremaOpaca`, borde fino, radio
+  /// 20, sin sombra ni cohete ni mayúsculas), letra de 16 del cuarto, color
+  /// `tinta` (salvo que venga [color]) y un pico hacia Nori debajo.
+  /// Por defecto `false`: la burbuja de siempre.
+  final bool enCuarto;
+
+  const BurbujaContexto({
+    super.key,
+    required this.texto,
+    this.color,
+    this.enCuarto = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    if (enCuarto) return _delCuarto();
     final id = identidad(context);
     final t = tokens(context);
 
@@ -38,6 +52,42 @@ class BurbujaContexto extends StatelessWidget {
   }
 
   static const _relleno = EdgeInsets.symmetric(horizontal: 16, vertical: 10);
+
+  /// La burbuja del cuarto: una sola forma, sin mirar la identidad.
+  Widget _delCuarto() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.ms,
+          ),
+          decoration: BoxDecoration(
+            color: PaletaCuarto.cremaOpaca,
+            borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+            border: Border.all(color: PaletaCuarto.borde),
+          ),
+          child: Text(
+            texto,
+            textAlign: TextAlign.center,
+            style: PaletaCuarto.textoCuarto().bodyLarge?.copyWith(
+              color: color ?? PaletaCuarto.tinta,
+            ),
+          ),
+        ),
+        // Sube 1 dp para tapar el borde de la burbuja: se ve una sola forma.
+        Transform.translate(
+          offset: const Offset(0, -1),
+          child: const CustomPaint(
+            key: ValueKey('burbuja_pico'),
+            size: Size(16, 8),
+            painter: _PicoPainter(),
+          ),
+        ),
+      ],
+    );
+  }
 
   /// Profundidad — nota de cristal con una pegatina en la esquina. El
   /// degradado entre las dos superficies y el filo claro de arriba son lo que
@@ -154,6 +204,37 @@ class BurbujaContexto extends StatelessWidget {
       ),
     );
   }
+}
+
+/// El pico de la burbuja del cuarto: triángulo hacia abajo, relleno de crema y
+/// con sólo los dos lados inclinados trazados (el de arriba, sin trazo).
+class _PicoPainter extends CustomPainter {
+  const _PicoPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final der = Offset(size.width, 0);
+    final punta = Offset(size.width / 2, size.height);
+    canvas.drawPath(
+      Path()
+        ..lineTo(der.dx, der.dy)
+        ..lineTo(punta.dx, punta.dy)
+        ..close(),
+      Paint()..color = PaletaCuarto.cremaOpaca,
+    );
+    canvas.drawPath(
+      Path()
+        ..lineTo(punta.dx, punta.dy)
+        ..lineTo(der.dx, der.dy),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = PaletaCuarto.borde,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PicoPainter old) => false;
 }
 
 /// Rectángulo con las cuatro esquinas cortadas en recto. Se pinta relleno y

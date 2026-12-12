@@ -83,7 +83,45 @@ void main() {
     },
   );
 
+  testWidgets('la cifra de puntos va en pointsText y llega a 4,5:1', (
+    tester,
+  ) async {
+    double contraste(Color a, Color b) {
+      final la = a.computeLuminance();
+      final lb = b.computeLuminance();
+      final claro = la > lb ? la : lb;
+      final oscuro = la > lb ? lb : la;
+      return (claro + 0.05) / (oscuro + 0.05);
+    }
+
+    for (final id in catalogoIdentidades.values) {
+      await montarEnLista(tester, id);
+      final cifra = tester.widget<Text>(find.text('120'));
+      expect(cifra.style!.color, id.tokens.pointsText, reason: id.codigo);
+      expect(
+        contraste(cifra.style!.color!, id.tokens.surface),
+        greaterThanOrEqualTo(4.5),
+        reason: id.codigo,
+      );
+    }
+  });
+
   for (final id in catalogoIdentidades.values) {
+    testWidgets('${id.nombre}: mide lo mismo a ×1 que a ×2 (T-186a)', (
+      tester,
+    ) async {
+      await montarEnLista(tester, id, tamano: const Size(360, 640));
+      final aUno = tester.getSize(find.byType(MaquetaPreviewIdentidad));
+      await montarEnLista(
+        tester,
+        id,
+        textScale: 2,
+        tamano: const Size(360, 640),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(MaquetaPreviewIdentidad)), aUno);
+    });
+
     testWidgets(
       '${id.nombre}: sin overflow a 320 px y 1,5 en lista y en Expanded',
       (tester) async {

@@ -1,0 +1,25 @@
+name: norday_cuarto_ejemplo
+description: >-
+  Ejemplo para ver CuartoNori (T-111a) en el móvil. No es una app de Norday ni
+  se publica.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  norday_flutter_core:
+    path: ../
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # La maqueta v13 (con la ventana de antes) es solo del ejemplo: no entra en
+    # los assets del core.
+    - assets/cuarto_nori_v13_tarde.jpg

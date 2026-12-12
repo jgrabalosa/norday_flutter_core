@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../l10n/mensajes_error.dart';
@@ -9,44 +10,73 @@ import '../l10n/catalogos_core.dart';
 import '../l10n/frases_comida.dart';
 import '../l10n/mensajes_mascota.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../models/cuarto_nori.dart';
+import '../models/escaparate_tienda.dart';
+import '../models/forma_pieza.dart';
+import '../models/geometria_cuarto.dart';
 import '../models/manifiesto_arte.dart';
 import '../models/precio_tienda.dart';
 import '../services/api_error.dart';
+import '../services/analytics_service.dart';
 import '../services/api_service_core.dart';
+import '../services/arte_prendas_service.dart';
 import '../services/celebracion_service.dart';
 import '../services/manifiesto_compartido.dart';
+import '../services/reloj_exterior.dart';
 import '../theme/app_theme.dart';
 import '../theme/casa_nori.dart';
 import '../theme/comidas.dart';
 import '../theme/estado_comida.dart';
+import '../theme/exterior_cuarto.dart';
 import '../theme/equipamiento.dart';
-import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
-import '../theme/peticion_hoja_nori.dart';
 import '../theme/prendas.dart';
 import '../theme/mascota_assets.dart';
 import '../theme/mascota_refresh.dart';
-import '../theme/progreso_dia.dart';
 import '../widgets/anillo_identidad.dart';
 import '../widgets/animacion_puntos.dart';
+import '../widgets/barra_progreso.dart';
 import '../widgets/burbuja_contexto.dart';
 import '../widgets/celebracion_nivel.dart';
 import '../widgets/decorar_casa.dart';
 import '../widgets/dibujo_comida.dart';
 import '../widgets/particulas_comida.dart';
-import '../widgets/escena_nori.dart';
+import '../widgets/cuarto_en_pequeno.dart';
+import '../widgets/cuarto_nori.dart';
+import '../widgets/precarga_cuarto.dart' show rutasDePrendasPuestas;
+import '../widgets/esqueleto_cuarto.dart';
 import '../widgets/hoja_nori.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/halo_identidad.dart';
+import '../widgets/imagen_mascota.dart';
 import '../widgets/mascota_animada_viva.dart';
 import '../widgets/nori_vestida.dart';
+import '../widgets/objeto/dibujo_objeto.dart';
+import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/objeto_casa.dart';
 import '../widgets/skeleton.dart';
+import '../theme/paleta_cuarto.dart';
 import '../widgets/tarjeta_nori.dart';
+import '../widgets/tarjeta_novedad.dart';
 import '../widgets/superficie_identidad.dart';
 import '../widgets/terrario_identidad.dart';
 import '../widgets/vestidor_nori.dart';
+import 'recetario_screen.dart';
 import 'tienda_screen.dart';
+
+// La barra de arriba del cuarto (D-89): crema al 60 % que deja ver el cuarto
+// por detrás, igual en las tres identidades. Colores FIJOS, no los tokens.
+@Deprecated('Usa PaletaCuarto.barra')
+const Color colorBarraCuarto = PaletaCuarto.barra;
+
+@Deprecated('Usa PaletaCuarto.tinta')
+const Color colorTextoBarraCuarto = PaletaCuarto.tinta;
+
+@Deprecated('Usa PaletaCuarto.tintaSuave')
+const Color colorTextoSuaveBarraCuarto = PaletaCuarto.tintaSuave;
+
+@Deprecated('Usa PaletaCuarto.verde')
+const Color colorXpBarraCuarto = PaletaCuarto.verde;
 
 class MascotaScreen extends StatefulWidget {
   final int usuarioId;
@@ -87,12 +117,49 @@ class MascotaScreen extends StatefulWidget {
   /// `false` (lo normal) sale la pantalla de hoy, como siempre.
   final bool disenoZona;
 
-  /// «Ver mis hábitos» de la tarjeta del momento (modo zona). Sin él, el botón
-  /// no sale.
-  final VoidCallback? alVerHabitos;
+  /// La última elección de la barra de arriba del cuarto (T-154b): `bool` en
+  /// `SharedPreferences`; sin valor, plegada. Es del móvil, no de la cuenta.
+  static const claveBarraDesplegada = 'cuarto_barra_desplegada';
+
+  /// Seam para tests: cómo se pide el fichero de una imagen del arte (las
+  /// piezas del cuarto y la máscara del cristal). Si es null,
+  /// `ArtePrendasService().imagen`.
+  final Future<File?> Function(String ruta)? imagenArte;
+
+  /// Seam para tests: cómo se cargan las casillas del cuarto.
+  @visibleForTesting
+  static Future<CasillasCuarto> Function() cargarCasillas =
+      CasillasCuarto.cargar;
+
+  /// Descomprime [imagen] en la caché de imágenes, para la entrada del cuarto
+  /// (T-241). Seam de los tests (leer el fichero es entrada/salida de verdad);
+  /// por defecto, `precacheImage`.
+  @visibleForTesting
+  static Future<void> Function(ImageProvider imagen, BuildContext context)
+  descomprimirImagen = (imagen, context) =>
+      precacheImage(imagen, context, onError: (_, _) {});
+
+  /// Avisa con `true` al abrir Comer, Vestir o Decorar y con `false` al
+  /// cerrarla, para que la app esconda lo suyo, p. ej. sus pestañas. Solo avisa
+  /// al pasar de «ninguna» a «alguna» hoja y al revés, y solo con `disenoZona`.
+  /// Al dejar de estar `activa` con una hoja abierta, la cierra y avisa `false`.
+  final ValueChanged<bool>? alCambiarHojaAbierta;
+
+  /// Las pistas de la primera vez del cuarto (ver [PistasCuarto]). El core solo
+  /// pregunta: la app decide si la pista [id] puede salir ahora (una vez por
+  /// cuenta, como mucho una al día, nunca con la guía) y, si dice `true`, la
+  /// apunta como vista. Sin él no sale ninguna pista.
+  final Future<bool> Function(String id)? intentarPista;
+
+  /// Avisa de que la pista [id] se ha ido (tocada, o por otra acción del
+  /// usuario) para que la app lo apunte. Opcional.
+  final void Function(String id)? cerrarPista;
 
   const MascotaScreen({
     super.key,
+    this.alCambiarHojaAbierta,
+    this.intentarPista,
+    this.cerrarPista,
     required this.usuarioId,
     this.embebida = false,
     this.activa = true,
@@ -101,57 +168,25 @@ class MascotaScreen extends StatefulWidget {
     this.ayudaXp,
     this.alCompartir,
     this.disenoZona = false,
-    this.alVerHabitos,
+    this.imagenArte,
   });
 
   @override
   State<MascotaScreen> createState() => _MascotaScreenState();
 }
 
-/// Lo medido de las piezas del modo zona, en píxeles. Se compara con 1 px de
-/// margen: así una medida que no cambia nada no vuelve a pintar.
-@immutable
-class _Medidas {
-  final double barra;
-  final double panel;
-  final double tarjeta;
+/// Los ids de las pistas de la primera vez del cuarto, los que `MascotaScreen`
+/// pasa a `intentarPista` y `cerrarPista`.
+abstract final class PistasCuarto {
+  /// La primera vez que se ve el cuarto.
+  static const cuarto = 'cuarto';
 
-  const _Medidas({this.barra = 0, this.panel = 0, this.tarjeta = 0});
-
-  bool pareceA(_Medidas otra) =>
-      (barra - otra.barra).abs() <= 1 &&
-      (panel - otra.panel).abs() <= 1 &&
-      (tarjeta - otra.tarjeta).abs() <= 1;
+  /// Tras la primera comida, dentro de la hoja Comer, sobre el libro.
+  static const primeraComida = 'primera_comida';
 }
 
 /// Qué hoja del modo zona está abierta. Nunca hay dos.
 enum _Hoja { ninguna, comer, vestir, decorar }
-
-/// Lo que se prueba en una hoja: una prenda, un fondo o la comida. Probar no
-/// compra: la franja de abajo es la que compra.
-enum _TipoPrueba { prenda, fondo, objeto, comida }
-
-@immutable
-class _Prueba {
-  final _TipoPrueba tipo;
-  final String codigo;
-
-  /// El sitio de una prenda (Cabeza o Cuerpo). Vacío en la comida; en un
-  /// fondo, `Fondo`.
-  final String sitio;
-  final int productoId;
-  final int precio;
-  final String nombre;
-
-  const _Prueba({
-    required this.tipo,
-    required this.codigo,
-    required this.sitio,
-    required this.productoId,
-    required this.precio,
-    required this.nombre,
-  });
-}
 
 class _MascotaScreenState extends State<MascotaScreen> {
   bool _loading = true;
@@ -177,6 +212,77 @@ class _MascotaScreenState extends State<MascotaScreen> {
   int _comidasHoy = 0;
   int? _comidasMaxDia;
 
+  /// La cuenta del recetario (T-108b), que se pide al abrir la hoja Comer.
+  /// `null` si no se ha podido saber: el botón sale sin la cuenta.
+  int? _recetarioProbadas;
+  int? _recetarioTotal;
+
+  /// La comida que acaba de entrar en el recetario (T-108b): la tarjetita de
+  /// arriba la enseña unos 4 s. `null` cuando no hay ninguna.
+  String? _recetarioNuevo;
+  Timer? _timerRecetario;
+
+  /// Las pistas de la primera vez (T-207): si ya se preguntó por la del cuarto
+  /// en esta pantalla y cuáles están a la vista.
+  bool _pistaCuartoPedida = false;
+  bool _pistaCuarto = false;
+  bool _pistaPrimeraComida = false;
+
+  void _pedirPistaCuarto() {
+    if (_pistaCuartoPedida) return;
+    final pedir = widget.intentarPista;
+    if (pedir == null) return;
+    _pistaCuartoPedida = true;
+    unawaited(() async {
+      final sale = await pedir(PistasCuarto.cuarto);
+      if (!mounted || !sale) return;
+      if (_hojaAbierta != _Hoja.ninguna) {
+        widget.cerrarPista?.call(PistasCuarto.cuarto);
+        return;
+      }
+      setState(() => _pistaCuarto = true);
+    }());
+  }
+
+  /// Entrada suave de la pista; con «reducir movimiento», sin animación.
+  Widget _conEntrada(BuildContext context, Widget hijo) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return hijo;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppMovimiento.corto,
+      builder: (_, v, child) => Opacity(opacity: v, child: child),
+      child: hijo,
+    );
+  }
+
+  void _quitarPistaCuarto() {
+    if (!_pistaCuarto) return;
+    setState(() => _pistaCuarto = false);
+    widget.cerrarPista?.call(PistasCuarto.cuarto);
+  }
+
+  Future<void> _pedirPistaPrimeraComida() async {
+    final pedir = widget.intentarPista;
+    if (pedir == null) return;
+    final sale = await pedir(PistasCuarto.primeraComida);
+    if (!mounted || !sale) return;
+    if (_hojaAbierta != _Hoja.comer) {
+      widget.cerrarPista?.call(PistasCuarto.primeraComida);
+      return;
+    }
+    setState(() => _pistaPrimeraComida = true);
+  }
+
+  void _quitarPistaPrimeraComida() {
+    if (!_pistaPrimeraComida) return;
+    setState(() => _pistaPrimeraComida = false);
+    widget.cerrarPista?.call(PistasCuarto.primeraComida);
+  }
+
+  /// La barra de arriba del cuarto (T-154b): `false` plegada (la pastilla del
+  /// nombre y las monedas), `true` con el nivel y la experiencia.
+  bool _barraDesplegada = false;
+
   bool get _lleno {
     final max = _comidasMaxDia;
     return max != null && _comidasHoy >= max;
@@ -199,7 +305,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
     if (alCompartir == null || _compartiendo) return;
     setState(() => _compartiendo = true);
     try {
-      await alCompartir(DatosNori(fase: _fase, nombre: _nombre, nivel: _nivel));
+      await alCompartir(
+        DatosNori(
+          fase: _fase,
+          nombre: _nombre,
+          nivel: _nivel,
+          exterior: _reloj?.value,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _compartiendo = false);
     }
@@ -218,19 +331,31 @@ class _MascotaScreenState extends State<MascotaScreen> {
   String? _fraseComida;
   Timer? _timerFrase;
 
-  /// Modo zona (T-065a1). Las medidas de la barra, el panel y la tarjeta del
-  /// momento, tomadas después de pintar: el hueco de Nori sale de ellas.
-  final ValueNotifier<_Medidas> _medidas = ValueNotifier(const _Medidas());
-  final GlobalKey _claveBarra = GlobalKey();
-  final GlobalKey _clavePanel = GlobalKey();
-  final GlobalKey _claveTarjeta = GlobalKey();
+  /// La cara de Nori mientras come (marketing, 10-dic): unos 2 s alternando
+  /// `estadoComiendoBocado` y `estadoComiendoMastica` cada 0,3 s (con «reducir
+  /// movimiento», fija la de masticar); después `feliz` mientras salen las
+  /// partículas y la frase, y luego null (su ánimo de siempre).
+  String? _caraComer;
+  Timer? _timerComer;
 
-  /// Lo que hay debajo de Nori, en píxeles, antes de pintar la tarjeta del
-  /// momento: si no sobran estos, la tarjeta no sale.
-  static const double _holguraNori = 200;
+  /// Cuánto dura cada cara de comer y cuántas veces cambia (7 × 0,3 ≈ 2 s).
+  static const pasoCaraComer = Duration(milliseconds: 300);
+  static const pasosCaraComer = 7;
 
-  /// El progreso que se recogió con «Luego». Vuelve a salir cuando cambia.
-  ProgresoDia? _aparcado;
+  /// Modo zona (T-111c): las casillas del cuarto (null mientras no cargan o si
+  /// fallan: entonces sale el esqueleto) y el reloj que da el exterior.
+  CasillasCuarto? _casillas;
+
+  /// T-179: el error de la última carga de la mascota o de las casillas (modo
+  /// zona), y si la mascota llegó bien alguna vez.
+  Object? _errorMascota;
+  Object? _errorCasillas;
+  bool _mascotaCargada = false;
+  RelojExterior? _reloj;
+
+  /// La burbuja de ánimo encima de Nori: sale 8 s al cargar la pantalla.
+  bool _animoVisible = false;
+  Timer? _timerAnimo;
 
   /// El saldo de puntos, para la barra del modo zona. `null` si no se pudo
   /// leer: entonces no se pinta el número.
@@ -240,21 +365,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// la de Decorar (el sitio), y lo que se prueba ahora mismo.
   _Hoja _hojaAbierta = _Hoja.ninguna;
   String _pestanaVestir = 'Cabeza';
-  String _pestanaDecorar = sitioFondo;
-  _Prueba? _prueba;
+  String? _pestanaDecorar; // null = la primera pestaña que salga
 
-  /// La tienda entera (`/gamificacion/productos/catalogo`). Vacía si no llega:
-  /// entonces las hojas salen sin lo que se vende.
+  /// La tienda entera (`/gamificacion/productos/catalogo`), para las básicas
+  /// de la casa y para saber qué casillas de Decorar tienen algo a la venta.
+  /// Vacía si no llega.
   List<dynamic> _catalogo = const [];
-
-  /// Mientras la compra de la prueba está en curso, la franja va ocupada.
-  bool _comprando = false;
-
-  /// Lo puesto, más la prenda que se prueba (la escena la pinta a ella). Se
-  /// rehace cada vez que cambia lo puesto o lo que se prueba.
-  final ValueNotifier<Map<String, String>> _prendasConPrueba = ValueNotifier(
-    const {},
-  );
 
   /// El inventario entero, tal cual llega: de él salen la comida y el
   /// vestidor (las prendas son tuyas aunque ya no se vendan, así que nunca se
@@ -266,9 +382,35 @@ class _MascotaScreenState extends State<MascotaScreen> {
     super.initState();
     prendasEquipadasNotifier.addListener(_alPrendasCambian);
     casaEquipadaNotifier.addListener(_alPrendasCambian);
-    peticionHojaNoriNotifier.addListener(_atenderPeticion);
-    _prendasConPrueba.value = _mapaConPrueba();
+    manifiestoArteNotifier.addListener(_alCambiarManifiesto);
+    if (widget.disenoZona) {
+      _reloj = RelojExterior();
+      unawaited(_leerBarraDesplegada());
+    }
     _cargarDatos();
+  }
+
+  Future<void> _leerBarraDesplegada() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final valor = prefs.getBool(MascotaScreen.claveBarraDesplegada) ?? false;
+      if (mounted && valor != _barraDesplegada) {
+        setState(() => _barraDesplegada = valor);
+      }
+    } catch (_) {
+      // Sin acceso a lo guardado: plegada.
+    }
+  }
+
+  Future<void> _alternarBarra() async {
+    final nuevo = !_barraDesplegada;
+    setState(() => _barraDesplegada = nuevo);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(MascotaScreen.claveBarraDesplegada, nuevo);
+    } catch (_) {
+      // Si no se guarda, la barra cambia igual.
+    }
   }
 
   @override
@@ -276,18 +418,26 @@ class _MascotaScreenState extends State<MascotaScreen> {
     super.didUpdateWidget(anterior);
     // Al volver a la pestaña, no al salir de ella.
     if (!anterior.activa && widget.activa) _cargarDatos();
+    // Al dejar la pestaña con una hoja abierta, se cierra (y se avisa).
+    if (anterior.activa && !widget.activa && _hojaAbierta != _Hoja.ninguna) {
+      _ponerHoja(_Hoja.ninguna);
+    }
   }
 
   @override
   void dispose() {
+    if (_hojaAbierta != _Hoja.ninguna) _ponerHoja(_Hoja.ninguna);
     prendasEquipadasNotifier.removeListener(_alPrendasCambian);
     casaEquipadaNotifier.removeListener(_alPrendasCambian);
-    peticionHojaNoriNotifier.removeListener(_atenderPeticion);
+    manifiestoArteNotifier.removeListener(_alCambiarManifiesto);
     _reaccion.dispose();
     _disparoParticulas.dispose();
     _timerFrase?.cancel();
-    _medidas.dispose();
-    _prendasConPrueba.dispose();
+    _timerComer?.cancel();
+    _timerAnimo?.cancel();
+    _reloj?.dispose();
+    _timerRecetario?.cancel();
+    _timerEntrada?.cancel();
     super.dispose();
   }
 
@@ -302,56 +452,206 @@ class _MascotaScreenState extends State<MascotaScreen> {
       _cargarInventario(),
       if (widget.disenoZona) _cargarSaldo(),
       if (widget.disenoZona) _cargarCatalogo(),
+      if (widget.disenoZona) _cargarCasillas(),
     ]).then((_) {
-      if (widget.disenoZona) unawaited(_asegurarAlfombra());
+      if (widget.disenoZona) unawaited(_asegurarBasicas());
       if (widget.disenoZona) unawaited(cargarEstadoComida(widget.usuarioId));
-      _atenderPeticion();
     });
   }
 
-  bool _alfombraEnMarcha = false;
-
-  /// La alfombra de regalo (T-068b2): una vez por cuenta, al abrir la casa. Si
-  /// el inventario ya la tiene, solo pone la marca. Si el catálogo no la trae
-  /// a precio 0, no pone la marca y se intentará la próxima vez. Si la compra
-  /// o el poner fallan, no hay marca ni aviso: se reintenta. Lo que la compra
-  /// devuelve de logros se ignora.
-  Future<void> _asegurarAlfombra() async {
-    if (_alfombraEnMarcha) return;
-    _alfombraEnMarcha = true;
+  /// Las casillas del cuarto. Si fallan, se queda null y la pantalla enseña el
+  /// esqueleto.
+  Future<void> _cargarCasillas() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final clave = 'casa_alfombra_regalo_${widget.usuarioId}';
-      if (prefs.getBool(clave) ?? false) return;
-      final tiene = _inventario.any(
-        (up) =>
-            up is Map &&
-            up['producto'] is Map &&
-            up['producto']['codigo'] == codigoAlfombraRegalo,
-      );
-      if (!tiene) {
-        final producto = _enCatalogo(codigoAlfombraRegalo);
-        if (producto == null) return;
-        if (precioEnTienda(producto, DateTime.now())?.precio != 0) return;
-        final productoId = producto['productoId'];
-        if (productoId is! int) return;
-        await ApiServiceCore.comprarProducto(widget.usuarioId, productoId);
-        if (casaEquipadaNotifier.value['Suelo'] == null) {
-          await Equipamiento.equiparCasa(
-            widget.usuarioId,
-            productoId,
-            codigoAlfombraRegalo,
-            'Suelo',
-          );
+      final casillas = await MascotaScreen.cargarCasillas();
+      if (!mounted) return;
+      setState(() {
+        _casillas = casillas;
+        _errorCasillas = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _casillas = null;
+        _errorCasillas = e;
+      });
+    }
+  }
+
+  /// «Reintentar» del error del cuarto: vuelve a cargarlo todo.
+  void _reintentar() {
+    setState(() {
+      _loading = true;
+      _errorMascota = null;
+      _errorCasillas = null;
+    });
+    _cargarDatos();
+  }
+
+  /// Se toca a Nori (T-157): si la burbuja de ánimo se ve, la esconde; si no,
+  /// la enseña 8 s. Con una frase de la comida en pantalla, no hace nada.
+  void _tocarNori() {
+    if (!mounted || _fraseComida != null) return;
+    if (_animoVisible) {
+      _timerAnimo?.cancel();
+      setState(() => _animoVisible = false);
+    } else {
+      _mostrarAnimo();
+    }
+  }
+
+  /// La burbuja de ánimo sobre Nori, 8 s.
+  void _mostrarAnimo() {
+    if (!mounted) return;
+    _timerAnimo?.cancel();
+    setState(() => _animoVisible = true);
+    _timerAnimo = Timer(const Duration(seconds: 8), () {
+      if (mounted) setState(() => _animoVisible = false);
+    });
+  }
+
+  bool _basicasEnMarcha = false;
+
+  /// El aviso «¡Nori estrena cuarto!» (T-112e, T-154c): `_avisoPendiente` =
+  /// toca enseñarlo; `_avisoMostrando` = el diálogo está abierto.
+  bool _avisoPendiente = false;
+  bool _avisoMostrando = false;
+
+  /// El `productoId` de [codigo] en el inventario, o `null` si no lo tiene.
+  int? _productoIdEnInventario(String codigo) {
+    for (final up in _inventario) {
+      if (up is Map && up['producto'] is Map) {
+        final producto = up['producto'] as Map;
+        if (producto['codigo'] == codigo && producto['productoId'] is int) {
+          return producto['productoId'] as int;
         }
       }
-      await prefs.setBool(clave, true);
-      await _cargarInventario();
-    } catch (_) {
-      // Sin marca: se reintentará al abrir la casa otra vez.
-    } finally {
-      _alfombraEnMarcha = false;
     }
+    return null;
+  }
+
+  /// La habitación básica de serie (T-112e): una vez por cuenta, al abrir el
+  /// cuarto, consigue las piezas de [piezasBasicasCuarto], EN ORDEN y una
+  /// detrás de otra. La que el inventario ya tiene no se compra; la que no, tiene
+  /// que estar en el catálogo a precio 0 hoy (si no, se sigue con la siguiente
+  /// y no habrá marca); y si su casilla está vacía, se pone. Solo si las nueve
+  /// quedan en el inventario se pone la marca `cuarto_basicas_<usuarioId>`. Un
+  /// fallo de red: sin marca y sin aviso, se reintenta al abrir otra vez. Lo que
+  /// la compra devuelve de logros se ignora. Al acabar, mira si toca el aviso.
+  Future<void> _asegurarBasicas() async {
+    if (_basicasEnMarcha) return;
+    // Con el error del cuarto en pantalla no se compra ni se avisa de nada.
+    if (_errorMascota != null || _errorCasillas != null) return;
+    _basicasEnMarcha = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final clave = 'cuarto_basicas_${widget.usuarioId}';
+      if (!(prefs.getBool(clave) ?? false)) {
+        var todas = true;
+        for (final e in piezasBasicasCuarto.entries) {
+          final casilla = e.key;
+          final codigo = e.value;
+          var productoId = _productoIdEnInventario(codigo);
+          if (productoId == null) {
+            final producto = _enCatalogo(codigo);
+            final id = producto?['productoId'];
+            if (producto == null ||
+                id is! int ||
+                precioEnTienda(producto, DateTime.now())?.precio != 0) {
+              todas = false;
+              continue;
+            }
+            await ApiServiceCore.comprarProducto(widget.usuarioId, id);
+            productoId = id;
+          }
+          if (casaEquipadaNotifier.value[casilla] == null) {
+            await Equipamiento.equiparCasa(
+              widget.usuarioId,
+              productoId,
+              codigo,
+              casilla,
+            );
+          }
+        }
+        if (todas) await prefs.setBool(clave, true);
+        await _cargarInventario();
+      }
+      _revisarAviso(prefs);
+    } catch (_) {
+      // Sin marca ni aviso: se reintentará al abrir el cuarto otra vez.
+    } finally {
+      _basicasEnMarcha = false;
+    }
+  }
+
+  /// Toca enseñar el aviso: modo zona, con la marca de las básicas y sin la del
+  /// aviso. Si ahora no puede salir (hoja abierta, otra ruta encima…), queda
+  /// pendiente y se reintenta.
+  void _revisarAviso(SharedPreferences prefs) {
+    if (!mounted || !widget.disenoZona || _avisoMostrando) return;
+    final id = widget.usuarioId;
+    if (!(prefs.getBool('cuarto_basicas_$id') ?? false)) return;
+    if (prefs.getBool('cuarto_aviso_$id') ?? false) return;
+    _avisoPendiente = true;
+    _intentarAviso();
+  }
+
+  /// Enseña la tarjeta solo si está pendiente, la pantalla está activa, no hay
+  /// hoja abierta y la ruta de la pantalla es la de arriba (no cae encima de la
+  /// Tienda, de un diálogo ni de otra tarjeta).
+  void _intentarAviso() {
+    if (!_avisoPendiente || _avisoMostrando) return;
+    if (_errorMascota != null || _errorCasillas != null) return;
+    if (!mounted || !widget.activa || !widget.disenoZona) return;
+    if (_hojaAbierta != _Hoja.ninguna) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _mostrarAvisoCuarto();
+  }
+
+  /// La tarjeta de novedad «¡Nori estrena cuarto!» (T-154c), como la del gorro:
+  /// un diálogo centrado sobre el fondo oscurecido. Solo se cierra con «¡A
+  /// verlo!».
+  void _mostrarAvisoCuarto() {
+    _avisoMostrando = true;
+    final casillas = _casillas;
+    final casa = {...casaEquipadaNotifier.value};
+    final fase = _fase;
+    unawaited(
+      TarjetaNovedad.mostrar<void>(
+        context,
+        constructor: (ctx) {
+          final l = NordayCoreLocalizations.of(ctx)!;
+          return TarjetaNovedad.enCuarto(
+            claveSuperficie: const ValueKey('aviso_cuarto'),
+            titulo: l.cuartoAvisoTitulo,
+            texto: l.cuartoAvisoTexto,
+            textoBoton: l.cuartoAvisoBoton,
+            alPulsar: _cerrarAviso,
+            conAhoraNo: false,
+            bloqueante: true,
+            dibujoASangre: true,
+            dibujo: DibujoCuartoNuevo(
+              casa: casa,
+              casillas: casillas,
+              fase: fase,
+              imagen: widget.imagenArte,
+            ),
+          );
+        },
+      ).whenComplete(() => _avisoMostrando = false),
+    );
+  }
+
+  /// «¡A verlo!»: cierra la tarjeta y deja la marca. Si guardar falla, se cierra
+  /// igual (puede volver a salir otro día). Un segundo toque no hace nada.
+  Future<void> _cerrarAviso() async {
+    if (!_avisoPendiente) return;
+    _avisoPendiente = false;
+    Navigator.of(context).pop();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('cuarto_aviso_${widget.usuarioId}', true);
+    } catch (_) {}
   }
 
   /// La tienda, para las hojas del modo zona. Si falla, las hojas salen sin
@@ -397,12 +697,18 @@ class _MascotaScreenState extends State<MascotaScreen> {
         _comidasHoy = (data['comidasHoy'] as num?)?.toInt() ?? 0;
         _comidasMaxDia = (data['comidasMaxDia'] as num?)?.toInt();
         _loading = false;
+        _mascotaCargada = true;
+        _errorMascota = null;
       });
     } catch (e) {
       if (!mounted) return;
+      // Modo zona y nunca cargada: error del cuarto, sin datos de partida.
+      final sinDatos = widget.disenoZona && !_mascotaCargada;
       setState(() {
         _loading = false;
+        if (sinDatos) _errorMascota = e;
       });
+      if (sinDatos) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(MensajesError.de(context, e))));
@@ -464,6 +770,46 @@ class _MascotaScreenState extends State<MascotaScreen> {
     }
   }
 
+  /// Nori come: las dos caras de comer alternadas unos 2 s (con «reducir
+  /// movimiento», fija la de masticar) y después `feliz` mientras salen las
+  /// partículas y la frase ([_reaccionarA]); a los 4 s, su ánimo. Solo en el
+  /// modo zona; en la pantalla de hoy, la reacción de siempre.
+  void _comer(String? codigoConsumido) {
+    if (!widget.disenoZona) {
+      _reaccionarA(codigoConsumido);
+      return;
+    }
+    _timerComer?.cancel();
+    final fija = MediaQuery.disableAnimationsOf(context);
+    var paso = 0;
+    setState(
+      () => _caraComer = fija ? estadoComiendoMastica : estadoComiendoBocado,
+    );
+    _timerComer = Timer.periodic(pasoCaraComer, (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      paso++;
+      if (paso < pasosCaraComer) {
+        if (!fija) {
+          setState(
+            () => _caraComer = paso.isOdd
+                ? estadoComiendoMastica
+                : estadoComiendoBocado,
+          );
+        }
+        return;
+      }
+      t.cancel();
+      setState(() => _caraComer = 'feliz');
+      _reaccionarA(codigoConsumido);
+      _timerComer = Timer(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _caraComer = null);
+      });
+    });
+  }
+
   /// La comida de la pantalla de hoy (`disenoZona: false`): la de siempre.
   Future<void> _alimentar() async {
     final productoId = _comidaProductoId;
@@ -481,6 +827,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
       return;
     }
 
+    // El libro antes de esta comida: con 0 probadas, esta es la primera (T-207).
+    final primeraComida = widget.disenoZona && _recetarioProbadas == 0;
     setState(() => _alimentando = true);
     try {
       final resultado = await ApiServiceCore.usarProducto(
@@ -488,8 +836,14 @@ class _MascotaScreenState extends State<MascotaScreen> {
         productoId,
       );
       if (!mounted) return;
-      // Nori reacciona a lo que el backend dice que se comió (T-079b).
-      _reaccionarA(resultado['codigoConsumido'] as String?);
+      if (primeraComida) unawaited(_pedirPistaPrimeraComida());
+      // Nori come (unos 2 s) y después reacciona a lo que el backend dice que
+      // se comió (T-079b).
+      _comer(resultado['codigoConsumido'] as String?);
+      // La primera vez que come esa comida: una tarjetita al recetario (T-108b).
+      if (widget.disenoZona && resultado['primeraVez'] == true) {
+        _avisarRecetarioNuevo(resultado['codigoConsumido'] as String?);
+      }
       // La XP la manda el backend: aquí no se cablea. Y se anima sólo si hay
       // XP de verdad — no todos los consumibles la dan, aunque hoy la comida
       // sea el único que existe.
@@ -565,7 +919,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           content: TextField(
             controller: controller,
             autofocus: true,
-            maxLength: 30,
+            maxLength: nombreMascotaMax,
             decoration: InputDecoration(hintText: l.mascotaHintNombre),
           ),
           actions: [
@@ -640,15 +994,17 @@ class _MascotaScreenState extends State<MascotaScreen> {
   /// Las tres fases en fila. Sin texto a propósito: son tres dibujos de Nori
   /// y se toca el que se quiere ver. Las no desbloqueadas van en gris oscuro
   /// con candado — enseñar que existen es parte del incentivo.
-  Widget _selectorFases(BuildContext context) {
+  Widget _selectorFases(BuildContext context, {bool enCuarto = false}) {
     final t = tokens(context);
+    final colorAro = enCuarto ? PaletaCuarto.verdeTexto : t.primaryTrazo;
+    final colorCandado = enCuarto ? PaletaCuarto.tintaSuave : t.textMuted;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: _fases.map((fase) {
         final desbloqueada = _desbloqueada(fase);
         final elegida = fase == _fase;
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: GestureDetector(
             onTap: desbloqueada ? () => _elegirFase(fase) : null,
             child: Container(
@@ -657,7 +1013,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: elegida ? t.primaryTrazo : Colors.transparent,
+                  color: elegida ? colorAro : Colors.transparent,
                   width: 2,
                 ),
               ),
@@ -665,7 +1021,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 alignment: Alignment.center,
                 children: [
                   Opacity(
-                    opacity: desbloqueada ? 1.0 : 0.35,
+                    opacity: desbloqueada ? 1.0 : AppOpacidad.apagado,
                     child: ColorFiltered(
                       colorFilter: desbloqueada
                           ? const ColorFilter.mode(
@@ -702,7 +1058,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     ),
                   ),
                   if (!desbloqueada)
-                    Icon(LucideIcons.lock, size: 18, color: t.textMuted),
+                    Icon(LucideIcons.lock, size: 18, color: colorCandado),
                 ],
               ),
             ),
@@ -751,7 +1107,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           ),
           AnilloIdentidad(tamano: caja, pct: pct),
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
+            duration: AppMovimiento.medio,
             transitionBuilder: (child, animation) => FadeTransition(
               opacity: animation,
               child: ScaleTransition(scale: animation, child: child),
@@ -794,10 +1150,21 @@ class _MascotaScreenState extends State<MascotaScreen> {
         ? _xpEnNivelActual / _xpParaSiguienteNivel
         : 0.0;
 
-    final contenido = _loading
+    final contenido = widget.disenoZona
+        ? ((_errorMascota != null || _errorCasillas != null)
+              ? ErrorCuarto(
+                  texto: MensajesError.de(
+                    context,
+                    _errorMascota ?? _errorCasillas!,
+                    generico: l.cuartoError,
+                  ),
+                  alReintentar: _reintentar,
+                )
+              : (_loading || _casillas == null)
+              ? _esqueletoZona()
+              : _pantallaZona(context, pct))
+        : _loading
         ? _skeletonMascota(context)
-        : widget.disenoZona
-        ? _pantallaZona(context, pct)
         : RefreshIndicator(
             onRefresh: _cargarDatos,
             // El scroll se conserva aunque el contenido quepa de sobra: es lo
@@ -810,7 +1177,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
             child: LayoutBuilder(
               builder: (context, restricciones) => SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     // El clamp cubre el viewport más bajo que el propio
@@ -828,7 +1200,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Center(child: _escenario(context, pct)),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Center(
                         child: GestureDetector(
                           onTap: _editarNombre,
@@ -840,7 +1212,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                                 style: Theme.of(context).textTheme.displaySmall
                                     ?.copyWith(color: t.text),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: AppSpacing.sm),
                               Icon(
                                 LucideIcons.pencil,
                                 size: 16,
@@ -850,7 +1222,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.ms),
                       Center(
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -869,7 +1241,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.ms),
                       // Alimentar y la tienda van justo debajo de Nori, no al
                       // final: con el vestidor en medio, abajo quedaban fuera
                       // de la pantalla en un móvil normal.
@@ -897,7 +1269,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                               '${l.mascotaAlimentar} ($_comidaCantidad)',
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpacing.ms),
                           OutlinedButton.icon(
                             onPressed: () {
                               Navigator.push(
@@ -913,7 +1285,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.ms),
                       _selectorFases(context),
                       // Sin prendas no pinta nada, ni el hueco de arriba.
                       VestidorNori(
@@ -921,7 +1293,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
                         inventario: _inventario,
                         fase: _fase,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpacing.md + AppSpacing.xs),
                       // Progreso desnudo, sin tarjeta: acompaña a Nori en vez
                       // de competir con ella por la atención. El progreso ya
                       // no va aquí: es el aro que rodea a la mascota. Lo que
@@ -962,17 +1334,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(l.mascotaTitulo),
-        // Transparente para que la nebulosa verde —centrada contra el borde
-        // superior, en Alignment(0.44, -0.84)— se vea a través de la barra en
-        // vez de quedar tapada por un AppBar opaco.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        // Imprescindible: sin esto, Material 3 tiñe el AppBar en cuanto hay
-        // scroll debajo y vuelve a tapar la nebulosa.
-        scrolledUnderElevation: 0,
-      ),
+      appBar: AppBar(title: Text(l.mascotaTitulo)),
       body: Stack(
         // Un hijo no posicionado de Stack recibe constraints holgadas, no
         // ajustadas como las que daba `body:` directamente: sin esto
@@ -992,9 +1354,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
           // aquí reservaba el mismo espacio por segunda vez.
           // En el modo zona la escena llena la pantalla: sus piezas se apartan
           // del borde ellas mismas (la barra arriba, el panel abajo).
-          (widget.disenoZona && !_loading)
-              ? contenido
-              : SafeArea(child: contenido),
+          widget.disenoZona ? contenido : SafeArea(child: contenido),
         ],
       ),
     );
@@ -1002,513 +1362,923 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
   // ---- Modo zona (T-065a1) -------------------------------------------------
 
-  /// Mide la barra, el panel y la tarjeta después de pintar. Solo cambia la
-  /// medida si se movió más de 1 px, así que no hay bucle: la segunda vuelta
-  /// mide lo mismo y no hace nada.
-  void _medirZona() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      double altoDe(GlobalKey clave) => clave.currentContext?.size?.height ?? 0;
-      final nuevas = _Medidas(
-        barra: altoDe(_claveBarra),
-        panel: altoDe(_clavePanel),
-        tarjeta: altoDe(_claveTarjeta),
-      );
-      if (!nuevas.pareceA(_medidas.value)) _medidas.value = nuevas;
-    });
-  }
-
-  /// Los objetos puestos en la casa (T-068b1), por sitio, para la escena. El
-  /// fondo no es un objeto: se pinta solo, en el cielo.
-  Map<String, Widget> _capasCasa(Map<String, String> casa) {
-    return {
-      for (final sitio in zonaCasa.sitios)
-        if (sitio.id != sitioFondo && casa[sitio.id] != null)
-          sitio.id: ObjetoCasa(codigo: casa[sitio.id]!, sitio: sitio.id),
-    };
-  }
-
-  /// La pantalla de Nori en modo zona: la escena a pantalla completa, y encima
-  /// la barra (arriba), la tarjeta del momento y el panel (abajo). El hueco de
-  /// Nori es lo que mide el panel. La tarjeta solo sale si cabe, con sus
-  /// [_holguraNori] de Nori, y no mira si está vacía: el «Luego» la aparta.
-  Widget _pantallaZona(BuildContext context, double pct) {
-    final l = NordayCoreLocalizations.of(context)!;
+  /// El esqueleto del cuarto (T-179). Con las casillas ya cargadas, la línea
+  /// del suelo sale de la misma geometría que usa `_pantallaZona`.
+  Widget _esqueletoZona() {
+    final casillas = _casillas;
+    final botones = widget.alCompartir != null ? 5 : 4;
+    if (casillas == null) return EsqueletoCuarto(botones: botones);
     return LayoutBuilder(
       builder: (context, restricciones) {
-        final alto = restricciones.maxHeight;
-        return ValueListenableBuilder<_Medidas>(
-          valueListenable: _medidas,
-          builder: (context, m, _) => ValueListenableBuilder<ProgresoDia>(
-            valueListenable: progresoDiaNotifier,
-            builder: (context, progreso, _) {
-              _medirZona();
-              final aparcada = _aparcado == progreso;
-              final cabe = alto - m.barra - m.panel >= m.tarjeta + _holguraNori;
-              // Con una hoja abierta, la tarjeta y el panel no se pintan y la
-              // escena sube hasta donde empieza la hoja.
-              final hoja = _hojaAbierta != _Hoja.ninguna;
-              final decorando = _hojaAbierta == _Hoja.decorar;
-              final codigoFondoProbando = _prueba?.tipo == _TipoPrueba.fondo
-                  ? _prueba!.codigo
-                  : null;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  EscenaNori(
-                    zona: zonaCasa,
-                    huecoInferior: hoja ? HojaNori.alturaMaxima(alto) : m.panel,
-                    capas: _capasCasa(_mapaCasaConPrueba()),
-                    marcarSitios: decorando,
-                    sitioElegido: decorando ? _pestanaDecorar : null,
-                    alTocarSitio: decorando ? _tocarSitioDecorar : null,
-                    sitioProbando: _sitioProbando(),
-                    fondoProbando: codigoFondoProbando,
-                    nori: LayoutBuilder(
-                      builder: (context, caja) => Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          // El estado de la comida (T-080) se escucha aquí: al
-                          // acabar a los 10 min, Nori vuelve a quieto.
-                          ValueListenableBuilder<EstadoComida?>(
-                            valueListenable: estadoComidaNotifier,
-                            builder: (context, estadoComida, _) =>
-                                MascotaAnimadaViva(
-                                  // La ilustración manda la clave, como en la
-                                  // pantalla de hoy: cruza cuando cambia lo que
-                                  // se ve.
-                                  key: ValueKey(_imagenMascota),
-                                  fase: _fase,
-                                  estado: _estado,
-                                  tamano: caja.maxWidth < caja.maxHeight
-                                      ? caja.maxWidth
-                                      : caja.maxHeight,
-                                  permiteToque: true,
-                                  reaccion: _reaccion,
-                                  vestida: true,
-                                  prendas: _prendasConPrueba,
-                                  estadoComida: estadoComida,
-                                ),
-                          ),
-                          // Las partículas de la comida, sobre Nori (T-079b).
-                          Positioned.fill(
-                            child: ParticulasComida(
-                              disparo: _disparoParticulas,
-                            ),
-                          ),
-                          // La frase, en una burbuja encima de Nori, unos 4 s.
-                          if (_fraseComida != null)
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: IgnorePointer(
-                                child: Center(
-                                  child: BurbujaContexto(texto: _fraseComida!),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: KeyedSubtree(
-                      key: _claveBarra,
-                      child: SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                          child: _barraZona(context, l),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: m.barra + 8,
-                    left: 16,
-                    right: 16,
-                    child: Offstage(
-                      // Offstage mide igual aunque no se vea: así la tarjeta
-                      // sabe su alto cuando vuelve a caber.
-                      offstage: hoja || !cabe || aparcada,
-                      child: _tarjetaZona(context, l, progreso),
-                    ),
-                  ),
-                  if (hoja)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: _hojaZona(context, l),
-                    )
-                  else
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: SafeArea(
-                        top: false,
-                        child: KeyedSubtree(
-                          key: _clavePanel,
-                          child: _panelZona(context, l, pct),
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
+        final g = GeometriaCuarto.calcular(
+          casillas,
+          Size(restricciones.maxWidth, restricciones.maxHeight),
+          altoHojaFijo: MediaQuery.paddingOf(context).bottom + AppSpacing.ms,
         );
+        return EsqueletoCuarto(lineaSuelo: g.lineaSuelo, botones: botones);
       },
     );
   }
 
-  /// La barra: las dos zonas (Casa elegida, Jardín con candado), y a la
-  /// derecha el saldo y, si lo hay, compartir.
-  Widget _barraZona(BuildContext context, NordayCoreLocalizations l) {
-    final t = tokens(context);
-    final estilo = Theme.of(context).textTheme;
-    return SuperficieIdentidad(
-      relleno: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Row(
-        children: [
-          // Las píldoras se encogen antes que desbordar la barra en un móvil
-          // estrecho o con el texto grande.
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+  /// La pantalla de Nori en modo zona (T-111c): el cuarto de Nori a pantalla
+  /// completa, una barra fina arriba, la frase sobre Nori y, abajo, los cinco
+  /// botones, pegados abajo (T-173: sin hoja plegada). Con una hoja
+  /// abierta, el cuarto se queda quieto a pantalla completa y la hoja flota
+  /// encima (H34).
+  Widget _pantallaZona(BuildContext context, double pct) {
+    final l = NordayCoreLocalizations.of(context)!;
+    final casillas = _casillas!;
+    final reloj = _reloj!;
+    _sincronizarCristal();
+    final reducirMovimiento =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final zona = LayoutBuilder(
+      builder: (context, restricciones) {
+        final ancho = restricciones.maxWidth;
+        final alto = restricciones.maxHeight;
+        // Sin hoja plegada (T-173): la zona de abajo es el margen del sistema
+        // más el aire de los botones.
+        final altoTira = MediaQuery.paddingOf(context).bottom + AppSpacing.ms;
+        final g = GeometriaCuarto.calcular(
+          casillas,
+          Size(ancho, alto),
+          altoHojaFijo: altoTira,
+        );
+        _evaluarEntrada(g, MediaQuery.devicePixelRatioOf(context));
+        final nori = g.casillas['nori']!;
+        final hoja = _hojaAbierta != _Hoja.ninguna;
+        final decorando = _hojaAbierta == _Hoja.decorar;
+        final pestanasDecorar = decorando
+            ? _casillasDecorar(DateTime.now())
+            : const <String>[];
+        final elegida = decorando
+            ? _pestanaDecorarActual(pestanasDecorar)
+            : null;
+        // La pista del cuarto (T-207) se pide la primera vez que se pinta el
+        // cuarto ya cargado y sin hoja.
+        if (!hoja && !_pistaCuartoPedida && widget.intentarPista != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _hojaAbierta == _Hoja.ninguna) _pedirPistaCuarto();
+          });
+        }
+        return Listener(
+          // Tocar en cualquier sitio (un botón, el cuarto) quita la pista.
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _quitarPistaCuarto(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Stack(
+                fit: StackFit.expand,
                 children: [
-                  _pildoraZona(context, l.casaZonaCasa, elegida: true),
-                  const SizedBox(width: 6),
-                  _pildoraZona(
-                    context,
-                    l.casaZonaJardin,
-                    candado: true,
-                    alPulsar: () => ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(l.casaPronto))),
+                  ValueListenableBuilder<EstadoExterior>(
+                    valueListenable: reloj,
+                    // Hasta que llega todo, el cuarto va velado (los botones
+                    // no); luego aparece con un fundido (T-241).
+                    builder: (context, exterior, _) =>
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(end: _entradaResuelta ? 1.0 : 0.0),
+                          duration: reducirMovimiento
+                              ? Duration.zero
+                              : _fundidoEntrada,
+                          builder: (context, opacidad, _) => CuartoNori(
+                            opacidadEscena: opacidad,
+                            casillas: casillas,
+                            exterior: exterior,
+                            altoHojaFijo: altoTira,
+                            nori: _noriCuarto(),
+                            piezas: _piezasCuarto(),
+                            formas: _formasCuarto(nori),
+                            luzPorHora: false,
+                            mascaraCristal: _mascaraCristal,
+                            cajaCristal: _cajaCristal(),
+                            casillaElegida: elegida,
+                            casillasTocables: decorando
+                                ? pestanasDecorar.toSet()
+                                : hoja
+                                ? const <String>{}
+                                : const {'nori'},
+                            alTocarCasilla: decorando
+                                ? _tocarSitioDecorar
+                                : (id) {
+                                    if (id == 'nori') _tocarNori();
+                                  },
+                            nombreCasilla: (id) => id == 'nori'
+                                ? l.cuartoTocarNori
+                                : nombreCasilla(l, id),
+                            // La zona acaba 4·k por encima de `hoja_desde`: se baja
+                            // esa franja para que el aire de abajo sea exacto.
+                            botones: hoja
+                                ? null
+                                : Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: Transform.translate(
+                                      offset: Offset(0, 4 * g.k),
+                                      child: _botonesCuarto(context, l),
+                                    ),
+                                  ),
+                          ),
+                        ),
                   ),
+                  // La burbuja, fuera del cuarto y pegada a Nori.
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: alto - nori.top + 4,
+                    child: _burbujaNori(context, l, hoja),
+                  ),
+                  // La pista de la primera vez, justo encima de los botones.
+                  if (_pistaCuarto && !hoja)
+                    Positioned(
+                      left: AppSpacing.md,
+                      right: AppSpacing.md,
+                      bottom: alto - g.botones.top + AppSpacing.sm,
+                      child: Center(
+                        child: _conEntrada(
+                          context,
+                          GestureDetector(
+                            key: const ValueKey('pista_cuarto'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _quitarPistaCuarto,
+                            child: BurbujaContexto(
+                              enCuarto: true,
+                              texto: l.pistaCuarto,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
-            ),
-          ),
-          const Spacer(),
-          if (_saldo != null)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(LucideIcons.coins, size: 18, color: t.points),
-                const SizedBox(width: 4),
-                Text(
-                  '$_saldo',
-                  style: estilo.titleMedium?.copyWith(color: t.text),
+              if (hoja)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: _hojaZona(context, l),
                 ),
-              ],
-            ),
-          if (widget.alCompartir != null)
-            IconButton(
-              onPressed: _compartiendo ? null : _compartir,
-              tooltip: l.mascotaCompartir,
-              icon: Icon(LucideIcons.share2, color: t.textMuted),
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// Una píldora de zona: 48 px como mínimo, la elegida en el color primario.
-  Widget _pildoraZona(
-    BuildContext context,
-    String texto, {
-    bool elegida = false,
-    bool candado = false,
-    VoidCallback? alPulsar,
-  }) {
-    final t = tokens(context);
-    return Semantics(
-      button: true,
-      selected: elegida,
-      label: texto,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: alPulsar,
-        child: Container(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: elegida ? t.primary : null,
-            border: Border.all(color: t.textMuted.withValues(alpha: 0.5)),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (candado) ...[
-                Icon(LucideIcons.lock, size: 14, color: t.textMuted),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                texto,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: elegida ? t.tinta : t.text,
+              // La barra (plegable, T-154b) y, debajo en la misma columna, la
+              // comida nueva en el recetario (T-108b, T-133): encima de todo,
+              // también de la hoja Comer abierta, y sigue a la barra al
+              // plegarla o desplegarla.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.ms,
+                      AppSpacing.sm,
+                      AppSpacing.ms,
+                      0,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _barraCuarto(context, l, pct),
+                        if (_recetarioNuevo case final codigo?) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Padding(
+                            key: const ValueKey('tarjeta_recetario_nuevo'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                            ),
+                            child: _tarjetaRecetarioNuevo(context, l, codigo),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-        ),
+        );
+      },
+    );
+    // La letra del cuarto, en un solo sitio (T-178a): lo de dentro lee el
+    // `Theme` con el `context` del `builder`, que ya está bajo este envoltorio.
+    return EnElCuarto(
+      child: Theme(
+        data: Theme.of(context).copyWith(textTheme: PaletaCuarto.textoCuarto()),
+        child: zona,
       ),
     );
   }
 
-  /// La tarjeta del momento: lo que pasa hoy con la constelación, el ciudad o
-  /// el ramo, según la identidad. Sin empezar o a medias, «Ver mis hábitos»;
-  /// siempre, «Luego».
-  Widget _tarjetaZona(
-    BuildContext context,
-    NordayCoreLocalizations l,
-    ProgresoDia progreso,
+  // ---- Entrada del cuarto entero (T-241) -----------------------------------
+
+  /// Lo que espera la primera entrada a que lleguen las piezas y las prendas.
+  static const Duration _esperaEntrada = Duration(milliseconds: 1500);
+
+  /// El fundido con el que aparece el cuarto tras esperar.
+  static const Duration _fundidoEntrada = AppMovimiento.entrada;
+
+  /// `true` cuando ya no se espera más (nada que esperar, todo listo, o pasó
+  /// el plazo). Una vez, para toda la vida de la pantalla.
+  bool _entradaResuelta = false;
+  Timer? _timerEntrada;
+
+  /// Las imágenes (`ruta@ancho`) ya pedidas y las ya descomprimidas al ancho al
+  /// que se pintan: las piezas de la casa, como `ObjetoCasa`; las prendas, como
+  /// `NoriVestida`. Hasta entonces saldrían después que lo demás (se veían
+  /// aparecer de una en una).
+  final Set<String> _entradaPedidas = {};
+  final Set<String> _entradaListas = {};
+
+  /// Las rutas de las prendas puestas que el cuarto necesita para verse
+  /// entero. `null` si hay algo puesto (casa o prendas) y el manifiesto aún no
+  /// ha llegado: no se sabe qué hay que esperar.
+  List<String>? _prendasDeEntrada() {
+    final manifiesto = manifiestoArteNotifier.value;
+    final casa = _casaPuesta();
+    final prendas = prendasEquipadasNotifier.value;
+    if (casa.isEmpty && prendas.isEmpty) return const [];
+    if (manifiesto.objetos.isEmpty && manifiesto.prendas.isEmpty) return null;
+    return rutasDePrendasPuestas(
+      puestas: prendas,
+      manifiesto: manifiesto,
+      fase: _fase,
+      estado: _estado,
+    );
+  }
+
+  /// Las imágenes que el cuarto necesita para verse entero con la geometría
+  /// [g], cada una con el ancho en píxeles al que se descomprime al pintarla:
+  /// las piezas de la casa ([imagenesDelCuarto]) y las prendas de Nori (al
+  /// lado de Nori en su casilla, con el margen de la animación, como
+  /// `NoriVestida` dentro de `MascotaAnimadaViva`). `null` si aún no se sabe.
+  List<({String ruta, int ancho})>? _imagenesDeEntrada(
+    GeometriaCuarto g,
+    double densidad,
   ) {
-    return ValueListenableBuilder<IdentidadPaleta>(
-      valueListenable: identidadEquipadaNotifier,
-      builder: (context, id, _) {
-        _medirZona();
-        final t = tokens(context);
-        final estilo = Theme.of(context).textTheme;
-        final mostrarVer =
-            widget.alVerHabitos != null &&
-            progreso.total > 0 &&
-            progreso.hechos < progreso.total;
-        return KeyedSubtree(
-          key: _claveTarjeta,
-          child: SuperficieIdentidad(
-            relleno: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  _textoMomento(l, progreso, id.fondo),
-                  style: estilo.bodyLarge?.copyWith(color: t.text),
-                ),
-                const SizedBox(height: 8),
-                // Wrap, no Row: con texto grande, los dos botones bajan a otra
-                // línea antes que desbordar.
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  children: [
-                    if (mostrarVer)
-                      TextButton(
-                        onPressed: widget.alVerHabitos,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        child: Text(l.momentoVerHabitos),
-                      ),
-                    TextButton(
-                      onPressed: () => setState(() => _aparcado = progreso),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      child: Text(l.momentoLuego),
+    final casillas = _casillas;
+    final prendas = _prendasDeEntrada();
+    if (prendas == null || casillas == null) return null;
+    final rectNori = g.casillas['nori'];
+    final ladoNori = rectNori == null
+        ? 0.0
+        : math.max(0.0, cajaNori(Offset.zero & rectNori.size, _fase).width);
+    final anchoPrenda = ImagenMascota.anchoDescodificado(
+      tamano: ladoNori,
+      densidad: densidad,
+      margen: margenAnimacionMascota,
+    );
+    return [
+      ...imagenesDelCuarto(_casaPuesta(), casillas, g, densidad).values,
+      for (final r in prendas) (ruta: r, ancho: anchoPrenda),
+    ];
+  }
+
+  void _terminarEntrada() {
+    _timerEntrada?.cancel();
+    _timerEntrada = null;
+    if (_entradaResuelta) return;
+    if (mounted) setState(() => _entradaResuelta = true);
+  }
+
+  /// Se llama al pintar el cuarto, con su geometría [g], sin `setState`.
+  /// Decide si ya se puede enseñar entero y, si no, pide lo que falta y
+  /// arranca el plazo. Cada imagen cuenta cuando está descomprimida al ancho
+  /// al que se pinta ([_imagenesDeEntrada]), con la misma clave de la caché de
+  /// imágenes que `Image.file(cacheWidth:)`.
+  void _evaluarEntrada(GeometriaCuarto g, double densidad) {
+    if (_entradaResuelta) return;
+    final imagenes = _imagenesDeEntrada(g, densidad);
+    final faltan = imagenes == null
+        ? null
+        : [
+            for (final i in imagenes)
+              if (!_entradaListas.contains('${i.ruta}@${i.ancho}')) i,
+          ];
+    if (faltan != null && faltan.isEmpty) {
+      _entradaResuelta = true;
+      _timerEntrada?.cancel();
+      _timerEntrada = null;
+      return;
+    }
+    _timerEntrada ??= Timer(_esperaEntrada, _terminarEntrada);
+
+    final servicio = ArtePrendasService();
+    final pedir = widget.imagenArte ?? servicio.imagen;
+    for (final i in faltan ?? const <({String ruta, int ancho})>[]) {
+      final clave = '${i.ruta}@${i.ancho}';
+      if (!_entradaPedidas.add(clave)) continue;
+      unawaited(() async {
+        File? fichero = servicio.imagenYaEncontrada(i.ruta);
+        try {
+          fichero ??= await pedir(i.ruta);
+        } catch (_) {
+          fichero = null;
+        }
+        // Si no llega, no cuenta: el plazo se encarga.
+        if (fichero == null || !mounted) return;
+        try {
+          // La misma clave que `Image.file(cacheWidth:)` de `ObjetoCasa` y de
+          // `NoriVestida`.
+          await MascotaScreen.descomprimirImagen(
+            ResizeImage(FileImage(fichero), width: i.ancho),
+            context,
+          );
+        } catch (_) {
+          // Una imagen rota no espera más: se pinta como siempre.
+        }
+        _entradaListas.add(clave);
+        if (mounted && !_entradaResuelta) setState(() {});
+      }());
+    }
+  }
+
+  /// Lo que hay puesto en cada casilla de [casillasCasa].
+  Map<String, String> _casaPuesta() => casaEquipadaNotifier.value;
+
+  /// La máscara del cristal de la ventana puesta: su ruta en el manifiesto y,
+  /// cuando llega, su imagen. `null` sin ruta o sin fichero.
+  String? _rutaCristal;
+  ImageProvider? _mascaraCristal;
+
+  void _alCambiarManifiesto() {
+    if (mounted) setState(() {});
+  }
+
+  /// La caja del cristal de la ventana puesta en fracciones de su lienzo, o
+  /// `null` sin ventana, sin caja en el manifiesto o sin casilla en el JSON.
+  Rect? _cajaCristal() => cajaCristalDelCuarto(_casaPuesta(), _casillas);
+
+  /// Mira la ruta del cristal de la ventana puesta y, si cambió, pide el
+  /// fichero (sin esperar). Nunca lanza.
+  void _sincronizarCristal() {
+    final ruta = rutaCristalDelCuarto(_casaPuesta());
+    if (ruta == _rutaCristal) return;
+    _rutaCristal = ruta;
+    _mascaraCristal = null;
+    if (ruta == null) return;
+    final imagen = widget.imagenArte ?? ArtePrendasService().imagen;
+    unawaited(() async {
+      File? fichero;
+      try {
+        fichero = await imagen(ruta);
+      } catch (_) {
+        fichero = null;
+      }
+      if (fichero == null || !mounted || _rutaCristal != ruta) return;
+      setState(() => _mascaraCristal = FileImage(fichero!));
+    }());
+  }
+
+  /// Las piezas del cuarto: un [ObjetoCasa] por cada casilla con algo puesto,
+  /// sin dibujo de reserva. Pared, suelo y techo van en una caja del tamaño de
+  /// su fondo (`CuartoNori` los mete en un `FittedBox`); si el fondo no está en
+  /// el JSON, esa pieza no entra.
+  Map<String, Widget> _piezasCuarto() =>
+      piezasDelCuarto(_casaPuesta(), _casillas, imagen: widget.imagenArte);
+
+  /// La forma de cada pieza puesta (silueta, base y patas del manifiesto,
+  /// entre el lienzo de su casilla) y la de Nori en [rectNori]. Una pieza a la
+  /// que le falte la silueta o la base no lleva forma: sin sombra.
+  Map<String, FormaPieza> _formasCuarto(Rect rectNori) => {
+    ...formasDelCuarto(_casaPuesta(), _casillas),
+    'nori': formaNori(rectNori, _fase),
+  };
+
+  /// Nori en su casilla del cuarto: la mascota viva con el estado de la comida
+  /// y las partículas, en un cuadrado de lado T con los pies en el borde de
+  /// abajo de la casilla ([cajaNori]; sin recortar). La frase de la comida no
+  /// va aquí: sale en la burbuja de encima.
+  Widget _noriCuarto() {
+    return LayoutBuilder(
+      builder: (context, caja) {
+        final casilla = Offset.zero & Size(caja.maxWidth, caja.maxHeight);
+        final cuadro = cajaNori(casilla, _fase);
+        final lado = math.max(0.0, cuadro.width);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fromRect(
+              rect: cuadro,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // El estado de la comida (T-080) se escucha aquí: al acabar a
+                  // los 10 min, Nori vuelve a quieto.
+                  ValueListenableBuilder<EstadoComida?>(
+                    valueListenable: estadoComidaNotifier,
+                    builder: (context, estadoComida, _) => MascotaAnimadaViva(
+                      // La ilustración manda la clave, como en la pantalla de
+                      // hoy: cruza cuando cambia lo que se ve.
+                      key: ValueKey(_imagenMascota),
+                      fase: _fase,
+                      estado: _estado,
+                      tamano: lado,
+                      permiteToque: true,
+                      reaccion: _reaccion,
+                      vestida: true,
+                      prendas: prendasEquipadasNotifier,
+                      estadoComida: estadoComida,
+                      estadoCara: _caraComer,
+                      // De pie en el suelo: quieta, sin respirar (H22, D-105).
+                      quieta: true,
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  // Las partículas de la comida, sobre Nori (T-079b).
+                  Positioned.fill(
+                    child: ParticulasComida(disparo: _disparoParticulas),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         );
       },
     );
   }
 
-  /// La frase del momento: sin hábitos, o según el día (sin empezar, a medias
-  /// con cuántos faltan, completa), con la voz de cada identidad.
-  String _textoMomento(
+  /// La burbuja encima de Nori: la frase de la comida (4 s; sale también con una
+  /// hoja abierta, porque se come desde la hoja Comer) o, si no hay, la de ánimo
+  /// (8 s al cargar; con una hoja abierta no sale). Sin ninguna, nada.
+  Widget _burbujaNori(
+    BuildContext context,
     NordayCoreLocalizations l,
-    ProgresoDia p,
-    FondoIdentidadTipo fondo,
+    bool hojaAbierta,
   ) {
-    if (p.total == 0) return l.momentoSinHabitos;
-    if (p.hechos >= p.total) {
-      return switch (fondo) {
-        FondoIdentidadTipo.cielo => l.momentoCieloCompleta,
-        FondoIdentidadTipo.ciudad => l.momentoCiudadCompleta,
-        FondoIdentidadTipo.acumulacion => l.momentoRamoCompleta,
-      };
+    final frase = _fraseComida;
+    if (frase != null) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: IgnorePointer(
+              child: BurbujaContexto(texto: frase, enCuarto: true),
+            ),
+          ),
+        ],
+      );
     }
-    if (p.hechos == 0) {
-      return switch (fondo) {
-        FondoIdentidadTipo.cielo => l.momentoCieloSinEmpezar,
-        FondoIdentidadTipo.ciudad => l.momentoCiudadSinEmpezar,
-        FondoIdentidadTipo.acumulacion => l.momentoRamoSinEmpezar,
-      };
-    }
-    final faltan = p.total - p.hechos;
-    return switch (fondo) {
-      FondoIdentidadTipo.cielo => l.momentoCieloMedias(faltan),
-      FondoIdentidadTipo.ciudad => l.momentoCiudadMedias(faltan),
-      FondoIdentidadTipo.acumulacion => l.momentoRamoMedias(faltan),
-    };
+    if (!_animoVisible || hojaAbierta) return const SizedBox.shrink();
+    // H41: forma de la identidad, a prueba en el móvil; la alternativa A
+    // (cuarto en dos niveles con barra de XP) está en el ROADMAP.
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: BurbujaContexto(
+            texto: MensajesMascota.contexto(
+              l,
+              codigoFase: _fase,
+              codigoEstado: _estado,
+              nivel: _nivel,
+            ),
+          ),
+        ),
+        ?widget.ayudaAnimo,
+      ],
+    );
   }
 
-  /// El panel de abajo: el nombre, la frase, la XP, la casa y los cuatro
-  /// botones. Comer, Vestir y Decorar aún no están encendidos.
-  Widget _panelZona(
+  /// Opción 1 de las tres (barra fina arriba). Las otras dos están en el
+  /// encargo cuarto-integracion; si se cambia, solo cambia este método y la
+  /// burbuja.
+  ///
+  /// Fila 1: nombre (con lápiz), estado de la comida y saldo. Fila 2: nivel,
+  /// barra de XP y XP.
+  Widget _barraCuarto(
     BuildContext context,
     NordayCoreLocalizations l,
     double pct,
   ) {
-    final t = tokens(context);
+    final sinAnimar = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final barra = _barraDesplegada
+        ? _barraCompleta(context, l, pct)
+        : _barraPlegada(context, l);
+    // Sin animaciones, el cambio es en el acto. (Un `AnimatedSize` con
+    // `Duration.zero` se re-ensucia a sí mismo al maquetar.)
+    if (sinAnimar) return barra;
+    return AnimatedSize(
+      duration: AppMovimiento.medio,
+      curve: AppMovimiento.curva,
+      alignment: Alignment.topCenter,
+      child: barra,
+    );
+  }
+
+  /// La barra plegada (T-154b): la pastilla del nombre, que la despliega, y
+  /// las monedas.
+  Widget _barraPlegada(BuildContext context, NordayCoreLocalizations l) {
     final estilo = Theme.of(context).textTheme;
-    return SuperficieIdentidad(
-      protagonista: true,
-      opacidadSuperficie: 0.75,
-      margen: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      relleno: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
+    final nombre = _nombre.isEmpty ? l.cuartoBarraNori : _nombre;
+    // `spaceBetween` y no un `Spacer`: el `Flexible` suelto se quedaba con la
+    // mitad del hueco y lo que no usaba quedaba detrás de las monedas (H24).
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(
+          child: Semantics(
+            button: true,
+            expanded: false,
+            label: l.cuartoBarraMostrarNivel,
+            excludeSemantics: true,
+            onTap: _alternarBarra,
             child: GestureDetector(
-              onTap: _editarNombre,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      _nombreVisible(l),
-                      style: estilo.displaySmall?.copyWith(color: t.text),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+              behavior: HitTestBehavior.opaque,
+              onTap: _alternarBarra,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: PaletaCuarto.barra,
+                    borderRadius: BorderRadius.circular(PaletaCuarto.radio),
                   ),
-                  const SizedBox(width: 6),
-                  Icon(LucideIcons.pencil, size: 16, color: t.textMuted),
-                ],
-              ),
-            ),
-          ),
-          // Mientras dura el estado de una comida (T-080), una línea bajo el
-          // nombre. Sin estado, no sale nada.
-          ValueListenableBuilder<EstadoComida?>(
-            valueListenable: estadoComidaNotifier,
-            builder: (context, estadoComida, _) => estadoComida == null
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      estadoComida == EstadoComida.hipo
-                          ? l.estadoComidaHipo
-                          : l.estadoComidaMimoso,
-                      textAlign: TextAlign.center,
-                      style: estilo.bodyMedium?.copyWith(color: t.textMuted),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.ms,
                     ),
-                  ),
-          ),
-          const SizedBox(height: 6),
-          Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: BurbujaContexto(
-                    texto: MensajesMascota.contexto(
-                      l,
-                      codigoFase: _fase,
-                      codigoEstado: _estado,
-                      nivel: _nivel,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            nombre,
+                            style: estilo.titleMedium?.copyWith(
+                              color: PaletaCuarto.tinta,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Icon(
+                          LucideIcons.chevronDown,
+                          size: 16,
+                          color: PaletaCuarto.tintaSuave,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                ?widget.ayudaAnimo,
-              ],
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: LinearProgressIndicator(
-                  value: pct,
-                  minHeight: 6,
-                  color: t.primary,
-                  backgroundColor: t.textMuted.withValues(alpha: 0.2),
+        ),
+        if (_saldo != null) ...[
+          const SizedBox(width: AppSpacing.sm),
+          // Una cápsula igual que la del nombre: mismo alto y relleno.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: PaletaCuarto.barra,
+                borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.ms),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: PastillaSaldo(saldo: _saldo!, enCuarto: true),
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
-                style: estilo.bodyMedium?.copyWith(color: t.textMuted),
-              ),
-              ?widget.ayudaXp,
-            ],
-          ),
-          const SizedBox(height: 6),
-          ValueListenableBuilder<Map<String, String>>(
-            valueListenable: casaEquipadaNotifier,
-            builder: (context, casa, _) => Text(
-              l.casaSitiosPuestos(casa.length, sitiosCasa.length),
-              style: estilo.bodyMedium?.copyWith(color: t.textMuted),
             ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _botonZona(
-                l.casaComer,
-                clave: widget.anclaAlimentar,
-                alPulsar: () => _abrirHoja(_Hoja.comer),
-              ),
-              const SizedBox(width: 6),
-              _botonZona(
-                l.casaVestir,
-                alPulsar: () => _abrirHoja(_Hoja.vestir),
-              ),
-              const SizedBox(width: 6),
-              _botonZona(
-                l.casaDecorar,
-                alPulsar: () => _abrirHoja(_Hoja.decorar),
-              ),
-              const SizedBox(width: 6),
-              _botonZona(l.tiendaTitulo, alPulsar: _abrirTiendaZona),
-            ],
           ),
         ],
+      ],
+    );
+  }
+
+  /// La barra desplegada: la de siempre, con «▴» para recogerla.
+  Widget _barraCompleta(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    double pct,
+  ) {
+    final estilo = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: PaletaCuarto.barra,
+        borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.ms,
+          vertical: AppSpacing.xs,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: ValueListenableBuilder<EstadoComida?>(
+                    valueListenable: estadoComidaNotifier,
+                    builder: (context, estadoComida, _) => Row(
+                      children: [
+                        Flexible(
+                          child: Semantics(
+                            button: true,
+                            label: l.mascotaPonleNombre,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: _editarNombre,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 48,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        _nombreVisible(l),
+                                        style: estilo.titleMedium?.copyWith(
+                                          color: PaletaCuarto.tinta,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Icon(
+                                      LucideIcons.pencil,
+                                      size: 16,
+                                      color: PaletaCuarto.tintaSuave,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Semantics(
+                          button: true,
+                          expanded: true,
+                          label: l.cuartoBarraOcultarNivel,
+                          excludeSemantics: true,
+                          onTap: _alternarBarra,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _alternarBarra,
+                            child: SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: Center(
+                                child: Icon(
+                                  LucideIcons.chevronUp,
+                                  size: 16,
+                                  color: PaletaCuarto.tintaSuave,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (estadoComida != null)
+                          Flexible(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  ' · ',
+                                  style: estilo.bodyMedium?.copyWith(
+                                    color: PaletaCuarto.tintaSuave,
+                                  ),
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    estadoComida == EstadoComida.hipo
+                                        ? l.estadoComidaHipo
+                                        : l.estadoComidaMimoso,
+                                    style: estilo.bodyMedium?.copyWith(
+                                      color: PaletaCuarto.tintaSuave,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_saldo != null) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  PastillaSaldo(saldo: _saldo!, enCuarto: true),
+                ],
+              ],
+            ),
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    l.mascotaNivel(_nivel),
+                    style: estilo.labelLarge?.copyWith(
+                      color: PaletaCuarto.tintaSuave,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: BarraProgreso.cuarto(valor: pct)),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Text(
+                    l.mascotaXp(_xpEnNivelActual, _xpParaSiguienteNivel),
+                    style: estilo.bodyMedium?.copyWith(
+                      color: PaletaCuarto.tintaSuave,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                ?widget.ayudaXp,
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+        ),
       ),
     );
   }
 
-  /// Un botón de la fila del panel: al menos 48 px de alto, y el texto se
-  /// encoge antes que desbordar.
-  Widget _botonZona(String texto, {VoidCallback? alPulsar, Key? clave}) {
-    return Expanded(
-      child: OutlinedButton(
+  /// Los cinco botones redondos del cuarto, con su nombre debajo. Compartir
+  /// solo sale si la app enchufa `alCompartir`.
+  Widget _botonesCuarto(BuildContext context, NordayCoreLocalizations l) {
+    // Con la cápsula del nombre (y más con letra grande, a dos líneas) la
+    // fila es más alta que la zona de los botones: `CuartoNori` la apoya en el
+    // borde de abajo y la deja crecer hacia arriba sin perder el toque.
+    // Alineados por arriba (T-200): el cuadrado de cada botón queda a la misma
+    // altura aunque una etiqueta mida más.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [..._botonesCuartoHijos(context, l)],
+    );
+  }
+
+  List<Widget> _botonesCuartoHijos(
+    BuildContext context,
+    NordayCoreLocalizations l,
+  ) {
+    return [
+      _botonCuarto(
+        context,
+        'assets/tienda/boton_comer.png',
+        l.casaComer,
+        () => _abrirHoja(_Hoja.comer),
+        clave: widget.anclaAlimentar,
+      ),
+      _botonCuarto(
+        context,
+        'assets/tienda/boton_vestir.png',
+        l.casaVestir,
+        () => _abrirHoja(_Hoja.vestir),
+      ),
+      _botonCuarto(
+        context,
+        'assets/tienda/boton_decorar.png',
+        l.casaDecorar,
+        () => _abrirHoja(_Hoja.decorar),
+      ),
+      _botonCuarto(
+        context,
+        'assets/tienda/boton_tienda.png',
+        l.tiendaTitulo,
+        _abrirTiendaZona,
+      ),
+      if (widget.alCompartir != null)
+        _botonCuarto(
+          context,
+          'assets/tienda/boton_compartir.png',
+          l.casaCompartir,
+          _compartiendo ? null : _compartir,
+        ),
+    ];
+  }
+
+  /// Lado del botón del cuarto y de su icono (T-158; antes 56 y 26).
+  static const double _ladoBotonCuarto = 60;
+  static const double _ladoIconoBotonCuarto = 32;
+
+  /// Un botón (60) con su nombre debajo. Se encoge antes que desbordar
+  /// la zona de los botones.
+  Widget _botonCuarto(
+    BuildContext context,
+    String ruta,
+    String texto,
+    VoidCallback? alPulsar, {
+    Key? clave,
+  }) {
+    // Regla del cuarto (D-107, T-175): crema, tinta marrón y radio 20 en las
+    // tres identidades.
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+      side: const BorderSide(color: PaletaCuarto.borde),
+    );
+    final tintaPulsar = PaletaCuarto.tinta.withValues(
+      alpha: AppOpacidad.bordeSuave,
+    );
+    // `Flexible` suelto: con letra grande el botón se reparte la fila en vez
+    // de desbordar; el nombre pasa a dos líneas.
+    return Flexible(
+      child: Semantics(
         key: clave,
-        onPressed: alPulsar,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(texto, maxLines: 1),
+        button: true,
+        label: texto,
+        excludeSemantics: true,
+        // Tocar el nombre también cuenta: todo el botón es el área táctil.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: alPulsar,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Material(
+                color: PaletaCuarto.cremaOpaca,
+                shape: forma,
+                child: InkWell(
+                  customBorder: forma,
+                  splashColor: tintaPulsar,
+                  highlightColor: tintaPulsar,
+                  onTap: alPulsar,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 48),
+                    child: SizedBox(
+                      width: _ladoBotonCuarto,
+                      height: _ladoBotonCuarto,
+                      child: Center(
+                        child: Image.asset(
+                          ruta,
+                          package: 'norday_flutter_core',
+                          width: _ladoIconoBotonCuarto,
+                          height: _ladoIconoBotonCuarto,
+                          color: PaletaCuarto.tinta,
+                          colorBlendMode: BlendMode.srcIn,
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: PaletaCuarto.cremaOpaca,
+                  borderRadius: BorderRadius.circular(AppRadius.capsula),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: _etiquetaBotonCuarto(context, texto),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  /// La tienda, y al volver se recargan los datos y el saldo. Con el escaparate,
-  /// «Probar» de lo que no es tuyo vuelve aquí y la hoja se abre con la prueba
-  /// (T-069a2).
-  void _abrirTiendaZona() {
+  /// El nombre del botón (H31, T-200). Con letra normal o poca va en una sola
+  /// línea y, si no cabe en su columna, encoge solo esa etiqueta (así ninguna
+  /// palabra se parte y los cinco botones miden lo mismo). Con letra grande
+  /// (más de 1,3), como antes: hasta dos líneas y sin encoger (T-186a).
+  Widget _etiquetaBotonCuarto(BuildContext context, String texto) {
+    final estilo = PaletaCuarto.textoCuarto().labelMedium?.copyWith(
+      color: PaletaCuarto.tinta,
+    );
+    final letraGrande = MediaQuery.textScalerOf(context).scale(10) > 13;
+    if (letraGrande) {
+      return Text(
+        texto,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        style: estilo,
+      );
+    }
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        texto,
+        maxLines: 1,
+        softWrap: false,
+        textAlign: TextAlign.center,
+        style: estilo,
+      ),
+    );
+  }
+
+  /// La tienda (el escaparate), y al volver se recargan los datos y el saldo.
+  /// Las hojas la abren en su pestaña (T-155): Comer en «Comida y pausas»,
+  /// Vestir en Nori y Decorar en Casa filtrada en su casilla; la hoja se queda
+  /// abierta, para usar enseguida lo comprado. «Ponérmelo ahora» vuelve aquí.
+  void _abrirTiendaZona({PestanaTienda? pestana, String? casilla}) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -1516,120 +2286,166 @@ class _MascotaScreenState extends State<MascotaScreen> {
           usuarioId: widget.usuarioId,
           escaparate: true,
           alIrANori: () => Navigator.of(ctx).pop(),
+          pestanaInicial: pestana,
+          casillaInicial: casilla,
         ),
       ),
     ).then((_) => _cargarDatos());
   }
 
-  /// Atiende la petición de la tienda (T-069a2): abre la hoja pedida con su
-  /// pestaña en el sitio y la prueba puesta. No compra: la franja, sí. Solo en
-  /// el modo zona, con la pantalla activa y ya cargada; si no, se espera a que
-  /// lo esté (la petición se queda puesta).
-  void _atenderPeticion() {
-    if (!widget.disenoZona || !widget.activa || _loading || !mounted) return;
-    final peticion = peticionHojaNoriNotifier.value;
-    if (peticion == null) return;
-    peticionHojaNoriNotifier.value = null;
-    final decorar = peticion.hoja == HojaPedida.decorar;
-    final tipo = !decorar
-        ? _TipoPrueba.prenda
-        : peticion.sitio == sitioFondo
-        ? _TipoPrueba.fondo
-        : _TipoPrueba.objeto;
-    setState(() {
-      _hojaAbierta = decorar ? _Hoja.decorar : _Hoja.vestir;
-      if (decorar) {
-        _pestanaDecorar = peticion.sitio;
-      } else {
-        _pestanaVestir = peticion.sitio;
-      }
-      _prueba = _Prueba(
-        tipo: tipo,
-        codigo: peticion.codigo,
-        sitio: peticion.sitio,
-        productoId: peticion.productoId,
-        precio: peticion.precio,
-        nombre: peticion.nombre,
-      );
-    });
-    _alPrendasCambian();
-  }
-
   // ---- Hojas del modo zona (T-065a2) ---------------------------------------
 
+  /// Cambia la hoja abierta y avisa a la app solo al pasar de «ninguna» a
+  /// «alguna» y al revés (y solo en el modo zona).
+  void _ponerHoja(_Hoja h) {
+    final habia = _hojaAbierta != _Hoja.ninguna;
+    // Las pistas se van sin `setState`: quien llama ya repinta. La del cuarto,
+    // al abrir cualquier hoja; la de la primera comida, al salir de Comer.
+    if (_pistaCuarto && h != _Hoja.ninguna) {
+      _pistaCuarto = false;
+      widget.cerrarPista?.call(PistasCuarto.cuarto);
+    }
+    if (_pistaPrimeraComida && h != _Hoja.comer) {
+      _pistaPrimeraComida = false;
+      widget.cerrarPista?.call(PistasCuarto.primeraComida);
+    }
+    _hojaAbierta = h;
+    final hay = h != _Hoja.ninguna;
+    final aviso = widget.alCambiarHojaAbierta;
+    if (habia != hay && widget.disenoZona && aviso != null) {
+      // Al acabar el fotograma: se puede llamar en plena construcción
+      // (`didUpdateWidget`) o al desmontar (`dispose`), y la app hará
+      // `setState` con el aviso.
+      WidgetsBinding.instance.addPostFrameCallback((_) => aviso(hay));
+    }
+  }
+
   void _abrirHoja(_Hoja h) {
-    setState(() {
-      _hojaAbierta = h;
-      _prueba = null;
+    setState(() => _ponerHoja(h));
+    if (h == _Hoja.comer && widget.disenoZona) unawaited(_cargarRecetario());
+  }
+
+  /// La cuenta del recetario para el botón de la hoja Comer. Si falla, el
+  /// botón sale sin la cuenta.
+  Future<void> _cargarRecetario() async {
+    try {
+      final entradas = await ApiServiceCore.getRecetario(widget.usuarioId);
+      if (!mounted) return;
+      setState(() {
+        _recetarioTotal = entradas.length;
+        _recetarioProbadas = entradas.where((e) => e['probada'] == true).length;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _recetarioTotal = null;
+        _recetarioProbadas = null;
+      });
+    }
+  }
+
+  void _abrirRecetario() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RecetarioScreen(usuarioId: widget.usuarioId),
+      ),
+    );
+  }
+
+  /// La tarjetita de la primera vez (T-108b): una comida nueva en el recetario.
+  /// Sale arriba, bajo la barra, dura unos 4 s y al tocarla abre el recetario.
+  /// No es un `SnackBar`: abajo la taparía la hoja Comer, y subirlo con el
+  /// margen lo dejaba fuera de su caja, sin recibir toques.
+  void _avisarRecetarioNuevo(String? codigo) {
+    if (codigo == null || !mounted) return;
+    unawaited(AnalyticsCore.recetarioNueva(codigo));
+    _timerRecetario?.cancel();
+    setState(() => _recetarioNuevo = codigo);
+    _timerRecetario = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _recetarioNuevo = null);
     });
-    _alPrendasCambian();
+  }
+
+  void _tocarRecetarioNuevo() {
+    _timerRecetario?.cancel();
+    setState(() => _recetarioNuevo = null);
+    _abrirRecetario();
+  }
+
+  Widget _tarjetaRecetarioNuevo(
+    BuildContext context,
+    NordayCoreLocalizations l,
+    String codigo,
+  ) {
+    // Dentro del cuarto (D-107): crema, tinta y radio 20 en las tres
+    // identidades, no la superficie de la identidad.
+    final estilos = PaletaCuarto.textoCuarto();
+    final recuerdo = recuerdoDeComida(l, codigo);
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        key: const ValueKey('recetario_nuevo'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _tocarRecetarioNuevo,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: PaletaCuarto.cremaOpaca,
+            border: Border.all(color: PaletaCuarto.borde),
+            borderRadius: BorderRadius.circular(PaletaCuarto.radio),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.ms),
+            child: Row(
+              children: [
+                DibujoComida(codigo: codigo, tamano: 40),
+                const SizedBox(width: AppSpacing.ms),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l.recetarioNuevo,
+                        style: estilos.titleSmall?.copyWith(
+                          color: PaletaCuarto.tinta,
+                        ),
+                      ),
+                      if (recuerdo != null)
+                        Text(
+                          recuerdo,
+                          style: estilos.bodySmall?.copyWith(
+                            color: PaletaCuarto.tintaSuave,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// Solo cierra si la hoja que se cierra es la que está abierta. Al abrir
   /// otra, la anterior avisa de que se cierra, y eso no debe tirar la nueva.
   void _cerrarHoja(_Hoja h) {
     if (!mounted || _hojaAbierta != h) return;
-    setState(() {
-      _hojaAbierta = _Hoja.ninguna;
-      _prueba = null;
-    });
-    _alPrendasCambian();
+    setState(() => _ponerHoja(_Hoja.ninguna));
+    if (_avisoPendiente) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _intentarAviso());
+    }
   }
 
-  /// Lo que lleva Nori: lo puesto, con la prenda que se prueba encima.
-  Map<String, String> _mapaConPrueba() {
-    final mapa = {...prendasEquipadasNotifier.value};
-    final p = _prueba;
-    if (p != null && p.tipo == _TipoPrueba.prenda) mapa[p.sitio] = p.codigo;
-    return mapa;
-  }
-
-  /// Lo puesto en la casa, con el objeto que se prueba en su sitio encima (la
-  /// escena lo pinta en lugar del puesto). El fondo que se prueba no va aquí:
-  /// lo pinta el cielo.
-  Map<String, String> _mapaCasaConPrueba() {
-    final mapa = {...casaEquipadaNotifier.value};
-    final p = _prueba;
-    if (p != null && p.tipo == _TipoPrueba.objeto) mapa[p.sitio] = p.codigo;
-    return mapa;
-  }
-
-  /// El sitio donde se está probando algo: el fondo, o el objeto que se prueba.
-  String? _sitioProbando() {
-    final p = _prueba;
-    if (p == null) return null;
-    return switch (p.tipo) {
-      _TipoPrueba.fondo => sitioFondo,
-      _TipoPrueba.objeto => p.sitio,
-      _ => null,
-    };
-  }
-
-  /// Cambió lo puesto, o lo que se prueba: se rehace lo que pinta Nori y se
-  /// repinta la pantalla (las tarjetas dicen si está puesta o no).
+  /// Cambió lo puesto: se repinta la pantalla (las tarjetas dicen si está
+  /// puesta o no).
   void _alPrendasCambian() {
-    _prendasConPrueba.value = _mapaConPrueba();
     if (mounted) setState(() {});
-  }
-
-  void _probar(_Prueba p) {
-    setState(() => _prueba = p);
-    _alPrendasCambian();
-  }
-
-  void _dejarPrueba() {
-    if (_prueba == null) return;
-    setState(() => _prueba = null);
-    _alPrendasCambian();
   }
 
   void _tocarSitioDecorar(String sitio) {
     setState(() => _pestanaDecorar = sitio);
-  }
-
-  void _avisarZona(String texto) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
   }
 
   void _mostrarErrorZona(Object e) {
@@ -1641,73 +2457,12 @@ class _MascotaScreenState extends State<MascotaScreen> {
     );
   }
 
-  /// Compra lo que se prueba y, si es una prenda o un fondo, lo pone. Como la
-  /// tienda: un 409 avisa de que ya no se puede y deja la prueba; un 400 (el
-  /// saldo cambió) y lo demás, el error de siempre. Luego recarga y celebra los
-  /// logros de la compra y del equipar.
-  Future<void> _comprarPrueba() async {
-    final p = _prueba;
-    if (p == null || _comprando) return;
-    final l = NordayCoreLocalizations.of(context)!;
-    setState(() => _comprando = true);
-    final logros = <String>[];
-    try {
-      logros.addAll(
-        await ApiServiceCore.comprarProducto(widget.usuarioId, p.productoId),
-      );
-      if (p.tipo == _TipoPrueba.prenda) {
-        logros.addAll(
-          await Equipamiento.equiparPrenda(
-            widget.usuarioId,
-            p.productoId,
-            p.codigo,
-            p.sitio,
-          ),
-        );
-      } else if (p.tipo == _TipoPrueba.fondo) {
-        logros.addAll(
-          await Equipamiento.equiparCasa(
-            widget.usuarioId,
-            p.productoId,
-            p.codigo,
-            sitioFondo,
-          ),
-        );
-      } else if (p.tipo == _TipoPrueba.objeto) {
-        logros.addAll(
-          await Equipamiento.equiparCasa(
-            widget.usuarioId,
-            p.productoId,
-            p.codigo,
-            p.sitio,
-          ),
-        );
-      }
-      _dejarPrueba();
-    } on ApiException catch (e) {
-      if (e.codigoEstado == 409) {
-        _dejarPrueba();
-        _avisarZona(l.tiendaCompraRechazada);
-      } else {
-        _mostrarErrorZona(e);
-      }
-    } catch (e) {
-      _mostrarErrorZona(e);
-    } finally {
-      if (mounted) setState(() => _comprando = false);
-    }
-    await _cargarDatos();
-    if (mounted) await CelebracionService.mostrar(logros);
-  }
-
-  /// Pone una prenda tuya. Lo que se probaba se quita: no se puede ver dos a la
-  /// vez en el mismo sitio.
+  /// Pone una prenda tuya.
   Future<void> _equiparPrendaZona(
     int productoId,
     String codigo,
     String sitio,
   ) async {
-    _dejarPrueba();
     try {
       final logros = await Equipamiento.equiparPrenda(
         widget.usuarioId,
@@ -1725,7 +2480,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
   Future<void> _quitarPrendaZona(String sitio) async {
     final id = _productoIdDe(prendasEquipadasNotifier.value[sitio]);
     if (id == null) return;
-    _dejarPrueba();
     try {
       await Equipamiento.desequiparPrenda(widget.usuarioId, id, sitio);
     } catch (e) {
@@ -1733,41 +2487,33 @@ class _MascotaScreenState extends State<MascotaScreen> {
     }
   }
 
-  /// Pone un fondo tuyo.
-  Future<void> _equiparFondoZona(int productoId, String codigo) async {
-    _dejarPrueba();
-    try {
-      final logros = await Equipamiento.equiparCasa(
-        widget.usuarioId,
-        productoId,
-        codigo,
-        sitioFondo,
-      );
-      if (mounted) await CelebracionService.mostrar(logros);
-    } catch (e) {
-      _mostrarErrorZona(e);
-    }
-  }
-
   /// «Nada» en un sitio de objetos: quita lo que hay puesto en él.
   Future<void> _quitarCasaZona(String sitio) async {
+    // Red de seguridad: lo que forma el cuarto no se quita (H30).
+    if (casillasEstructura.contains(sitio)) return;
     final id = _productoIdDe(casaEquipadaNotifier.value[sitio]);
     if (id == null) return;
-    _dejarPrueba();
     try {
-      await Equipamiento.desequiparCasa(widget.usuarioId, id, sitio);
+      // Lo que necesitaba esta casilla se quita con ella (T-176), y la casa
+      // se actualiza una sola vez al final.
+      final piezas = <String, int>{sitio: id};
+      for (final e in casillaNecesita.entries) {
+        if (e.value != sitio) continue;
+        final idDependiente = _productoIdDe(casaEquipadaNotifier.value[e.key]);
+        if (idDependiente != null) piezas[e.key] = idDependiente;
+      }
+      await Equipamiento.desequiparCasaVarios(widget.usuarioId, piezas);
     } catch (e) {
       _mostrarErrorZona(e);
     }
   }
 
-  /// Pone un objeto tuyo en su sitio. Lo que se probaba se quita.
+  /// Pone un objeto tuyo en su sitio.
   Future<void> _equiparCasaZona(
     int productoId,
     String codigo,
     String sitio,
   ) async {
-    _dejarPrueba();
     try {
       final logros = await Equipamiento.equiparCasa(
         widget.usuarioId,
@@ -1776,18 +2522,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
         sitio,
       );
       if (mounted) await CelebracionService.mostrar(logros);
-    } catch (e) {
-      _mostrarErrorZona(e);
-    }
-  }
-
-  /// «Noche»: quita el fondo puesto.
-  Future<void> _quitarFondoZona() async {
-    final id = _productoIdDe(casaEquipadaNotifier.value[sitioFondo]);
-    if (id == null) return;
-    _dejarPrueba();
-    try {
-      await Equipamiento.desequiparCasa(widget.usuarioId, id, sitioFondo);
     } catch (e) {
       _mostrarErrorZona(e);
     }
@@ -1807,17 +2541,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return null;
   }
 
-  /// Los códigos que el usuario ya tiene, de cualquier categoría.
-  Set<String> get _codigosTenidos {
-    final codigos = <String>{};
-    for (final up in _inventario) {
-      final producto = up is Map ? up['producto'] : null;
-      final codigo = producto is Map ? producto['codigo'] : null;
-      if (codigo is String) codigos.add(codigo);
-    }
-    return codigos;
-  }
-
   /// El producto de la tienda con ese código, o null.
   Map? _enCatalogo(String codigo) {
     for (final p in _catalogo) {
@@ -1826,57 +2549,26 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return null;
   }
 
-  /// La fecha corta en el idioma activo, como en la tienda: «6 ene», «Jan 6».
-  String _fechaCorta(DateTime dia) => DateFormat.MMMd(
-    Localizations.localeOf(context).toLanguageTag(),
-  ).format(dia);
-
   String _nombreDe(Map producto) {
     final nombre = producto['nombre'];
     return nombre is String ? nombre : '';
   }
 
-  /// Dibujos provisionales (iconos) hasta el arte de marketing.
-  Widget _iconoZona(BuildContext context, IconData icono) =>
-      Icon(icono, size: 32, color: tokens(context).text);
-
-  IconData _iconoFondo(String? codigo) => switch (codigo) {
-    null => LucideIcons.moon,
-    codigoFondoAtardecer => LucideIcons.sunset,
-    codigoFondoLluvia => LucideIcons.cloudRain,
-    _ => LucideIcons.image,
-  };
-
-  /// La hoja abierta, con la franja de prueba si se prueba algo.
+  /// La hoja abierta.
   Widget _hojaZona(BuildContext context, NordayCoreLocalizations l) {
-    final prueba = _prueba;
-    final franja = prueba == null
-        ? null
-        : FranjaPrueba(
-            nombre: prueba.nombre,
-            precio: prueba.precio,
-            saldo: _saldo ?? 0,
-            alDejar: _dejarPrueba,
-            alComprar: _comprarPrueba,
-            comprando: _comprando,
-          );
     return switch (_hojaAbierta) {
-      _Hoja.comer => _hojaComer(context, l, franja),
-      _Hoja.vestir => _hojaVestir(context, l, franja),
-      _Hoja.decorar => _hojaDecorar(context, l, franja),
+      _Hoja.comer => _hojaComer(context, l),
+      _Hoja.vestir => _hojaVestir(context, l),
+      _Hoja.decorar => _hojaDecorar(context, l),
       _Hoja.ninguna => const SizedBox.shrink(),
     };
   }
 
-  /// La hoja Comer (T-079a): las comidas que tienes (con su cantidad) y las
-  /// que están a la venta hoy, las seis en el orden de `codigosComida`. Arriba,
-  /// el tope del día. Lo tuyo se da de comer; lo de la venta se prueba, y la
-  /// franja compra.
-  Widget _hojaComer(
-    BuildContext context,
-    NordayCoreLocalizations l,
-    FranjaPrueba? franja,
-  ) {
+  /// La hoja Comer (T-079a): las comidas que tienes (con su cantidad), en el
+  /// orden de `codigosComida`, y al final «Comprar comida», que abre la Tienda
+  /// en «Comida y pausas» (T-155). Arriba, el tope del día; sin comida, una
+  /// frase lo dice y «Comprar comida» destaca.
+  Widget _hojaComer(BuildContext context, NordayCoreLocalizations l) {
     final tarjetas = <TarjetaHoja>[];
 
     for (final up in _enOrdenDeComida([
@@ -1898,7 +2590,7 @@ class _MascotaScreenState extends State<MascotaScreen> {
             codigo,
             producto['nombre'] as String? ?? '',
           ),
-          dibujo: DibujoComida(codigo: codigo),
+          dibujo: DibujoObjeto(codigo: codigo, categoria: categoriaComida),
           estado: EstadoTarjeta.tuya,
           cantidad: (up['cantidad'] ?? 0) as int,
           ocupada: _alimentando,
@@ -1907,63 +2599,180 @@ class _MascotaScreenState extends State<MascotaScreen> {
       );
     }
 
-    final ahora = DateTime.now();
-    for (final p in _enOrdenDeComida([
-      for (final p in _catalogo)
-        if (p is Map && esComida(p)) p,
-    ], (p) => p['codigo'] as String)) {
-      final codigo = p['codigo'] as String;
-      final id = p['productoId'];
-      final precio = precioEnTienda(p, ahora);
-      if (id is! int || precio == null) continue;
-      final hasta = precio.hasta;
-      final nombre = CatalogosCore.producto(
-        context,
-        codigo,
-        p['nombre'] as String? ?? '',
-      );
-      tarjetas.add(
-        TarjetaHoja(
-          codigo: '$codigo#comprar',
-          nombre: nombre,
-          dibujo: DibujoComida(codigo: codigo),
-          estado: EstadoTarjeta.enTienda,
-          precio: precio.precio,
-          detalle: hasta == null ? null : l.tiendaHastaEl(_fechaCorta(hasta)),
-          alTocar: () => _probar(
-            _Prueba(
-              tipo: _TipoPrueba.comida,
-              codigo: codigo,
-              sitio: '',
-              productoId: id,
-              precio: precio.precio,
-              nombre: nombre,
-            ),
-          ),
-        ),
-      );
-    }
-
     final max = _comidasMaxDia;
+    final sinComida = tarjetas.isEmpty;
+    final texto = PaletaCuarto.textoCuarto();
+    const apagado = PaletaCuarto.tintaSuave;
+    final probadas = _recetarioProbadas;
+    final total = _recetarioTotal;
+    final quedan = max == null ? 0 : math.max(0, max - _comidasHoy);
+    final conTope = max != null && max > 0;
     return HojaNori(
       key: const ValueKey('hoja_zona_comer'),
       titulo: l.casaComer,
+      enFila: false,
       alCerrar: () => _cerrarHoja(_Hoja.comer),
-      cabecera: max == null
-          ? null
-          : Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Text(
-                l.comerHoyDe(_comidasHoy, max),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: tokens(context).textMuted,
+      pie: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_pistaPrimeraComida)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: GestureDetector(
+                key: const ValueKey('pista_primera_comida'),
+                behavior: HitTestBehavior.opaque,
+                onTap: _quitarPistaPrimeraComida,
+                child: BurbujaContexto(
+                  enCuarto: true,
+                  texto: l.pistaPrimeraComida,
                 ),
               ),
             ),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Semantics(
+              button: true,
+              child: Material(
+                color: PaletaCuarto.hueco,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: InkWell(
+                  key: const ValueKey('hoja_libro_comidas'),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  onTap: _abrirRecetario,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            LucideIcons.bookOpen,
+                            size: 20,
+                            color: PaletaCuarto.tinta,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l.comerLibro,
+                              style: texto.titleSmall?.copyWith(
+                                color: PaletaCuarto.tinta,
+                              ),
+                            ),
+                          ),
+                          if (probadas != null && total != null) ...[
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(
+                              l.recetarioProgreso(probadas, total),
+                              style: texto.bodyMedium?.copyWith(color: apagado),
+                            ),
+                          ],
+                          const SizedBox(width: AppSpacing.xs),
+                          const Text(
+                            '›',
+                            style: TextStyle(color: PaletaCuarto.tintaSuave),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      cabecera: !conTope && !sinComida
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (conTope)
+                    Semantics(
+                      label: l.comerHoyDe(_comidasHoy, max),
+                      excludeSemantics: true,
+                      child: Wrap(
+                        key: const ValueKey('hoja_comidas_hoy'),
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          if (quedan > 0)
+                            Text(
+                              l.comerHoyPuede,
+                              style: texto.bodyMedium?.copyWith(color: apagado),
+                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (var i = 0; i < max; i++)
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    right: i < max - 1 ? 6 : 0,
+                                  ),
+                                  child: _puntoComida(i < _comidasHoy),
+                                ),
+                            ],
+                          ),
+                          if (quedan > 0)
+                            Text(
+                              l.comerQuedan(quedan),
+                              style: texto.bodyMedium?.copyWith(color: apagado),
+                            ),
+                          if (quedan == 0)
+                            Text(
+                              l.comerHoyListo,
+                              style: texto.bodyMedium?.copyWith(color: apagado),
+                            ),
+                        ],
+                      ),
+                    ),
+                  if (sinComida)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Text(
+                        l.hojaSinComida,
+                        key: const ValueKey('hoja_sin_comida'),
+                        style: texto.bodyMedium?.copyWith(color: apagado),
+                      ),
+                    ),
+                ],
+              ),
+            ),
       pestanas: [
-        PestanaHoja(id: 'comida', nombre: l.hojaComida, tarjetas: tarjetas),
+        PestanaHoja(
+          id: 'comida',
+          nombre: l.hojaComida,
+          tarjetas: tarjetas,
+          tienda: TarjetaATienda(
+            texto: l.hojaTienda,
+            alTocar: () => _abrirTiendaZona(pestana: PestanaTienda.comida),
+          ),
+        ),
       ],
-      prueba: franja,
+    );
+  }
+
+  /// Un punto de la hoja Comer: lleno si la comida ya se dio hoy; vacío con
+  /// borde discontinuo si aún queda.
+  Widget _puntoComida(bool lleno) {
+    return Container(
+      key: ValueKey(lleno ? 'punto_comida_lleno' : 'punto_comida_vacio'),
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: lleno ? PaletaCuarto.verde : null,
+        border: lleno
+            ? null
+            : Border.all(color: PaletaCuarto.discontinuo, width: 2),
+      ),
     );
   }
 
@@ -1983,16 +2792,11 @@ class _MascotaScreenState extends State<MascotaScreen> {
     return [for (final e in con) e.$2];
   }
 
-  Widget _hojaVestir(
-    BuildContext context,
-    NordayCoreLocalizations l,
-    FranjaPrueba? franja,
-  ) {
+  Widget _hojaVestir(BuildContext context, NordayCoreLocalizations l) {
     return HojaNori(
       key: const ValueKey('hoja_zona_vestir'),
       titulo: l.casaVestir,
       alCerrar: () => _cerrarHoja(_Hoja.vestir),
-      cabecera: _selectorFases(context),
       pestanas: [
         for (final sitio in sitiosPrenda)
           PestanaHoja(
@@ -2001,29 +2805,39 @@ class _MascotaScreenState extends State<MascotaScreen> {
                 ? l.mascotaSitioCabeza
                 : l.mascotaSitioCuerpo,
             tarjetas: _tarjetasPrendas(context, l, sitio),
+            tienda: TarjetaATienda(
+              texto: l.hojaTienda,
+              alTocar: () => _abrirTiendaZona(pestana: PestanaTienda.nori),
+            ),
           ),
+        // Las fases (T-253): antes una fila encima de las pestañas.
+        PestanaHoja(
+          id: 'fase',
+          nombre: l.mascotaSitioFase,
+          tarjetas: const [],
+          contenido: _selectorFases(context, enCuarto: true),
+        ),
       ],
       pestanaInicial: _pestanaVestir,
       alCambiarPestana: (id) {
         _pestanaVestir = id;
       },
-      prueba: franja,
     );
   }
 
-  /// Las tarjetas de un sitio de Vestir: «Nada», lo tuyo y lo de la tienda.
+  /// Las tarjetas de un sitio de Vestir: «Nada» y lo tuyo. Lo de la tienda,
+  /// en la Tienda («Más en la tienda», T-155).
   List<TarjetaHoja> _tarjetasPrendas(
     BuildContext context,
     NordayCoreLocalizations l,
     String sitio,
   ) {
     final puesta = prendasEquipadasNotifier.value[sitio];
-    final icono = sitio == 'Cabeza' ? LucideIcons.crown : LucideIcons.shirt;
     final tarjetas = <TarjetaHoja>[
       TarjetaHoja(
         codigo: '',
         nombre: l.hojaNada,
-        dibujo: _iconoZona(context, LucideIcons.circleOff),
+        dibujo: DibujoObjeto(codigo: null, categoria: sitio),
         estado: EstadoTarjeta.nada,
         alTocar: puesta == null ? null : () => _quitarPrendaZona(sitio),
       ),
@@ -2039,133 +2853,100 @@ class _MascotaScreenState extends State<MascotaScreen> {
         TarjetaHoja(
           codigo: codigo,
           nombre: CatalogosCore.producto(context, codigo, _nombreDe(producto)),
-          dibujo: _iconoZona(context, icono),
+          dibujo: DibujoObjeto(codigo: codigo, categoria: sitio),
           estado: esta ? EstadoTarjeta.puesta : EstadoTarjeta.tuya,
           alTocar: esta ? null : () => _equiparPrendaZona(id, codigo, sitio),
-        ),
-      );
-    }
-    final tenidos = _codigosTenidos;
-    final ahora = DateTime.now();
-    for (final p in _catalogo) {
-      if (p is! Map || p['categoria'] != sitio) continue;
-      final id = p['productoId'];
-      final codigo = p['codigo'];
-      if (id is! int || codigo is! String || tenidos.contains(codigo)) continue;
-      final precio = precioEnTienda(p, ahora);
-      if (precio == null) continue;
-      final nombre = CatalogosCore.producto(context, codigo, _nombreDe(p));
-      final probando =
-          _prueba?.tipo == _TipoPrueba.prenda && _prueba?.codigo == codigo;
-      tarjetas.add(
-        TarjetaHoja(
-          codigo: codigo,
-          nombre: nombre,
-          dibujo: _iconoZona(context, icono),
-          estado: probando ? EstadoTarjeta.probando : EstadoTarjeta.enTienda,
-          precio: probando ? null : precio.precio,
-          alTocar: probando
-              ? null
-              : () => _probar(
-                  _Prueba(
-                    tipo: _TipoPrueba.prenda,
-                    codigo: codigo,
-                    sitio: sitio,
-                    productoId: id,
-                    precio: precio.precio,
-                    nombre: nombre,
-                  ),
-                ),
         ),
       );
     }
     return tarjetas;
   }
 
-  /// Decorar: una pestaña por sitio de la casa. Fondo es `pestanaFondo`; los
-  /// cuatro sitios de objetos, `pestanaObjetosCasa` (T-068b2).
-  Widget _hojaDecorar(
-    BuildContext context,
-    NordayCoreLocalizations l,
-    FranjaPrueba? franja,
-  ) {
-    final prueba = _prueba;
-    final fondoProbando = prueba?.tipo == _TipoPrueba.fondo
-        ? prueba!.codigo
-        : null;
-    final fondo = pestanaFondo(
-      inventario: _inventario,
-      catalogo: _catalogo,
-      puesto: casaEquipadaNotifier.value[sitioFondo],
-      probando: fondoProbando,
-      ahora: DateTime.now(),
-      nombrePestana: l.casaSitioFondo,
-      nombreNoche: l.casaFondoNoche,
-      nombre: (codigo, nombreBackend) =>
-          CatalogosCore.producto(context, codigo, nombreBackend),
-      dibujo: (codigo) => _iconoZona(context, _iconoFondo(codigo)),
-      alQuitar: _quitarFondoZona,
-      alPoner: (productoId, codigo) => _equiparFondoZona(productoId, codigo),
-      alProbar: (productoId, codigo, precio) => _probar(
-        _Prueba(
-          tipo: _TipoPrueba.fondo,
-          codigo: codigo,
-          sitio: sitioFondo,
-          productoId: productoId,
-          precio: precio,
-          nombre: CatalogosCore.producto(context, codigo, ''),
-        ),
-      ),
-    );
+  /// Si la casilla tiene algo: algo tuyo en el inventario, algo a la venta
+  /// hoy o algo puesto.
+  bool _casillaConAlgo(String casilla, DateTime ahora) {
+    if (casaEquipadaNotifier.value[casilla] != null) return true;
+    for (final up in _inventario) {
+      final producto = up is Map ? up['producto'] : null;
+      if (producto is Map && producto['categoria'] == casilla) return true;
+    }
+    for (final p in _catalogo) {
+      if (p is Map &&
+          p['categoria'] == casilla &&
+          precioEnTienda(p, ahora) != null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Las casillas con pestaña en Decorar: las de [casillasCasa] (en ese orden)
+  /// que tienen algo; sin ninguna, solo alfombra (la hoja nunca va vacía).
+  List<String> _casillasDecorar(DateTime ahora) {
+    final casillas = [
+      for (final c in casillasCasa)
+        if (_casillaConAlgo(c, ahora) ||
+            // La que otra necesita y aún falta: para que el enlace lleve a ella.
+            casillaNecesita.entries.any(
+              (e) =>
+                  e.value == c &&
+                  _casillaConAlgo(e.key, ahora) &&
+                  !casillaDisponible(e.key, casaEquipadaNotifier.value),
+            ))
+          c,
+    ];
+    if (casillas.isEmpty) casillas.add('alfombra');
+    return casillas;
+  }
+
+  /// La pestaña abierta de Decorar: la tocada, si sigue saliendo; si no, la
+  /// primera.
+  String _pestanaDecorarActual(List<String> casillas) =>
+      casillas.contains(_pestanaDecorar) ? _pestanaDecorar! : casillas.first;
+
+  /// Decorar: una pestaña por casilla de [casillasCasa] (en ese orden), solo
+  /// las que tienen algo; sin ninguna, la de alfombra (la hoja nunca va vacía).
+  Widget _hojaDecorar(BuildContext context, NordayCoreLocalizations l) {
+    final ahora = DateTime.now();
+    final casillas = _casillasDecorar(ahora);
     final pestanas = [
-      for (final sitio in zonaCasa.sitios)
-        if (sitio.id == sitioFondo)
-          fondo
-        else
-          pestanaObjetosCasa(
-            sitio: sitio.id,
-            inventario: _inventario,
-            catalogo: _catalogo,
-            puesto: casaEquipadaNotifier.value[sitio.id],
-            probando:
-                prueba?.tipo == _TipoPrueba.objeto && prueba?.sitio == sitio.id
-                ? prueba!.codigo
-                : null,
-            ahora: DateTime.now(),
-            nombrePestana: nombreSitioCasa(l, sitio.id),
-            nombreNada: l.hojaNada,
-            nombre: (codigo, nombreBackend) =>
-                CatalogosCore.producto(context, codigo, nombreBackend),
-            dibujo: (codigo) => codigo == null
-                ? _iconoZona(context, LucideIcons.circleOff)
-                : SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: ObjetoCasa(codigo: codigo, sitio: sitio.id),
-                  ),
-            alQuitar: () => _quitarCasaZona(sitio.id),
-            alPoner: (productoId, codigo) =>
-                _equiparCasaZona(productoId, codigo, sitio.id),
-            alProbar: (productoId, codigo, precio) => _probar(
-              _Prueba(
-                tipo: _TipoPrueba.objeto,
-                codigo: codigo,
-                sitio: sitio.id,
-                productoId: productoId,
-                precio: precio,
-                nombre: CatalogosCore.producto(context, codigo, ''),
-              ),
-            ),
+      for (final casilla in casillas)
+        pestanaObjetosCasa(
+          sitio: casilla,
+          inventario: _inventario,
+          puesto: casaEquipadaNotifier.value[casilla],
+          nombrePestana: nombreCasilla(l, casilla),
+          nombreNada: l.hojaNada,
+          conNada: !casillasEstructura.contains(casilla),
+          nombre: (codigo, nombreBackend) =>
+              CatalogosCore.producto(context, codigo, nombreBackend),
+          dibujo: (codigo) =>
+              DibujoObjeto(codigo: codigo, categoria: casilla, lado: 48),
+          alQuitar: () => _quitarCasaZona(casilla),
+          alPoner: (productoId, codigo) =>
+              _equiparCasaZona(productoId, codigo, casilla),
+          aviso: casillaDisponible(casilla, casaEquipadaNotifier.value)
+              ? null
+              : AvisoPestana(
+                  texto: l.casaNecesitaMesilla,
+                  enlace: l.casaIrAMesilla,
+                  alTocarEnlace: () =>
+                      _tocarSitioDecorar(casillaNecesita[casilla]!),
+                ),
+          tienda: TarjetaATienda(
+            texto: l.hojaTienda,
+            alTocar: () =>
+                _abrirTiendaZona(pestana: PestanaTienda.casa, casilla: casilla),
           ),
+        ),
     ];
     return HojaNori(
       key: const ValueKey('hoja_zona_decorar'),
       titulo: l.casaDecorar,
       alCerrar: () => _cerrarHoja(_Hoja.decorar),
       pestanas: pestanas,
-      pestanaInicial: _pestanaDecorar,
+      pestanaInicial: _pestanaDecorarActual(casillas),
       alCambiarPestana: _tocarSitioDecorar,
-      prueba: franja,
     );
   }
 
@@ -2173,30 +2954,83 @@ class _MascotaScreenState extends State<MascotaScreen> {
     final lado = _tamanoMascota(context);
     return SkeletonPulso(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.lg,
+        ),
         children: [
           Center(
             child: SkeletonBox(width: lado, height: lado, radius: lado / 2),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           const Center(child: SkeletonBox(width: 160, height: 26)),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.ms),
           const Center(child: SkeletonBox(width: 110, height: 14)),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.lg),
           // Sin barra de progreso: ahora el progreso es el aro, y el aro cae
           // dentro del hueco redondo de arriba.
           const SkeletonBox(height: 14),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.lg + AppSpacing.xs),
           const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SkeletonBox(width: 130, height: 40, radius: 20),
-              SizedBox(width: 12),
+              SizedBox(width: AppSpacing.ms),
               SkeletonBox(width: 110, height: 40, radius: 20),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// El dibujo de la tarjeta «¡Nori estrena cuarto!» (T-154c): una caja cuadrada
+/// (1:1) con el cuarto en pequeño a sangre o, sin casillas, Nori sola sobre la
+/// pared. Va como `dibujo` de una [TarjetaNovedad.enCuarto] a sangre.
+@visibleForTesting
+class DibujoCuartoNuevo extends StatelessWidget {
+  final Map<String, String> casa;
+  final CasillasCuarto? casillas;
+  final String fase;
+  final Future<File?> Function(String ruta)? imagen;
+
+  const DibujoCuartoNuevo({
+    super.key,
+    required this.casa,
+    required this.casillas,
+    required this.fase,
+    required this.imagen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cas = casillas;
+    // Cuadrada, como la postal (T-153a): a sangre, el cuarto empieza en la
+    // ventana y Nori (con la alfombra) queda hacia abajo; en 4:3 se cortaba.
+    return AspectRatio(
+      aspectRatio: 1,
+      child: cas == null
+          ? ColoredBox(
+              key: const ValueKey('aviso_cuarto_pared'),
+              color: PaletaCuarto.pared,
+              child: Center(
+                child: NoriVestida(
+                  fase: fase,
+                  estado: 'feliz',
+                  tamano: 128,
+                  prendas: prendasEquipadasNotifier,
+                ),
+              ),
+            )
+          : CuartoEnPequeno(
+              casa: casa,
+              aSangre: true,
+              cargarCasillas: () async => cas,
+              imagen: imagen,
+            ),
     );
   }
 }

@@ -30,17 +30,32 @@ sigue con `activo = false`.
 esqueleto, pero Norday Habits no los usa y el backend los tiene inactivos.
 El avatar del usuario es Nori.
 
+**Neotokyo+: lo hecho en cian, lo semanal en rosa** (T-251, Quim, 12-dic).
+`success` es `#00E5FF` (antes rosa, igual que `primary`): la única cosa de
+estado en cian, para que se vea de un vistazo qué está hecho (13.03 / 12.48 /
+12.05 sobre bg / surface / surface2; vale como relleno y como texto, así que no
+declara `successText`). Lo semanal pasa a rosa con dos papeles nuevos,
+`semanal` y `semanalText` (`#FF2E88`; 5.72 / 5.48 / 5.29), que por defecto
+siguen a `streak` / `streakText` (Profundidad y Dulce no cambian). `streak` NO
+se toca: sigue siendo el cian que pinta la decoración (ciudad, letreros, cohete
+de la burbuja, celebración, cierre del día, vuelta del check, iconos del Menú).
+Encima del cian no vale el blanco (1.54), así que `tintaExito` (por defecto
+blanco; en Neotokyo+ `#00141A`, 12.24) es la tinta de lo que va sobre `success`
+cuando es relleno: la marca de `CheckCircular` (salvo en Dulce, que usa `text`),
+la casilla hecha de la vista previa de la tienda y la clave del widget
+`nori_color_tinta_exito`.
+
 **`aroCheck` y `aroVacio`** (`TokensContextuales`): `aroVacio` es el contorno
 de lo vacío en general (`ColorScheme.outline`, estrellas de valoración,
 `IndicadorNivel`, campos). `aroCheck` es solo el aro del `CheckCircular` vacío
 (y su check insinuado) y el check de muestra de la vista previa de la tienda;
-sin declarar vale su `aroVacio`. Solo Profundidad lo declara, en `#FFB020`
-(10,6:1 sobre `bg`): sus filas van sin caja sobre el cielo y el check tiene
-que leerse de un vistazo, amarillo (por hacer) a verde (hecho). Para no dejar
-un borde amarillo alrededor del verde, en Profundidad el aro pasa al color del
-relleno a medida que éste crece (y vuelve al deshacer); Neotokyo+ y Dulce
-pintan el check como siempre. No se cambió `aroVacio` porque todo lo demás se
-volvería amarillo.
+sin declarar vale su `aroVacio`. Desde T-187c (D-107) ninguna identidad lo
+declara: el aro pendiente de Profundidad fue `#FFB020` (decisión del 14-nov),
+pero en el móvil un aro naranja en cada hábito por hacer se leía como un aviso,
+y pasó al gris de `aroVacio` (`#8D95A0`, 6,42:1 sobre el cielo); lo hecho sigue
+en verde. El campo se conserva por si una identidad futura lo necesita. En
+Profundidad el aro pasa al color del relleno a medida que éste crece (y vuelve
+al deshacer); Neotokyo+ y Dulce pintan el check como siempre.
 
 Hay tres notifiers y
 `aplicarIdentidadEquipada` mueve los tres: `identidadEquipadaNotifier` (la
@@ -99,3 +114,48 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
   ahora, sin cambios.
 - **Colección se borrará después de la salida**: cuando Apariencia esté en
   producción, `ColeccionScreen` se retira. No se toca ni se borra antes.
+
+## Tokens y piezas comunes (T-168)
+
+- **AppBar transparente por tema (T-187b).** `appBarTheme` de `deTema` ya
+  es transparente, con `elevation` y `scrolledUnderElevation` a 0: ninguna
+  pantalla lo pone a mano.
+
+- **Acento: relleno, texto o trazo (T-182a).** `primary` y `points` como
+  **relleno** (fondo de botón, halo, barra) se quedan. Como **texto**,
+  `successText` / `pointsText` (4,5:1). Como **trazo** (borde, filo, punto,
+  icono fino), `primaryTrazo` (3:1). El rosa de Dulce como texto da 2,6:1.
+
+- **`PaletaCuarto`** (`theme/paleta_cuarto.dart`): la paleta con nombre del
+  cuarto, radio 20, `estiloBoton()` y `textoCuarto()` (la letra de Profundidad,
+  sea cual sea la identidad). **Regla (D-107): «el cuarto es un lugar, no una
+  pantalla».** Todo lo que vive en el cuarto (barra, botones, burbuja, hojas,
+  avisos, ayudas, la tarjeta de estreno, su esqueleto) va con esta paleta, radio
+  20 y la letra fija del cuarto, igual en las tres identidades; lo que se abre
+  encima (celebraciones, diálogos) y las pantallas a las que se navega siguen la
+  identidad. `verde` es relleno, nunca texto; los aros del cuarto y el texto
+  verde van en `verdeTexto`.
+- **`EnElCuarto`** (`theme/paleta_cuarto.dart`, T-178a): `InheritedWidget` sin
+  datos que marca «esto está en el cuarto» (`EnElCuarto.de(context)`).
+  `_pantallaZona` se envuelve en él y en un `Theme` con `textoCuarto()`: la letra
+  del cuarto está en un solo sitio. `BurbujaContexto(enCuarto: true)` es la
+  burbuja del cuarto (una forma, con pico) y `AyudaCampo` se pinta con la paleta
+  del cuarto cuando hay un `EnElCuarto` encima.
+- **`AppOpacidad`**, **`AppMovimiento`** y **`AppRadius.capsula`**
+  (`theme/app_theme.dart`): las opacidades y duraciones con nombre. Lo nuevo sale
+  de ahí; los usos viejos se irán pasando. Con «reducir movimiento»
+  (`MediaQuery.disableAnimationsOf`) solo fundidos o nada: el pulso del coach
+  mark queda quieto, los «+X» no suben ni crecen, la burbuja flotante no pasea
+  y la nota de `AyudaCampo` no escala.
+- **`formaBotonIdentidad(id, {lado})`** (`widgets/superficie_identidad.dart`):
+  la única forma de botón por identidad. `deTema` la usa en elevated, filled,
+  outlined y segmented (48 de alto, `labelLarge` de la identidad). Diálogo con la
+  forma de la identidad en las tres; hoja con la forma solo arriba y asa 32 × 4.
+- **`BotonGoogle`** (`widgets/boton_google.dart`): el único botón de Google
+  (fondo blanco, borde #747775, texto #1F1F1F, según las guías de marca).
+- **`TituloConFirma`** y **`estiloTituloFirma`** (`widgets/titulo_con_firma.dart`,
+  T-238): el título de sección con la firma de la identidad (por
+  `identidad(context).fondo`): estrellita y línea dorada en Profundidad, línea
+  de neón con resplandor en Neotokyo+, subrayado a lápiz en Dulce. Quien lo usa
+  pone el texto; `estiloTituloFirma` añade letras espaciadas (Profundidad) o la
+  sombra de neón (Neotokyo+). Constantes `tituloFirma…` al principio del fichero.

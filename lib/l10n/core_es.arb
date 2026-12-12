@@ -1,6 +1,16 @@
 {
   "@@locale": "es",
   "hojaNada": "Nada",
+  "hojaMasEnTienda": "Más en la tienda",
+  "@hojaMasEnTienda": {"description": "Última tarjeta de Vestir y Decorar en la pantalla de Nori: abre la Tienda (T-155)"},
+  "hojaComprarComida": "Comprar comida",
+  "@hojaComprarComida": {"description": "Última tarjeta de la hoja Comer: abre la Tienda en «Comida y pausas» (T-155)"},
+  "hojaComprar": "Comprar",
+  "@hojaComprar": {"description": "Enlace de la cabecera de la hoja Comer: abre la Tienda en «Comida y pausas» (T-177). El «›» lo pone el widget"},
+  "hojaTienda": "Tienda",
+  "@hojaTienda": {"description": "Enlace de la cabecera de Vestir y Decorar: abre la Tienda (T-177). El «›» lo pone el widget"},
+  "hojaSinComida":"No te queda comida. Hay más en la tienda.",
+  "@hojaSinComida": {"description": "Frase de la hoja Comer cuando no te queda comida (T-155)"},
   "hojaComida": "Comida",
   "@hojaComida": {"description": "Pestaña única de la hoja Comer de la pantalla de Nori"},
   "hojaComprarMas": "Comprar más",
@@ -10,23 +20,30 @@
   "hojaNuevo": "Nuevo",
   "hojaDejar": "Dejar",
   "hojaComprarPoner": "Comprar y poner",
-  "hojaPrecio": "{n} puntos",
+  "hojaPrecio": "{n, plural, =1{1 moneda} other{{n} monedas}}",
   "@hojaPrecio": {"placeholders": {"n":{"type":"int"}}},
   "hojaTienes": "Tienes {n}",
   "@hojaTienes": {"placeholders": {"n":{"type":"int"}}},
-  "hojaPruebaPrecio": "{nombre} · {precio} puntos",
+  "hojaPruebaPrecio": "{nombre} · {precio, plural, =1{1 moneda} other{{precio} monedas}}",
   "@hojaPruebaPrecio": {"placeholders": {"nombre":{"type":"String"},"precio":{"type":"int"}}},
-  "hojaPruebaQuedarian": "Te quedarían {n} puntos",
+  "hojaPruebaQuedarian": "{n, plural, =1{Te quedaría 1 moneda} other{Te quedarían {n} monedas}}",
   "@hojaPruebaQuedarian": {"placeholders": {"n":{"type":"int"}}},
-  "casaSitioFondo": "Fondo",
-  "@casaSitioFondo": {"description": "Nombre del sitio Fondo de la casa de Nori en Decorar (y los otros cuatro sitios, igual)"},
-  "casaSitioSuelo": "Suelo",
-  "casaSitioIzquierda": "Izquierda",
-  "casaSitioDerecha": "Derecha",
-  "casaSitioArriba": "Arriba",
+  "casillaAlfombra": "Alfombra",
+  "casillaPlanta": "Planta",
+  "casillaLamparaLeer": "Lámpara de leer",
+  "casillaCama": "Cama",
+  "casillaMesilla": "Mesilla",
+  "casillaDespertador": "Despertador",
+  "casillaLibreria": "Librería",
+  "casillaSillon": "Sillón",
+  "casillaLamparaTecho": "Lámpara de techo",
+  "casillaVentana": "Ventana",
+  "@casillaVentana": {"description": "Nombre de la casilla de la ventana del cuarto de Nori"},
+  "casillaCortina": "Cortina",
+  "casillaPared": "Pared",
+  "casillaSuelo": "Suelo",
+  "casillaTecho": "Techo",
   "casaProbando": "Probando",
-  "casaFondoNoche": "Noche",
-  "@casaFondoNoche": {"description": "El fondo de serie de la casa de Nori: la noche. Tarjeta «Noche» de la pestaña Fondo"},
   "prodFondoAtardecer": "Atardecer",
   "@prodFondoAtardecer": {"description": "Nombre del producto FONDO_ATARDECER (fondo de la casa)"},
   "prodFondoLluvia": "Lluvia",
@@ -79,18 +96,16 @@
   "@prodObjetoLucesInvierno": {"description": "Nombre del objeto OBJETO_LUCES_INVIERNO (la casa)"},
   "prodDescObjetoLucesInvierno": "Una guirnalda de luces para los días cortos.",
   "@prodDescObjetoLucesInvierno": {"description": "Descripción del objeto OBJETO_LUCES_INVIERNO"},
-  "casaZonaCasa": "Casa",
-  "@casaZonaCasa": {"description": "Píldora de la zona Casa en la pantalla de Nori (la elegida)"},
-  "casaZonaJardin": "Jardín",
-  "@casaZonaJardin": {"description": "Píldora de la zona Jardín (con candado: aún no está)"},
-  "casaPronto": "Pronto",
-  "@casaPronto": {"description": "Aviso al tocar una zona que aún no está (el Jardín)"},
-  "casaSitiosPuestos": "Casa: {n} de {total} sitios",
-  "@casaSitiosPuestos": {"description": "Cuántos sitios de la casa tienen algo puesto", "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
   "casaComer": "Comer",
   "@casaComer": {"description": "Botón de la pantalla de Nori: dar de comer"},
+  "casaCompartir": "Compartir",
+  "@casaCompartir": {"description": "Botón de la pantalla de Nori: compartir a Nori"},
   "casaVestir": "Vestir",
   "@casaVestir": {"description": "Botón de la pantalla de Nori: vestir a Nori"},
+  "casaNecesitaMesilla": "Necesita una mesilla",
+  "@casaNecesitaMesilla": {"description": "El despertador sin mesilla: aviso de Decorar y de la Tienda (T-176)"},
+  "casaIrAMesilla": "Ir a Mesilla",
+  "@casaIrAMesilla": {"description": "Enlace junto a «Necesita una mesilla» en Decorar: cambia a la pestaña Mesilla; el › lo pone el widget (T-176)"},
   "casaDecorar": "Decorar",
   "@casaDecorar": {"description": "Botón de la pantalla de Nori: decorar la casa"},
   "momentoVerHabitos": "Ver mis hábitos",
@@ -172,8 +187,22 @@
   "@estadoComidaHipo": {"description": "Línea bajo el nombre de Nori mientras tiene hipo (agua con gas, 10 min). Juego, no ánimo."},
   "estadoComidaMimoso": "Mimoso",
   "@estadoComidaMimoso": {"description": "Línea bajo el nombre de Nori mientras está mimoso (miel de flor, 10 min). Juego, no ánimo."},
+  "comerProbadas": "{n} de {total} probadas",
+  "@comerProbadas": {"description": "Cabecera de la hoja Comer: las comidas probadas frente al total del libro de comidas", "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
   "comerHoyDe": "Hoy: {n} de {max}",
   "@comerHoyDe": {"description": "Cabecera de la hoja Comer: las comidas de hoy frente al tope del día", "placeholders": {"n": {"type": "int"}, "max": {"type": "int"}}},
+  "comerHoyPuede": "Hoy puede comer",
+  "@comerHoyPuede": {"description": "Hoja Comer: encabezado de los puntos de las comidas del día"},
+  "comerQuedan": "{n} más",
+  "@comerQuedan": {"description": "Hoja Comer: cuántas comidas le quedan hoy", "placeholders": {"n": {"type": "int"}}},
+  "comerHoyListo": "Por hoy ya ha comido",
+  "@comerHoyListo": {"description": "Hoja Comer: ya no le queda ninguna comida hoy"},
+  "comerLibro": "El libro de comidas",
+  "@comerLibro": {"description": "Hoja Comer: fila que abre el libro de comidas"},
+  "pistaCuarto": "Este es el cuarto de Nori. Con estos botones le das de comer, lo vistes y decoras su cuarto.",
+  "@pistaCuarto": {"description": "Pista de la primera vez en el cuarto de Nori, sobre los botones"},
+  "pistaPrimeraComida": "¡Su primera comida! Cada comida nueva queda en su libro de comidas.",
+  "@pistaPrimeraComida": {"description": "Pista tras la primera comida, en la hoja Comer sobre el libro de comidas"},
   "preferenciasSubtitulo": "Idioma y zona horaria",
   "sonido": "Sonido",
   "avisosApp": "Avisos de Norday",
@@ -206,6 +235,18 @@
         "type": "int"
       }
     }
+  },
+  "cuartoBarraMostrarNivel": "Mostrar nivel",
+  "@cuartoBarraMostrarNivel": {
+    "description": "Etiqueta para el lector de pantalla de la pastilla del nombre en la barra plegada del cuarto: despliega el nivel y la experiencia"
+  },
+  "cuartoBarraOcultarNivel": "Ocultar nivel",
+  "@cuartoBarraOcultarNivel": {
+    "description": "Etiqueta para el lector de pantalla del botón que recoge la barra desplegada del cuarto"
+  },
+  "cuartoBarraNori": "Nori",
+  "@cuartoBarraNori": {
+    "description": "Nombre en la pastilla de la barra plegada del cuarto cuando la mascota no tiene apodo"
   },
   "mascotaNivel": "Nivel {n}",
   "@mascotaNivel": {
@@ -278,7 +319,7 @@
   "perfilErrorPass": "No se pudo cambiar la contraseña. Revisa los datos e inténtalo de nuevo.",
   "perfilErrorEliminar": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
   "perfilEliminarTitulo": "¿Eliminar tu cuenta?",
-  "perfilEliminarCuerpo": "Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus puntos.\n\nEsta acción no se puede deshacer.",
+  "perfilEliminarCuerpo": "Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tu progreso, tus logros y tus monedas.\n\nEsta acción no se puede deshacer.",
   "@perfilEliminarCuerpo": {
     "description": "Caída neutra de la primera confirmación de borrado de cuenta. Cada app pone el suyo con TextosApp.eliminarCuenta"
   },
@@ -316,6 +357,17 @@
   "loginOlvidasteContrasena": "¿Olvidaste tu contraseña?",
   "loginError": "No se pudo completar. Revisa tus datos e inténtalo de nuevo.",
   "loginCancelado": "No se completó el inicio de sesión. Inténtalo de nuevo.",
+  "guardaTitulo": "Guarda a Nori",
+  "guardaTexto": "Ahora Nori y tus hábitos solo están en este móvil. Entra con Google y quedan guardados en tu cuenta: si cambias de móvil o borras la app, siguen ahí.",
+  "guardaConGoogle": "Guardar con Google",
+  "guardaConCorreo": "Prefiero usar mi correo",
+  "guardaGuardar": "Guardar",
+  "guardaMasTarde": "Más tarde",
+  "guardaAvisoGuardada": "Nori está a salvo en tu cuenta",
+  "guardaCorreoOcupadoTitulo": "Ese correo ya tiene cuenta",
+  "guardaCorreoOcupadoTexto": "Puedes entrar en ella, pero lo que has hecho en este móvil sin cuenta se perderá.",
+  "guardaUsarOtro": "Usar otro",
+  "guardaEntrarEnEsa": "Entrar en esa cuenta",
   "recTitulo": "Recuperar contraseña",
   "recIntro": "Escribe el email de tu cuenta y te enviaremos un código para restablecer la contraseña.",
   "recCodigoEnviado": "Revisa tu correo. Si el email está registrado, te hemos enviado un código de 6 dígitos (caduca en 15 minutos).",
@@ -331,13 +383,22 @@
   "navHoy": "Hoy",
   "navColeccion": "Colección",
   "dashCompletados": "COMPLETADOS",
-  "puntos": "puntos",
+  "puntos": "monedas",
+  "monedasGanadas": "{n, plural, =1{+1 moneda} other{+{n} monedas}}",
+  "@monedasGanadas": {
+    "description": "Lo que sube flotando al ganar monedas",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "tiendaTitulo": "Tienda",
   "tiendaCatalogo": "Catálogo",
   "tiendaComprar": "Comprar",
   "tiendaEquipar": "Equipar",
   "tiendaEquipado": "Equipado",
-  "tiendaPrecio": "{n} pts",
+  "tiendaPrecio": "{n, plural, =1{1 moneda} other{{n} monedas}}",
   "@tiendaPrecio": {
     "placeholders": {
       "n": {
@@ -345,7 +406,7 @@
       }
     }
   },
-  "tiendaPrecioConCantidad": "{precio} pts · tienes {n}",
+  "tiendaPrecioConCantidad": "{precio, plural, =1{1 moneda} other{{precio} monedas}} · tienes {n}",
   "@tiendaPrecioConCantidad": {
     "placeholders": {
       "precio": {
@@ -356,7 +417,7 @@
       }
     }
   },
-  "tiendaTeFaltan": "Te faltan {n} puntos",
+  "tiendaTeFaltan": "{n, plural, =1{Te falta 1 moneda} other{Te faltan {n} monedas}}",
   "@tiendaTeFaltan": {
     "placeholders": {
       "n": {
@@ -367,6 +428,14 @@
   "tiendaError": "No se pudo completar la operación. Inténtalo de nuevo.",
   "tiendaPreviewNavHabitos": "Hábitos",
   "tiendaPreviewNavPerfil": "Perfil",
+  "tiendaPreviewNavNori": "Nori",
+  "@tiendaPreviewNavNori": {
+    "description": "Pestaña de Nori en la barra de abajo de la vista previa de una identidad."
+  },
+  "tiendaPreviewNavMenu": "Menú",
+  "@tiendaPreviewNavMenu": {
+    "description": "Pestaña del menú en la barra de abajo de la vista previa de una identidad."
+  },
   "tiendaPreviewHabito2": "Meditar 5 min",
   "logrosTitulo": "Logros",
   "logrosPorcentaje": "{n}%",
@@ -377,13 +446,209 @@
       }
     }
   },
-  "logrosPuntos": "+{n} pts",
+  "logrosPuntos": "{n, plural, =1{+1 moneda} other{+{n} monedas}}",
   "@logrosPuntos": {
     "placeholders": {
       "n": {
         "type": "int"
       }
     }
+  },
+  "logrosNoriPrimero": "Aquí irán tus logros. ¡El primero llega pronto!",
+  "@logrosNoriPrimero": {
+    "description": "Frase de Nori en Logros cuando aún no hay ningún logro conseguido."
+  },
+  "logrosNoriLlevas": "{n, plural, =1{Llevas 1 logro.} other{Llevas {n} logros.}}",
+  "@logrosNoriLlevas": {
+    "description": "Frase de Nori en Logros: cuántos logros lleva el usuario.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosNoriTeFaltan": "{n, plural, =1{¡Te falta 1 para el siguiente!} other{¡Te faltan {n} para el siguiente!}}",
+  "@logrosNoriTeFaltan": {
+    "description": "Frase de Nori en Logros: lo que falta para el siguiente escalón más cercano.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosNoriSigue": "¡Vamos a por más!",
+  "@logrosNoriSigue": {
+    "description": "Frase de Nori en Logros cuando no hay un siguiente escalón que contar."
+  },
+  "logrosSeccionConseguido": "Conseguido",
+  "@logrosSeccionConseguido": {
+    "description": "Título de la sección de logros conseguidos."
+  },
+  "logrosGrupoSemana": "Esta semana",
+  "@logrosGrupoSemana": {
+    "description": "Subtítulo del grupo de logros conseguidos esta semana."
+  },
+  "logrosGrupoMes": "Este mes",
+  "@logrosGrupoMes": {
+    "description": "Subtítulo del grupo de logros conseguidos este mes (sin los de esta semana)."
+  },
+  "logrosGrupoAntes": "Antes",
+  "@logrosGrupoAntes": {
+    "description": "Subtítulo del grupo de logros conseguidos antes de este mes."
+  },
+  "logrosVerAnteriores": "{n, plural, =1{Ver 1 logro más antiguo} other{Ver {n} logros más antiguos}}",
+  "@logrosVerAnteriores": {
+    "description": "Botón que despliega el grupo «Antes».",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosMetalYResto": "{metal} · {resto}",
+  "@logrosMetalYResto": {
+    "description": "Línea de una serie con medalla: el metal y lo que falta para la siguiente («Bronce · Te faltan 2 para la plata»).",
+    "placeholders": {
+      "metal": {
+        "type": "String"
+      },
+      "resto": {
+        "type": "String"
+      }
+    }
+  },
+  "logrosHoy": "Hoy",
+  "@logrosHoy": {
+    "description": "Fecha de un logro conseguido hoy."
+  },
+  "logrosAyer": "Ayer",
+  "@logrosAyer": {
+    "description": "Fecha de un logro conseguido ayer."
+  },
+  "logrosFechaCategoria": "{fecha} · {categoria}",
+  "@logrosFechaCategoria": {
+    "description": "Línea bajo un logro conseguido: cuándo y de qué categoría.",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      },
+      "categoria": {
+        "type": "String"
+      }
+    }
+  },
+  "logrosSeccionPorConseguir": "Por conseguir",
+  "@logrosSeccionPorConseguir": {
+    "description": "Título de la sección de logros que faltan."
+  },
+  "logrosSeccionSeries": "Tus series",
+  "@logrosSeccionSeries": {
+    "description": "Título de la sección de series de logros, cada una con su medalla."
+  },
+  "logrosSerieDiasHabito": "Días con un mismo hábito",
+  "@logrosSerieDiasHabito": {
+    "description": "Nombre de la serie DIAS_HABITO."
+  },
+  "logrosSerieRegistros": "Registros",
+  "@logrosSerieRegistros": {
+    "description": "Nombre de la serie REGISTROS."
+  },
+  "logrosSerieHabitosActivos": "Hábitos activos",
+  "@logrosSerieHabitosActivos": {
+    "description": "Nombre de la serie HABITOS_ACTIVOS."
+  },
+  "logrosSerieCategorias": "Categorías",
+  "@logrosSerieCategorias": {
+    "description": "Nombre de la serie CATEGORIAS."
+  },
+  "logrosSerieRitmo": "Ritmo de un hábito",
+  "@logrosSerieRitmo": {
+    "description": "Nombre de la serie RITMO."
+  },
+  "logrosSerieEnfoqueDias": "Días con Focus",
+  "@logrosSerieEnfoqueDias": {
+    "description": "Nombre de la serie ENFOQUE_DIAS."
+  },
+  "logrosSerieEnfoqueSeguidos": "Días seguidos con Focus",
+  "@logrosSerieEnfoqueSeguidos": {
+    "description": "Nombre de la serie ENFOQUE_SEGUIDOS."
+  },
+  "logrosSerieEnfoqueHoras": "Horas de Focus",
+  "@logrosSerieEnfoqueHoras": {
+    "description": "Nombre de la serie ENFOQUE_HORAS."
+  },
+  "logrosSerieEnfoqueSesion": "Sesión más larga (min)",
+  "@logrosSerieEnfoqueSesion": {
+    "description": "Nombre de la serie ENFOQUE_SESION."
+  },
+  "medallaBronce": "bronce",
+  "@medallaBronce": {
+    "description": "Nombre del metal de la medalla de bronce, bajo el número."
+  },
+  "medallaPlata": "plata",
+  "@medallaPlata": {
+    "description": "Nombre del metal de la medalla de plata, bajo el número."
+  },
+  "medallaOro": "oro",
+  "@medallaOro": {
+    "description": "Nombre del metal de la medalla de oro, bajo el número."
+  },
+  "medallaDiamante": "diamante",
+  "@medallaDiamante": {
+    "description": "Nombre del metal de la medalla de diamante, bajo el número."
+  },
+  "medallaConArticuloBronce": "el bronce",
+  "@medallaConArticuloBronce": {
+    "description": "El bronce, con artículo, para frases como «Te faltan 3 para el bronce»."
+  },
+  "medallaConArticuloPlata": "la plata",
+  "@medallaConArticuloPlata": {
+    "description": "La plata, con artículo, para frases como «Te faltan 3 para la plata»."
+  },
+  "medallaConArticuloOro": "el oro",
+  "@medallaConArticuloOro": {
+    "description": "El oro, con artículo, para frases como «Te faltan 3 para el oro»."
+  },
+  "medallaConArticuloDiamante": "el diamante",
+  "@medallaConArticuloDiamante": {
+    "description": "El diamante, con artículo, para frases como «Te faltan 3 para el diamante»."
+  },
+  "logrosTeFaltanSiguiente": "{n, plural, =1{Te falta 1 para el siguiente} other{Te faltan {n} para el siguiente}}",
+  "@logrosTeFaltanSiguiente": {
+    "description": "Fila de serie: lo que falta para el siguiente escalón del mismo metal.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logrosTeFaltanMedalla": "{n, plural, =1{Te falta 1 para {medalla}} other{Te faltan {n} para {medalla}}}",
+  "@logrosTeFaltanMedalla": {
+    "description": "Fila de serie: lo que falta para la siguiente medalla, de otro metal.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "medalla": {
+        "type": "String"
+      }
+    }
+  },
+  "logrosSiguienteEs": "Siguiente: {nombre}, {medalla}",
+  "@logrosSiguienteEs": {
+    "description": "Fila de serie que no se cuenta por unidades: el logro que viene y su medalla.",
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      },
+      "medalla": {
+        "type": "String"
+      }
+    }
+  },
+  "logrosSerieCompleta": "Serie completa",
+  "@logrosSerieCompleta": {
+    "description": "Fila de serie sin más escalones."
   },
   "colSeccionAvatares": "Avatares",
   "colSeccionConsumibles": "Consumibles",
@@ -435,6 +700,10 @@
   "valHintNota": "Añade una nota (opcional)",
   "celLogroDesbloqueado": "¡Logro desbloqueado!",
   "celGenial": "¡Genial!",
+  "celVerLogros": "Ver mis logros",
+  "@celVerLogros": {
+    "description": "Enlace de la celebración de un logro: cierra el diálogo y abre la pantalla de Logros."
+  },
   "selElegirGratis": "Elegir gratis",
   "selError": "No se pudo elegir el avatar. Inténtalo de nuevo.",
   "logroDescPrimerosPasos": "Completa tu primer hábito",
@@ -501,9 +770,17 @@
   "@coleccionNavidad": {
     "description": "Nombre de la colección NAVIDAD_2026"
   },
+  "coleccionBasica": "Básica",
+  "@coleccionBasica": {"description": "Nombre de la colección CASA: las piezas básicas del cuarto, las del primer día"},
+  "coleccionBrote": "Brote",
+  "@coleccionBrote": {"description": "Nombre de la colección BROTE de piezas del cuarto"},
   "mascotaSitioCabeza": "Cabeza",
   "@mascotaSitioCabeza": {
     "description": "Sitio de las prendas de Nori: la cabeza"
+  },
+  "mascotaSitioFase": "Fase",
+  "@mascotaSitioFase": {
+    "description": "Pestaña de Vestir donde se elige la fase de Nori (huevo, cría, adulto)"
   },
   "mascotaSitioCuerpo": "Cuerpo",
   "@mascotaSitioCuerpo": {
@@ -543,7 +820,7 @@
   },
   "tiendaGratis": "Gratis",
   "@tiendaGratis": {
-    "description": "Etiqueta de una prenda sin coste en puntos"
+    "description": "Etiqueta de una prenda sin coste en monedas"
   },
   "tiendaTuyo": "Tuyo",
   "@tiendaTuyo": {
@@ -570,10 +847,41 @@
   "@tiendaPestanaComida": {"description": "Pestaña del escaparate con la comida y lo demás"},
   "tiendaTemporadaNovedades": "Temporada y novedades",
   "@tiendaTemporadaNovedades": {"description": "Título de la franja del escaparate con la temporada y lo nuevo"},
+  "tiendaTemporada": "Temporada",
+  "@tiendaTemporada": {"description": "Título de la franja del escaparate y de su cabecera: lo de temporada"},
+  "tiendaDesplegar": "desplegar",
+  "@tiendaDesplegar": {"description": "Pista de TalkBack de una cabecera plegada de la Tienda («Toca dos veces para desplegar»); en minúscula"},
+  "tiendaPlegar": "plegar",
+  "@tiendaPlegar": {"description": "Pista de TalkBack de una cabecera abierta de la Tienda («Toca dos veces para plegar»); en minúscula"},
   "tiendaNuevo": "Nuevo",
   "@tiendaNuevo": {"description": "Etiqueta de una novedad en la franja del escaparate"},
+  "tiendaInsigniaTemporada": "Temporada",
+  "@tiendaInsigniaTemporada": {"description": "Insignia de un producto de la temporada en la franja del escaparate"},
   "tiendaPestanaVacia": "Aquí no hay nada a la venta ahora mismo.",
   "@tiendaPestanaVacia": {"description": "Texto de una pestaña del escaparate sin nada a la venta"},
+  "tiendaColeccionTuyas": "{tuyas} de {total} tuyas",
+  "@tiendaColeccionTuyas": {
+    "description": "Cuántas piezas de una colección tiene el usuario, junto al nombre de la colección en la Tienda",
+    "placeholders": {
+      "tuyas": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "tiendaColeccionEntera": "tuya entera",
+  "@tiendaColeccionEntera": {"description": "Junto al nombre de una colección cuando el usuario ya tiene todas sus piezas («Básica · tuya entera»)"},
+  "tiendaVerTodas": "Ver las {n}",
+  "@tiendaVerTodas": {
+    "description": "Botón que despliega una colección plegada de la Tienda (la Básica)",
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "tiendaFiltroTodas": "Todas",
+  "@tiendaFiltroTodas": {"description": "Ficha del filtro por casilla de la pestaña Casa de la Tienda que enseña todas las casillas"},
+  "tiendaPonermeloAhora": "Ponérmelo ahora",
+  "@tiendaPonermeloAhora": {"description": "Botón de la ficha de la Tienda tras comprar algo: lleva al cuarto de Nori con ello puesto"},
+  "tiendaSeguirMirando": "Seguir mirando",
+  "@tiendaSeguirMirando": {"description": "Botón de la ficha de la Tienda que la cierra y vuelve a la Tienda"},
   "@tiendaProbar": {
     "description": "Botón para ver una prenda puesta en Nori antes de comprarla"
   },
@@ -622,13 +930,53 @@
   "identidadTitulo": "Elige tu identidad",
   "identidadSubtitulo": "Así se verá tu app. Desliza para ver las tres; las demás se compran luego en la tienda.",
   "identidadElegir": "Elegir esta",
+  "identidadYaTengoCuenta": "Ya tengo cuenta",
+  "perfilInvitadoTexto": "Ahora Nori y tus hábitos solo están en este móvil. Guárdalos en tu cuenta para no perderlos.",
+  "perfilInvitadoGuardar": "Guardar mi cuenta",
+  "perfilInvitadoBorrar": "Borrar mis datos",
+  "perfilInvitadoBorrarTitulo": "¿Borrar tus datos?",
+  "perfilInvitadoBorrarCuerpo": "Se borrarán Nori, tus hábitos y todo lo que has hecho. Como aún no tienes cuenta, no se podrán recuperar.",
+  "perfilInvitadoSiBorrar": "Sí, borrar mis datos",
   "identidadErrorGenerico": "No se pudo guardar tu elección.",
   "identidadErrorCatalogo": "No se pudieron cargar las identidades.",
   "reintentar": "Reintentar",
   "tiendaAyudaEtiqueta": "Ayuda sobre la tienda",
-  "tiendaAyuda": "Gasta aquí tus puntos: comida para Nori, temas, ropa y más.",
-  "tiendaPista": "Aquí gastas tus puntos. La comida le da experiencia a Nori.",
+  "tiendaAyuda": "Gasta aquí tus monedas: comida para Nori, temas, ropa y más.",
+  "tiendaPista": "Aquí gastas tus monedas. La comida le da experiencia a Nori.",
   "ayudaSaberMas": "Saber más →",
+  "logroRecetario3": "Paladar curioso",
+  "logroDescRecetario3": "Prueba 3 comidas distintas",
+  "logroRecetarioCompleto": "Recetario completo",
+  "logroDescRecetarioCompleto": "Prueba todas las comidas de Nori",
+  "recuerdoComidaAguaFresca": "El agua fresca sabe a mañana de lluvia.",
+  "@recuerdoComidaAguaFresca": {"description": "Frase de recuerdo de Nori en su recetario: agua fresca (provisional, hasta los textos de marketing)"},
+  "recuerdoComidaBasica": "Las bayas del bosque saben a paseo largo.",
+  "@recuerdoComidaBasica": {"description": "Frase de recuerdo en el recetario: bayas del bosque (provisional, hasta los textos de marketing)"},
+  "recuerdoComidaChocolate": "El chocolate caliente sabe a manta y ventana empañada.",
+  "@recuerdoComidaChocolate": {"description": "Frase de recuerdo en el recetario: chocolate caliente (provisional, hasta los textos de marketing)"},
+  "recuerdoComidaTurron": "El turrón sabe a mesa llena y risas.",
+  "@recuerdoComidaTurron": {"description": "Frase de recuerdo en el recetario: turrón (provisional, hasta los textos de marketing)"},
+  "recuerdoComidaAguaGas": "El agua con gas hace cosquillas por dentro. ¡Hip!",
+  "@recuerdoComidaAguaGas": {"description": "Frase de recuerdo en el recetario: agua con gas (provisional, hasta los textos de marketing)"},
+  "recuerdoComidaMiel": "La miel de flor sabe a tarde de sol en el jardín.",
+  "@recuerdoComidaMiel": {"description": "Frase de recuerdo en el recetario: miel de flor (provisional, hasta los textos de marketing)"},
+  "recetarioTitulo": "El libro de comidas de Nori",
+  "recetarioProgreso": "{n} de {total}",
+  "@recetarioProgreso": {"description": "Comidas probadas frente al total del recetario", "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "recetarioEntrada": "El recetario de Nori · {n} de {total}",
+  "@recetarioEntrada": {"description": "Botón de la hoja Comer que abre el recetario, con la cuenta", "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "recetarioProbo": "La probó el {fecha}",
+  "@recetarioProbo": {"description": "Fecha de la primera vez que Nori probó la comida", "placeholders": {"fecha": {"type": "String"}}},
+  "recetarioVeces": "{n, plural, =1{Se la ha comido 1 vez} other{Se la ha comido {n} veces}}",
+  "@recetarioVeces": {"description": "Veces que Nori se ha comido esa comida", "placeholders": {"n": {"type": "int"}}},
+  "recetarioVacioTitulo": "Aún no hay comidas",
+  "@recetarioVacioTitulo": {"description": "Título del recetario cuando no tiene ninguna entrada"},
+  "recetarioVacioTexto": "Cuando Nori pruebe una comida, aparecerá aquí.",
+  "@recetarioVacioTexto": {"description": "Texto del recetario cuando no tiene ninguna entrada"},
+  "recetarioSinProbar": "???",
+  "recetarioPistaTienda": "En la tienda",
+  "recetarioPistaTemporada": "Vuelve en su temporada",
+  "recetarioNuevo": "¡Nuevo en el libro de comidas!",
   "constelacionPolar": "Estrella Polar",
   "constelacionPunteros": "Los Punteros",
   "constelacionCinturon": "Cinturón de Orión",
@@ -749,9 +1097,9 @@
   "@widgetNoriEmpieza": {
     "description": "Widget de Nori: texto cuando aún no hay nada hecho hoy."
   },
-  "widgetNoriSinSesion": "Inicia sesión para ver tu día",
+  "widgetNoriSinSesion": "Abre Norday y conoce a Nori",
   "@widgetNoriSinSesion": {
-    "description": "Widget de Nori: texto cuando no hay sesión."
+    "description": "Widget de Nori: texto cuando no hay sesión ni cuenta: invita a abrir la app."
   },
   "widgetNoriTodoHecho": "¡Todo hecho por hoy!",
   "@widgetNoriTodoHecho": {
@@ -795,6 +1143,85 @@
         "type": "String"
       }
     }
+  },
+  "hojaWidgetTitulo": "Nori en tu pantalla de inicio",
+  "@hojaWidgetTitulo": {
+    "description": "Hoja que ofrece el widget de Nori: título"
+  },
+  "hojaWidgetTexto": "Lleva a Nori a tu pantalla de inicio. Verás cómo está y cómo va tu día sin abrir la app.",
+  "@hojaWidgetTexto": {
+    "description": "Hoja que ofrece el widget de Nori: explicación"
+  },
+  "hojaWidgetSubtitulo": "Elige el tamaño. Puedes poner más de uno.",
+  "@hojaWidgetSubtitulo": {
+    "description": "Hoja del widget de Nori: indicación sobre la lista de tamaños"
+  },
+  "hojaWidgetTamanoPequeno": "Pequeño",
+  "@hojaWidgetTamanoPequeno": {
+    "description": "Hoja del widget de Nori: nombre del tamaño 2×1"
+  },
+  "hojaWidgetTamanoMediano": "Mediano",
+  "@hojaWidgetTamanoMediano": {
+    "description": "Hoja del widget de Nori: nombre del tamaño 2×2"
+  },
+  "hojaWidgetTamanoGrande": "Grande",
+  "@hojaWidgetTamanoGrande": {
+    "description": "Hoja del widget de Nori: nombre del tamaño 4×2"
+  },
+  "hojaWidgetNombreTamano": "{nombre} · {medida}",
+  "@hojaWidgetNombreTamano": {
+    "description": "Hoja del widget de Nori: nombre de un tamaño y su medida en casillas, p. ej. «Grande · 4×2»",
+    "placeholders": {
+      "nombre": {"type": "String"},
+      "medida": {"type": "String"}
+    }
+  },
+  "hojaWidgetLineaPequeno": "Nori y cuántos llevas hoy.",
+  "@hojaWidgetLineaPequeno": {
+    "description": "Hoja del widget de Nori: qué enseña el tamaño pequeño"
+  },
+  "hojaWidgetLineaMediano": "Nori grande y el anillo del día.",
+  "@hojaWidgetLineaMediano": {
+    "description": "Hoja del widget de Nori: qué enseña el tamaño mediano"
+  },
+  "hojaWidgetLineaGrande": "Tu lista de hoy. Márcala sin abrir la app.",
+  "@hojaWidgetLineaGrande": {
+    "description": "Hoja del widget de Nori: qué enseña el tamaño grande, sin nombrar ningún dominio. Cada app puede poner el suyo con TextosApp.widgetGrande"
+  },
+  "hojaWidgetMarcaDesdeAqui": "Marca desde aquí",
+  "@hojaWidgetMarcaDesdeAqui": {
+    "description": "Hoja del widget de Nori: etiqueta del tamaño grande, que se toca desde fuera de la app"
+  },
+  "hojaWidgetAnadirInicio": "Añadir a la pantalla de inicio",
+  "@hojaWidgetAnadirInicio": {
+    "description": "Hoja del widget de Nori: botón que pide al sistema anclar el tamaño elegido"
+  },
+  "hojaWidgetPaso1": "Mantén pulsado un hueco de tu pantalla de inicio",
+  "@hojaWidgetPaso1": {
+    "description": "Hoja del widget de Nori: paso 1 de la instalación a mano"
+  },
+  "hojaWidgetPaso2": "Toca «Widgets» y busca Norday",
+  "@hojaWidgetPaso2": {
+    "description": "Hoja del widget de Nori: paso 2 de la instalación a mano"
+  },
+  "hojaWidgetPaso3": "Arrastra a Nori donde quieras",
+  "@hojaWidgetPaso3": {
+    "description": "Hoja del widget de Nori: paso 3 de la instalación a mano"
+  },
+  "hojaWidgetPaso3Tamano": "Arrastra el de {medida} donde quieras",
+  "@hojaWidgetPaso3Tamano": {
+    "description": "Hoja del widget de Nori: paso 3 a mano con el tamaño elegido, p. ej. 4×2",
+    "placeholders": {
+      "medida": {"type": "String"}
+    }
+  },
+  "hojaWidgetEntendido": "Entendido",
+  "@hojaWidgetEntendido": {
+    "description": "Hoja del widget de Nori: botón que cierra tras los pasos"
+  },
+  "hojaWidgetAhoraNo": "Ahora no",
+  "@hojaWidgetAhoraNo": {
+    "description": "Hoja del widget de Nori: descartar la oferta"
   },
   "logroHabitosPrimerHabito": "Tu primer hábito propio",
   "@logroHabitosPrimerHabito": {
@@ -886,6 +1313,22 @@
   },
   "logroHabitosRacha100": "Maestro de la constancia",
   "@logroHabitosRacha100": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha150": "Ciento cincuenta",
+  "@logroHabitosRacha150": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha200": "Doscientas",
+  "@logroHabitosRacha200": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha250": "Doscientas cincuenta",
+  "@logroHabitosRacha250": {
+    "description": "Logro de Norday Habits: nombre"
+  },
+  "logroHabitosRacha300": "Trescientas",
+  "@logroHabitosRacha300": {
     "description": "Logro de Norday Habits: nombre"
   },
   "logroHabitosRacha365": "Leyenda",
@@ -1038,6 +1481,22 @@
   },
   "logroDescHabitosRacha100": "Completa un mismo hábito 100 veces",
   "@logroDescHabitosRacha100": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha150": "Completa un mismo hábito 150 veces",
+  "@logroDescHabitosRacha150": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha200": "Completa un mismo hábito 200 veces",
+  "@logroDescHabitosRacha200": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha250": "Completa un mismo hábito 250 veces",
+  "@logroDescHabitosRacha250": {
+    "description": "Logro de Norday Habits: descripción"
+  },
+  "logroDescHabitosRacha300": "Completa un mismo hábito 300 veces",
+  "@logroDescHabitosRacha300": {
     "description": "Logro de Norday Habits: descripción"
   },
   "logroDescHabitosRacha365": "Completa un mismo hábito 365 veces",
@@ -1256,7 +1715,7 @@
   "@logroDescEnfoqueSinRendirse": {
     "description": "Logro de Norday Focus: descripción"
   },
-  "logroDescEnfoqueTope": "Llega al tope de puntos de las sesiones en un día",
+  "logroDescEnfoqueTope": "Llega al tope de monedas de las sesiones en un día",
   "@logroDescEnfoqueTope": {
     "description": "Logro de Norday Focus: descripción"
   },
@@ -1279,5 +1738,53 @@
   "logroOrigenAmbas": "Las dos",
   "@logroOrigenAmbas": {
     "description": "Etiqueta de un logro compartido por las dos apps"
-  }
+  },
+  "logroOrigenConocimiento": "Conocimiento",
+  "@logroOrigenConocimiento": {
+    "description": "Etiqueta de un logro de Norday Conocimiento"
+  },
+  "cuartoAvisoTitulo": "¡Nori estrena cuarto!",
+  "@cuartoAvisoTitulo": {"description": "Título del aviso de la primera vez que Nori estrena su cuarto, en la hoja de Nori"},
+  "cuartoAvisoTexto": "Ya tiene lo básico para empezar. Con Decorar puedes cambiar cada pieza, como la cama o la ventana, y en la tienda hay cosas nuevas.",
+  "@cuartoAvisoTexto": {"description": "Texto del aviso del cuarto nuevo: explica Decorar y la tienda"},
+  "novedadAhoraNo": "Ahora no",
+  "@novedadAhoraNo": {"description": "Botón secundario de las tarjetas de novedad"},
+  "cuartoAvisoBoton": "¡A verlo!",
+  "@cuartoAvisoBoton": {"description": "Botón del aviso del cuarto nuevo: cierra el aviso"},
+  "cuartoTocarNori": "Nori: cómo está",
+  "@cuartoTocarNori": {"description": "Etiqueta para el lector de pantalla del área de Nori en el cuarto: al tocarla sale la burbuja con su ánimo"},
+  "cuartoError": "No se ha podido abrir el cuarto de Nori.",
+  "@cuartoError": {"description": "Texto del error del cuarto de Nori cuando no cargan sus datos, encima de «Reintentar»"},
+  "objetoEquipado": "Equipado",
+  "@objetoEquipado": {"description": "Estado de un objeto: lo que está puesto"},
+  "objetoProbando": "Probando",
+  "@objetoProbando": {"description": "Estado de un objeto: lo que se prueba sin tenerlo"},
+  "objetoTuyo": "Tuyo",
+  "@objetoTuyo": {"description": "Estado de un objeto: lo que tienes sin ponerlo"},
+  "objetoPor": "×{n}",
+  "@objetoPor": {"description": "Cantidad de algo que se gasta: ×2", "placeholders": {"n":{"type":"int"}}},
+  "objetoTienes": "Tienes {n}",
+  "@objetoTienes": {"description": "Estado de un objeto del que tienes varios", "placeholders": {"n":{"type":"int"}}},
+  "objetoPrecio": "{n, plural, =1{1 moneda} other{{n} monedas}}",
+  "@objetoPrecio": {"description": "Estado de un objeto a la venta: el precio", "placeholders": {"n":{"type":"int"}}},
+  "objetoGratis": "Gratis",
+  "@objetoGratis": {"description": "Estado de un objeto a la venta sin precio"},
+  "objetoTeFaltan": "{n, plural, =1{Te falta 1 moneda} other{Te faltan {n} monedas}}",
+  "@objetoTeFaltan": {"description": "Estado de un objeto que no llega el saldo", "placeholders": {"n":{"type":"int"}}},
+  "objetoTeFaltanCorto": "Te faltan {n}",
+  "@objetoTeFaltanCorto": {"description": "Texto del botón de precio apagado: lo que falta, junto al icono de monedas", "placeholders": {"n":{"type":"int"}}},
+  "objetoComprarPor": "Comprar por {precio}",
+  "@objetoComprarPor": {"description": "Lectura del botón de precio para TalkBack, con el precio ya dicho en palabras", "placeholders": {"precio":{"type":"String"}}},
+  "objetoConseguirGratis": "Conseguir gratis",
+  "@objetoConseguirGratis": {"description": "Lectura del botón de precio para TalkBack cuando es gratis"},
+  "objetoConFecha": "{texto} · hasta el {fecha}",
+  "@objetoConFecha": {"description": "El estado de un objeto de temporada, con su fecha límite", "placeholders": {"texto":{"type":"String"},"fecha":{"type":"String"}}},
+  "objetoNada": "Nada",
+  "@objetoNada": {"description": "Estado de la tarjeta que quita lo que hay en el sitio"},
+  "bienvenidaEntrarCorreo": "Entrar con mi correo",
+  "@bienvenidaEntrarCorreo": {"description": "Bienvenida: botón con contorno que abre el login de siempre"},
+  "bienvenidaSinCuenta": "Empezar sin cuenta",
+  "@bienvenidaSinCuenta": {"description": "Bienvenida: enlace que entra como invitado"},
+  "bienvenidaSinCuentaNota": "Podrás guardar a Nori cuando quieras",
+  "@bienvenidaSinCuentaNota": {"description": "Bienvenida: nota bajo «Empezar sin cuenta»"}
 }

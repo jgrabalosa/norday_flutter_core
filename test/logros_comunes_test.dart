@@ -118,26 +118,68 @@ void main() {
       );
     });
 
-    testWidgets('ENFOQUE_TOPE dice «puntos», «points» y «pontos»', (
+    testWidgets('ENFOQUE_TOPE dice «monedas», «coins» y «moedas»', (
       tester,
     ) async {
       await montar(tester, 'es');
       expect(
         CatalogosCore.logroDescripcion(contexto, 'ENFOQUE_TOPE', 'Backend'),
-        'Llega al tope de puntos de las sesiones en un día',
+        'Llega al tope de monedas de las sesiones en un día',
       );
 
       await montar(tester, 'en');
       expect(
         CatalogosCore.logroDescripcion(contexto, 'ENFOQUE_TOPE', 'Backend'),
-        'Reach the daily points limit from sessions',
+        'Reach the daily coin limit from sessions',
       );
 
       await montar(tester, 'pt');
       expect(
         CatalogosCore.logroDescripcion(contexto, 'ENFOQUE_TOPE', 'Backend'),
-        'Chega ao limite diário de pontos das sessões',
+        'Chega ao limite diário de moedas das sessões',
       );
+    });
+
+    testWidgets('RACHA_150 y RACHA_300 (T-121d) salen de la tabla en es, en y '
+        'pt', (tester) async {
+      const esperado = {
+        'es': {
+          'RACHA_150': [
+            'Ciento cincuenta',
+            'Completa un mismo hábito 150 veces',
+          ],
+          'RACHA_300': ['Trescientas', 'Completa un mismo hábito 300 veces'],
+        },
+        'en': {
+          'RACHA_150': [
+            'A hundred and fifty',
+            'Complete the same habit 150 times',
+          ],
+          'RACHA_300': ['Three hundred', 'Complete the same habit 300 times'],
+        },
+        'pt': {
+          'RACHA_150': [
+            'Cento e cinquenta',
+            'Completa o mesmo hábito 150 vezes',
+          ],
+          'RACHA_300': ['Trezentas', 'Completa o mesmo hábito 300 vezes'],
+        },
+      };
+      for (final idioma in esperado.keys) {
+        await montar(tester, idioma);
+        for (final e in esperado[idioma]!.entries) {
+          expect(
+            CatalogosCore.logro(contexto, e.key, 'Backend'),
+            e.value[0],
+            reason: '$idioma ${e.key} nombre',
+          );
+          expect(
+            CatalogosCore.logroDescripcion(contexto, e.key, 'Backend'),
+            e.value[1],
+            reason: '$idioma ${e.key} descripción',
+          );
+        }
+      }
     });
 
     testWidgets('un código desconocido sigue cayendo al nombre del backend', (
@@ -193,6 +235,37 @@ void main() {
 
     test('un logro sin el campo no tiene origen', () {
       expect(CatalogosCore.origenDeLogro({'codigo': 'X'}), isNull);
+    });
+  });
+
+  group('origenesDeLogro y etiquetaApp', () {
+    test('origenesDeLogro', () {
+      expect(CatalogosCore.origenesDeLogro({'origenApp': 'habitos'}), [
+        'habitos',
+      ]);
+      expect(CatalogosCore.origenesDeLogro({'origenApp': null}), [
+        'habitos',
+        'enfoque',
+      ]);
+      expect(CatalogosCore.origenesDeLogro({'origenApp': 'otra'}), isEmpty);
+    });
+
+    testWidgets('etiquetaApp en es, en y pt', (tester) async {
+      await montar(tester, 'es');
+      expect(CatalogosCore.etiquetaApp(contexto, 'habitos'), 'Habits');
+      expect(CatalogosCore.etiquetaApp(contexto, 'enfoque'), 'Focus');
+      expect(
+        CatalogosCore.etiquetaApp(contexto, 'conocimiento'),
+        'Conocimiento',
+      );
+      expect(CatalogosCore.etiquetaApp(contexto, 'otra'), isNull);
+      await montar(tester, 'en');
+      expect(CatalogosCore.etiquetaApp(contexto, 'conocimiento'), 'Knowledge');
+      await montar(tester, 'pt');
+      expect(
+        CatalogosCore.etiquetaApp(contexto, 'conocimiento'),
+        'Conhecimiento',
+      );
     });
   });
 
