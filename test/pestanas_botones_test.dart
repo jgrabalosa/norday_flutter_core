@@ -189,4 +189,110 @@ void main() {
     expect(caja.didExceedMaxLines, isFalse);
     expect(find.textContaining('…'), findsNothing);
   });
+
+  final nombres = [for (final p in pestanas) p.nombre];
+
+  int lineasDe(WidgetTester tester, String nombre) {
+    final caja = tester.renderObject<RenderParagraph>(find.text(nombre));
+    final cajas = caja.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: nombre.length),
+    );
+    return {for (final b in cajas) b.top.round()}.length;
+  }
+
+  /// Ninguna palabra queda partida entre dos líneas.
+  void sinPalabrasPartidas(WidgetTester tester, String nombre, String r) {
+    final caja = tester.renderObject<RenderParagraph>(find.text(nombre));
+    expect(
+      lineasDe(tester, nombre),
+      lessThanOrEqualTo(nombre.split(' ').length),
+      reason: '$r $nombre',
+    );
+    // Cada palabra, sola, ocupa una única caja (una línea): no está partida.
+    var pos = 0;
+    for (final palabra in nombre.split(' ')) {
+      final cajas = caja.getBoxesForSelection(
+        TextSelection(baseOffset: pos, extentOffset: pos + palabra.length),
+      );
+      final tops = {for (final b in cajas) b.top.round()};
+      expect(tops.length, 1, reason: '$r «$palabra» partida');
+      pos += palabra.length + 1;
+    }
+  }
+
+  testWidgets('el nombre no se parte por dentro de una palabra', (
+    tester,
+  ) async {
+    final inicial = identidadEquipadaNotifier.value.codigo;
+    addTearDown(() => aplicarIdentidadEquipada(inicial));
+    for (final id in catalogoIdentidades.values) {
+      aplicarIdentidadEquipada(id.codigo);
+      // En test no hay fuente real: Ahem mide 12 px por letra, ~1,75 veces la
+      // de la app. 560 y 676 equivalen a 320 y 386 dp con la letra real.
+      // A ×2 ni el suelo del 60 % basta (tampoco con la letra real a 320):
+      // solo se exige que no desborde.
+      for (final ancho in [560.0, 676.0]) {
+        for (final escala in [1.0, 1.3, 2.0]) {
+          await montar(
+            tester,
+            identidad: id,
+            escala: escala,
+            ancho: ancho,
+            alElegir: (_) {},
+          );
+          final r = '${id.codigo} $ancho x$escala';
+          expect(tester.takeException(), isNull, reason: r);
+          // Si ni con el suelo del 60 % cabe, no se fuerza (se queda la letra
+          // de hoy): solo se exige no partir cuando la función encogió.
+          final tam = tester
+              .widget<Text>(find.text('Identidades'))
+              .style!
+              .fontSize!;
+          final encogida = tam < tamanoLectura(id, 12) - 0.001;
+          if (escala == 1.0 && ancho == 560) {
+            expect(encogida, isTrue, reason: r);
+          }
+          if (!encogida) continue;
+          for (final n in nombres) {
+            sinPalabrasPartidas(tester, n, r);
+          }
+          expect(lineasDe(tester, 'Identidades'), 1, reason: r);
+        }
+      }
+    }
+  });
+
+  testWidgets('Comida y pausas entera y en dos líneas con letra 1', (
+    tester,
+  ) async {
+    await montar(tester, ancho: 676, alElegir: (_) {});
+    expect(lineasDe(tester, 'Comida y pausas'), lessThanOrEqualTo(2));
+    expect(find.textContaining('…'), findsNothing);
+  });
+
+  testWidgets('un nombre que cabe no cambia de tamaño de letra', (
+    tester,
+  ) async {
+    await montar(tester, ancho: 560, alElegir: (_) {});
+    final id = catalogoIdentidades.values.first;
+    expect(
+      tester.widget<Text>(find.text('Casa')).style!.fontSize,
+      tamanoLectura(id, 12),
+    );
+    expect(
+      tester.widget<Text>(find.text('Identidades')).style!.fontSize,
+      lessThan(tamanoLectura(id, 12)),
+    );
+  });
+
+  test('escalaParaPalabras: 1 si cabe, menos si no, nunca bajo 0,6', () {
+    const estilo = TextStyle(fontSize: 12, fontWeight: FontWeight.w700);
+    const lineal = TextScaler.noScaling;
+    expect(escalaParaPalabras('Casa', estilo, lineal, 200), 1.0);
+    final f = escalaParaPalabras('Identidades', estilo, lineal, 100);
+    expect(f, lessThan(1.0));
+    expect(f, greaterThanOrEqualTo(0.6));
+    expect(escalaParaPalabras('Identidades', estilo, lineal, 5), 1.0);
+    expect(escalaParaPalabras('Identidades', estilo, lineal, 0), 1.0);
+  });
 }

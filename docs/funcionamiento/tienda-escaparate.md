@@ -201,3 +201,11 @@ Decidido por Quim el 9-dic (H5 y H6).
   Neotokyo+; `RoundedRectangleBorder` con `radioSecundario` en las otras).
   Claves `tienda_pestana_<id>` y `tienda_punto_<id>`. `PestanasObjeto`
   (con `repartidas`) se queda para las hojas del cuarto.
+  **Una palabra nunca se parte (T-255)**: el nombre parte solo entre palabras
+  («Comida y pausas» en dos líneas). Si la palabra más larga no cabe en el
+  ancho del botón, `escalaParaPalabras(texto, estilo, escala, ancho)` da el
+  factor de letra (entre 0,6 y 1,0; 1,0 si cabe o si ni con el suelo cabría) y
+  solo ese botón encoge; con letra grande del sistema encoge igual. El ancho
+  disponible sale de la cuenta (el `LayoutBuilder` va fuera del
+  `IntrinsicHeight`, que no admite uno dentro): botón − 2×4 de relleno − 2 de
+  borde.
