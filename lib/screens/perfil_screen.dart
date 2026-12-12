@@ -16,6 +16,7 @@ import '../widgets/guarda_a_nori.dart';
 import '../widgets/selector_preferencias.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/superficie_identidad.dart';
+import '../widgets/titulo_con_firma.dart';
 import 'bienvenida_screen.dart';
 import 'login_screen.dart';
 
@@ -361,11 +362,14 @@ class _PerfilScreenState extends State<PerfilScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l.guardaTitulo,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(color: t.text),
+          TituloConFirma(
+            titulo: Text(
+              l.guardaTitulo,
+              style: estiloTituloFirma(
+                context,
+                Theme.of(context).textTheme.titleLarge?.copyWith(color: t.text),
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -629,11 +633,16 @@ class _PerfilScreenState extends State<PerfilScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l.perfilZonaPeligro,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(color: tono.texto),
+          TituloConFirma(
+            titulo: Text(
+              l.perfilZonaPeligro,
+              style: estiloTituloFirma(
+                context,
+                Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(color: tono.texto),
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           OutlinedButton.icon(
