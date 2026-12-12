@@ -160,7 +160,8 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - papel (1): `grano_papel.dart`, el grano de Dulce, encima de toda la
     pantalla. No recibe toques ni semántica; la app lo monta en Dulce;
   - fondos y cierre del día (12): `FondoIdentidad` y `CapaProgresoIdentidad`
-    (las únicas puertas al fondo y a la capa de la constelación), los tres
+    (las únicas puertas al fondo y a la capa de la constelación;
+    `FondoIdentidad` pinta `t.bg` opaco debajo de los adornos, T-219), los tres
     dibujos —cielo estelar, ciudad y burbujas—, el catálogo de
     constelaciones, su capa, el cierre del día, el ramo de Dulce
     (`RamoDulce`, con `boceto` a grafito, y `nombreRamo`) y el letrero de

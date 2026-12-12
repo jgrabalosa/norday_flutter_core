@@ -1323,7 +1323,21 @@ class _MascotaScreenState extends State<MascotaScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: Text(l.mascotaTitulo)),
+      // En el cuarto (`disenoZona`) la barra va sobre la pared crema: tinta
+      // oscura fija de `PaletaCuarto`, no `t.text` (blanco en Profundidad y
+      // Neotokyo+). Título «Nori», como la pastilla de la barra del cuarto.
+      appBar: widget.disenoZona
+          ? AppBar(
+              foregroundColor: PaletaCuarto.tinta,
+              iconTheme: const IconThemeData(color: PaletaCuarto.tinta),
+              title: Text(
+                l.cuartoBarraNori,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(color: PaletaCuarto.tinta),
+              ),
+            )
+          : AppBar(title: Text(l.mascotaTitulo)),
       body: Stack(
         // Un hijo no posicionado de Stack recibe constraints holgadas, no
         // ajustadas como las que daba `body:` directamente: sin esto

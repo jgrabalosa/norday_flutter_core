@@ -5,6 +5,16 @@ está en `git log`.
 
 ## Sin publicar
 
+### Corregido
+
+- T-219 (H-01): `FondoIdentidad` pinta siempre `t.bg` debajo de sus adornos
+  (`mundo` y `habitacion`). Antes los fondos solo dibujaban lo suyo y una
+  pantalla con el `Scaffold` transparente se quedaba sin fondo (en Dulce,
+  texto marrón sobre negro). En Habits no cambia nada a la vista.
+- T-219 (H-30): `MascotaScreen(disenoZona: true)` abierta como pantalla (sin
+  `embebida`) lleva la flecha y el título con `PaletaCuarto.tinta`, no `t.text`
+  (blanco sobre la pared crema), y el título dice «Nori». Sin `disenoZona`, igual.
+
 ### Añadido
 
 - **Alargar la sesión en curso (T-218a)**: `SesionConcentracion.alargar(extra, {maximo})` devuelve la misma sesión con `duracionObjetivo + extra` (solo contando o en la gracia, si no `StateError`; si pasa de `maximo`, o `extra` no es positiva, `ArgumentError`) y `MotorSesion.alargar(extra, {maximo = 120 min})` la guarda, notifica `sesion`, pone al día `restante` y mueve el aviso de fin (`cancelarFin` + `programarFin`; en la gracia, el fin vuelve al volver). Sin sesión activa devuelve `null`; si la meta acababa de llegar, gana completar. `AroCuentaAtras` mueve el aro con `AppMovimiento.medio` cuando cambia el total (sin animación con «reducir movimiento»); `AnilloIdentidad` gana `duracion` (por defecto 700 ms, como antes).

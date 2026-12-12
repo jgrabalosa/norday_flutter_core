@@ -30,14 +30,19 @@ class FondoIdentidad extends StatelessWidget {
     return ValueListenableBuilder<IdentidadPaleta>(
       valueListenable: identidadEquipadaNotifier,
       builder: (context, id, _) {
+        final Widget adorno;
         switch (id.fondo) {
           case FondoIdentidadTipo.cielo:
-            return FondoEstelar(tokens: id.tokens, nivel: nivel);
+            adorno = FondoEstelar(tokens: id.tokens, nivel: nivel);
           case FondoIdentidadTipo.ciudad:
-            return FondoCiudad(tokens: id.tokens, nivel: nivel);
+            adorno = FondoCiudad(tokens: id.tokens, nivel: nivel);
           case FondoIdentidadTipo.acumulacion:
-            return FondoBurbujas(tokens: id.tokens, nivel: nivel);
+            adorno = FondoBurbujas(tokens: id.tokens, nivel: nivel);
         }
+        // El color base va siempre debajo de los adornos (T-219, H-01): los
+        // dibujos solo pintan lo suyo, y una pantalla con el `Scaffold`
+        // transparente se quedaba sin fondo.
+        return ColoredBox(color: id.tokens.bg, child: adorno);
       },
     );
   }
