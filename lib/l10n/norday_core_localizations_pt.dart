@@ -1240,6 +1240,9 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get mascotaSitioCabeza => 'Cabeça';
 
   @override
+  String get mascotaSitioFase => 'Fase';
+
+  @override
   String get mascotaSitioCuerpo => 'Corpo';
 
   @override

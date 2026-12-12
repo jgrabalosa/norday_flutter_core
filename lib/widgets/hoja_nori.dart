@@ -114,12 +114,17 @@ class PestanaHoja {
   /// Si no es `null`, la cabecera lleva el enlace a la Tienda (T-155, T-177).
   final TarjetaATienda? tienda;
 
+  /// Si no es `null`, la hoja enseña esto en lugar de la rejilla de tarjetas
+  /// (T-253: la pestaña «Fase» de Vestir).
+  final Widget? contenido;
+
   const PestanaHoja({
     required this.id,
     required this.nombre,
     required this.tarjetas,
     this.tienda,
     this.aviso,
+    this.contenido,
   });
 
   /// Las tarjetas en el orden de la hoja (estable dentro de cada grupo).
@@ -214,6 +219,16 @@ class HojaNori extends StatefulWidget {
     return 124 + max(0.0, extraLetra);
   }
 
+  /// El alto fijo de las tres hojas (T-253): el de Decorar con una fila de
+  /// objetos, por piezas: padding 12 + 12, borde 1 + 1, la fila del título
+  /// (48), las pestañas (48), el aire de la rejilla (8) y una fila de celdas.
+  /// Crece con la letra (por [altoCelda]) y no pasa de [alturaMaxima].
+  static double alto(BuildContext context) {
+    final propio = 24 + 2 + 48 + 48 + AppSpacing.sm + altoCelda(context);
+    final tope = alturaMaxima(MediaQuery.sizeOf(context).height);
+    return max(0.0, min(propio, tope));
+  }
+
   /// El ancho de una celda en la fila de Comer.
   static const double anchoCeldaFila = 88;
 
@@ -301,7 +316,7 @@ class _HojaNoriState extends State<HojaNori>
 
   @override
   Widget build(BuildContext context) {
-    final alto = HojaNori.alturaMaxima(MediaQuery.sizeOf(context).height);
+    final alto = HojaNori.alto(context);
     final abajo = MediaQuery.paddingOf(context).bottom;
     final texto = PaletaCuarto.textoCuarto();
     final pestana = _actual;
@@ -325,7 +340,7 @@ class _HojaNoriState extends State<HojaNori>
               HojaNori.margen + abajo,
             ),
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: max(0.0, alto)),
+              constraints: BoxConstraints(minHeight: alto, maxHeight: alto),
               child: Theme(
                 data: Theme.of(context).copyWith(textTheme: texto),
                 child: Container(
@@ -343,7 +358,6 @@ class _HojaNoriState extends State<HojaNori>
                   child: Material(
                     type: MaterialType.transparency,
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _titulo(context, texto, pestana?.tienda),
@@ -351,7 +365,7 @@ class _HojaNoriState extends State<HojaNori>
                           // En fila (Comer) todo mide fijo: con letra grande
                           // no cabía y se cortaba por abajo. Lo de debajo del
                           // título se desplaza si no cabe.
-                          Flexible(
+                          Expanded(
                             child: SingleChildScrollView(
                               key: const ValueKey('hoja_cuerpo'),
                               child: Column(
@@ -371,20 +385,45 @@ class _HojaNoriState extends State<HojaNori>
                           // Con pie (Comer, T-205) la cabecera, la rejilla y
                           // el pie no caben fijos con letra grande: todo lo de
                           // debajo del título se desplaza junto.
-                          Flexible(
-                            child: SingleChildScrollView(
-                              key: const ValueKey('hoja_cuerpo'),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (widget.cabecera != null) widget.cabecera!,
-                                  _pestanas(context, texto),
-                                  if (pestana?.aviso != null)
-                                    _aviso(context, texto, pestana!.aviso!),
-                                  _rejilla(context, pestana, desplaza: false),
-                                  widget.pie!,
-                                ],
+                          // El pie va pegado abajo si sobra sitio.
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, caja) => SingleChildScrollView(
+                                key: const ValueKey('hoja_cuerpo'),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: caja.maxHeight,
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (widget.cabecera != null)
+                                            widget.cabecera!,
+                                          _pestanas(context, texto),
+                                          if (pestana?.aviso != null)
+                                            _aviso(
+                                              context,
+                                              texto,
+                                              pestana!.aviso!,
+                                            ),
+                                          _rejilla(
+                                            context,
+                                            pestana,
+                                            desplaza: false,
+                                          ),
+                                        ],
+                                      ),
+                                      widget.pie!,
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           )
@@ -393,7 +432,17 @@ class _HojaNoriState extends State<HojaNori>
                           _pestanas(context, texto),
                           if (pestana?.aviso != null)
                             _aviso(context, texto, pestana!.aviso!),
-                          Flexible(child: _rejilla(context, pestana)),
+                          Expanded(
+                            child: pestana?.contenido != null
+                                ? SingleChildScrollView(
+                                    key: const ValueKey('hoja_contenido'),
+                                    padding: const EdgeInsets.only(
+                                      top: AppSpacing.sm,
+                                    ),
+                                    child: pestana!.contenido!,
+                                  )
+                                : _rejilla(context, pestana),
+                          ),
                         ],
                       ],
                     ),

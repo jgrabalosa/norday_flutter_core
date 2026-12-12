@@ -778,6 +778,10 @@
   "@mascotaSitioCabeza": {
     "description": "Sitio de las prendas de Nori: la cabeza"
   },
+  "mascotaSitioFase": "Fase",
+  "@mascotaSitioFase": {
+    "description": "Pestaña de Vestir donde se elige la fase de Nori (huevo, cría, adulto)"
+  },
   "mascotaSitioCuerpo": "Cuerpo",
   "@mascotaSitioCuerpo": {
     "description": "Sitio de las prendas de Nori: el cuerpo"

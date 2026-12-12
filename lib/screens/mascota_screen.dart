@@ -2746,7 +2746,6 @@ class _MascotaScreenState extends State<MascotaScreen> {
       key: const ValueKey('hoja_zona_vestir'),
       titulo: l.casaVestir,
       alCerrar: () => _cerrarHoja(_Hoja.vestir),
-      cabecera: _selectorFases(context, enCuarto: true),
       pestanas: [
         for (final sitio in sitiosPrenda)
           PestanaHoja(
@@ -2760,6 +2759,13 @@ class _MascotaScreenState extends State<MascotaScreen> {
               alTocar: () => _abrirTiendaZona(pestana: PestanaTienda.nori),
             ),
           ),
+        // Las fases (T-253): antes una fila encima de las pestañas.
+        PestanaHoja(
+          id: 'fase',
+          nombre: l.mascotaSitioFase,
+          tarjetas: const [],
+          contenido: _selectorFases(context, enCuarto: true),
+        ),
       ],
       pestanaInicial: _pestanaVestir,
       alCambiarPestana: (id) {

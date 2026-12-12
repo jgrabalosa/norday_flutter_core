@@ -2143,6 +2143,12 @@ abstract class NordayCoreLocalizations {
   /// **'Cabeza'**
   String get mascotaSitioCabeza;
 
+  /// Pestaña de Vestir donde se elige la fase de Nori (huevo, cría, adulto)
+  ///
+  /// In es, this message translates to:
+  /// **'Fase'**
+  String get mascotaSitioFase;
+
   /// Sitio de las prendas de Nori: el cuerpo
   ///
   /// In es, this message translates to:

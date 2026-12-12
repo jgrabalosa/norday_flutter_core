@@ -520,6 +520,8 @@ void main() {
               .dy,
         ),
       );
+      await tester.ensureVisible(pistaComida);
+      await tester.pump();
       await tester.tap(pistaComida);
       await tester.pump();
       expect(pistaComida, findsNothing);
@@ -1435,6 +1437,123 @@ void main() {
         expect(errores, isEmpty);
       });
     }
+
+    group('las tres hojas a la misma altura (T-253)', () {
+      Future<double> altoDe(WidgetTester tester, String boton) async {
+        await abrirA(tester, boton);
+        final alto = tester
+            .getSize(find.byKey(const ValueKey('hoja_nori')))
+            .height;
+        await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 400));
+        return alto;
+      }
+
+      for (final letra in const [1.0, 1.5]) {
+        testWidgets('Comer, Decorar y Vestir miden lo mismo (letra ×$letra)', (
+          tester,
+        ) async {
+          await montarA(tester, pantalla: const Size(390, 844), letra: letra);
+          final comer = await altoDe(tester, 'Comer');
+          final decorar = await altoDe(tester, 'Decorar');
+          final vestir = await altoDe(tester, 'Vestir');
+          expect(decorar, closeTo(comer, 0.5));
+          expect(vestir, closeTo(comer, 0.5));
+          if (letra == 1.0) {
+            // La de Decorar de hoy: 12+12 de relleno, 1+1 de borde, título 48,
+            // pestañas 48, 8 de aire y una fila de celdas de 124.
+            expect(decorar, closeTo(254, 1));
+          } else {
+            expect(decorar, greaterThan(254));
+          }
+        });
+      }
+
+      testWidgets('letra ×2: sin desbordes y Comer llega hasta el libro', (
+        tester,
+      ) async {
+        final errores = <String>[];
+        final anterior = FlutterError.onError;
+        FlutterError.onError = (d) => errores.add(d.toString());
+        addTearDown(() => FlutterError.onError = anterior);
+        await montarA(tester, pantalla: const Size(390, 844), letra: 2);
+        for (final boton in ['Vestir', 'Decorar']) {
+          await abrirA(tester, boton);
+          await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        await abrirA(tester, 'Comer');
+        final libro = find.byKey(const ValueKey('hoja_libro_comidas'));
+        await tester.dragUntilVisible(
+          libro,
+          find.byKey(const ValueKey('hoja_cuerpo')),
+          const Offset(0, -80),
+        );
+        await tester.pump();
+        final hoja = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+        expect(hoja.contains(tester.getRect(libro).center), isTrue);
+        FlutterError.onError = anterior;
+        expect(errores, isEmpty);
+      });
+
+      testWidgets('Comer: con sitio de sobra el libro va pegado abajo', (
+        tester,
+      ) async {
+        await montarA(tester, pantalla: const Size(390, 844));
+        await abrirA(tester, 'Comer');
+        final hoja = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+        final libro = tester.getRect(
+          find.byKey(const ValueKey('hoja_libro_comidas')),
+        );
+        // Pegado al fondo: relleno 12 + borde 1.
+        expect(hoja.bottom - libro.bottom, lessThanOrEqualTo(14));
+      });
+    });
+
+    group('Vestir: las fases en su pestaña (T-253)', () {
+      testWidgets('sin fila de fases encima; pestañas Cabeza, Cuerpo, Fase', (
+        tester,
+      ) async {
+        await montarA(tester);
+        await abrirA(tester, 'Vestir');
+        expect(
+          find.byKey(const ValueKey('hoja_pestana_Cabeza')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('hoja_pestana_Cuerpo')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('hoja_pestana_fase')), findsOneWidget);
+        expect(find.text('Fase'), findsOneWidget);
+        // En Cabeza no hay Nori de fases (solo las celdas de prendas).
+        expect(find.byKey(const ValueKey('hoja_contenido')), findsNothing);
+        expect(find.byIcon(LucideIcons.lock), findsNothing);
+      });
+
+      testWidgets('en Fase salen las tres Nori, ADULTO con candado, y tocar '
+          'una desbloqueada elige la fase', (tester) async {
+        await montarA(tester);
+        await abrirA(tester, 'Vestir');
+        await tester.tap(find.byKey(const ValueKey('hoja_pestana_fase')));
+        await tester.pump(const Duration(milliseconds: 400));
+        final nori = find.descendant(
+          of: find.byKey(const ValueKey('hoja_contenido')),
+          matching: find.byType(NoriVestida),
+        );
+        expect(nori, findsNWidgets(3));
+        final candados = find.byWidgetPredicate(
+          (w) =>
+              w is Icon && w.size == 18 && w.color == PaletaCuarto.tintaSuave,
+        );
+        expect(candados, findsOneWidget);
+        await tester.tap(nori.first);
+        await tester.pump(const Duration(seconds: 1));
+        expect(backend.peticiones, contains('PUT /mascota/$_usuarioId/fase'));
+      });
+    });
   });
 
   group('las hojas (T-065a2)', () {
@@ -1518,6 +1637,9 @@ void main() {
       aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
       await entrarEnLaPantalla(tester);
       await abrir(tester, 'Vestir');
+      // Las fases viven en la pestaña «Fase» (T-253).
+      await tester.tap(find.byKey(const ValueKey('hoja_pestana_fase')));
+      await tester.pump(const Duration(milliseconds: 400));
       final aros = tester
           .widgetList<Container>(find.byType(Container))
           .map((c) => c.decoration)
@@ -1635,6 +1757,9 @@ void main() {
       expect(tester.getSize(fila).height, greaterThanOrEqualTo(48));
       expect(find.text('El libro de comidas'), findsOneWidget);
       expect(find.text('2 de 6'), findsOneWidget);
+      // La hoja mide siempre lo mismo (T-253): el libro puede pedir desplazar.
+      await tester.ensureVisible(fila);
+      await tester.pump();
       await tester.tap(fila);
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));

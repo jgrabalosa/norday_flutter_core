@@ -49,6 +49,22 @@ pone en la casilla «nori» (llena su rectángulo; el ejemplo lo alinea abajo).
   `TabBarView`: la elegida sigue al controlador y tocar una llama a `animateTo`.
 - No cambian la barra crema de arriba, sus colores fijos ni el arte.
 
+## Las hojas abiertas: una sola altura y Vestir (T-253)
+
+- **Comer, Vestir y Decorar miden siempre lo mismo**: `HojaNori.alto(context)`,
+  por piezas: relleno 12+12, borde 1+1, título 48, pestañas 48, 8 de aire de la
+  rejilla y una fila de celdas (`altoCelda`, que crece con la letra). 254 dp con
+  letra normal; tope `alturaMaxima` (la mitad del alto). La tarjeta se monta con
+  ese alto exacto: lo que no cabe se desplaza dentro y lo que sobra es aire
+  abajo. El pie de Comer («El libro de comidas») va pegado abajo si sobra sitio
+  y se desplaza con el resto si no.
+- **Vestir ya no tiene fila de fases encima**: Nori se ve sobre la hoja al
+  probar ropa. Las fases (huevo, cría, adulto, con candado las no
+  desbloqueadas) están en la pestaña **«Fase»** (id `fase`, la tercera tras
+  Cabeza y Cuerpo), que usa `PestanaHoja.contenido` (un widget en lugar de la
+  rejilla; sin enlace a la Tienda). Sigue siendo `_selectorFases` con
+  `_elegirFase` optimista. `_pestanaVestir` recuerda también `fase`.
+
 ## El JSON: la fuente de verdad de las medidas
 
 `assets/cuarto/casillas_nori_v1.json` (declarado en el `pubspec.yaml`, se lee con
