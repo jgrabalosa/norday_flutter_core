@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -116,6 +117,25 @@ class ArtePrendasService {
   /// fichero a medias. Varias peticiones a la vez de la misma imagen
   /// comparten una sola descarga.
   Future<File?> imagen(String ruta) async {
+    final fichero = await _imagen(ruta);
+    if (fichero != null) _encontrados[ruta] = fichero;
+    return fichero;
+  }
+
+  /// Los ficheros ya encontrados, por ruta, para toda la app: son rutas, no
+  /// imágenes, así que no hay límite. Permite a un widget nuevo pintar su
+  /// pieza en el primer frame, sin volver a preguntar (T-240).
+  static final Map<String, File> _encontrados = {};
+
+  /// El fichero de [ruta] si ya se encontró antes con [imagen]; si no, `null`.
+  /// Síncrono: sirve para pintar en el mismo `build`.
+  File? imagenYaEncontrada(String ruta) => _encontrados[ruta];
+
+  /// Vacía la caché común de ficheros encontrados.
+  @visibleForTesting
+  static void vaciarEncontradas() => _encontrados.clear();
+
+  Future<File?> _imagen(String ruta) async {
     if (!_rutaSegura(ruta)) return null;
     final Directory carpeta;
     try {

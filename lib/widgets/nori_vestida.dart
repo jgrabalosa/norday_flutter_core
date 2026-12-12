@@ -151,7 +151,17 @@ class _NoriVestidaState extends State<NoriVestida> {
       manifiesto: manifiesto,
     );
     for (final c in todas.prendas) {
-      if (_ficheros[c.ruta] == null) _pedir(c.ruta);
+      if (_ficheros[c.ruta] != null) continue;
+      // La caché común: lo ya encontrado se pinta en este mismo build. Con
+      // `imagen` inyectado no se usa (los tests controlan cuándo llega).
+      final yaEncontrado = widget.imagen != null
+          ? null
+          : ArtePrendasService().imagenYaEncontrada(c.ruta);
+      if (yaEncontrado != null) {
+        _ficheros[c.ruta] = yaEncontrado;
+      } else {
+        _pedir(c.ruta);
+      }
     }
     final llegadas = capasNori(
       fase: widget.fase,

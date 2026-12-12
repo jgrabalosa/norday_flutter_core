@@ -3,9 +3,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/catalogos_core.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
+import 'package:norday_flutter_core/services/arte_prendas_service.dart';
 import 'package:norday_flutter_core/widgets/objeto_casa.dart';
 
 /// T-068b1: un objeto de la casa en su sitio. Con imagen, la del manifiesto;
@@ -252,6 +255,84 @@ void main() {
     }
     expect(pedidas, ['objetos/ban.webp']);
     expect(_dibujos, findsWidgets);
+  });
+
+  group('caché común de ficheros (T-240)', () {
+    setUp(ArtePrendasService.vaciarEncontradas);
+    tearDown(ArtePrendasService.vaciarEncontradas);
+
+    Widget pieza({bool conImagenInyectada = false}) => MaterialApp(
+      localizationsDelegates: NordayCoreLocalizations.localizationsDelegates,
+      supportedLocales: NordayCoreLocalizations.supportedLocales,
+      home: Center(
+        child: SizedBox(
+          width: 200,
+          height: 200,
+          child: ObjetoCasa(
+            codigo: 'OBJETO_COJIN_GRANDE',
+            sitio: 'alfombra',
+            manifiesto: manifiesto,
+            imagen: conImagenInyectada ? imagen : null,
+          ),
+        ),
+      ),
+    );
+
+    /// Hace que el servicio real «encuentre» el fichero, como al abrir el
+    /// cuarto la primera vez.
+    Future<void> encontrar(WidgetTester tester) async {
+      final fichero = File('${carpeta.path}/objetos/cojin_grande.webp')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(const [0, 1, 2, 3]);
+      final servicio = ArtePrendasService(
+        cliente: MockClient((_) async => http.Response('', 404)),
+        urlBase: 'https://servidor.test/api',
+        carpetaCache: () async => carpeta,
+      );
+      final encontrado = await tester.runAsync(
+        () => servicio.imagen('objetos/cojin_grande.webp'),
+      );
+      expect(encontrado?.path, fichero.path);
+    }
+
+    testWidgets('una pieza ya encontrada se pinta en el primer pump, al '
+        'volver a montarla', (tester) async {
+      await tester.pumpWidget(pieza());
+      expect(_imagenes, findsNothing);
+
+      await encontrar(tester);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(pieza());
+      expect(_imagenes, findsOneWidget);
+      expect(_dibujos, findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(pieza());
+      expect(_imagenes, findsOneWidget);
+    });
+
+    testWidgets('con imagen inyectada, la caché común no interviene', (
+      tester,
+    ) async {
+      await encontrar(tester);
+      await tester.pumpWidget(pieza(conImagenInyectada: true));
+      expect(_imagenes, findsNothing);
+      await tester.pump();
+      await tester.pump();
+      expect(pedidas, ['objetos/cojin_grande.webp']);
+      expect(_imagenes, findsOneWidget);
+    });
+
+    testWidgets('el Image se descomprime al ancho al que se pinta: 200 × 3', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await montar(tester, codigo: 'OBJETO_COJIN_GRANDE', sitio: 'alfombra');
+      final img = tester.widget<Image>(_imagenes);
+      expect(img.image, isA<ResizeImage>());
+      expect((img.image as ResizeImage).width, 600);
+    });
   });
 
   group('los nombres de los 11 objetos, en los tres idiomas', () {
