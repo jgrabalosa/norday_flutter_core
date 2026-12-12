@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/l10n/textos_app.dart';
 import 'package:norday_flutter_core/models/usuario.dart';
 import 'package:norday_flutter_core/services/analytics_service.dart';
 import 'package:norday_flutter_core/services/api_error.dart';
@@ -156,6 +157,16 @@ void main() {
     expect(eventos, hasLength(1));
     expect(eventos.single.$1, 'muro_visto');
     expect(eventos.single.$2, {'origen': 'menu'});
+  });
+
+  testWidgets('el texto de la hoja lo pone la app si registra el suyo', (
+    tester,
+  ) async {
+    addTearDown(TextosApp.reiniciar);
+    TextosApp.registrar(invitadoGuardar: (_) => 'Texto de Focus');
+    await abrir(tester);
+    expect(find.text('Texto de Focus'), findsOneWidget);
+    expect(find.text(l.guardaTexto), findsNothing);
   });
 
   testWidgets('correo con 200: guardada, SnackBar y muro_aceptado correo', (

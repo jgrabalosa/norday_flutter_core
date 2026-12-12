@@ -168,6 +168,15 @@ sesión: Nori y tres salidas, en este orden.
   `posee == false`, `EleccionIdentidadScreen` y luego `destinoTrasLogin`; si no,
   `destinoTrasLogin`. Sin red o con un 5xx: aviso y se puede volver a tocar.
 - Mientras algo está en marcha, los tres se desactivan.
+- **Pie opcional** (`TextosApp.pieBienvenida`): un texto pequeño (`bodySmall`,
+  `textMuted`, centrado) bajo las tres opciones y la nota, dentro del mismo
+  desplazamiento. Sin registrar no sale nada. Focus lo usa para «¿Ya usas
+  Norday Habits? Entra con la misma cuenta.».
+- **Textos del invitado por app**: la hoja Guarda a Nori, el Perfil del invitado
+  y «Borrar mis datos» leen `TextosApp.invitadoGuardarDe`, `invitadoPerfilDe` e
+  `invitadoBorrarDe`. Sin registrar caen en `guardaTexto`,
+  `perfilInvitadoTexto` y `perfilInvitadoBorrarCuerpo` (hablan de hábitos: una
+  app sin hábitos pone los suyos).
 - Eventos, sin usuario: `bienvenida_vista` (al abrir) y `bienvenida_opcion
   {opcion: google|correo|invitado}` (al tocar).
 - Tras eliminar la cuenta, el Perfil lleva aquí.

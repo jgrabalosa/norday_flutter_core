@@ -30,6 +30,12 @@ typedef PestanaDeApp = ({IconData icono, TextoDeApp texto});
 /// (`appTitulo`, `loginTagline`, `actualizacionTexto` y
 /// `perfilEliminarCuerpo` de `core_*.arb`): «Norday» y frases que no hablan
 /// de ningún dominio.
+///
+/// Los textos del invitado (`invitadoGuardar`, `invitadoPerfil`,
+/// `invitadoBorrar`) caen en los de siempre (`guardaTexto`,
+/// `perfilInvitadoTexto`, `perfilInvitadoBorrarCuerpo`, que hablan de hábitos):
+/// una app sin hábitos, como Focus, pone los suyos. `pieBienvenida` no tiene
+/// caída: sin registrar, la bienvenida no lleva pie.
 abstract final class TextosApp {
   /// El nombre visible de la app (wordmark del login). Caída: «Norday».
   static TextoDeApp? nombre;
@@ -46,6 +52,20 @@ abstract final class TextosApp {
   /// es lo que de verdad se borra: la cuenta es una sola.
   static TextoDeApp? eliminarCuenta;
 
+  /// Un pie opcional bajo las tres opciones de la bienvenida (p. ej. «¿Ya usas
+  /// Norday Habits? Entra con la misma cuenta.»). Sin registrar, no sale nada.
+  static TextoDeApp? pieBienvenida;
+
+  /// El texto de la hoja «Guarda a Nori» del invitado. Caída: `guardaTexto`.
+  static TextoDeApp? invitadoGuardar;
+
+  /// El texto del Perfil del invitado. Caída: `perfilInvitadoTexto`.
+  static TextoDeApp? invitadoPerfil;
+
+  /// El cuerpo de «Borrar mis datos» del invitado. Caída:
+  /// `perfilInvitadoBorrarCuerpo`.
+  static TextoDeApp? invitadoBorrar;
+
   /// Las pestañas de la barra de abajo de la app, en orden; las enseña la vista
   /// previa de las identidades. Caída: las de Habits.
   static List<PestanaDeApp>? pestanas;
@@ -57,6 +77,10 @@ abstract final class TextosApp {
     TextoDeApp? lemaLogin,
     TextoDeApp? actualizacionObligatoria,
     TextoDeApp? eliminarCuenta,
+    TextoDeApp? pieBienvenida,
+    TextoDeApp? invitadoGuardar,
+    TextoDeApp? invitadoPerfil,
+    TextoDeApp? invitadoBorrar,
     List<PestanaDeApp>? pestanas,
   }) {
     TextosApp.pestanas = pestanas;
@@ -64,6 +88,10 @@ abstract final class TextosApp {
     TextosApp.lemaLogin = lemaLogin;
     TextosApp.actualizacionObligatoria = actualizacionObligatoria;
     TextosApp.eliminarCuenta = eliminarCuenta;
+    TextosApp.pieBienvenida = pieBienvenida;
+    TextosApp.invitadoGuardar = invitadoGuardar;
+    TextosApp.invitadoPerfil = invitadoPerfil;
+    TextosApp.invitadoBorrar = invitadoBorrar;
   }
 
   /// Vuelve a las caídas del core. Para tests.
@@ -107,4 +135,20 @@ abstract final class TextosApp {
   /// Lo que se borra con la cuenta, según la app, o el genérico.
   static String eliminarCuentaDe(BuildContext context) =>
       eliminarCuenta?.call(context) ?? _l(context).perfilEliminarCuerpo;
+
+  /// El pie de la bienvenida, o `null` (no sale nada).
+  static String? pieBienvenidaDe(BuildContext context) =>
+      pieBienvenida?.call(context);
+
+  /// El texto de la hoja «Guarda a Nori», o el de siempre.
+  static String invitadoGuardarDe(BuildContext context) =>
+      invitadoGuardar?.call(context) ?? _l(context).guardaTexto;
+
+  /// El texto del Perfil del invitado, o el de siempre.
+  static String invitadoPerfilDe(BuildContext context) =>
+      invitadoPerfil?.call(context) ?? _l(context).perfilInvitadoTexto;
+
+  /// El cuerpo de «Borrar mis datos» del invitado, o el de siempre.
+  static String invitadoBorrarDe(BuildContext context) =>
+      invitadoBorrar?.call(context) ?? _l(context).perfilInvitadoBorrarCuerpo;
 }

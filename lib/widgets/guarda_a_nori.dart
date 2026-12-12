@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../l10n/mensajes_error.dart';
 import '../l10n/norday_core_localizations.dart';
+import '../l10n/textos_app.dart';
 import '../models/usuario.dart';
 import '../services/analytics_service.dart';
 import '../services/api_error.dart';
@@ -249,7 +250,7 @@ class _HojaState extends State<_Hoja> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                l.guardaTexto,
+                TextosApp.invitadoGuardarDe(context),
                 textAlign: TextAlign.center,
                 style: tema.bodyMedium?.copyWith(
                   color: t.textMuted,
