@@ -101,10 +101,12 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    app es, como `String Function(BuildContext)` ya traducidos: `nombre`
    (wordmark del login), `lemaLogin`, `actualizacionObligatoria` (cuerpo de
    `ActualizacionObligatoriaScreen`) y `eliminarCuenta` (primera
-   confirmación de `PerfilScreen`). La app llama a `TextosApp.registrar(...)`
-   en `main()`, antes de `runApp`; registrar sustituye los cuatro, y lo que
+   confirmación de `PerfilScreen`) y `widgetGrande` (la línea del widget 4×2 en
+   `HojaWidgetNori`). La app llama a `TextosApp.registrar(...)`
+   en `main()`, antes de `runApp`; registrar sustituye todos, y lo que
    quede a `null` cae en la caída neutra del core (`appTitulo` «Norday»,
-   `loginTagline`, `actualizacionTexto`, `perfilEliminarCuerpo`), que no
+   `loginTagline`, `actualizacionTexto`, `perfilEliminarCuerpo`,
+   `hojaWidgetLineaGrande`), que no
    nombra ningún dominio. El core lee con `TextosApp.nombreDe(context)` y
    sus hermanos, nunca la clave directamente. El título de la tarea
    (`onGenerateTitle`) es de cada app: no lo pinta el core.

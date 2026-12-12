@@ -50,6 +50,10 @@ abstract final class TextosApp {
   /// previa de las identidades. Caída: las de Habits.
   static List<PestanaDeApp>? pestanas;
 
+  /// La línea del widget grande (4×2) en la hoja que lo ofrece. Caída: «Tu
+  /// lista de hoy. Márcala sin abrir la app.», sin nombrar ningún dominio.
+  static TextoDeApp? widgetGrande;
+
   /// Fija los textos de una vez. Lo que se pase a `null` (o no se
   /// pase) vuelve a la caída del core: registrar sustituye, no mezcla.
   static void registrar({
@@ -58,7 +62,9 @@ abstract final class TextosApp {
     TextoDeApp? actualizacionObligatoria,
     TextoDeApp? eliminarCuenta,
     List<PestanaDeApp>? pestanas,
+    TextoDeApp? widgetGrande,
   }) {
+    TextosApp.widgetGrande = widgetGrande;
     TextosApp.pestanas = pestanas;
     TextosApp.nombre = nombre;
     TextosApp.lemaLogin = lemaLogin;
@@ -103,6 +109,10 @@ abstract final class TextosApp {
       (icono: LucideIcons.menu, texto: l.tiendaPreviewNavMenu),
     ];
   }
+
+  /// La línea del widget grande de la app, o la neutra.
+  static String widgetGrandeDe(BuildContext context) =>
+      widgetGrande?.call(context) ?? _l(context).hojaWidgetLineaGrande;
 
   /// Lo que se borra con la cuenta, según la app, o el genérico.
   static String eliminarCuentaDe(BuildContext context) =>

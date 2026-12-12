@@ -3037,11 +3037,65 @@ abstract class NordayCoreLocalizations {
   /// **'Lleva a Nori a tu pantalla de inicio. Verás cómo está y cómo va tu día sin abrir la app.'**
   String get hojaWidgetTexto;
 
-  /// Hoja del widget de Nori: botón que pide al sistema anclarlo
+  /// Hoja del widget de Nori: indicación sobre la lista de tamaños
   ///
   /// In es, this message translates to:
-  /// **'Añadir a Nori'**
-  String get hojaWidgetAnadir;
+  /// **'Elige el tamaño. Puedes poner los tres.'**
+  String get hojaWidgetSubtitulo;
+
+  /// Hoja del widget de Nori: nombre del tamaño 2×1
+  ///
+  /// In es, this message translates to:
+  /// **'Pequeño'**
+  String get hojaWidgetTamanoPequeno;
+
+  /// Hoja del widget de Nori: nombre del tamaño 2×2
+  ///
+  /// In es, this message translates to:
+  /// **'Mediano'**
+  String get hojaWidgetTamanoMediano;
+
+  /// Hoja del widget de Nori: nombre del tamaño 4×2
+  ///
+  /// In es, this message translates to:
+  /// **'Grande'**
+  String get hojaWidgetTamanoGrande;
+
+  /// Hoja del widget de Nori: nombre de un tamaño y su medida en casillas, p. ej. «Grande · 4×2»
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre} · {medida}'**
+  String hojaWidgetNombreTamano(String nombre, String medida);
+
+  /// Hoja del widget de Nori: qué enseña el tamaño pequeño
+  ///
+  /// In es, this message translates to:
+  /// **'Nori y cuántos llevas hoy.'**
+  String get hojaWidgetLineaPequeno;
+
+  /// Hoja del widget de Nori: qué enseña el tamaño mediano
+  ///
+  /// In es, this message translates to:
+  /// **'Nori grande y el anillo del día.'**
+  String get hojaWidgetLineaMediano;
+
+  /// Hoja del widget de Nori: qué enseña el tamaño grande, sin nombrar ningún dominio. Cada app puede poner el suyo con TextosApp.widgetGrande
+  ///
+  /// In es, this message translates to:
+  /// **'Tu lista de hoy. Márcala sin abrir la app.'**
+  String get hojaWidgetLineaGrande;
+
+  /// Hoja del widget de Nori: etiqueta del tamaño grande, que se toca desde fuera de la app
+  ///
+  /// In es, this message translates to:
+  /// **'Marca desde aquí'**
+  String get hojaWidgetMarcaDesdeAqui;
+
+  /// Hoja del widget de Nori: botón que pide al sistema anclar el tamaño elegido
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a la pantalla de inicio'**
+  String get hojaWidgetAnadirInicio;
 
   /// Hoja del widget de Nori: paso 1 de la instalación a mano
   ///
@@ -3060,6 +3114,12 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Arrastra a Nori donde quieras'**
   String get hojaWidgetPaso3;
+
+  /// Hoja del widget de Nori: paso 3 a mano con el tamaño elegido, p. ej. 4×2
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra el de {medida} donde quieras'**
+  String hojaWidgetPaso3Tamano(String medida);
 
   /// Hoja del widget de Nori: botón que cierra tras los pasos
   ///

@@ -1152,9 +1152,49 @@
   "@hojaWidgetTexto": {
     "description": "Hoja que ofrece el widget de Nori: explicación"
   },
-  "hojaWidgetAnadir": "Añadir a Nori",
-  "@hojaWidgetAnadir": {
-    "description": "Hoja del widget de Nori: botón que pide al sistema anclarlo"
+  "hojaWidgetSubtitulo": "Elige el tamaño. Puedes poner los tres.",
+  "@hojaWidgetSubtitulo": {
+    "description": "Hoja del widget de Nori: indicación sobre la lista de tamaños"
+  },
+  "hojaWidgetTamanoPequeno": "Pequeño",
+  "@hojaWidgetTamanoPequeno": {
+    "description": "Hoja del widget de Nori: nombre del tamaño 2×1"
+  },
+  "hojaWidgetTamanoMediano": "Mediano",
+  "@hojaWidgetTamanoMediano": {
+    "description": "Hoja del widget de Nori: nombre del tamaño 2×2"
+  },
+  "hojaWidgetTamanoGrande": "Grande",
+  "@hojaWidgetTamanoGrande": {
+    "description": "Hoja del widget de Nori: nombre del tamaño 4×2"
+  },
+  "hojaWidgetNombreTamano": "{nombre} · {medida}",
+  "@hojaWidgetNombreTamano": {
+    "description": "Hoja del widget de Nori: nombre de un tamaño y su medida en casillas, p. ej. «Grande · 4×2»",
+    "placeholders": {
+      "nombre": {"type": "String"},
+      "medida": {"type": "String"}
+    }
+  },
+  "hojaWidgetLineaPequeno": "Nori y cuántos llevas hoy.",
+  "@hojaWidgetLineaPequeno": {
+    "description": "Hoja del widget de Nori: qué enseña el tamaño pequeño"
+  },
+  "hojaWidgetLineaMediano": "Nori grande y el anillo del día.",
+  "@hojaWidgetLineaMediano": {
+    "description": "Hoja del widget de Nori: qué enseña el tamaño mediano"
+  },
+  "hojaWidgetLineaGrande": "Tu lista de hoy. Márcala sin abrir la app.",
+  "@hojaWidgetLineaGrande": {
+    "description": "Hoja del widget de Nori: qué enseña el tamaño grande, sin nombrar ningún dominio. Cada app puede poner el suyo con TextosApp.widgetGrande"
+  },
+  "hojaWidgetMarcaDesdeAqui": "Marca desde aquí",
+  "@hojaWidgetMarcaDesdeAqui": {
+    "description": "Hoja del widget de Nori: etiqueta del tamaño grande, que se toca desde fuera de la app"
+  },
+  "hojaWidgetAnadirInicio": "Añadir a la pantalla de inicio",
+  "@hojaWidgetAnadirInicio": {
+    "description": "Hoja del widget de Nori: botón que pide al sistema anclar el tamaño elegido"
   },
   "hojaWidgetPaso1": "Mantén pulsado un hueco de tu pantalla de inicio",
   "@hojaWidgetPaso1": {
@@ -1167,6 +1207,13 @@
   "hojaWidgetPaso3": "Arrastra a Nori donde quieras",
   "@hojaWidgetPaso3": {
     "description": "Hoja del widget de Nori: paso 3 de la instalación a mano"
+  },
+  "hojaWidgetPaso3Tamano": "Arrastra el de {medida} donde quieras",
+  "@hojaWidgetPaso3Tamano": {
+    "description": "Hoja del widget de Nori: paso 3 a mano con el tamaño elegido, p. ej. 4×2",
+    "placeholders": {
+      "medida": {"type": "String"}
+    }
   },
   "hojaWidgetEntendido": "Entendido",
   "@hojaWidgetEntendido": {

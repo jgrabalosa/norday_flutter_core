@@ -19,8 +19,9 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
   `WidgetNori.iniciar(nombresAndroid: [...])`. Si viene, manda sobre
   `nombreAndroid` (que se queda para Focus y Habits de hoy) y cada repintado
   llama a `HomeWidget.updateWidget` una vez por nombre, con el mismo criterio de
-  nombre completo/corto. `anclar`, `puedeAnclar` y `tieneWidget` usan el primero
-  de la lista.
+  nombre completo/corto. `anclar` (sin tamaño) y `puedeAnclar` usan el primero
+  de la lista; `tieneWidget` mira todos. Con `receptoresPorTamano` ver «Los tres
+  tamaños».
 - Estático, como `NotificacionesService`. Los seams de test (`guardarClave`,
   `repintar`, `ahora`, `reiniciarParaTest`, `pendiente`) están en la clase.
 - **Nunca lanza.** Cualquier error se traga y se escribe con `debugPrint`.
@@ -166,13 +167,28 @@ Tres funciones de `WidgetNori`, que **nunca lanzan**:
 
 - `puedeAnclar()` → `Future<bool>`: `false` sin `iniciar`, fuera de Android o si
   el móvil no deja anclar; si no, lo que diga `home_widget`.
-- `anclar()` → `Future<bool>`: pide al sistema anclar el widget del receptor de
-  `iniciar`, con el mismo criterio de nombre que el repintado
+- `anclar({TamanoWidgetNori? tamano})` → `Future<bool>`: pide al sistema anclar
+  el widget del receptor de ese tamaño (si hay `receptoresPorTamano`) o, si no,
+  el primero de `iniciar`, con el mismo criterio de nombre que el repintado
   (`parametroDeRepintado`). `true` si se pudo pedir; el sistema enseña su
   diálogo y aquí no se sabe si la persona acepta.
-- `tieneWidget()` → `Future<bool>`: si hay al menos un widget de ese receptor
-  (`getInstalledWidgets`; compara con el nombre completo o, si se pasó el corto,
-  con que la clase acabe en `.<nombre>`). `false` si no se puede saber.
+- `tieneWidget()` → `Future<bool>`: si hay puesto un widget de **cualquiera** de
+  los receptores (`getInstalledWidgets`; compara con el nombre completo o, si se
+  pasó el corto, con que la clase acabe en `.<nombre>`). Quien solo tiene el 4×2
+  cuenta como que lo tiene. `false` si no se puede saber.
+- `tamanosPuestos()` → `Future<Set<TamanoWidgetNori>>`: de qué tamaños hay
+  widget puesto. Vacío sin `receptoresPorTamano` o si no se puede saber.
+
+### Los tres tamaños
+
+`enum TamanoWidgetNori { pequeno, mediano, grande }` (2×1, 2×2, 4×2).
+`iniciar(receptoresPorTamano: {…})` dice qué receptor es cada uno; es opcional y
+**sin él todo va como antes** (Focus no lo pasa). Los receptores que se
+repintan son sus valores, en el orden de `nombresAndroid` si también llega y, si
+no, mediano, pequeño, grande (el primero es el que ancla `anclar()` sin tamaño).
+`WidgetNori.tamanosDisponibles` los lista (vacío sin el mapa) y
+`WidgetNori.rutaCuartoCompuesto` da el PNG del cuarto que se guarda para el
+widget (o `null`), que la hoja usa de fondo de los dibujos.
 
 Seams de test: `sistemaPermiteAnclar`, `pedirAnclar`, `clasesInstaladas` y
 `esAndroid`; `reiniciarParaTest` los restaura.
@@ -180,12 +196,33 @@ Seams de test: `sistemaPermiteAnclar`, `pedirAnclar`, `clasesInstaladas` y
 ### La hoja
 
 `HojaWidgetNori.mostrar(context, origen: …, conAhoraNo: false)`
-(`lib/widgets/hoja_widget_nori.dart`) abre una hoja inferior con una vista
-previa orientativa (Nori y «3 de 5»), título, explicación y:
+(`lib/widgets/hoja_widget_nori.dart`) abre una hoja inferior (desplazable):
 
-- si se puede anclar, «Añadir a Nori» (llama a `anclar()`; si devuelve `false`
-  enseña los tres pasos a mano en vez de cerrar);
-- si no, los tres pasos numerados y «Entendido»;
+- **Con `tamanosDisponibles`** (T-256a): «Nori en tu pantalla de inicio»,
+  «Elige el tamaño. Puedes poner los tres.» y una lista de tres tarjetas, una
+  por tamaño (radio accesible: `Semantics(inMutuallyExclusiveGroup, checked,
+  button)`; toda la tarjeta se toca), cada una con su dibujo a escala, el
+  nombre con la medida («Grande · 4×2») y una línea. Al abrir va elegido el
+  **Grande** (supuesto; el que se pulsa desde fuera de la app, y por eso lleva
+  la etiqueta «Marca desde aquí»). La elegida lleva el filo en `primary` (con
+  el resplandor en Neotokyo+); las otras, el filo apagado. Con letra ≥ 1,3 (o
+  si no cabe a 320 dp) el dibujo va encima del texto.
+- **Los dibujos** son de Flutter (el nativo no se puede pintar aquí): fondo del
+  cuarto compuesto o `surface2`; `NoriVestida` feliz con su ropa; las cifras de
+  `progresoDiaNotifier`; en el grande, los tres primeros de
+  `ProgresoDia.habitos` (o tres rayas grises). Sin semántica: la dan los textos
+  de la opción.
+- **La línea del grande** habla de hábitos en Habits, y el core no puede: la
+  neutra del core es «Tu lista de hoy. Márcala sin abrir la app.»
+  (`hojaWidgetLineaGrande`) y la app pone la suya con
+  `TextosApp.registrar(widgetGrande: …)` (punto de extensión 11).
+- **Sin el mapa** (otra app): un solo dibujo con «3 de 5» y el texto de
+  siempre.
+- El botón es «Añadir a la pantalla de inicio» (`hojaWidgetAnadirInicio`) y
+  ancla el tamaño elegido (`anclar(tamano:)`). Si no se puede anclar, o
+  `anclar` devuelve `false`, salen los tres pasos a mano (la lista se sigue
+  viendo; el paso 3 dice «Arrastra el de 4×2 donde quieras» con el tamaño
+  elegido) y «Entendido»;
 - con `conAhoraNo`, un «Ahora no» discreto.
 
 Devuelve `ResultadoHojaWidget`: `anadir` (se pidió el anclaje), `ahoraNo`, o
@@ -196,4 +233,5 @@ Devuelve `ResultadoHojaWidget`: `anadir` (se pidió el anclaje), `ahoraNo`, o
 `AnalyticsCore`, con `origen` puesto por la app (`menu`, `cierre_dia`,
 `semana`…): `widgetOfrecido` → `widget_ofrecido` al abrirse;
 `widgetAnadirPulsado` → `widget_anadir_pulsado`; `widgetAhoraNo` →
-`widget_ahora_no`.
+`widget_ahora_no`. `widgetAnadirPulsado(origen, {tamano})` manda además
+`tamano` (`pequeno`, `mediano` o `grande`) cuando la hoja ofrecía tamaños.

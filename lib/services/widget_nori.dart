@@ -20,6 +20,18 @@ import 'manifiesto_compartido.dart';
 import 'cuarto_widget_nori.dart';
 import 'retrato_widget_nori.dart';
 
+/// Los tres tamaños del widget de Nori en la pantalla de inicio.
+enum TamanoWidgetNori {
+  /// 2×1: Nori y cuántos lleva hoy.
+  pequeno,
+
+  /// 2×2: Nori grande y el anillo del día.
+  mediano,
+
+  /// 4×2: la lista de hoy, tocable desde fuera de la app.
+  grande,
+}
+
 /// Los datos que el widget nativo de Nori lee sin abrir la app (T-008).
 ///
 /// El widget no calcula nada —ni el ánimo, ni la frase, ni el color—: lee lo
@@ -190,6 +202,7 @@ class WidgetNori {
     _fase = null;
     _firma = null;
     _firmaCuarto = null;
+    _rutaCuarto = null;
     _cola = Future<void>.value();
   }
 
@@ -201,6 +214,20 @@ class WidgetNori {
 
   /// Los receptores del widget (uno por tamaño); el primero es el principal.
   static List<String> _nombres = const [];
+
+  /// El receptor de cada tamaño, si la app lo pasó a [iniciar].
+  static Map<TamanoWidgetNori, String> _porTamano = const {};
+
+  /// Los tamaños que la app ofrece (vacío si no pasó `receptoresPorTamano`).
+  static List<TamanoWidgetNori> get tamanosDisponibles => [
+    for (final t in TamanoWidgetNori.values)
+      if (_porTamano.containsKey(t)) t,
+  ];
+
+  /// La ruta del PNG del cuarto compuesto que se guardó para el widget, o
+  /// `null` si no hay (sin sesión, sin componer o falló).
+  static String? get rutaCuartoCompuesto => _rutaCuarto;
+  static String? _rutaCuarto;
 
   /// La fase de la última lectura de la mascota, para dibujar el retrato.
   static String? _fase;
@@ -233,14 +260,46 @@ class WidgetNori {
   /// Con [nombresAndroid] (varios receptores: un widget por tamaño) manda sobre
   /// [nombreAndroid] y cada repintado avisa a todos; anclar y [tieneWidget]
   /// usan el primero. Hace falta uno de los dos.
-  static void iniciar({String? nombreAndroid, List<String>? nombresAndroid}) {
+  ///
+  /// Con [receptoresPorTamano] (qué receptor es el 2×1, el 2×2 y el 4×2) los
+  /// receptores que se repintan son sus valores (en el orden de
+  /// [nombresAndroid] si también llega, y si no mediano, pequeño, grande) y la
+  /// hoja puede ofrecer cada tamaño: ver [tamanosDisponibles], [anclar] y
+  /// [tamanosPuestos]. Sin él, todo como siempre.
+  static void iniciar({
+    String? nombreAndroid,
+    List<String>? nombresAndroid,
+    Map<TamanoWidgetNori, String>? receptoresPorTamano,
+  }) {
     try {
       _detener();
-      final nombres = (nombresAndroid != null && nombresAndroid.isNotEmpty)
-          ? List<String>.of(nombresAndroid)
-          : <String>[?nombreAndroid];
+      final porTamano =
+          (receptoresPorTamano == null || receptoresPorTamano.isEmpty)
+          ? const <TamanoWidgetNori, String>{}
+          : Map<TamanoWidgetNori, String>.of(receptoresPorTamano);
+      final List<String> nombres;
+      if (porTamano.isNotEmpty) {
+        final valores = <String>[
+          for (final t in const [
+            TamanoWidgetNori.mediano,
+            TamanoWidgetNori.pequeno,
+            TamanoWidgetNori.grande,
+          ])
+            ?porTamano[t],
+        ];
+        final dadosEnOrden = <String>[
+          for (final n in nombresAndroid ?? const <String>[])
+            if (valores.contains(n)) n,
+        ];
+        nombres = <String>{...dadosEnOrden, ...valores}.toList();
+      } else {
+        nombres = (nombresAndroid != null && nombresAndroid.isNotEmpty)
+            ? List<String>.of(nombresAndroid)
+            : <String>[?nombreAndroid];
+      }
       if (nombres.isEmpty) return;
       _nombres = nombres;
+      _porTamano = porTamano;
       casaEquipadaNotifier.addListener(_alCambiarCuarto);
       manifiestoArteNotifier.addListener(_alCambiarCuarto);
       progresoDiaNotifier.addListener(_alCambiarProgreso);
@@ -263,6 +322,7 @@ class WidgetNori {
     casaEquipadaNotifier.removeListener(_alCambiarCuarto);
     manifiestoArteNotifier.removeListener(_alCambiarCuarto);
     _nombres = const [];
+    _porTamano = const {};
   }
 
   /// Lo llama `ApiServiceCore.getMascota` con cada lectura correcta.
@@ -290,6 +350,7 @@ class WidgetNori {
     _fase = null;
     _firma = null;
     _firmaCuarto = null;
+    _rutaCuarto = null;
     try {
       await _encolar(
         () => _guardar({
@@ -357,10 +418,12 @@ class WidgetNori {
         exterior: exterior,
       );
       _firmaCuarto = _firmaCuartoDe(casa, exterior, r.pintadas);
+      _rutaCuarto = r.ruta;
       return {claveImagenCuarto: r.ruta};
     } catch (e) {
       debugPrint('WidgetNori cuarto: $e');
       _firmaCuarto = null;
+      _rutaCuarto = null;
       return {claveImagenCuarto: null};
     }
   }
@@ -653,9 +716,13 @@ class WidgetNori {
   /// Pide al sistema que ancle el widget. `true` si se ha podido pedir (el
   /// sistema enseña su diálogo; aquí no se sabe qué responde la persona).
   /// Nunca lanza.
-  static Future<bool> anclar() async {
+  ///
+  /// Con [tamano] y `receptoresPorTamano` ancla el receptor de ese tamaño; si
+  /// no, el primero.
+  static Future<bool> anclar({TamanoWidgetNori? tamano}) async {
     try {
-      final nombre = _nombreAndroid;
+      final nombre =
+          (tamano == null ? null : _porTamano[tamano]) ?? _nombreAndroid;
       if (nombre == null || !esAndroid()) return false;
       await pedirAnclar(nombre);
       return true;
@@ -665,19 +732,35 @@ class WidgetNori {
     }
   }
 
-  /// Si hay al menos un widget de ese receptor en la pantalla de inicio.
-  /// `false` si no se puede saber. Nunca lanza.
+  static bool _coincide(String clase, String nombre) =>
+      nombre.contains('.') ? clase == nombre : clase.endsWith('.$nombre');
+
+  /// Si hay puesto un widget de cualquiera de los receptores en la pantalla de
+  /// inicio. `false` si no se puede saber. Nunca lanza.
   static Future<bool> tieneWidget() async {
     try {
-      final nombre = _nombreAndroid;
-      if (nombre == null || !esAndroid()) return false;
+      if (_nombres.isEmpty || !esAndroid()) return false;
       final clases = await clasesInstaladas();
-      return clases.any(
-        (c) => nombre.contains('.') ? c == nombre : c.endsWith('.$nombre'),
-      );
+      return clases.any((c) => _nombres.any((n) => _coincide(c, n)));
     } catch (e) {
       debugPrint('WidgetNori.tieneWidget: $e');
       return false;
+    }
+  }
+
+  /// Los tamaños de los que hay puesto un widget. Vacío sin
+  /// `receptoresPorTamano` o si no se puede saber. Nunca lanza.
+  static Future<Set<TamanoWidgetNori>> tamanosPuestos() async {
+    try {
+      if (_porTamano.isEmpty || !esAndroid()) return {};
+      final clases = await clasesInstaladas();
+      return {
+        for (final e in _porTamano.entries)
+          if (clases.any((c) => _coincide(c, e.value))) e.key,
+      };
+    } catch (e) {
+      debugPrint('WidgetNori.tamanosPuestos: $e');
+      return {};
     }
   }
 

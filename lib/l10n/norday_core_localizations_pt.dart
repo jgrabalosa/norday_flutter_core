@@ -1756,7 +1756,37 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
       'Leva o Nori para o teu ecrã inicial. Vais ver como ele está e como vai o teu dia sem abrir a app.';
 
   @override
-  String get hojaWidgetAnadir => 'Adicionar o Nori';
+  String get hojaWidgetSubtitulo => 'Escolhe o tamanho. Podes pôr os três.';
+
+  @override
+  String get hojaWidgetTamanoPequeno => 'Pequeno';
+
+  @override
+  String get hojaWidgetTamanoMediano => 'Médio';
+
+  @override
+  String get hojaWidgetTamanoGrande => 'Grande';
+
+  @override
+  String hojaWidgetNombreTamano(String nombre, String medida) {
+    return '$nombre · $medida';
+  }
+
+  @override
+  String get hojaWidgetLineaPequeno => 'O Nori e quantos fizeste hoje.';
+
+  @override
+  String get hojaWidgetLineaMediano => 'O Nori grande e o anel do dia.';
+
+  @override
+  String get hojaWidgetLineaGrande =>
+      'A tua lista de hoje. Marca-a sem abrir a app.';
+
+  @override
+  String get hojaWidgetMarcaDesdeAqui => 'Marque daqui';
+
+  @override
+  String get hojaWidgetAnadirInicio => 'Adicionar ao ecrã inicial';
 
   @override
   String get hojaWidgetPaso1 =>
@@ -1767,6 +1797,11 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get hojaWidgetPaso3 => 'Arrasta o Nori para onde quiseres';
+
+  @override
+  String hojaWidgetPaso3Tamano(String medida) {
+    return 'Arrasta o de $medida para onde quiseres';
+  }
 
   @override
   String get hojaWidgetEntendido => 'Entendi';

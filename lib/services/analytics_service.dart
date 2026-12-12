@@ -57,10 +57,17 @@ class AnalyticsCore {
     }
   }
 
-  /// Se pulsó «Añadir a Nori» en la hoja del widget.
-  static Future<void> widgetAnadirPulsado(String origen) async {
+  /// Se pulsó «Añadir a la pantalla de inicio» en la hoja del widget. [tamano]
+  /// (`pequeno`, `mediano`, `grande`) viaja si la hoja ofrecía tamaños.
+  static Future<void> widgetAnadirPulsado(
+    String origen, {
+    String? tamano,
+  }) async {
     try {
-      await enviarEvento('widget_anadir_pulsado', {'origen': origen});
+      await enviarEvento('widget_anadir_pulsado', {
+        'origen': origen,
+        'tamano': ?tamano,
+      });
     } catch (e) {
       debugPrint('Analytics: no se registró widget_anadir_pulsado: $e');
     }
