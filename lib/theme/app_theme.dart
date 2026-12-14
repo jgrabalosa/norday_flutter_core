@@ -502,6 +502,11 @@ class AppTheme {
       // La hoja: la forma de la identidad, sólo arriba, y el mismo fondo en
       // las tres. El asa, a `apagado`.
       bottomSheetTheme: BottomSheetThemeData(
+        // El velo: en Dulce, el texto de la identidad y no el negro de Material
+        // (sobre crema salía gris sucio). En las otras, el de siempre.
+        modalBarrierColor: pill
+            ? t.text.withValues(alpha: AppOpacidad.apagado)
+            : null,
         backgroundColor: t.surface,
         modalBackgroundColor: t.surface,
         surfaceTintColor: Colors.transparent,

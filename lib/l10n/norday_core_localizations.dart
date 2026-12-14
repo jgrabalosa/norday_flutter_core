@@ -2257,6 +2257,12 @@ abstract class NordayCoreLocalizations {
   /// **'Comida y pausas'**
   String get tiendaPestanaComida;
 
+  /// Pestaña del escaparate con la comida, cuando el catálogo no trae ninguna pausa (app sin pausas)
+  ///
+  /// In es, this message translates to:
+  /// **'Comida'**
+  String get tiendaPestanaComidaSola;
+
   /// Título de la franja del escaparate con la temporada y lo nuevo
   ///
   /// In es, this message translates to:

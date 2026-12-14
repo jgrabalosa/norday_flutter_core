@@ -70,6 +70,10 @@ abstract final class TextosApp {
   /// previa de las identidades. Caída: las de Habits.
   static List<PestanaDeApp>? pestanas;
 
+  /// El Nori de la bienvenida (p. ej. el de marca de Focus, con auriculares).
+  /// Sin registrar, `NoriMarca` como siempre.
+  static WidgetBuilder? noriBienvenida;
+
   /// Fija los textos de una vez. Lo que se pase a `null` (o no se
   /// pase) vuelve a la caída del core: registrar sustituye, no mezcla.
   static void registrar({
@@ -82,7 +86,9 @@ abstract final class TextosApp {
     TextoDeApp? invitadoPerfil,
     TextoDeApp? invitadoBorrar,
     List<PestanaDeApp>? pestanas,
+    WidgetBuilder? noriBienvenida,
   }) {
+    TextosApp.noriBienvenida = noriBienvenida;
     TextosApp.pestanas = pestanas;
     TextosApp.nombre = nombre;
     TextosApp.lemaLogin = lemaLogin;

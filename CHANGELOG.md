@@ -7,6 +7,24 @@ está en `git log`.
 
 ### Añadido
 
+- T-228 (H-02, D-109): `TextosApp.noriBienvenida` (`WidgetBuilder?`, también en
+  `registrar`): el Nori de la bienvenida lo pone la app (p. ej. el de marca de
+  Focus). Sin registrar, `NoriMarca` como hoy.
+- T-228 (H-27): texto nuevo `tiendaPestanaComidaSola` («Comida», es/en/pt). Si el
+  catálogo no trae ninguna pausa (categoría `Protección`), la pestaña del
+  escaparate se llama así; con pausas, «Comida y pausas» como hoy.
+
+### Cambiado
+
+- T-228 (H-11): en Dulce, el velo detrás de las hojas (`modalBarrierColor`) es el
+  `text` de la identidad a `AppOpacidad.apagado` (0,4) y no el negro de Material
+  (gris sucio sobre crema). Profundidad y Neotokyo+ igual que antes. Afecta
+  también a Habits, que es lo que pedía la tarjeta.
+- T-228 (H-28): Apariencia sin red ya enseñaba `EstadoError` con «Reintentar»
+  (T-180a, con test); no ha hecho falta tocar nada.
+
+### Añadido (anteriores)
+
 - T-227a (H-03, H-10, D-109): `OpcionElegible` (`widgets/opcion_elegible.dart`),
   una sola pieza para «opción que se elige» (`titulo`, `subtitulo?`, `inicio?`,
   `fin?`, `elegida`, `alPulsar`, `habilitada`). Elegida: relleno `primary` a

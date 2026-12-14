@@ -850,6 +850,8 @@
   "@tiendaPestanaIdentidades": {"description": "Pestaña del escaparate con los temas y los avatares"},
   "tiendaPestanaComida": "Comida y pausas",
   "@tiendaPestanaComida": {"description": "Pestaña del escaparate con la comida y lo demás"},
+  "tiendaPestanaComidaSola": "Comida",
+  "@tiendaPestanaComidaSola": {"description": "Pestaña del escaparate con la comida, cuando el catálogo no trae ninguna pausa (app sin pausas)"},
   "tiendaTemporadaNovedades": "Temporada y novedades",
   "@tiendaTemporadaNovedades": {"description": "Título de la franja del escaparate con la temporada y lo nuevo"},
   "tiendaTemporada": "Temporada",

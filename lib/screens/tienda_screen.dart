@@ -622,6 +622,10 @@ class _TiendaScreenState extends State<TiendaScreen>
     );
   }
 
+  /// ¿Trae el catálogo alguna pausa (categoría `Protección`)?
+  bool get _hayPausas =>
+      _catalogo.any((p) => p is Map && p['categoria'] == 'Protección');
+
   Widget _cuerpoEscaparate(NordayCoreLocalizations l, TokensContextuales t) {
     final pestanas = _pestanas!;
     final franja = franjaEscaparate(_catalogo, TiendaScreen.ahora());
@@ -676,7 +680,11 @@ class _TiendaScreenState extends State<TiendaScreen>
               ),
               PestanaObjeto(
                 id: PestanaTienda.comida.name,
-                nombre: l.tiendaPestanaComida,
+                // Sin ninguna pausa en el catálogo (una app sin pausas), la
+                // pestaña no las nombra.
+                nombre: _hayPausas
+                    ? l.tiendaPestanaComida
+                    : l.tiendaPestanaComidaSola,
               ),
             ],
             elegida: PestanaTienda.values[pestanas.index].name,

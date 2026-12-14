@@ -188,11 +188,12 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const NoriMarca(
-                        tamano: 140,
-                        intensidadHalo: 0.7,
-                        vestida: true,
-                      ),
+                      TextosApp.noriBienvenida?.call(context) ??
+                          const NoriMarca(
+                            tamano: 140,
+                            intensidadHalo: 0.7,
+                            vestida: true,
+                          ),
                       const SizedBox(height: 8),
                       WordmarkIdentidad(
                         texto: TextosApp.nombreDe(context),
