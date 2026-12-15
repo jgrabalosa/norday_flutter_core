@@ -328,6 +328,12 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get cancelar => 'Cancelar';
 
   @override
+  String get menuCerrarSesionTitulo => '¿Cerrar sesión?';
+
+  @override
+  String get menuCerrarSesionAccion => 'Cerrar sesión';
+
+  @override
   String get zonaDetectada => 'Detectada de tu dispositivo';
 
   @override
@@ -730,13 +736,19 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get guardaCorreoOcupadoTexto =>
-      'Puedes entrar en ella, pero lo que has hecho en este móvil sin cuenta se perderá.';
+      'Entra en ella y lo que has hecho aquí sin cuenta se pasa a tu cuenta.';
 
   @override
-  String get guardaUsarOtro => 'Usar otro';
+  String get guardaUsarOtro => 'Usar otro correo';
 
   @override
-  String get guardaEntrarEnEsa => 'Entrar en esa cuenta';
+  String get guardaEntrarYTraer => 'Entrar y traer lo de aquí';
+
+  @override
+  String get guardaJuntarGoogleNota => '¿Creaste esa cuenta con Google?';
+
+  @override
+  String get guardaJuntarConGoogle => 'Continuar con Google';
 
   @override
   String get recTitulo => 'Recuperar contraseña';
@@ -1303,6 +1315,9 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get tiendaPestanaComida => 'Comida y pausas';
+
+  @override
+  String get tiendaPestanaComidaSola => 'Comida';
 
   @override
   String get tiendaTemporadaNovedades => 'Temporada y novedades';

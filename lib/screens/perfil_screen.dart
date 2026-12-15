@@ -180,7 +180,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
         // invitado tiene un texto propio del core.
         content: Text(
           _esInvitado
-              ? l.perfilInvitadoBorrarCuerpo
+              ? TextosApp.invitadoBorrarDe(ctx)
               : TextosApp.eliminarCuentaDe(ctx),
         ),
         actions: [
@@ -373,7 +373,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            l.perfilInvitadoTexto,
+            TextosApp.invitadoPerfilDe(context),
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: t.textMuted),

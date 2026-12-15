@@ -327,6 +327,12 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get cancelar => 'Cancel';
 
   @override
+  String get menuCerrarSesionTitulo => 'Log out?';
+
+  @override
+  String get menuCerrarSesionAccion => 'Log out';
+
+  @override
   String get zonaDetectada => 'Detected from your device';
 
   @override
@@ -727,13 +733,20 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get guardaCorreoOcupadoTexto =>
-      'You can sign in to it, but what you have done on this phone without an account will be lost.';
+      'Sign in to it and what you\'ve done here without an account moves to your account.';
 
   @override
-  String get guardaUsarOtro => 'Use another';
+  String get guardaUsarOtro => 'Use another email';
 
   @override
-  String get guardaEntrarEnEsa => 'Sign in to that account';
+  String get guardaEntrarYTraer => 'Sign in and bring what\'s here';
+
+  @override
+  String get guardaJuntarGoogleNota =>
+      'Did you create that account with Google?';
+
+  @override
+  String get guardaJuntarConGoogle => 'Continue with Google';
 
   @override
   String get recTitulo => 'Reset password';
@@ -1294,6 +1307,9 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get tiendaPestanaComida => 'Food & breaks';
+
+  @override
+  String get tiendaPestanaComidaSola => 'Food';
 
   @override
   String get tiendaTemporadaNovedades => 'Season & new';

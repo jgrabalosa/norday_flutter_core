@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+import '../theme/identidad_paleta.dart';
+import '../theme/identidades_paleta.dart';
+import 'lapiz.dart';
+import 'superficie_identidad.dart';
+
+/// Una opción que se toca para elegirla (T-227a, H-03 y H-10): el destino, el
+/// sonido, la técnica. Una sola pieza para que «elegido» se vea igual en todas
+/// las apps: relleno, filo y texto.
+///
+/// - **Elegida:** relleno `primary` a [AppOpacidad.seleccion], filo
+///   `primaryTrazo` y el título en `successText` y negrita. En Dulce, además, el
+///   sombreado a rayas del indicador de la pestaña elegida de la barra.
+/// - **No elegida:** [SuperficieIdentidad] en modo `elegible`.
+///
+/// 48 dp como mínimo y `Semantics.selected`. No guarda estado: quien la monta
+/// lleva [elegida] y atiende [alPulsar].
+class OpcionElegible extends StatelessWidget {
+  final String titulo;
+  final String? subtitulo;
+
+  /// Lo que va a la izquierda: un icono o un punto de color.
+  final Widget? inicio;
+
+  /// El estado a la derecha: un check, un precio, «Activo».
+  final Widget? fin;
+
+  final bool elegida;
+  final VoidCallback? alPulsar;
+
+  /// Con `false` no responde al toque y se atenúa ([AppOpacidad.deshabilitado]).
+  final bool habilitada;
+
+  const OpcionElegible({
+    super.key,
+    required this.titulo,
+    this.subtitulo,
+    this.inicio,
+    this.fin,
+    required this.elegida,
+    required this.alPulsar,
+    this.habilitada = true,
+  });
+
+  static const double altoMinimo = 48;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = identidad(context);
+    final t = tokens(context);
+    final texto = Theme.of(context).textTheme;
+    final alPulsarEfectivo = habilitada ? alPulsar : null;
+
+    final contenido = Row(
+      children: [
+        if (inicio != null) ...[inicio!, const SizedBox(width: AppSpacing.ms)],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                titulo,
+                style: texto.bodyMedium?.copyWith(
+                  color: elegida ? t.successText : t.text,
+                  fontWeight: elegida ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
+              if (subtitulo != null)
+                Text(
+                  subtitulo!,
+                  style: texto.bodySmall?.copyWith(color: t.textMuted),
+                ),
+            ],
+          ),
+        ),
+        if (fin != null) ...[const SizedBox(width: AppSpacing.ms), fin!],
+      ],
+    );
+
+    final Widget caja;
+    if (elegida) {
+      final forma = _formaElegida(id, t);
+      caja = Container(
+        decoration: ShapeDecoration(
+          shape: forma,
+          color: t.primary.withValues(alpha: AppOpacidad.seleccion),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: alPulsarEfectivo,
+            customBorder: forma,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: altoMinimo),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.ms,
+                ),
+                child: Align(alignment: Alignment.centerLeft, child: contenido),
+              ),
+            ),
+          ),
+        ),
+      );
+    } else {
+      caja = ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: altoMinimo),
+        child: SuperficieIdentidad(
+          elegible: true,
+          onTap: alPulsarEfectivo,
+          relleno: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.ms,
+          ),
+          child: Align(alignment: Alignment.centerLeft, child: contenido),
+        ),
+      );
+    }
+
+    return Semantics(
+      container: true,
+      button: true,
+      selected: elegida,
+      enabled: habilitada,
+      child: Opacity(
+        opacity: habilitada ? 1.0 : AppOpacidad.deshabilitado,
+        child: caja,
+      ),
+    );
+  }
+
+  /// El filo `primaryTrazo`; en Dulce, a lápiz y con el sombreado a rayas del
+  /// indicador de la pestaña elegida.
+  static ShapeBorder _formaElegida(IdentidadPaleta id, TokensContextuales t) {
+    final lado = BorderSide(color: t.primaryTrazo, width: 1.6);
+    final forma = formaIdentidad(id, radio: id.radioSecundario, lado: lado);
+    if (forma is BordeLapiz) return forma.copyWith(rayas: t.primaryTrazo);
+    return forma;
+  }
+}

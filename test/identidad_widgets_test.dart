@@ -47,6 +47,58 @@ void main() {
     },
   );
 
+  group('superficie elegible', () {
+    ShapeDecoration decoracion(WidgetTester tester) {
+      final caja = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(SuperficieIdentidad),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return caja.decoration! as ShapeDecoration;
+    }
+
+    Future<ShapeDecoration> pinta(
+      WidgetTester tester,
+      String codigo, {
+      required bool elegible,
+    }) async {
+      aplicarIdentidadEquipada(codigo);
+      await tester.pumpWidget(
+        montar(SuperficieIdentidad(elegible: elegible, child: const Text('x'))),
+      );
+      await tester.pump();
+      return decoracion(tester);
+    }
+
+    testWidgets('en Profundidad pinta relleno surface a 0,5 y filo claro; '
+        'sin el modo, nada', (tester) async {
+      final sin = await pinta(tester, 'TEMA_PROFUNDIDAD', elegible: false);
+      expect(sin.color, isNull);
+      expect((sin.shape as RoundedRectangleBorder).side, BorderSide.none);
+
+      final con = await pinta(tester, 'TEMA_PROFUNDIDAD', elegible: true);
+      final t = tokens(tester.element(find.text('x')));
+      expect(con.color, t.surface.withValues(alpha: 0.5));
+      expect(
+        (con.shape as RoundedRectangleBorder).side.color,
+        Colors.white.withValues(alpha: 0.08),
+      );
+    });
+
+    testWidgets('en Neotokyo+ y Dulce no cambia nada', (tester) async {
+      for (final codigo in catalogoIdentidades.keys) {
+        if (codigo == 'TEMA_PROFUNDIDAD') continue;
+        final sin = await pinta(tester, codigo, elegible: false);
+        final con = await pinta(tester, codigo, elegible: true);
+        expect(con.color, sin.color, reason: codigo);
+        expect(con.shape, sin.shape, reason: codigo);
+      }
+    });
+  });
+
   testWidgets('la superficie protagonista traslúcida sigue pintando su hijo', (
     tester,
   ) async {

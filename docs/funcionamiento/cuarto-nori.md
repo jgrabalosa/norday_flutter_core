@@ -8,6 +8,13 @@ zona** (`disenoZona: true`), con la barra fina, los
 cinco botones y la hoja plegada (ver `casa-nori.md`, «La pantalla»). Sin
 `piezas`: el arte va en otra tarjeta.
 
+**La barra como pantalla (T-219, H-30):** `MascotaScreen(disenoZona: true)` sin
+`embebida` (la abre así el Menú de Focus) lleva un `AppBar` con
+`PaletaCuarto.tinta` fija para la flecha y el título, no `t.text`: sobre la
+pared crema, `t.text` es blanco en Profundidad y Neotokyo+. El título es
+«Nori» (`cuartoBarraNori`). Sin `disenoZona`, la barra de siempre («Mascota»).
+Embebida, no hay barra. Test: `test/barra_cuarto_pantalla_test.dart`.
+
 **Los iconos de los botones (T-139):** Comer, Vestir, Decorar, Tienda y
 Compartir ya no son Lucide sino el arte de marketing
 (`assets/tienda/boton_comer|vestir|decorar|tienda|compartir.png`, 144 px,

@@ -62,7 +62,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `services/fuente_logros.dart` (`FuenteLogros`: de dónde saca la pantalla sus
   datos, con respaldo para el backend viejo) y `theme/medallas.dart`
   (`ColoresMedalla`, colores fijos); ver `docs/funcionamiento/logros.md`.
-- `widgets/` — 48 ficheros:
+- `widgets/` — 49 ficheros:
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña
     `AvisoActualizacion` en un diálogo, T-061b);
@@ -149,6 +149,18 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     manifiesto del arte, `ManifiestoArte.prendasLogin`; nunca lo equipado de
     nadie; el splash no se viste), `WordmarkIdentidad` y `LogoGoogle`;
   - superficies (2): `SuperficieIdentidad` y `CampoIdentidad`;
+  - opción elegible (1): `OpcionElegible` (`widgets/opcion_elegible.dart`,
+    T-227a): la fila que se toca para elegir (destino, sonido, técnica).
+    Elegida = relleno `primary` a `AppOpacidad.seleccion` + filo `primaryTrazo`
+    + título `successText` (en Dulce, con rayas); no elegida =
+    `SuperficieIdentidad(elegible: true)`. Estado a la derecha: `fin`;
+  - menú (1): `PanelMenuNorday` y `EntradaMenuNorday`
+    (`widgets/panel_menu_norday.dart`, T-226a): el Menú como panel sobre la
+    barra. La app pasa las entradas (`icono`, `texto`, `alPulsar`, `destacada`)
+    y, opcional, `cerrarSesion`, que sólo se llama tras confirmar. Se abre con
+    `PanelMenuNorday.mostrar(context, entradas:, cerrarSesion:, alturaBarra:)`.
+    Entradas ≥ 48 dp, iconos en `textMuted`, Dulce sin sombra y con filo a
+    lápiz, el resto con `PanelMenuNorday.elevacion` (8);
   - lenguaje a lápiz (1): `lapiz.dart`, con el trazo, las rayas y
     `BordeLapiz`, que es el lenguaje de Dulce. `BordeLapiz` admite relleno a
     rayas, solo donde se pinta detrás del contenido. En Dulce, botones,
@@ -162,7 +174,8 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - papel (1): `grano_papel.dart`, el grano de Dulce, encima de toda la
     pantalla. No recibe toques ni semántica; la app lo monta en Dulce;
   - fondos y cierre del día (12): `FondoIdentidad` y `CapaProgresoIdentidad`
-    (las únicas puertas al fondo y a la capa de la constelación), los tres
+    (las únicas puertas al fondo y a la capa de la constelación;
+    `FondoIdentidad` pinta `t.bg` opaco debajo de los adornos, T-219), los tres
     dibujos —cielo estelar (vivo desde H38: parpadeo y estrella fugaz en un
     solo `AnimationController`, quieto con «reducir movimiento»; ajustes en
     las constantes de arriba de `fondo_estelar.dart`), ciudad y burbujas, los

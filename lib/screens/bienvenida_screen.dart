@@ -188,11 +188,12 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const NoriMarca(
-                        tamano: 140,
-                        intensidadHalo: 0.7,
-                        vestida: true,
-                      ),
+                      TextosApp.noriBienvenida?.call(context) ??
+                          const NoriMarca(
+                            tamano: 140,
+                            intensidadHalo: 0.7,
+                            vestida: true,
+                          ),
                       const SizedBox(height: 8),
                       WordmarkIdentidad(
                         texto: TextosApp.nombreDe(context),
@@ -229,6 +230,17 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
                           color: t.textMuted,
                         ),
                       ),
+                      if (TextosApp.pieBienvenidaDe(context)
+                          case final pie?) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          pie,
+                          textAlign: TextAlign.center,
+                          style: tema.textTheme.bodySmall?.copyWith(
+                            color: t.textMuted,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

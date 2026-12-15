@@ -9,6 +9,59 @@ está en `git log`.
 
 - `CatalogosCore.etiquetaOrigenLogro` y el texto `logroOrigenAmbas`, sin uso desde T-164 (T-261).
 
+### Corregido
+
+- T-231: el diálogo del correo ocupado (409 al guardar con correo) lleva
+  «Continuar con Google» además de la contraseña: quien creó esa cuenta con
+  Google no tiene contraseña y se quedaba sin salida. Con Google, igual.
+- T-219 (H-01): `FondoIdentidad` pinta siempre `t.bg` debajo de sus adornos
+  (`mundo` y `habitacion`). Antes los fondos solo dibujaban lo suyo y una
+  pantalla con el `Scaffold` transparente se quedaba sin fondo (en Dulce,
+  texto marrón sobre negro). En Habits no cambia nada a la vista.
+- T-219 (H-30): `MascotaScreen(disenoZona: true)` abierta como pantalla (sin
+  `embebida`) lleva la flecha y el título con `PaletaCuarto.tinta`, no `t.text`
+  (blanco sobre la pared crema), y el título dice «Nori». Sin `disenoZona`, igual.
+
+### Añadido
+
+- T-228 (H-02, D-109): `TextosApp.noriBienvenida` (`WidgetBuilder?`, también en
+  `registrar`): el Nori de la bienvenida lo pone la app (p. ej. el de marca de
+  Focus). Sin registrar, `NoriMarca` como hoy.
+- T-228 (H-27): texto nuevo `tiendaPestanaComidaSola` («Comida», es/en/pt). Si el
+  catálogo no trae ninguna pausa (categoría `Protección`), la pestaña del
+  escaparate se llama así; con pausas, «Comida y pausas» como hoy.
+- T-227a (H-03, H-10, D-109): `OpcionElegible` (`widgets/opcion_elegible.dart`),
+  una sola pieza para «opción que se elige» (`titulo`, `subtitulo?`, `inicio?`,
+  `fin?`, `elegida`, `alPulsar`, `habilitada`). Elegida: relleno `primary` a
+  `AppOpacidad.seleccion`, filo `primaryTrazo` y título en `successText`; en
+  Dulce, además, las rayas del indicador de la barra (`BordeLapiz.rayas`). No
+  elegida: `SuperficieIdentidad(elegible: true)`. 48 dp como mínimo y
+  `Semantics.selected`. El parámetro del estado a la derecha se llama `fin`
+  (`final` es palabra reservada). Es nuevo: Habits no cambia.
+- T-226a (H-26, D-109): `PanelMenuNorday` y `EntradaMenuNorday`
+  (`widgets/panel_menu_norday.dart`), el Menú común como panel sobre la barra:
+  entradas de 48 dp como mínimo, iconos en `textMuted`, en Dulce sin sombra y
+  con filo a lápiz (en las otras, elevación 8), velo con `AppOpacidad.velo`,
+  entrada y salida con `AppMovimiento` (sin movimiento con «reducir
+  movimiento») y «Cerrar sesión» con confirmación. Textos nuevos
+  `menuCerrarSesionTitulo` y `menuCerrarSesionAccion` (es, en, pt). Es nuevo:
+  las apps lo adoptan cuando quieran; Habits no cambia hasta entonces.
+- **Aro y superficie «elegible» (T-221, H-07, H-14, H-04)**: `AroCuentaAtras` pinta la cifra con `textScaler` limitado a ×1,3 (con ×2 casi tocaba el trazo; el lector sigue oyendo los minutos) y gana `estiloCifra` (`TextStyle?`, por defecto el de siempre) para que una app ponga una cifra mayor. `SuperficieIdentidad` gana `elegible` (`false` por defecto): en Profundidad, la secundaria pinta relleno `surface` a 0,5 y el filo claro (blanco a 0,08); en Neotokyo+ y Dulce, como siempre. Las filas de lectura siguen sin caja; Habits no cambia.
+- **Alargar la sesión en curso (T-218a)**: `SesionConcentracion.alargar(extra, {maximo})` devuelve la misma sesión con `duracionObjetivo + extra` (solo contando o en la gracia, si no `StateError`; si pasa de `maximo`, o `extra` no es positiva, `ArgumentError`) y `MotorSesion.alargar(extra, {maximo = 120 min})` la guarda, notifica `sesion`, pone al día `restante` y mueve el aviso de fin (`cancelarFin` + `programarFin`; en la gracia, el fin vuelve al volver). Sin sesión activa devuelve `null`; si la meta acababa de llegar, gana completar. `AroCuentaAtras` mueve el aro con `AppMovimiento.medio` cuando cambia el total (sin animación con «reducir movimiento»); `AnilloIdentidad` gana `duracion` (por defecto 700 ms, como antes).
+
+### Cambios
+
+- T-228 (H-11): en Dulce, el velo detrás de las hojas (`modalBarrierColor`) es el
+  `text` de la identidad a `AppOpacidad.apagado` (0,4) y no el negro de Material
+  (gris sucio sobre crema). Profundidad y Neotokyo+ igual que antes. Afecta
+  también a Habits, que es lo que pedía la tarjeta.
+- T-228 (H-28): Apariencia sin red ya enseñaba `EstadoError` con «Reintentar»
+  (T-180a, con test); no ha hecho falta tocar nada.
+- **Textos del invitado y pie de la bienvenida por app (T-217a)**: `TextosApp` gana `invitadoGuardar`, `invitadoPerfil` e `invitadoBorrar` (con `invitadoGuardarDe`, `invitadoPerfilDe` e `invitadoBorrarDe`), que caen en `guardaTexto`, `perfilInvitadoTexto` y `perfilInvitadoBorrarCuerpo` (los de siempre: Habits no cambia), y `pieBienvenida` (`pieBienvenidaDe`, `null` sin registrar): un texto pequeño bajo las tres opciones de `BienvenidaScreen`, dentro del mismo desplazamiento. `GuardaANori` y `PerfilScreen` usan los `…De`. Sin textos nuevos en los `.arb`.
+- **Juntar al guardar (T-214)**: si el correo ya tiene cuenta (409), `GuardaANori` ya no ofrece entrar en ella perdiendo lo del invitado: el diálogo «Ese correo ya tiene cuenta» pide la contraseña de esa cuenta (o usa Google) y junta al invitado con ella con los nuevos `ApiServiceCore.juntarInvitado` y `juntarInvitadoConGoogle` (`POST /usuarios/{id}/juntar` y `/juntar-google`); sale `guardada`. Contraseña mala: error bajo el campo. `ResultadoGuardaANori.otraCuenta` ya no se devuelve. Textos nuevos `guardaEntrarYTraer`, y cambian `guardaCorreoOcupadoTexto` y `guardaUsarOtro`; fuera `guardaEntrarEnEsa` (es, en, pt).
+- **La app se identifica en todas las peticiones (T-258)**: `X-Norday-App` viaja en `getHeaders()` (y por tanto en todas las de las apps) y en las peticiones sin sesión (login, recuperación, restablecimiento, altas e invitado), para que el backend sepa qué app usa cada usuario. Con `appId` vacío, nada.
+- **Las cuatro altas llevan `X-Norday-App` (T-233)**: `registro`, `loginConGoogle`, `convertirInvitado` y `convertirInvitadoConGoogle` mandan la cabecera (con `appId` vacío, nada), para que el correo de bienvenida sea el de la app desde la que se crea la cuenta y no siempre el de Habits. El login con correo y el resto de peticiones no cambian.
+
 ## 0.65.0 — 15-dic-2026
 
 La que sale con Norday Habits 2.0: el cuarto de Nori, la Tienda nueva, Logros

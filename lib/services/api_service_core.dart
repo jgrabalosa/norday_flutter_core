@@ -31,24 +31,33 @@ class ApiServiceCore {
   );
 
   /// Qué app del ecosistema es esta. Viaja en la cabecera `X-Norday-App` de
-  /// los dos catálogos, para que el backend filtre lo que es exclusivo de otra
-  /// app (lo compartido lo ven todas), y del registro del token de avisos,
-  /// para que el backend guarde un token por app y cada push llegue a la app
-  /// que toca.
+  /// todas las peticiones, para que el backend sepa qué app usa cada usuario
+  /// (`usuario_app`) y, además, filtre los catálogos (lo exclusivo de otra app
+  /// no se ve; lo compartido lo ven todas), guarde un token de avisos por app
+  /// y elija el correo de bienvenida de la app desde la que se crea la cuenta.
   ///
   /// Cada app lo fija antes de `runApp`:
   /// `ApiServiceCore.appId = 'habitos';`
   ///
   /// El motor no asume ninguna app concreta. Si se deja vacío, no se envía la
   /// cabecera: los catálogos llegan sin filtrar y el backend guarda el token
-  /// como de `habitos`, que es lo que hacía antes de existir la cabecera.
+  /// como de `habitos`, y las altas mandan el correo de bienvenida de Habits,
+  /// que es lo que hacía antes de existir la cabecera.
   static String appId = '';
 
-  /// Cabecera de identificación de app. Solo la llevan los catálogos y el
-  /// token de avisos: el inventario y los logros de un usuario ya vienen
-  /// acotados por quién es, no por desde dónde mira.
+  /// Cabecera de identificación de app. La llevan todas las peticiones
+  /// (`getHeaders()` y [_cabecerasSinSesion]), para que el backend sepa qué
+  /// app usa cada usuario (`usuario_app`) y, además, filtre los catálogos,
+  /// guarde el token de avisos por app y elija el correo de bienvenida.
   static Map<String, String> get _cabeceraApp =>
       appId.isEmpty ? const {} : {'X-Norday-App': appId};
+
+  /// Cabeceras de las peticiones sin sesión (login, altas, recuperación,
+  /// invitado): JSON y la app.
+  static Map<String, String> get _cabecerasSinSesion => {
+    'Content-Type': 'application/json',
+    ..._cabeceraApp,
+  };
 
   /// La versión de este core (`versionCore`). La llevan el catálogo de
   /// productos, la compra y la elección de identidad: el backend no da ni
@@ -383,6 +392,7 @@ class ApiServiceCore {
     return {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
+      ..._cabeceraApp,
     };
   }
 
@@ -391,7 +401,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/login'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _cabecerasSinSesion,
         body: jsonEncode({'email': email, 'contrasena': contrasena}),
       ),
       timeout: timeoutAuth,
@@ -409,7 +419,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/registro'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _cabecerasSinSesion,
         body: jsonEncode({
           'nombre': nombre,
           'username': username,
@@ -473,7 +483,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/recuperar'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _cabecerasSinSesion,
         body: jsonEncode({'email': email}),
       ),
     );
@@ -488,7 +498,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/restablecer'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _cabecerasSinSesion,
         body: jsonEncode({
           'email': email,
           'codigo': codigo,
@@ -533,7 +543,7 @@ class ApiServiceCore {
   /// cada logro lleva su `origenApp`. Un backend anterior ignora el parámetro
   /// y devuelve lo de siempre.
   static Future<List<dynamic>> getCatalogoLogros() async {
-    final headers = {...await getHeaders(), ..._cabeceraApp};
+    final headers = await getHeaders();
     final response = await enviar(
       () => cliente.get(
         Uri.parse('$baseUrl/gamificacion/logros/catalogo?todos=true'),
@@ -559,7 +569,7 @@ class ApiServiceCore {
   /// El catálogo de logros de un usuario: compartidos y de las apps que usa,
   /// cada logro con `serie`, `escalon` y `medalla`. Un backend viejo da 404.
   static Future<List<dynamic>> getCatalogoLogrosUsuario(int usuarioId) async {
-    final headers = {...await getHeaders(), ..._cabeceraApp};
+    final headers = await getHeaders();
     final response = await enviar(
       () => cliente.get(
         Uri.parse('$baseUrl/gamificacion/logros/catalogo/usuario/$usuarioId'),
@@ -589,7 +599,7 @@ class ApiServiceCore {
 
   // ── Tienda ─────────────────────────────────────────────
   static Future<List<dynamic>> getCatalogoProductos() async {
-    final headers = {...await getHeaders(), ..._cabeceraApp, ..._cabeceraCore};
+    final headers = {...await getHeaders(), ..._cabeceraCore};
     final response = await enviar(
       () => cliente.get(
         Uri.parse('$baseUrl/gamificacion/productos/catalogo'),
@@ -747,7 +757,7 @@ class ApiServiceCore {
   /// El recetario de Nori (T-108b): una entrada por comida, en el orden del
   /// catálogo. Con sesión y la cabecera `X-Norday-Core`, como el catálogo.
   static Future<List<Map<String, dynamic>>> getRecetario(int usuarioId) async {
-    final headers = {...await getHeaders(), ..._cabeceraApp, ..._cabeceraCore};
+    final headers = {...await getHeaders(), ..._cabeceraCore};
     final response = await enviar(
       () => cliente.get(
         Uri.parse('$baseUrl/gamificacion/recetario/$usuarioId'),
@@ -849,7 +859,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/login-google'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _cabecerasSinSesion,
         body: jsonEncode({'idToken': idToken}),
       ),
       timeout: timeoutAuth,
@@ -904,7 +914,7 @@ class ApiServiceCore {
   /// Registra el token de avisos de este dispositivo para esta app
   /// (`X-Norday-App`, ver [appId]). El backend guarda uno por usuario y app.
   static Future<void> actualizarFcmToken(int usuarioId, String fcmToken) async {
-    final headers = {...await getHeaders(), ..._cabeceraApp};
+    final headers = await getHeaders();
     final response = await enviar(
       () => cliente.put(
         Uri.parse('$baseUrl/usuarios/$usuarioId/fcm-token'),
@@ -923,7 +933,7 @@ class ApiServiceCore {
   /// No pasa por [verificar]: un 401 aquí (el JWT ya había caducado) avisaría
   /// de sesión caducada justo cuando el usuario ha pedido salir.
   static Future<void> quitarFcmToken(int usuarioId, String fcmToken) async {
-    final headers = {...await getHeaders(), ..._cabeceraApp};
+    final headers = await getHeaders();
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/$usuarioId/fcm-token/quitar'),
@@ -997,7 +1007,7 @@ class ApiServiceCore {
     return enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/invitado/entrar'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _cabecerasSinSesion,
         body: jsonEncode({
           'usuarioId': invitado.usuarioId,
           'secreto': invitado.secreto,
@@ -1034,7 +1044,7 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/invitado'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _cabecerasSinSesion,
         body: jsonEncode({'secreto': secreto}),
       ),
       timeout: timeoutAuth,
@@ -1116,6 +1126,47 @@ class ApiServiceCore {
     final response = await enviar(
       () => cliente.post(
         Uri.parse('$baseUrl/usuarios/$id/convertir-google'),
+        headers: headers,
+        body: jsonEncode({'idToken': idToken}),
+      ),
+      timeout: timeoutAuth,
+    );
+    return _terminarConversion(response);
+  }
+
+  /// Junta al invitado con una cuenta de correo que ya existe: lo hecho sin
+  /// cuenta pasa a ella. `POST /usuarios/{id}/juntar`. Un 400 (credenciales
+  /// que no valen) o un 409 (ya no es invitado) salen como [ApiException].
+  static Future<Usuario> juntarInvitado({
+    required String email,
+    required String contrasena,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getInt('usuarioId');
+    if (id == null) throw const ApiException(TipoErrorApi.noAutorizado);
+    final headers = await getHeaders();
+    final response = await enviar(
+      () => cliente.post(
+        Uri.parse('$baseUrl/usuarios/$id/juntar'),
+        headers: headers,
+        body: jsonEncode({'email': email, 'contrasena': contrasena}),
+      ),
+      timeout: timeoutAuth,
+    );
+    return _terminarConversion(response);
+  }
+
+  /// Igual que [juntarInvitado], con Google. `null` si el usuario cancela.
+  static Future<Usuario?> juntarInvitadoConGoogle() async {
+    final idToken = await _idTokenDeGoogle();
+    if (idToken == null) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getInt('usuarioId');
+    if (id == null) throw const ApiException(TipoErrorApi.noAutorizado);
+    final headers = await getHeaders();
+    final response = await enviar(
+      () => cliente.post(
+        Uri.parse('$baseUrl/usuarios/$id/juntar-google'),
         headers: headers,
         body: jsonEncode({'idToken': idToken}),
       ),
