@@ -3,7 +3,11 @@
 Las versiones anteriores a la 0.55.0 no tienen entrada aquí: su historia
 está en `git log`.
 
-## Sin publicar
+## 0.66.0 — 16-dic-2026
+
+La que lleva Norday Focus a la prueba cerrada: juntar al invitado con su
+cuenta (también con Google), la oleada 2 del diseño (Menú en panel,
+`OpcionElegible`) y la cabecera `X-Norday-App` en todas las peticiones.
 
 ### Retirado
 
