@@ -883,6 +883,18 @@ void main() {
       expect(find.text('Pausa rara'), findsOneWidget);
     });
 
+    testWidgets('H-27: sin ninguna pausa en el catálogo, la pestaña se llama '
+        '«Comida»', (tester) async {
+      catalogo = [
+        for (final p in catalogo)
+          if (p is Map && p['categoria'] != 'Protección') p,
+      ];
+      await montar(tester);
+
+      expect(find.text('Comida'), findsOneWidget);
+      expect(find.text('Comida y pausas'), findsNothing);
+    });
+
     testWidgets('un objeto tuyo dice «Tuyo» y no tiene «Equipar»', (
       tester,
     ) async {
@@ -1705,6 +1717,18 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = 0.45;
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         aplicarIdentidadEquipada(codigo);
+        // Con una pausa en el catálogo: es el nombre largo de la pestaña.
+        catalogo = [
+          ...catalogo,
+          _producto(
+            7,
+            'PAUSA_RARA',
+            'Pausa rara',
+            'Protección',
+            tipo: 'CONSUMIBLE',
+            precio: 40,
+          ),
+        ];
         await montar(tester, pantalla: const Size(360, 640));
         await tester.pumpAndSettle();
         // H43: cuatro botones con 12 de margen; el texto cabe dentro del suyo.

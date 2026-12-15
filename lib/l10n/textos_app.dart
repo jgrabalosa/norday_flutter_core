@@ -74,6 +74,10 @@ abstract final class TextosApp {
   /// lista de hoy. Márcala sin abrir la app.», sin nombrar ningún dominio.
   static TextoDeApp? widgetGrande;
 
+  /// El Nori de la bienvenida (p. ej. el de marca de Focus, con auriculares).
+  /// Sin registrar, `NoriMarca` como siempre.
+  static WidgetBuilder? noriBienvenida;
+
   /// Fija los textos de una vez. Lo que se pase a `null` (o no se
   /// pase) vuelve a la caída del core: registrar sustituye, no mezcla.
   static void registrar({
@@ -87,8 +91,10 @@ abstract final class TextosApp {
     TextoDeApp? invitadoBorrar,
     List<PestanaDeApp>? pestanas,
     TextoDeApp? widgetGrande,
+    WidgetBuilder? noriBienvenida,
   }) {
     TextosApp.widgetGrande = widgetGrande;
+    TextosApp.noriBienvenida = noriBienvenida;
     TextosApp.pestanas = pestanas;
     TextosApp.nombre = nombre;
     TextosApp.lemaLogin = lemaLogin;

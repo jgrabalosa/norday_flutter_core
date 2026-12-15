@@ -328,6 +328,12 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get cancelar => 'Cancelar';
 
   @override
+  String get menuCerrarSesionTitulo => '¿Cerrar sesión?';
+
+  @override
+  String get menuCerrarSesionAccion => 'Cerrar sesión';
+
+  @override
   String get zonaDetectada => 'Detectada de tu dispositivo';
 
   @override
@@ -1309,6 +1315,9 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get tiendaPestanaComida => 'Comida y pausas';
+
+  @override
+  String get tiendaPestanaComidaSola => 'Comida';
 
   @override
   String get tiendaTemporadaNovedades => 'Temporada y novedades';

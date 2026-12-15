@@ -110,3 +110,5 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    nombra ningún dominio. El core lee con `TextosApp.nombreDe(context)` y
    sus hermanos, nunca la clave directamente. El título de la tarea
    (`onGenerateTitle`) es de cada app: no lo pinta el core.
+   `TextosApp.noriBienvenida` (`WidgetBuilder?`, T-228) es el Nori de la
+   bienvenida: la app pone el suyo de marca; sin registrar, `NoriMarca`.

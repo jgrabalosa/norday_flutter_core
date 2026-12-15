@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:norday_flutter_core/theme/app_theme.dart';
+import 'package:norday_flutter_core/theme/identidades_paleta.dart';
+import 'package:norday_flutter_core/widgets/opcion_elegible.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
+
+  final inicial = identidadEquipadaNotifier.value;
+  tearDown(() => aplicarIdentidadEquipada(inicial.codigo));
+
+  Widget montar({
+    required bool elegida,
+    bool habilitada = true,
+    double escala = 1.0,
+    VoidCallback? alPulsar,
+  }) => MaterialApp(
+    theme: AppTheme.deTema(temaEquipadoNotifier.value),
+    home: MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(escala)),
+      child: Scaffold(
+        body: SizedBox(
+          width: 280,
+          child: OpcionElegible(
+            titulo: 'Sonido de campana',
+            subtitulo: 'Suena al terminar la sesión',
+            inicio: const Icon(Icons.circle, size: 16),
+            fin: const Icon(Icons.check, size: 16),
+            elegida: elegida,
+            habilitada: habilitada,
+            alPulsar: alPulsar ?? () {},
+          ),
+        ),
+      ),
+    ),
+  );
+
+  ShapeDecoration decoracion(WidgetTester tester) {
+    final caja = tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byType(OpcionElegible),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    return caja.decoration! as ShapeDecoration;
+  }
+
+  for (final codigo in catalogoIdentidades.keys) {
+    group(codigo, () {
+      testWidgets('la elegida se distingue de la no elegida', (tester) async {
+        aplicarIdentidadEquipada(codigo);
+        await tester.pumpWidget(montar(elegida: false));
+        final sin = decoracion(tester);
+        await tester.pumpWidget(montar(elegida: true));
+        final con = decoracion(tester);
+        final t = tokens(tester.element(find.byType(OpcionElegible)));
+
+        expect(con.color, t.primary.withValues(alpha: AppOpacidad.seleccion));
+        expect(con.color, isNot(sin.color));
+        final filo = (con.shape as OutlinedBorder).side;
+        expect(filo.color, t.primaryTrazo);
+
+        final titulo = tester.widget<Text>(find.text('Sonido de campana'));
+        expect(titulo.style!.color, t.successText);
+      });
+
+      testWidgets('Semantics.selected y 48 dp', (tester) async {
+        aplicarIdentidadEquipada(codigo);
+        for (final elegida in [true, false]) {
+          await tester.pumpWidget(montar(elegida: elegida));
+          final nodo = tester.getSemantics(find.byType(OpcionElegible));
+          expect(nodo.flagsCollection.isSelected.toBoolOrNull(), elegida);
+          expect(
+            tester.getSize(find.byType(OpcionElegible)).height,
+            greaterThanOrEqualTo(48),
+          );
+        }
+      });
+
+      testWidgets('letra x2 sin desbordes', (tester) async {
+        aplicarIdentidadEquipada(codigo);
+        for (final elegida in [true, false]) {
+          await tester.pumpWidget(montar(elegida: elegida, escala: 2.0));
+          expect(tester.takeException(), isNull);
+        }
+      });
+    });
+  }
+
+  testWidgets('en Dulce la elegida lleva el sombreado a rayas', (tester) async {
+    aplicarIdentidadEquipada('TEMA_DULCE');
+    await tester.pumpWidget(montar(elegida: true));
+    final t = tokens(tester.element(find.byType(OpcionElegible)));
+    final forma = decoracion(tester).shape as dynamic;
+    expect(forma.rayas, t.primaryTrazo);
+  });
+
+  testWidgets('deshabilitada no responde al toque', (tester) async {
+    var toques = 0;
+    await tester.pumpWidget(
+      montar(elegida: false, habilitada: false, alPulsar: () => toques++),
+    );
+    await tester.tap(find.text('Sonido de campana'));
+    expect(toques, 0);
+  });
+}

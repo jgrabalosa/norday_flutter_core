@@ -18,6 +18,7 @@ import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/sesion_invitado.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/widgets/boton_google.dart';
+import 'package:norday_flutter_core/widgets/nori_marca.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// La bienvenida (D-99, T-169): Nori y tres salidas.
@@ -115,6 +116,21 @@ void main() {
   testWidgets('sin registrar, la bienvenida no lleva pie', (tester) async {
     await montar(tester);
     expect(find.text('Pie de la app'), findsNothing);
+  });
+
+  testWidgets('H-02: sin registrar, Nori de marca; con noriBienvenida, el de '
+      'la app', (tester) async {
+    addTearDown(TextosApp.reiniciar);
+    await montar(tester);
+    expect(find.byKey(const Key('nori_de_la_app')), findsNothing);
+    expect(find.byType(NoriMarca), findsOneWidget);
+
+    TextosApp.registrar(
+      noriBienvenida: (_) => const SizedBox(key: Key('nori_de_la_app')),
+    );
+    await montar(tester);
+    expect(find.byKey(const Key('nori_de_la_app')), findsOneWidget);
+    expect(find.byType(NoriMarca), findsNothing);
   });
 
   testWidgets('con pie: sale debajo de las tres opciones y de la nota', (

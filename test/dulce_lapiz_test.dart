@@ -328,6 +328,25 @@ void main() {
       expect(hoja.side, BorderSide(color: lapiz, width: 1.6));
     });
 
+    test('H-11: el velo de la hoja, en Dulce con el texto de la identidad; en '
+        'las otras, el de Material', () {
+      for (final codigo in catalogoIdentidades.keys) {
+        final tema = temaDe(codigo);
+        final velo = tema.bottomSheetTheme.modalBarrierColor;
+        if (codigo == 'TEMA_DULCE') {
+          expect(
+            velo,
+            temaEquipadoNotifier.value.text.withValues(
+              alpha: AppOpacidad.apagado,
+            ),
+            reason: codigo,
+          );
+        } else {
+          expect(velo, isNull, reason: codigo);
+        }
+      }
+    });
+
     test('Profundidad y Neotokyo+: los botones con la forma de su identidad '
         '(T-168), la tarjeta como antes', () {
       for (final codigo in ['TEMA_PROFUNDIDAD', 'TEMA_NEOTOKYO_PLUS']) {

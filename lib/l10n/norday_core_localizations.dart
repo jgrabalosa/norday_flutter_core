@@ -613,6 +613,18 @@ abstract class NordayCoreLocalizations {
   /// **'Cancelar'**
   String get cancelar;
 
+  /// Título del diálogo que pide confirmar antes de cerrar sesión desde el Menú
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cerrar sesión?'**
+  String get menuCerrarSesionTitulo;
+
+  /// La entrada de salida del Menú y el botón que confirma el cierre de sesión
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get menuCerrarSesionAccion;
+
   /// No description provided for @zonaDetectada.
   ///
   /// In es, this message translates to:
@@ -2262,6 +2274,12 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Comida y pausas'**
   String get tiendaPestanaComida;
+
+  /// Pestaña del escaparate con la comida, cuando el catálogo no trae ninguna pausa (app sin pausas)
+  ///
+  /// In es, this message translates to:
+  /// **'Comida'**
+  String get tiendaPestanaComidaSola;
 
   /// Título de la franja del escaparate con la temporada y lo nuevo
   ///

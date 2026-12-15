@@ -144,6 +144,14 @@
   "idiomaPt": "Portugués",
   "guardar": "Guardar",
   "cancelar": "Cancelar",
+  "menuCerrarSesionTitulo": "¿Cerrar sesión?",
+  "@menuCerrarSesionTitulo": {
+    "description": "Título del diálogo que pide confirmar antes de cerrar sesión desde el Menú"
+  },
+  "menuCerrarSesionAccion": "Cerrar sesión",
+  "@menuCerrarSesionAccion": {
+    "description": "La entrada de salida del Menú y el botón que confirma el cierre de sesión"
+  },
   "zonaDetectada": "Detectada de tu dispositivo",
   "logroBienvenido": "Bienvenido/a",
   "logroLoginGoogle": "Conectado con Google",
@@ -850,6 +858,8 @@
   "@tiendaPestanaIdentidades": {"description": "Pestaña del escaparate con los temas y los avatares"},
   "tiendaPestanaComida": "Comida y pausas",
   "@tiendaPestanaComida": {"description": "Pestaña del escaparate con la comida y lo demás"},
+  "tiendaPestanaComidaSola": "Comida",
+  "@tiendaPestanaComidaSola": {"description": "Pestaña del escaparate con la comida, cuando el catálogo no trae ninguna pausa (app sin pausas)"},
   "tiendaTemporadaNovedades": "Temporada y novedades",
   "@tiendaTemporadaNovedades": {"description": "Título de la franja del escaparate con la temporada y lo nuevo"},
   "tiendaTemporada": "Temporada",
