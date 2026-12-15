@@ -235,7 +235,7 @@ hábito, `Catalogos` (categorías y logros de hábito), y `assets/branding/`.
 
 ## Al día con la 2.0 (12-dic-2026): lo que faltaba en este inventario
 
-Repasado contra `lib/` de `wip-prueba-4dic`. Una línea por pieza; el detalle,
+Repasado contra `lib/` de `wip-prueba-4dic` (desde el 13-dic, `main` en `v0.65.0`). Una línea por pieza; el detalle,
 en el documento que se cita.
 
 **Pantallas (`screens/`)**

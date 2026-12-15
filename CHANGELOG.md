@@ -5,7 +5,7 @@ está en `git log`.
 
 ## Sin publicar
 
-## 0.65.0 — 19-dic-2026
+## 0.65.0 — 15-dic-2026
 
 La que sale con Norday Habits 2.0: el cuarto de Nori, la Tienda nueva, Logros
 con series y medallas, la cuenta de invitado, la bienvenida de tres

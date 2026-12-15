@@ -6,10 +6,10 @@ dependencia Git.
 
 Consumidores hoy (detalle en `docs/funcionamiento/consumidores.md`):
 
-- `habitos_app_mobile` (Norday Habits) — por tag: `main`, `v0.63.0`; la 2.0
-  se prueba con la rama `wip-prueba-4dic` de aquí y sale con `v0.65.0`.
+- `habitos_app_mobile` (Norday Habits) — por tag: `main`, `v0.65.0` (la 2.0,
+  publicada el 15-dic-2026).
 - `enfoque_app_mobile` (Norday Focus) — `main`, `v0.62.0`; su rama de prueba,
-  un commit de la cadena de Focus (después de la 2.0 de Habits).
+  un commit de la cadena de Focus, que sale encima de la 0.65.0.
 - `conocimiento_app_mobile` (Norday Conocimiento) — fijado al commit `a873d8f`
   (12-ago-2026, anterior a `v0.1.0`); no recibe nada de lo hecho desde entonces.
 
