@@ -83,13 +83,14 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    7-11 la app pone `branding_bottom_padding` a lo mismo. Va en un `Stack`:
    el símbolo sigue en el centro de la pantalla. Sin `rutaMarca`, igual que
    antes. El wordmark es opcional: quien enseña la marca no pasa `wordmark`.
-9. **`ApiServiceCore.appId`** — la cabecera `X-Norday-App` con la que el
-   backend filtra los catálogos. Vale `''` por defecto: sin él no se manda
-   la cabecera y `VersionMinimaService` no pregunta. Cada app lo fija antes
-   de `runApp` (`'habitos'`, `'conocimiento'`, `'enfoque'`…). La llevan los
-   dos catálogos, `actualizarFcmToken` (`PUT /usuarios/{id}/fcm-token`) y
-   `quitarFcmToken` (al cerrar sesión): el
-   backend guarda un token por usuario y app, y sin cabecera lo cuenta como
+9. **`ApiServiceCore.appId`** — la cabecera `X-Norday-App`. Vale `''` por
+   defecto: sin él no se manda la cabecera y `VersionMinimaService` no
+   pregunta. Cada app lo fija antes de `runApp` (`'habitos'`, `'conocimiento'`,
+   `'enfoque'`…). La llevan **todas las peticiones** (`getHeaders()` y las
+   cabeceras sin sesión), para que el backend sepa qué app usa cada usuario
+   (`usuario_app`) y, además, filtre los dos catálogos, guarde un token de
+   avisos por usuario y app (`actualizarFcmToken`, `quitarFcmToken`) y elija
+   el correo de bienvenida. Sin cabecera, el backend lo cuenta como
    `habitos`. Una app desconocida para el backend da 400. El catálogo de
    productos y la compra llevan además `X-Norday-Core` con `versionCore`,
    que no depende de la app (ver «Publicar una versión»).
