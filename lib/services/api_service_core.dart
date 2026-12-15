@@ -1124,6 +1124,47 @@ class ApiServiceCore {
     return _terminarConversion(response);
   }
 
+  /// Junta al invitado con una cuenta de correo que ya existe: lo hecho sin
+  /// cuenta pasa a ella. `POST /usuarios/{id}/juntar`. Un 400 (credenciales
+  /// que no valen) o un 409 (ya no es invitado) salen como [ApiException].
+  static Future<Usuario> juntarInvitado({
+    required String email,
+    required String contrasena,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getInt('usuarioId');
+    if (id == null) throw const ApiException(TipoErrorApi.noAutorizado);
+    final headers = await getHeaders();
+    final response = await enviar(
+      () => cliente.post(
+        Uri.parse('$baseUrl/usuarios/$id/juntar'),
+        headers: headers,
+        body: jsonEncode({'email': email, 'contrasena': contrasena}),
+      ),
+      timeout: timeoutAuth,
+    );
+    return _terminarConversion(response);
+  }
+
+  /// Igual que [juntarInvitado], con Google. `null` si el usuario cancela.
+  static Future<Usuario?> juntarInvitadoConGoogle() async {
+    final idToken = await _idTokenDeGoogle();
+    if (idToken == null) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getInt('usuarioId');
+    if (id == null) throw const ApiException(TipoErrorApi.noAutorizado);
+    final headers = await getHeaders();
+    final response = await enviar(
+      () => cliente.post(
+        Uri.parse('$baseUrl/usuarios/$id/juntar-google'),
+        headers: headers,
+        body: jsonEncode({'idToken': idToken}),
+      ),
+      timeout: timeoutAuth,
+    );
+    return _terminarConversion(response);
+  }
+
   static Future<Usuario> _terminarConversion(http.Response response) async {
     verificar(response);
     final usuario = await _guardarSesionDeRespuesta(response);

@@ -31,12 +31,22 @@ class AroCuentaAtras extends StatelessWidget {
   /// ejemplo). Tiene que caber: el aro no lo recorta.
   final Widget? centro;
 
+  /// Estilo de la cifra, si la app quiere otro (Focus: más grande). Sin él,
+  /// `displaySmall` en `t.text` con dígitos de ancho fijo, como siempre. Con
+  /// él se usa tal cual: la escala de letra sigue limitada a ×1,3.
+  final TextStyle? estiloCifra;
+
+  /// Tope de la escala de letra de la cifra dentro del aro: con ×2 la cifra
+  /// casi tocaba el trazo.
+  static const double escalaMaximaCifra = 1.3;
+
   const AroCuentaAtras({
     super.key,
     required this.restante,
     required this.total,
     this.tamano = 240,
     this.centro,
+    this.estiloCifra,
   });
 
   /// La parte del aro que queda llena, de 0 a 1.
@@ -67,10 +77,12 @@ class AroCuentaAtras extends StatelessWidget {
     final t = tokens(context);
     // La cifra es el rol de 32 de la escala; con dígitos de ancho fijo para
     // que no baile al cambiar cada segundo.
-    final estilo = Theme.of(context).textTheme.displaySmall?.copyWith(
-      color: t.text,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final estilo =
+        estiloCifra ??
+        Theme.of(context).textTheme.displaySmall?.copyWith(
+          color: t.text,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
     return Semantics(
       container: true,
       label: l.aroCuentaAtrasEtiqueta(minutosParaLeer(restante)),
@@ -80,7 +92,11 @@ class AroCuentaAtras extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            AnilloIdentidad(tamano: tamano, pct: fraccion(restante, total)),
+            _AroSuave(
+              tamano: tamano,
+              pct: fraccion(restante, total),
+              total: total,
+            ),
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -88,12 +104,57 @@ class AroCuentaAtras extends StatelessWidget {
                   centro!,
                   const SizedBox(height: AppSpacing.sm),
                 ],
-                Text(cifra(restante), style: estilo),
+                Text(
+                  cifra(restante),
+                  style: estilo,
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(maxScaleFactor: escalaMaximaCifra),
+                ),
               ],
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// El aro, que cambia de sitio con suavidad cuando cambia el [total] (la
+/// sesión se alarga): ese recorrido es un cambio que mueve algo, y dura
+/// [AppMovimiento.medio]. Con «reducir movimiento», salta.
+class _AroSuave extends StatefulWidget {
+  final double tamano;
+  final double pct;
+  final Duration total;
+
+  const _AroSuave({
+    required this.tamano,
+    required this.pct,
+    required this.total,
+  });
+
+  @override
+  State<_AroSuave> createState() => _AroSuaveState();
+}
+
+class _AroSuaveState extends State<_AroSuave> {
+  bool _cambioElTotal = false;
+
+  @override
+  void didUpdateWidget(_AroSuave anterior) {
+    super.didUpdateWidget(anterior);
+    _cambioElTotal = anterior.total != widget.total;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnilloIdentidad(
+      tamano: widget.tamano,
+      pct: widget.pct,
+      duracion: _cambioElTotal
+          ? AppMovimiento.medio
+          : const Duration(milliseconds: 700),
     );
   }
 }

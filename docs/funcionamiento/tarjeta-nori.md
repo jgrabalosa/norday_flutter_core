@@ -8,8 +8,9 @@ escena vieja.
 La postal: una imagen quieta de 360 × 450 lógicos (`TarjetaNori.ancho` y
 `.alto`), para capturar a 1080 × 1350 con `pixelRatio: 3`.
 
-- Capas: una base opaca (`ColoredBox` con `t.bg`; `FondoIdentidad` no la pinta
-  y sin ella el PNG sale con agujeros, negro en WhatsApp), `FondoIdentidad` y,
+- Capas: una base opaca (`ColoredBox` con `t.bg`; desde T-219 `FondoIdentidad`
+  también la pinta, pero esta base se queda: es la que cubre el PNG si el fondo
+  cambia), `FondoIdentidad` y,
   encima, una `Column`:
   - **el cuarto a sangre**, 360 × 360: `CuartoEnPequeno(aSangre: true)`. Ocupa
     todo el ancho, sin esquinas, recortado por arriba (sube hasta dejar 8 px de

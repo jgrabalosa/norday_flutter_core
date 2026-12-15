@@ -162,7 +162,8 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - papel (1): `grano_papel.dart`, el grano de Dulce, encima de toda la
     pantalla. No recibe toques ni semántica; la app lo monta en Dulce;
   - fondos y cierre del día (12): `FondoIdentidad` y `CapaProgresoIdentidad`
-    (las únicas puertas al fondo y a la capa de la constelación), los tres
+    (las únicas puertas al fondo y a la capa de la constelación;
+    `FondoIdentidad` pinta `t.bg` opaco debajo de los adornos, T-219), los tres
     dibujos —cielo estelar (vivo desde H38: parpadeo y estrella fugaz en un
     solo `AnimationController`, quieto con «reducir movimiento»; ajustes en
     las constantes de arriba de `fondo_estelar.dart`), ciudad y burbujas, los

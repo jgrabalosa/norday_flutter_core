@@ -1354,20 +1354,32 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @guardaCorreoOcupadoTexto.
   ///
   /// In es, this message translates to:
-  /// **'Puedes entrar en ella, pero lo que has hecho en este móvil sin cuenta se perderá.'**
+  /// **'Entra en ella y lo que has hecho aquí sin cuenta se pasa a tu cuenta.'**
   String get guardaCorreoOcupadoTexto;
 
   /// No description provided for @guardaUsarOtro.
   ///
   /// In es, this message translates to:
-  /// **'Usar otro'**
+  /// **'Usar otro correo'**
   String get guardaUsarOtro;
 
-  /// No description provided for @guardaEntrarEnEsa.
+  /// Botón principal del diálogo del correo ocupado: entra en esa cuenta y trae lo hecho sin cuenta.
   ///
   /// In es, this message translates to:
-  /// **'Entrar en esa cuenta'**
-  String get guardaEntrarEnEsa;
+  /// **'Entrar y traer lo de aquí'**
+  String get guardaEntrarYTraer;
+
+  /// Nota sobre el botón de Google en el diálogo del correo ocupado: esa cuenta puede no tener contraseña.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Creaste esa cuenta con Google?'**
+  String get guardaJuntarGoogleNota;
+
+  /// Botón del diálogo del correo ocupado que junta al invitado con esa cuenta mediante Google.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get guardaJuntarConGoogle;
 
   /// No description provided for @recTitulo.
   ///

@@ -229,6 +229,17 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
                           color: t.textMuted,
                         ),
                       ),
+                      if (TextosApp.pieBienvenidaDe(context)
+                          case final pie?) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          pie,
+                          textAlign: TextAlign.center,
+                          style: tema.textTheme.bodySmall?.copyWith(
+                            color: t.textMuted,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

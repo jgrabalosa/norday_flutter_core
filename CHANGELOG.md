@@ -9,6 +9,29 @@ está en `git log`.
 
 - `CatalogosCore.etiquetaOrigenLogro` y el texto `logroOrigenAmbas`, sin uso desde T-164 (T-261).
 
+### Corregido
+
+- T-231: el diálogo del correo ocupado (409 al guardar con correo) lleva
+  «Continuar con Google» además de la contraseña: quien creó esa cuenta con
+  Google no tiene contraseña y se quedaba sin salida. Con Google, igual.
+- T-219 (H-01): `FondoIdentidad` pinta siempre `t.bg` debajo de sus adornos
+  (`mundo` y `habitacion`). Antes los fondos solo dibujaban lo suyo y una
+  pantalla con el `Scaffold` transparente se quedaba sin fondo (en Dulce,
+  texto marrón sobre negro). En Habits no cambia nada a la vista.
+- T-219 (H-30): `MascotaScreen(disenoZona: true)` abierta como pantalla (sin
+  `embebida`) lleva la flecha y el título con `PaletaCuarto.tinta`, no `t.text`
+  (blanco sobre la pared crema), y el título dice «Nori». Sin `disenoZona`, igual.
+
+### Añadido
+
+- **Aro y superficie «elegible» (T-221, H-07, H-14, H-04)**: `AroCuentaAtras` pinta la cifra con `textScaler` limitado a ×1,3 (con ×2 casi tocaba el trazo; el lector sigue oyendo los minutos) y gana `estiloCifra` (`TextStyle?`, por defecto el de siempre) para que una app ponga una cifra mayor. `SuperficieIdentidad` gana `elegible` (`false` por defecto): en Profundidad, la secundaria pinta relleno `surface` a 0,5 y el filo claro (blanco a 0,08); en Neotokyo+ y Dulce, como siempre. Las filas de lectura siguen sin caja; Habits no cambia.
+- **Alargar la sesión en curso (T-218a)**: `SesionConcentracion.alargar(extra, {maximo})` devuelve la misma sesión con `duracionObjetivo + extra` (solo contando o en la gracia, si no `StateError`; si pasa de `maximo`, o `extra` no es positiva, `ArgumentError`) y `MotorSesion.alargar(extra, {maximo = 120 min})` la guarda, notifica `sesion`, pone al día `restante` y mueve el aviso de fin (`cancelarFin` + `programarFin`; en la gracia, el fin vuelve al volver). Sin sesión activa devuelve `null`; si la meta acababa de llegar, gana completar. `AroCuentaAtras` mueve el aro con `AppMovimiento.medio` cuando cambia el total (sin animación con «reducir movimiento»); `AnilloIdentidad` gana `duracion` (por defecto 700 ms, como antes).
+
+### Cambios
+
+- **Textos del invitado y pie de la bienvenida por app (T-217a)**: `TextosApp` gana `invitadoGuardar`, `invitadoPerfil` e `invitadoBorrar` (con `invitadoGuardarDe`, `invitadoPerfilDe` e `invitadoBorrarDe`), que caen en `guardaTexto`, `perfilInvitadoTexto` y `perfilInvitadoBorrarCuerpo` (los de siempre: Habits no cambia), y `pieBienvenida` (`pieBienvenidaDe`, `null` sin registrar): un texto pequeño bajo las tres opciones de `BienvenidaScreen`, dentro del mismo desplazamiento. `GuardaANori` y `PerfilScreen` usan los `…De`. Sin textos nuevos en los `.arb`.
+- **Juntar al guardar (T-214)**: si el correo ya tiene cuenta (409), `GuardaANori` ya no ofrece entrar en ella perdiendo lo del invitado: el diálogo «Ese correo ya tiene cuenta» pide la contraseña de esa cuenta (o usa Google) y junta al invitado con ella con los nuevos `ApiServiceCore.juntarInvitado` y `juntarInvitadoConGoogle` (`POST /usuarios/{id}/juntar` y `/juntar-google`); sale `guardada`. Contraseña mala: error bajo el campo. `ResultadoGuardaANori.otraCuenta` ya no se devuelve. Textos nuevos `guardaEntrarYTraer`, y cambian `guardaCorreoOcupadoTexto` y `guardaUsarOtro`; fuera `guardaEntrarEnEsa` (es, en, pt).
+
 ## 0.65.0 — 15-dic-2026
 
 La que sale con Norday Habits 2.0: el cuarto de Nori, la Tienda nueva, Logros
