@@ -1735,10 +1735,6 @@
   "@logroOrigenFocus": {
     "description": "Etiqueta de un logro de Norday Focus"
   },
-  "logroOrigenAmbas": "Las dos",
-  "@logroOrigenAmbas": {
-    "description": "Etiqueta de un logro compartido por las dos apps"
-  },
   "logroOrigenConocimiento": "Conocimiento",
   "@logroOrigenConocimiento": {
     "description": "Etiqueta de un logro de Norday Conocimiento"

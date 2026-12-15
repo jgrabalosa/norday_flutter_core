@@ -203,19 +203,6 @@ class CatalogosCore {
     return origen is String ? origen : null;
   }
 
-  /// Etiqueta pequeña del origen de un logro: «Habits», «Focus» o, si es
-  /// compartido (`null`), «Las dos». Un valor que el core no conoce no tiene
-  /// etiqueta (`null`), así que no se muestra nada.
-  static String? etiquetaOrigenLogro(BuildContext context, String? origenApp) {
-    final l = NordayCoreLocalizations.of(context)!;
-    return switch (origenApp) {
-      null => l.logroOrigenAmbas,
-      'habitos' => l.logroOrigenHabits,
-      'enfoque' => l.logroOrigenFocus,
-      _ => null,
-    };
-  }
-
   /// Las apps cuyos logros cuentan en los compartidos, en este orden. Al salir
   /// Conocimiento con logros, se añade `'conocimiento'`.
   static const appsConLogros = ['habitos', 'enfoque'];

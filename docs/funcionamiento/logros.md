@@ -66,7 +66,7 @@ logros, se añade `conocimiento`); desconocido → ninguna. El nombre sale de
 iguales en las tres identidades: Habits `#5FA84A`, Focus `#8C7BD6`, Conocimiento
 `#D9663F`. Fondo al 16 %, borde al 55 %, texto `t.text`, en la forma de la
 identidad. Sin color conocido, la etiqueta gris de antes.
-`etiquetaOrigenLogro` y `logroOrigenAmbas` siguen, pero Logros no los usa.
+`etiquetaOrigenLogro` y `logroOrigenAmbas` se quitaron en T-261.
 
 ### La fila de «Tus series» (T-162)
 
