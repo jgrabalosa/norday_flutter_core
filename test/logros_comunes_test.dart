@@ -268,27 +268,4 @@ void main() {
       );
     });
   });
-
-  group('etiqueta de origen', () {
-    testWidgets('en es: Habits, Focus y Las dos; un valor desconocido no tiene '
-        'etiqueta', (tester) async {
-      await montar(tester, 'es');
-      expect(CatalogosCore.etiquetaOrigenLogro(contexto, 'habitos'), 'Habits');
-      expect(CatalogosCore.etiquetaOrigenLogro(contexto, 'enfoque'), 'Focus');
-      expect(CatalogosCore.etiquetaOrigenLogro(contexto, null), 'Las dos');
-      expect(CatalogosCore.etiquetaOrigenLogro(contexto, 'otra'), isNull);
-    });
-
-    testWidgets('en en: Both', (tester) async {
-      await montar(tester, 'en');
-      expect(CatalogosCore.etiquetaOrigenLogro(contexto, null), 'Both');
-      expect(CatalogosCore.etiquetaOrigenLogro(contexto, 'habitos'), 'Habits');
-    });
-
-    testWidgets('en pt: Ambas', (tester) async {
-      await montar(tester, 'pt');
-      expect(CatalogosCore.etiquetaOrigenLogro(contexto, null), 'Ambas');
-      expect(CatalogosCore.etiquetaOrigenLogro(contexto, 'enfoque'), 'Focus');
-    });
-  });
 }

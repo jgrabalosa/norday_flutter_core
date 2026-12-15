@@ -3901,12 +3901,6 @@ abstract class NordayCoreLocalizations {
   /// **'Focus'**
   String get logroOrigenFocus;
 
-  /// Etiqueta de un logro compartido por las dos apps
-  ///
-  /// In es, this message translates to:
-  /// **'Las dos'**
-  String get logroOrigenAmbas;
-
   /// Etiqueta de un logro de Norday Conocimiento
   ///
   /// In es, this message translates to:

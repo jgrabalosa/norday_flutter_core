@@ -5,6 +5,10 @@ está en `git log`.
 
 ## Sin publicar
 
+### Retirado
+
+- `CatalogosCore.etiquetaOrigenLogro` y el texto `logroOrigenAmbas`, sin uso desde T-164 (T-261).
+
 ## 0.65.0 — 15-dic-2026
 
 La que sale con Norday Habits 2.0: el cuarto de Nori, la Tienda nueva, Logros
