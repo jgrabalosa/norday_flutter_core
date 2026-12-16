@@ -5,11 +5,20 @@ está en `git log`.
 
 ## Sin publicar
 
+### Cambiado
+
+- `PanelMenuNorday` es ahora el Menú de Norday Habits: a la derecha, ancho justo, iconos en el color de las monedas y entradas por grupos (`grupos:` en lugar de `entradas:`). Ya no lleva «Cerrar sesión» (T-264).
+
+### Añadido
+
+- `PerfilScreen.alCerrarSesion`: «Cerrar sesión» en el Perfil, sobre «Zona de peligro», con confirmación; y `confirmarCerrarSesion` (T-264).
+
 ### Retirado
 
 - `ColeccionScreen` y sus textos (`navColeccion` y los 15 `col*`): la identidad
   se cambia en `AparienciaScreen` (T-151, T-262).
 - Los avatares: `SelectorAvatarGratis`, `catalogoAvatares`, `AvatarInfo`, `fondoAvatar`, `avatarEquipadoNotifier`, `aplicarAvatarEquipado`, `Equipamiento.equiparAvatar` y `desequiparAvatar`, `ApiServiceCore.otorgarProducto`, `assets/avatares/` y sus 22 textos. `AvatarUsuario` se queda, siempre con tu Nori, y pasa a `widgets/avatar_usuario.dart` (T-263).
+- De `PanelMenuNorday`: `entradas`, `cerrarSesion` y `elevacion` (T-264).
 
 ## 0.66.0 — 16-dic-2026
 
