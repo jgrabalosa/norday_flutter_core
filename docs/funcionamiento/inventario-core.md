@@ -38,6 +38,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   y `WidgetNori` (deja con `home_widget` los datos que lee el widget nativo de
   Nori; no hace nada hasta que la app llama a `iniciar`; ver
   `docs/funcionamiento/widget-nori.md`).
+- `orientacion.dart` (en la raíz de `lib/`, T-269): `fijarOrientacionVertical()`, la app solo en vertical; la app la espera en `main()` antes de `runApp`. Sale de Habits.
 - `theme/` — `AppTheme` y tokens, `IdentidadPaleta` y `catalogoIdentidades`,
   `Equipamiento`, `assetMascota` y `animoDeMascota` (el ánimo sale de
   `animo` y, si no viene, de `estado`), `refrescoMascotaNotifier`,
@@ -62,7 +63,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `services/fuente_logros.dart` (`FuenteLogros`: de dónde saca la pantalla sus
   datos, con respaldo para el backend viejo) y `theme/medallas.dart`
   (`ColoresMedalla`, colores fijos); ver `docs/funcionamiento/logros.md`.
-- `widgets/` — 60 ficheros:
+- `widgets/` — 84 ficheros (73 + 1 en `lib/widgets/` y 10 en `lib/widgets/objeto/`, contados en T-269). Las categorías de abajo suman 61; lo que no está en ellas, en «Al día con la 2.0»:
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña
     `AvisoActualizacion` en un diálogo, T-061b);
@@ -153,7 +154,8 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     T-227a): la fila que se toca para elegir (destino, sonido, técnica).
     Elegida = relleno `primary` a `AppOpacidad.seleccion` + filo `primaryTrazo`
     + título `successText` (en Dulce, filo a lápiz más grueso y sin rayas, F6); no elegida =
-    `SuperficieIdentidad(elegible: true)`. Estado a la derecha: `fin`;
+    `SuperficieIdentidad(elegible: true)`. Estado a la derecha: `fin`. Con `centrada: true`, título y subtítulo centrados en columna, sin `inicio` ni `fin` (el chip de técnica de Focus, T-269);
+  - apartado desplegable (1): `ApartadoDesplegable` (`widgets/apartado_desplegable.dart`, T-269): el apartado de «Cómo funciona» de Habits hecho pieza común. `SuperficieIdentidad`, título y chevrón Lucide en `points`; abre con `AnimatedSize` (sin él con «reducir movimiento»); cabecera de 48 dp como mínimo, botón con `expanded` para TalkBack. No guarda estado: la pantalla lleva `abierto` y decide si uno a la vez. Ver `sistema-de-diseno.md`;
   - menú (2): `PanelMenuNorday` y `EntradaMenuNorday`
     (`widgets/panel_menu_norday.dart`, T-226a; el aspecto del Menú de Habits
     desde T-264): el Menú de las apps, a la derecha y encima de la barra, tan

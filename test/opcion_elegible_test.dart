@@ -112,4 +112,123 @@ void main() {
     await tester.tap(find.text('Sonido de campana'));
     expect(toques, 0);
   });
+
+  // T-269 (A7): la opción centrada, el chip de técnica de Focus.
+  Widget montarCentrada({required bool elegida, double escala = 1.0}) =>
+      MaterialApp(
+        theme: AppTheme.deTema(temaEquipadoNotifier.value),
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(escala)),
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 80,
+                child: OpcionElegible(
+                  titulo: 'Cronómetro',
+                  subtitulo: 'sin límite',
+                  centrada: true,
+                  elegida: elegida,
+                  alPulsar: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  for (final codigo in catalogoIdentidades.keys) {
+    group('$codigo centrada', () {
+      testWidgets('la elegida lleva relleno, filo y título como en fila', (
+        tester,
+      ) async {
+        aplicarIdentidadEquipada(codigo);
+        await tester.pumpWidget(montarCentrada(elegida: true));
+        final t = tokens(tester.element(find.byType(OpcionElegible)));
+        final con = decoracion(tester);
+        expect(con.color, t.primary.withValues(alpha: AppOpacidad.seleccion));
+        expect((con.shape as OutlinedBorder).side.color, t.primaryTrazo);
+        final titulo = tester.widget<Text>(find.text('Cronómetro'));
+        expect(titulo.style!.color, t.successText);
+      });
+
+      testWidgets('textos centrados, Semantics.selected y 48 dp', (
+        tester,
+      ) async {
+        aplicarIdentidadEquipada(codigo);
+        for (final elegida in [true, false]) {
+          await tester.pumpWidget(montarCentrada(elegida: elegida));
+          expect(
+            tester.widget<Text>(find.text('Cronómetro')).textAlign,
+            TextAlign.center,
+          );
+          expect(
+            tester.widget<Text>(find.text('sin límite')).textAlign,
+            TextAlign.center,
+          );
+          final centro = tester.getCenter(find.byType(OpcionElegible)).dx;
+          expect(
+            (tester.getCenter(find.text('Cronómetro')).dx - centro).abs(),
+            lessThan(1),
+          );
+          expect(
+            (tester.getCenter(find.text('sin límite')).dx - centro).abs(),
+            lessThan(1),
+          );
+          final nodo = tester.getSemantics(find.byType(OpcionElegible));
+          expect(nodo.flagsCollection.isSelected.toBoolOrNull(), elegida);
+          expect(
+            tester.getSize(find.byType(OpcionElegible)).height,
+            greaterThanOrEqualTo(48),
+          );
+        }
+      });
+
+      testWidgets('letra x2 sin desbordes', (tester) async {
+        // Un móvil de alto real: a ×2, en 80 dp, el título se parte letra a
+        // letra y en Dulce pasa de los 600 dp de la pantalla de test.
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        aplicarIdentidadEquipada(codigo);
+        for (final elegida in [true, false]) {
+          await tester.pumpWidget(
+            montarCentrada(elegida: elegida, escala: 2.0),
+          );
+          expect(tester.takeException(), isNull);
+        }
+      });
+    });
+  }
+
+  testWidgets('en Dulce la elegida centrada no lleva rayas y su filo es el '
+      'del lápiz', (tester) async {
+    aplicarIdentidadEquipada('TEMA_DULCE');
+    await tester.pumpWidget(montarCentrada(elegida: true));
+    final forma = decoracion(tester).shape as BordeLapiz;
+    expect(forma.rayas, isNull);
+    expect(forma.side.width, OpcionElegible.grosorLapiz);
+  });
+
+  test('centrada con inicio o con fin lanza AssertionError', () {
+    expect(
+      () => OpcionElegible(
+        titulo: 'a',
+        centrada: true,
+        inicio: const Icon(Icons.circle),
+        elegida: false,
+        alPulsar: () {},
+      ),
+      throwsAssertionError,
+    );
+    expect(
+      () => OpcionElegible(
+        titulo: 'a',
+        centrada: true,
+        fin: const Icon(Icons.check),
+        elegida: false,
+        alPulsar: () {},
+      ),
+      throwsAssertionError,
+    );
+  });
 }

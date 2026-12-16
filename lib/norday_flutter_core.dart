@@ -6,6 +6,7 @@
 library;
 
 export 'navegacion.dart';
+export 'orientacion.dart';
 export 'version_core.dart';
 
 // ── Servicios ────────────────────────────────────────────
@@ -127,6 +128,7 @@ export 'widgets/splash_generico.dart';
 export 'widgets/superficie_identidad.dart';
 export 'widgets/panel_menu_norday.dart';
 export 'widgets/confirmar_cerrar_sesion.dart';
+export 'widgets/apartado_desplegable.dart';
 export 'widgets/opcion_elegible.dart';
 export 'widgets/estado_error.dart';
 export 'widgets/estado_vacio.dart';
