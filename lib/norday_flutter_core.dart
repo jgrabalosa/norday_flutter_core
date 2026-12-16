@@ -153,7 +153,6 @@ export 'screens/recuperacion_screen.dart';
 export 'screens/tienda_screen.dart';
 export 'screens/mascota_screen.dart';
 export 'screens/logros_screen.dart';
-export 'screens/coleccion_screen.dart';
 export 'screens/apariencia_screen.dart';
 export 'screens/perfil_screen.dart';
 export 'screens/actualizacion_obligatoria_screen.dart';

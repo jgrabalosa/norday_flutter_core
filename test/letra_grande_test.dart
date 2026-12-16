@@ -10,7 +10,6 @@ import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/apariencia_screen.dart';
 import 'package:norday_flutter_core/screens/bienvenida_screen.dart';
-import 'package:norday_flutter_core/screens/coleccion_screen.dart';
 import 'package:norday_flutter_core/screens/eleccion_identidad_screen.dart';
 import 'package:norday_flutter_core/screens/login_screen.dart';
 import 'package:norday_flutter_core/screens/mascota_screen.dart';
@@ -192,8 +191,6 @@ void main() {
     TiendaScreen.obtenerInventario = (_) async => inventario;
     AparienciaScreen.obtenerCatalogo = () async => catalogo;
     AparienciaScreen.obtenerInventario = (_) async => inventario;
-    ColeccionScreen.obtenerCatalogo = () async => catalogo;
-    ColeccionScreen.obtenerInventario = (_) async => inventario;
     PerfilScreen.actualizarUsuario = (id, nombre, username, email) async {};
     LoginScreen.entrarConGoogle = () async => null;
   });
@@ -203,7 +200,6 @@ void main() {
         .setMockMethodCallHandler(canalPermisos, null);
     TiendaScreen.reiniciarParaTest();
     AparienciaScreen.reiniciarParaTest();
-    ColeccionScreen.reiniciarParaTest();
     Equipamiento.reiniciarParaTest();
     reiniciarManifiestoParaTest();
     reiniciarEstadoComidaParaTest();
@@ -329,15 +325,6 @@ void main() {
           tester,
           codigo,
           const AparienciaScreen(usuarioId: _usuarioId),
-        );
-        sinDesbordes(tester);
-      });
-
-      testWidgets('ColeccionScreen', (tester) async {
-        await montar(
-          tester,
-          codigo,
-          const ColeccionScreen(usuarioId: _usuarioId),
         );
         sinDesbordes(tester);
       });

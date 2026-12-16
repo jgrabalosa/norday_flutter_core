@@ -140,7 +140,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     pinte un PNG de Nori pasa por ella; también `AvatarUsuario`, en
     `theme/avatares.dart`, que sin avatar equipado pinta tu Nori vestida,
     con la fase de `faseMascotaNotifier` —sin ella, la cría— y siempre
-    feliz: sale en Colección y arriba de Mi cuenta, T-032), halo, terrario (con `nieve`: manto
+    feliz: sale arriba de Mi cuenta, T-032), halo, terrario (con `nieve`: manto
     quieto y copos, que la pantalla de Nori pone entre las fechas del
     manifiesto del arte), `AnilloIdentidad` (el aro de XP, que también usa el resumen del
     día), `BurbujaContexto` y `CelebracionNivel`;
@@ -190,7 +190,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     detrás de los hábitos;
   - guía (2): `AyudaCampo` (el interrogante junto a un campo) y `CoachMark`
     (el foco del recorrido guiado). `AyudaCampo` acepta un `id` opcional
-    (minúsculas y guiones bajos: `tienda`, `coleccion`): con él, abrir la
+    (minúsculas y guiones bajos: `tienda`): con él, abrir la
     nota —no cerrarla— registra el evento `ayuda_abierta` (parámetro `ayuda`)
     por `AnalyticsCore.ayudaAbierta`; sin él no registra nada. Seam de test:
     `AnalyticsCore.enviarEvento`. Con `alSaberMas` (`VoidCallback?`) la nota
@@ -214,8 +214,8 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - tienda y vestidor (2): la vista previa de una identidad y
     `VestidorNori` (ver «Las prendas de Nori»);
   - retirado (1): `SelectorAvatarGratis`.
-- `screens/` — 11 pantallas: login, recuperación, elección de identidad
-  (onboarding), tienda, mascota, logros, colección, apariencia, perfil,
+- `screens/` — 10 pantallas: login, recuperación, elección de identidad
+  (onboarding), tienda, mascota, logros, apariencia, perfil,
   actualización obligatoria (`ActualizacionObligatoriaScreen`) y el recetario
   de Nori (`RecetarioScreen`, ver `recetario.md`).
 - `l10n/` — `NordayCoreLocalizations`, `CatalogosCore`, `MensajesError`
@@ -255,7 +255,7 @@ en el documento que se cita.
 - `BienvenidaScreen`: la primera pantalla sin sesión, Nori y tres salidas (Google, correo, sin cuenta; D-99). `cuenta-invitado.md`.
 - `LoginScreen` y `RecuperacionScreen`: el login con correo o Google y la recuperación de contraseña; tras entrar, `destinoTrasLogin` (`puntos-de-extension.md`).
 - `EleccionIdentidadScreen`: la identidad gratis del alta (carrusel).
-- `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituye a `ColeccionScreen`, que se retira con T-151).
+- `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituyó a la antigua Colección, retirada en T-262).
 - `TiendaScreen`: el escaparate de cuatro pestañas, la ficha con el cuarto en pequeño y «Ponérmelo ahora». `tienda-escaparate.md`.
 - `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes». `logros.md`.
 - `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, borrar cuenta).
@@ -289,4 +289,4 @@ en el documento que se cita.
 - `sesion_invitado.dart` (entrar sin cuenta, juntar con la cuenta, preferencias tras entrar) y `GuardaANori` (la hoja «Guarda a Nori»). `cuenta-invitado.md`.
 - `preparacion_tarjeta_nori.dart`: deja lista la postal de «Compartir mi Nori» antes de capturarla. `tarjeta-nori.md`.
 
-`colores_app.dart` (colores de marca sueltos) y `coleccion_screen.dart` (se retira, T-151) quedan por inercia.
+`colores_app.dart` (colores de marca sueltos) queda por inercia.

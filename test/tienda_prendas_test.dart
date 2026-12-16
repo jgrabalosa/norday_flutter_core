@@ -6,7 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
-import 'package:norday_flutter_core/screens/coleccion_screen.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
 import 'package:norday_flutter_core/services/api_error.dart';
 import 'package:norday_flutter_core/services/arte_prendas_service.dart';
@@ -133,7 +132,6 @@ void main() {
 
   tearDown(() {
     TiendaScreen.reiniciarParaTest();
-    ColeccionScreen.reiniciarParaTest();
     Equipamiento.reiniciarParaTest();
     reiniciarManifiestoParaTest();
     aplicarPrendasEquipadas(const {});
@@ -555,27 +553,5 @@ void main() {
       expect(prendasEquipadasNotifier.value, isEmpty);
       await tester.pumpAndSettle(const Duration(milliseconds: 100));
     });
-  });
-
-  testWidgets('Colección no enseña las prendas', (tester) async {
-    ColeccionScreen.obtenerCatalogo = () async => [
-      _temaDulce,
-      _comida,
-      _prenda(1, 'PRENDA_GORRO_NOEL', 'Cabeza'),
-      _prenda(2, 'PRENDA_TRAJE_NOEL', 'Cuerpo'),
-    ];
-    ColeccionScreen.obtenerInventario = (_) async => [_inv(1)];
-    tester.view.physicalSize = const Size(400, 3000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    await tester.pumpWidget(app(const ColeccionScreen(usuarioId: 7)));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    expect(find.text('Dulce'), findsWidgets);
-    expect(find.text('Cabeza'), findsNothing);
-    expect(find.text('Cuerpo'), findsNothing);
-    expect(find.text('Gorro de Papá Noel'), findsNothing);
-    expect(find.text('Traje de Papá Noel'), findsNothing);
   });
 }

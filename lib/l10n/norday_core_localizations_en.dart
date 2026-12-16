@@ -791,9 +791,6 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get navHoy => 'Today';
 
   @override
-  String get navColeccion => 'Collection';
-
-  @override
   String get dashCompletados => 'COMPLETED';
 
   @override
@@ -1049,53 +1046,6 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get logrosSerieCompleta => 'Series complete';
-
-  @override
-  String get colSeccionAvatares => 'Avatars';
-
-  @override
-  String get colSeccionConsumibles => 'Consumables';
-
-  @override
-  String get colSeccionTemas => 'Themes';
-
-  @override
-  String get colEligeAvatar => 'Pick your first free avatar 👇';
-
-  @override
-  String colDescubre(String seccion) {
-    return 'Discover $seccion in the shop →';
-  }
-
-  @override
-  String get colSeleccionActual => 'Your current setup';
-
-  @override
-  String colContador(int poseidos, int total) {
-    return '$poseidos/$total';
-  }
-
-  @override
-  String colCantidad(int n) {
-    return 'x$n';
-  }
-
-  @override
-  String get colSeActivaSolo => 'Activates on its own';
-
-  @override
-  String get colUsar => 'Use';
-
-  @override
-  String get colConseguir => 'Get';
-
-  @override
-  String colConseguirEtiqueta(String nombre) {
-    return 'Get “$nombre” in the shop';
-  }
-
-  @override
-  String get colError => 'Something went wrong. Please try again.';
 
   @override
   String get valTitulo => 'Rating';
@@ -1656,13 +1606,6 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get letreroNori => 'Nori';
-
-  @override
-  String get colAyudaEtiqueta => 'Help about the collection';
-
-  @override
-  String get colAyuda =>
-      'What you already own: equip a theme or use what you\'ve bought.';
 
   @override
   String indicadorNivel(int n) {

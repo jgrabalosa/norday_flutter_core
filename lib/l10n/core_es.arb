@@ -394,7 +394,6 @@
   "recErrorEnviar": "No se pudo enviar el código. Inténtalo de nuevo.",
   "recError": "No se pudo restablecer la contraseña. Revisa el código e inténtalo de nuevo.",
   "navHoy": "Hoy",
-  "navColeccion": "Colección",
   "dashCompletados": "COMPLETADOS",
   "puntos": "monedas",
   "monedasGanadas": "{n, plural, =1{+1 moneda} other{+{n} monedas}}",
@@ -663,50 +662,6 @@
   "@logrosSerieCompleta": {
     "description": "Fila de serie sin más escalones."
   },
-  "colSeccionAvatares": "Avatares",
-  "colSeccionConsumibles": "Consumibles",
-  "colSeccionTemas": "Temas",
-  "colEligeAvatar": "Elige tu primer avatar gratis 👇",
-  "colDescubre": "Descubre {seccion} en la tienda →",
-  "@colDescubre": {
-    "placeholders": {
-      "seccion": {
-        "type": "String"
-      }
-    }
-  },
-  "colSeleccionActual": "Tu selección actual",
-  "colContador": "{poseidos}/{total}",
-  "@colContador": {
-    "placeholders": {
-      "poseidos": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "colCantidad": "x{n}",
-  "@colCantidad": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "colSeActivaSolo": "Se activa solo",
-  "colUsar": "Usar",
-  "colConseguir": "Conseguir",
-  "colConseguirEtiqueta": "Conseguir «{nombre}» en la tienda",
-  "@colConseguirEtiqueta": {
-    "placeholders": {
-      "nombre": {
-        "type": "String"
-      }
-    }
-  },
-  "colError": "No se pudo completar la operación. Inténtalo de nuevo.",
   "valTitulo": "Valoración",
   "valEditar": "Editar valoración",
   "valComoTeSentiste": "¿Cómo te sentiste?",
@@ -1016,8 +971,6 @@
   "letreroOla": "La ola",
   "letreroKoi": "El koi",
   "letreroNori": "Nori",
-  "colAyudaEtiqueta": "Ayuda sobre la colección",
-  "colAyuda": "Lo que ya tienes: equipa un tema o usa lo que has comprado.",
   "indicadorNivel": "Nivel {n} de 5",
   "@indicadorNivel": {
     "description": "Lo que lee el lector de pantalla en IndicadorNivel cuando quien lo usa no pone su propia etiqueta.",

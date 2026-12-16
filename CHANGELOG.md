@@ -3,6 +3,13 @@
 Las versiones anteriores a la 0.55.0 no tienen entrada aquí: su historia
 está en `git log`.
 
+## Sin publicar
+
+### Retirado
+
+- `ColeccionScreen` y sus textos (`navColeccion` y los 15 `col*`): la identidad
+  se cambia en `AparienciaScreen` (T-151, T-262).
+
 ## 0.66.0 — 16-dic-2026
 
 La que lleva Norday Focus a la prueba cerrada: juntar al invitado con su

@@ -114,10 +114,8 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
   enlaza al escaparate de la tienda en la pestaña Identidades
   (`TiendaScreen.pestanaInicial`). En Habits, es el destino del Menú cuando el
   interruptor de la pantalla de Nori está encendido.
-- **Colección** (`screens/coleccion_screen.dart`) y **la tienda**: como hasta
-  ahora, sin cambios.
-- **Colección se borrará después de la salida**: cuando Apariencia esté en
-  producción, `ColeccionScreen` se retira. No se toca ni se borra antes.
+- Colección se retiró en T-262 (D-68): la identidad se cambia en Apariencia y
+  lo demás, en la Tienda y el cuarto.
 
 ## Tokens y piezas comunes (T-168)
 
