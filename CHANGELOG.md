@@ -3,6 +3,16 @@
 Las versiones anteriores a la 0.55.0 no tienen entrada aquí: su historia
 está en `git log`.
 
+## 0.67.1 — 16-dic-2026
+
+### Cambiado
+
+- **`OpcionElegible` en Dulce, sin rayas** (F6 del reporte de la APK de
+  Focus): la elegida lleva el relleno liso y el filo a lápiz más grueso
+  (`OpcionElegible.grosorLapiz`, 2,4). Las rayas del indicador de la barra, en
+  una fila ancha con dos líneas (la hoja del sonido de Focus), tapaban el texto.
+  Afecta a Focus (sonido, técnicas y «Para»); Habits no usa la pieza.
+
 ## 0.67.0 — 16-dic-2026
 
 La del Menú de Habits para las dos apps: el panel común con el aspecto del

@@ -11,8 +11,9 @@ import 'superficie_identidad.dart';
 /// las apps: relleno, filo y texto.
 ///
 /// - **Elegida:** relleno `primary` a [AppOpacidad.seleccion], filo
-///   `primaryTrazo` y el título en `successText` y negrita. En Dulce, además, el
-///   sombreado a rayas del indicador de la pestaña elegida de la barra.
+///   `primaryTrazo` y el título en `successText` y negrita. En Dulce, el filo a
+///   lápiz más grueso y **sin rayas** (F6, 16-dic-2026: en una fila ancha con
+///   dos líneas, las rayas del indicador de la barra tapaban el texto).
 /// - **No elegida:** [SuperficieIdentidad] en modo `elegible`.
 ///
 /// 48 dp como mínimo y `Semantics.selected`. No guarda estado: quien la monta
@@ -133,12 +134,18 @@ class OpcionElegible extends StatelessWidget {
     );
   }
 
-  /// El filo `primaryTrazo`; en Dulce, a lápiz y con el sombreado a rayas del
-  /// indicador de la pestaña elegida.
+  /// El filo `primaryTrazo`; en Dulce, a lápiz y más grueso ([grosorLapiz]),
+  /// sin rayas: el relleno liso deja leer el título y la línea de debajo.
   static ShapeBorder _formaElegida(IdentidadPaleta id, TokensContextuales t) {
     final lado = BorderSide(color: t.primaryTrazo, width: 1.6);
     final forma = formaIdentidad(id, radio: id.radioSecundario, lado: lado);
-    if (forma is BordeLapiz) return forma.copyWith(rayas: t.primaryTrazo);
+    if (forma is BordeLapiz) {
+      return forma.copyWith(side: lado.copyWith(width: grosorLapiz));
+    }
     return forma;
   }
+
+  /// El grosor del filo a lápiz de la elegida en Dulce: lo que la distingue
+  /// de una no elegida, ahora que no lleva rayas.
+  static const double grosorLapiz = 2.4;
 }

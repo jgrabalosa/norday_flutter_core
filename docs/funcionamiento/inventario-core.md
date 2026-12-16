@@ -152,7 +152,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - opción elegible (1): `OpcionElegible` (`widgets/opcion_elegible.dart`,
     T-227a): la fila que se toca para elegir (destino, sonido, técnica).
     Elegida = relleno `primary` a `AppOpacidad.seleccion` + filo `primaryTrazo`
-    + título `successText` (en Dulce, con rayas); no elegida =
+    + título `successText` (en Dulce, filo a lápiz más grueso y sin rayas, F6); no elegida =
     `SuperficieIdentidad(elegible: true)`. Estado a la derecha: `fin`;
   - menú (2): `PanelMenuNorday` y `EntradaMenuNorday`
     (`widgets/panel_menu_norday.dart`, T-226a; el aspecto del Menú de Habits
