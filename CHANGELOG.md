@@ -14,6 +14,7 @@ está en `git log`.
 - `OpcionElegible(centrada: true)`: título y subtítulo centrados en columna, sin `inicio` ni `fin`, para el chip de técnica de Focus; la elegida se ve igual que en fila (A7, T-269).
 - `fijarOrientacionVertical()` (`orientacion.dart`), subida de Norday Habits. Habits tiene que borrar la suya al pasar a esta versión: si no, el nombre queda ambiguo en su `main.dart` (A11, T-269).
 - `ApartadoDesplegable`: el apartado de «Cómo funciona» de Habits como pieza común, con `SuperficieIdentidad`, chevrón Lucide en `points` y «reducir movimiento» (A12, T-269).
+- El modo cronómetro del motor de la sesión: `ModoSesion`, `SesionConcentracion.prepararCronometro` (tope de 120 min, `SesionConcentracion.topeCronometro`), `MotorSesion.empezarCronometro` y `MotorSesion.transcurrido`. Cuenta hacia arriba; las reglas, las de siempre; no se alarga. Sin pantalla (T-271).
 
 ### Arreglado
 

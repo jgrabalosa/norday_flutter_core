@@ -66,6 +66,16 @@ enum MotivoPerdida {
   reinicio,
 }
 
+/// Cómo cuenta una [SesionConcentracion] (T-271).
+enum ModoSesion {
+  /// Hacia abajo, hasta la duración objetivo: la de siempre.
+  cuentaAtras,
+
+  /// Hacia arriba desde cero, hasta que el usuario termina o llega al tope
+  /// ([SesionConcentracion.topeCronometro]), que la completa. No se alarga.
+  cronometro,
+}
+
 /// Las reglas configurables de una sesión. Viajan con ella y se guardan con
 /// ella, así que una sesión que se recompone sigue con las reglas con las que
 /// empezó.
@@ -125,10 +135,14 @@ class SesionConcentracion {
   /// enviarla.
   final String clave;
 
-  /// Cuánto debe durar.
+  /// Cuánto debe durar. En el cronómetro, el tope ([topeCronometro]).
   final Duration duracionObjetivo;
 
   final ReglasSesion reglas;
+
+  /// Cómo cuenta: hacia abajo (la de siempre) o hacia arriba (el
+  /// cronómetro). Viaja y se guarda con la sesión.
+  final ModoSesion modo;
 
   /// Lo que la app quiera guardar con la sesión. Tiene que poder pasar por
   /// `jsonEncode`.
@@ -162,6 +176,7 @@ class SesionConcentracion {
     required this.clave,
     required this.duracionObjetivo,
     required this.reglas,
+    required this.modo,
     required this.estado,
     this.datosApp,
     this.inicioUtc,
@@ -203,8 +218,39 @@ class SesionConcentracion {
       clave: clave ?? generarClave(),
       duracionObjetivo: duracionObjetivo,
       reglas: reglas,
+      modo: ModoSesion.cuentaAtras,
       estado: EstadoSesion.preparada,
       datosApp: datosApp,
+    );
+  }
+
+  /// El tope del cronómetro: al llegar, la sesión se completa sola, como una
+  /// que llega a su hora. Es el máximo del backend (de 10 a 120 min).
+  static const Duration topeCronometro = Duration(minutes: 120);
+
+  /// Una sesión nueva en modo cronómetro, sin empezar (T-271): cuenta hacia
+  /// arriba desde cero. Terminar con el mínimo hecho la da por `terminada` y
+  /// sin él, `descartada`, como siempre; llegar a [topeCronometro], por
+  /// `completada`. La gracia y la pantalla apagada, igual que en una sesión
+  /// normal. Lanza [ArgumentError] si [datosApp] no pasa por `jsonEncode`.
+  factory SesionConcentracion.prepararCronometro({
+    ReglasSesion reglas = const ReglasSesion(),
+    Map<String, Object?>? datosApp,
+    String? clave,
+  }) {
+    final base = SesionConcentracion.preparar(
+      duracionObjetivo: topeCronometro,
+      reglas: reglas,
+      datosApp: datosApp,
+      clave: clave,
+    );
+    return SesionConcentracion._(
+      clave: base.clave,
+      duracionObjetivo: base.duracionObjetivo,
+      reglas: base.reglas,
+      modo: ModoSesion.cronometro,
+      estado: base.estado,
+      datosApp: base.datosApp,
     );
   }
 
@@ -218,6 +264,7 @@ class SesionConcentracion {
     clave: clave,
     duracionObjetivo: duracionObjetivo,
     reglas: reglas,
+    modo: modo,
     datosApp: datosApp,
     inicioUtc: inicioUtc,
     inicioMonoMs: inicioMonoMs,
@@ -253,6 +300,7 @@ class SesionConcentracion {
       clave: clave,
       duracionObjetivo: duracionObjetivo,
       reglas: reglas,
+      modo: modo,
       datosApp: datosApp,
       inicioUtc: ahoraUtc.toUtc(),
       inicioMonoMs: monoMs,
@@ -300,6 +348,7 @@ class SesionConcentracion {
 
   /// Alarga la misma sesión: devuelve otra con `duracionObjetivo + extra`.
   /// Solo contando o en la gracia ([StateError] en cualquier otro estado).
+  /// Un cronómetro no se alarga ([StateError]).
   /// Lanza [ArgumentError] si [extra] no es positiva o si el objetivo nuevo
   /// pasaría de [maximo].
   ///
@@ -309,6 +358,9 @@ class SesionConcentracion {
   SesionConcentracion alargar(Duration extra, {required Duration maximo}) {
     if (!estado.activa) {
       throw StateError('Solo se alarga una sesión activa ($estado)');
+    }
+    if (modo == ModoSesion.cronometro) {
+      throw StateError('El cronómetro no se alarga: su tope es fijo');
     }
     if (extra <= Duration.zero) {
       throw ArgumentError.value(extra, 'extra', 'tiene que ser positiva');
@@ -325,6 +377,7 @@ class SesionConcentracion {
       clave: clave,
       duracionObjetivo: nuevo,
       reglas: reglas,
+      modo: modo,
       datosApp: datosApp,
       estado: estado,
       inicioUtc: inicioUtc,
@@ -466,13 +519,14 @@ class SesionConcentracion {
   /// Para cambiar el formato: subir este número y añadir en [_migrar] el paso
   /// de la versión anterior a la nueva. Nunca descartar sin más: una sesión
   /// acabada y aún sin enviar se perdería. Un campo nuevo que pueda faltar
-  /// (como `salidaPendienteMonoMs`) no necesita versión: se lee como `null`.
+  /// (como `salidaPendienteMonoMs` o `modo`) no necesita versión: se lee como `null`.
   static const int versionFormato = 1;
 
   Map<String, Object?> toJson() => {
     'version': versionFormato,
     'clave': clave,
     'objetivoMs': _objetivoMs,
+    'modo': modo.name,
     'graciaMs': reglas.gracia.inMilliseconds,
     'minimoMs': reglas.minimoParaContar.inMilliseconds,
     'toleranciaArranqueMs': reglas.toleranciaArranque.inMilliseconds,
@@ -504,6 +558,7 @@ class SesionConcentracion {
       final estado = EstadoSesion.values.byName(json['estado']! as String);
       final inicio = json['inicioUtc'] as String?;
       final motivo = json['motivoPerdida'] as String?;
+      final modo = json['modo'] as String?;
       final datos = json['datosApp'] as Map<String, Object?>?;
       final s = SesionConcentracion._(
         clave: json['clave']! as String,
@@ -515,6 +570,11 @@ class SesionConcentracion {
             milliseconds: json['toleranciaArranqueMs']! as int,
           ),
         ),
+        // Sin `modo` (las guardadas antes de T-271): cuenta atrás. Uno que no
+        // se conoce lanza en `byName` y da null, como el resto.
+        modo: modo == null
+            ? ModoSesion.cuentaAtras
+            : ModoSesion.values.byName(modo),
         estado: estado,
         datosApp: datos == null ? null : Map.unmodifiable(datos),
         inicioUtc: inicio == null ? null : DateTime.parse(inicio).toUtc(),
@@ -575,6 +635,7 @@ class SesionConcentracion {
       other.clave == clave &&
       other.duracionObjetivo == duracionObjetivo &&
       other.reglas == reglas &&
+      other.modo == modo &&
       mapEquals(other.datosApp, datosApp) &&
       other.estado == estado &&
       other.inicioUtc == inicioUtc &&
@@ -589,6 +650,7 @@ class SesionConcentracion {
     clave,
     duracionObjetivo,
     reglas,
+    modo,
     estado,
     inicioUtc,
     inicioMonoMs,

@@ -886,4 +886,160 @@ void main() {
       motor.dispose();
     });
   });
+
+  group('cronómetro', () {
+    Future<MotorSesion> cronometrado(WidgetTester tester) async {
+      await alFrente(tester);
+      final motor = nuevoMotor(tester);
+      await motor.iniciar();
+      await motor.empezarCronometro();
+      return motor;
+    }
+
+    testWidgets('empezar: corriendo, guardado, aviso a los 120 min', (
+      tester,
+    ) async {
+      final motor = await cronometrado(tester);
+      final s = motor.sesion.value!;
+      expect(s.estado, EstadoSesion.corriendo);
+      expect(s.modo, ModoSesion.cronometro);
+      expect((await guardada())!['modo'], 'cronometro');
+      expect(avisos.llamadas, ['fin']);
+      expect(avisos.ultimoFin, reloj.utc.add(const Duration(minutes: 120)));
+      expect(motor.transcurrido.value, Duration.zero);
+      expect(motor.restante.value, const Duration(minutes: 120));
+
+      reloj.avanzar(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(motor.transcurrido.value, const Duration(seconds: 1));
+      expect(motor.restante.value, const Duration(minutes: 119, seconds: 59));
+      motor.dispose();
+    });
+
+    testWidgets('terminar a 9:59 descarta; a los 10 min cuenta', (
+      tester,
+    ) async {
+      final motor = await cronometrado(tester);
+      reloj.avanzar(const Duration(minutes: 9, seconds: 59));
+      expect((await motor.terminar())!.estado, EstadoSesion.descartada);
+      await motor.cerrar();
+
+      await motor.empezarCronometro();
+      reloj.avanzar(const Duration(minutes: 10));
+      final s = (await motor.terminar())!;
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.minutos, 10);
+      motor.dispose();
+    });
+
+    testWidgets('con la app delante, a los 120 min se completa', (
+      tester,
+    ) async {
+      final motor = await cronometrado(tester);
+      reloj.avanzar(const Duration(minutes: 120));
+      await tester.pump(const Duration(seconds: 1));
+      final s = motor.sesion.value!;
+      expect(s.estado, EstadoSesion.completada);
+      expect(s.minutos, 120);
+      expect(motor.transcurrido.value, const Duration(minutes: 120));
+      expect(motor.restante.value, Duration.zero);
+      motor.dispose();
+    });
+
+    testWidgets('con la pantalla apagada, se completa y el aviso se queda', (
+      tester,
+    ) async {
+      pantalla.valor = false;
+      final motor = await cronometrado(tester);
+      await ciclo(tester, irse);
+      await segundaConsulta(tester);
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+
+      reloj.avanzar(const Duration(minutes: 120));
+      await tester.pump(const Duration(minutes: 120));
+      await tester.pump();
+      expect(motor.sesion.value!.estado, EstadoSesion.completada);
+      expect(avisos.llamadas, ['fin']);
+      motor.dispose();
+    });
+
+    testWidgets('la gracia: volver a tiempo sigue, tarde pierde', (
+      tester,
+    ) async {
+      final motor = await cronometrado(tester);
+      await ciclo(tester, irse);
+      reloj.avanzar(const Duration(milliseconds: 400));
+      await segundaConsulta(tester);
+      expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+
+      reloj.avanzar(const Duration(seconds: 5));
+      await ciclo(tester, volver);
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+
+      await ciclo(tester, irse);
+      reloj.avanzar(const Duration(milliseconds: 400));
+      await segundaConsulta(tester);
+      expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+      reloj.avanzar(const Duration(seconds: 11));
+      await ciclo(tester, volver);
+      final s = motor.sesion.value!;
+      expect(s.estado, EstadoSesion.perdida);
+      expect(s.motivoPerdida, MotivoPerdida.salida);
+      motor.dispose();
+    });
+
+    testWidgets('pantalla apagada no es salir', (tester) async {
+      pantalla.valor = false;
+      final motor = await cronometrado(tester);
+      await ciclo(tester, irse);
+      await segundaConsulta(tester);
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+
+      reloj.avanzar(const Duration(minutes: 30));
+      await ciclo(tester, volver);
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+      expect(motor.transcurrido.value, const Duration(minutes: 30));
+      motor.dispose();
+    });
+
+    testWidgets('matar la app y reabrir sigue donde iba', (tester) async {
+      final primero = await cronometrado(tester);
+      primero.dispose();
+      reloj.avanzar(const Duration(minutes: 40));
+      avisos.llamadas.clear();
+
+      final motor = nuevoMotor(tester);
+      final s = await motor.iniciar();
+      expect(s!.estado, EstadoSesion.corriendo);
+      expect(s.modo, ModoSesion.cronometro);
+      expect(motor.transcurrido.value, const Duration(minutes: 40));
+      expect(motor.restante.value, const Duration(minutes: 80));
+      expect(avisos.llamadas, ['fin']);
+      expect(avisos.ultimoFin, reloj.utc.add(const Duration(minutes: 80)));
+      motor.dispose();
+    });
+
+    testWidgets('no se alarga', (tester) async {
+      final motor = await cronometrado(tester);
+      await expectLater(
+        motor.alargar(const Duration(minutes: 5)),
+        throwsStateError,
+      );
+      expect(
+        motor.sesion.value!.duracionObjetivo,
+        const Duration(minutes: 120),
+      );
+      expect((await guardada())!['objetivoMs'], 7200000);
+      motor.dispose();
+    });
+
+    testWidgets('transcurrido también en la cuenta atrás', (tester) async {
+      final motor = await empezado(tester);
+      reloj.avanzar(const Duration(minutes: 3));
+      await tester.pump(const Duration(seconds: 1));
+      expect(motor.transcurrido.value, const Duration(minutes: 3));
+      expect(motor.restante.value, const Duration(minutes: 22));
+      motor.dispose();
+    });
+  });
 }
