@@ -53,7 +53,11 @@ Movido del `CLAUDE.md` (punto de extensión 12). Código:
    sin descartar sesiones acabadas sin enviar. Cada transición se guarda
    en `SharedPreferences` (`sesion_concentracion_actual`); una sesión
    acabada se queda guardada hasta que la app la recoge y llama a
-   `MotorSesion.cerrar()`. Una sola sesión a la vez.
+   `MotorSesion.cerrar()`. Una sola sesión a la vez. El aviso fijo de la
+   pantalla de la sesión es `sesionAvisoSalir(segundos)` («Si sales más de 10
+   segundos, pierdes la sesión»): la app le pasa
+   `sesion.reglas.gracia.inSeconds`, para que el texto diga siempre la gracia
+   de verdad (T-270).
 
    **Alargar la sesión** (T-218a). La duración se fija al empezar, pero la app
    puede alargar la misma sesión (el «+5 min» de Focus; el core no sabe de eso):

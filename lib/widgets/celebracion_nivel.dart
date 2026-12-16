@@ -308,9 +308,10 @@ class _FondoCelebracionIdentidadState extends State<FondoCelebracionIdentidad> {
 /// El mismo gesto, corriendo por su cuenta: para acompañar algo que no trae su
 /// propia animación — el diálogo de logro desbloqueado.
 ///
-/// Respeta "reducir movimiento" con el mismo criterio que el resto: no se
-/// apaga el aviso, se apaga el recorrido, dejando el gesto quieto en su punto
-/// de plena vista.
+/// Con «reducir movimiento» no se ve: se queda en su forma final (avance 1,
+/// donde los tres gestos ya se han ido). El aviso no se apaga —el diálogo
+/// sigue ahí—; se apaga el gesto. Antes se quedaba quieto en su pico (0,45)
+/// todo el rato que el diálogo siguiera abierto (A13, T-270).
 class GestoCelebracionIdentidad extends StatefulWidget {
   final int semilla;
 
@@ -337,7 +338,9 @@ class _GestoCelebracionIdentidadState extends State<GestoCelebracionIdentidad>
     _arrancado = true;
 
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-      _controlador.value = 0.45; // el pico: todo presente, nada en tránsito
+      // La forma final: en 1 los tres gestos ya se han ido. En el pico
+      // (0,45) se quedaba pintado mientras el diálogo siguiera abierto.
+      _controlador.value = 1.0;
     } else {
       _controlador.forward();
     }
