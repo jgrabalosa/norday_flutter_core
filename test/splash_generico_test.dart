@@ -12,8 +12,8 @@ void main() {
 
   // Un asset cualquiera del paquete: aquí solo se mira dónde y a qué tamaño
   // se pinta, no qué dibujo es.
-  const simbolo = 'assets/avatares/AVATAR_ZORRO.png';
-  const marca = 'assets/avatares/AVATAR_GATO.png';
+  const simbolo = 'assets/tienda/moneda.png';
+  const marca = 'assets/tienda/nada.png';
   const pantalla = Size(400, 800);
 
   Future<void> montar(WidgetTester tester, SplashGenerico<int> splash) async {

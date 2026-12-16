@@ -357,7 +357,7 @@ class ApiServiceCore {
     bool revocarGoogle = false,
     bool cerrarGoogle = true,
   }) async {
-    // La fase del avatar es de esta cuenta (T-032). Lo primero, antes del
+    // La fase de tu Nori es de esta cuenta (T-032). Lo primero, antes del
     // `return` de Google y de cualquier `await` que pueda fallar: la cuenta
     // siguiente del mismo móvil no puede ver esta Nori.
     faseMascotaNotifier.value = null;
@@ -659,21 +659,7 @@ class ApiServiceCore {
     return _logrosDelCuerpo(response.body);
   }
 
-  static Future<void> otorgarProducto(int usuarioId, int productoId) async {
-    final headers = await getHeaders();
-    final response = await enviar(
-      () => cliente.post(
-        Uri.parse(
-          '$baseUrl/gamificacion/productos/otorgar/$usuarioId/$productoId',
-        ),
-        headers: headers,
-      ),
-    );
-    verificar(response);
-  }
-
-  /// Identidad gratuita del onboarding. Endpoint distinto de otorgarProducto:
-  /// el backend solo permite una por cuenta y solo de categoría Tema.
+  /// Identidad gratuita del onboarding. El backend solo permite una por cuenta y solo de categoría Tema.
   static Future<List<String>> elegirIdentidad(
     int usuarioId,
     int productoId,
@@ -692,7 +678,7 @@ class ApiServiceCore {
   }
 
   /// Devuelve los códigos de logro desbloqueados al equipar — hoy sólo los
-  /// `IDENTIDAD_*` de los temas. Un avatar siempre devuelve lista vacía.
+  /// `IDENTIDAD_*` de los temas.
   static Future<List<String>> equiparProducto(
     int usuarioId,
     int productoId,

@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
-import 'package:norday_flutter_core/theme/avatares.dart';
 import 'package:norday_flutter_core/widgets/dibujo_comida.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:norday_flutter_core/widgets/objeto/dibujo_objeto.dart';
@@ -91,24 +90,6 @@ void main() {
     expect(nori.estado, 'feliz');
     expect(nori.tamano, 48);
     expect(nori.prendas!.value, {'Cabeza': 'PRENDA_GORRO'});
-  });
-
-  testWidgets('un avatar conocido: el PNG en un círculo', (tester) async {
-    final codigo = catalogoAvatares.keys.first;
-    await montar(tester, DibujoObjeto(codigo: codigo, categoria: 'Avatar'));
-    expect(find.byType(CircleAvatar), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
-  });
-
-  testWidgets('un avatar desconocido: el icono de su categoría', (
-    tester,
-  ) async {
-    await montar(
-      tester,
-      const DibujoObjeto(codigo: 'AVATAR_NO_EXISTE', categoria: 'Avatar'),
-    );
-    expect(find.byType(CircleAvatar), findsNothing);
-    expect(tester.widget<Icon>(find.byType(Icon)).icon, LucideIcons.userRound);
   });
 
   testWidgets('una categoría desconocida: el icono de desconocida', (

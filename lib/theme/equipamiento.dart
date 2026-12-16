@@ -5,12 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/api_service_core.dart';
-import 'avatares.dart';
 import 'casa_nori.dart';
 import 'identidades_paleta.dart';
 import 'prendas.dart';
 
-/// Qué lleva puesto el usuario — tema, avatar, las prendas de Nori y lo de la
+/// Qué lleva puesto el usuario — tema, las prendas de Nori y lo de la
 /// casa (fondos) — contra el backend.
 ///
 /// La fuente de verdad es el inventario del servidor, no el dispositivo: el
@@ -20,10 +19,10 @@ import 'prendas.dart';
 /// Profundidad ni con Nori sin vestir si la red falla al arrancar. Las prendas
 /// y la casa tienen cada una su copia: nunca se mezclan.
 ///
-/// El puente entre el catálogo local (`catalogoIdentidades`, `catalogoAvatares`,
-/// que van por código: 'TEMA_PROFUNDIDAD', 'AVATAR_ZORRO') y el backend (que va
-/// por `productoId`) es el campo `codigo` del producto. Ningún identificador
-/// de la BD está cableado en el cliente.
+/// El puente entre el catálogo local (`catalogoIdentidades`, que va por
+/// código: 'TEMA_PROFUNDIDAD') y el backend (que va por `productoId`) es el
+/// campo `codigo` del producto. Ningún identificador de la BD está cableado en
+/// el cliente.
 class Equipamiento {
   const Equipamiento._();
 
@@ -36,7 +35,7 @@ class Equipamiento {
   @visibleForTesting
   static Duration esperaReintento = const Duration(seconds: 15);
 
-  /// Seam de test: equipar en el backend (temas, avatares y prendas). En
+  /// Seam de test: equipar en el backend (temas y prendas). En
   /// producción, `equiparProducto`.
   @visibleForTesting
   static Future<List<String>> Function(int, int) equiparEnBackend =
@@ -116,23 +115,6 @@ class Equipamiento {
     aplicarIdentidadEquipada(codigo);
     await _guardarCopia(usuarioId, codigo);
     return logros;
-  }
-
-  /// Equipa un avatar: lo dice el backend y, si acepta, se pinta.
-  static Future<void> equiparAvatar(
-    int usuarioId,
-    int productoId,
-    String? codigo,
-  ) async {
-    // Un avatar nunca otorga logro: se descarta la lista a propósito.
-    await equiparEnBackend(usuarioId, productoId);
-    aplicarAvatarEquipado(codigo);
-  }
-
-  /// Quita el avatar y vuelve al círculo con la inicial del nombre.
-  static Future<void> desequiparAvatar(int usuarioId, int productoId) async {
-    await desequiparEnBackend(usuarioId, productoId);
-    aplicarAvatarEquipado(null);
   }
 
   /// Pone una prenda en su sitio (Nori vestida, N-7): lo dice el backend y,
@@ -250,9 +232,6 @@ class Equipamiento {
     final equipados = _codigosEquipados(inventario);
     aplicarIdentidadEquipada(
       equipados.where(catalogoIdentidades.containsKey).firstOrNull,
-    );
-    aplicarAvatarEquipado(
-      equipados.where(catalogoAvatares.containsKey).firstOrNull,
     );
     final prendas = _prendasEquipadas(inventario);
     aplicarPrendasEquipadas(prendas);
@@ -403,7 +382,7 @@ class Equipamiento {
       _equipadosPorSitio(inventario, casillasCasa);
 
   /// Lo equipado por sitio, de entre [sitios]. El sitio es la `categoria` del
-  /// producto; lo que no es de [sitios] (temas, avatares, un backend antiguo
+  /// producto; lo que no es de [sitios] (temas, un backend antiguo
   /// sin `categoria`) no cuenta. Si un sitio tiene dos equipadas, que no
   /// debería (N-5), gana la de `usuarioProductoId` más alto, la misma que deja
   /// la limpieza de N-5.

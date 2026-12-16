@@ -13,15 +13,13 @@ enum PestanaTienda { nori, casa, identidades, comida }
 const int diasNovedad = 30;
 
 /// La pestaña de [producto]: las prendas, en Nori; lo de la casa (fondos y
-/// objetos), en Casa; los temas y los avatares, en Identidades; y lo demás
+/// objetos), en Casa; los temas, en Identidades; y lo demás
 /// (`Consumible`, `Protección` y lo que no se conozca), en Comida y pausas.
 PestanaTienda pestanaDe(Map producto) {
   if (esPrenda(producto)) return PestanaTienda.nori;
   if (esDeCasa(producto)) return PestanaTienda.casa;
   final categoria = producto['categoria'];
-  if (categoria == 'Tema' || categoria == 'Avatar') {
-    return PestanaTienda.identidades;
-  }
+  if (categoria == 'Tema') return PestanaTienda.identidades;
   return PestanaTienda.comida;
 }
 

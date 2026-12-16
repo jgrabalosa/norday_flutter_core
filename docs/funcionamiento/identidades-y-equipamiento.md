@@ -25,10 +25,7 @@ Dulce escribe en Caveat, agrandada un 25 % (`escalaLectura`), y sus nombres de
 catálogo ni existe `FormaIdentidad.hairline`. En el backend, `TEMA_ALBA`
 sigue con `activo = false`.
 
-**Avatares retirados** desde el 15-sep-2026. `catalogoAvatares`,
-`SelectorAvatarGratis`, `assets/avatares/` y sus textos siguen aquí como
-esqueleto, pero Norday Habits no los usa y el backend los tiene inactivos.
-El avatar del usuario es Nori.
+**Avatares retirados** desde el 15-sep-2026 y borrados del core en T-263: el avatar del usuario es su Nori (`AvatarUsuario`, `widgets/avatar_usuario.dart`).
 
 **Neotokyo+: lo hecho en cian, lo semanal en rosa** (T-251, Quim, 12-dic).
 `success` es `#00E5FF` (antes rosa, igual que `primary`): la única cosa de

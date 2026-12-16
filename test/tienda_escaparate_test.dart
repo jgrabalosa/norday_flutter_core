@@ -113,7 +113,6 @@ void main() {
       _producto(2, 'FONDO_RARO', 'Fondo raro', 'cortina', precio: 100),
       _producto(3, 'OBJETO_RARO', 'Objeto raro', 'alfombra', precio: 200),
       _producto(4, 'TEMA_RARO', 'Tema raro', 'Tema', precio: 1000),
-      _producto(5, 'AVATAR_RARO', 'Avatar raro', 'Avatar', precio: 50),
       _producto(
         6,
         'COMIDA_RARA',
@@ -603,7 +602,7 @@ void main() {
           'cantidad': 1,
           'equipado': true,
         },
-        _inv(5),
+        _inv(4),
       ];
       Equipamiento.equiparEnBackend = (u, p) async =>
           throw Exception('sin red');
@@ -618,12 +617,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       await irA(tester, 'Identidades');
-      await abrirFicha(tester, 5);
-      await tester.tap(find.byKey(const ValueKey('tienda_ficha_5_ponermelo')));
+      await abrirFicha(tester, 4);
+      await tester.tap(find.byKey(const ValueKey('tienda_ficha_4_ponermelo')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(ficha(5), findsOneWidget);
+      expect(ficha(4), findsOneWidget);
       expect(vueltas, 0);
     });
 
@@ -876,7 +875,6 @@ void main() {
 
       await irA(tester, 'Identidades');
       expect(find.text('Tema raro'), findsOneWidget);
-      expect(find.text('Avatar raro'), findsOneWidget);
 
       await irA(tester, 'Comida y pausas');
       expect(find.text('Comida rara'), findsOneWidget);

@@ -8,7 +8,7 @@ import 'package:http/testing.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/perfil_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
-import 'package:norday_flutter_core/theme/avatares.dart';
+import 'package:norday_flutter_core/widgets/avatar_usuario.dart';
 import 'package:norday_flutter_core/widgets/campo_identidad.dart';
 import 'package:norday_flutter_core/widgets/fila_cuenta.dart';
 import 'package:shared_preferences/shared_preferences.dart';

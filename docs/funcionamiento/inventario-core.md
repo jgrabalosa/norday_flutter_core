@@ -53,7 +53,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `tonoError`, `progreso_dia.dart` (cuántos hay, cuántos hechos y cuánto se
   lleva del día con lo hecho a medias, sin decir cuáles: de ahí dibuja el
   fondo), `prendas.dart` (los sitios de las prendas de Nori y lo que lleva
-  puesto, ver «Equipamiento») y `catalogoAvatares` (retirado, ver abajo).
+  puesto, ver «Equipamiento»).
 - `models/` — `usuario.dart`, `manifiesto_arte.dart` y `precio_tienda.dart`
   (`precioEnTienda`: el precio de hoy de un producto según sus `ofertas`, y
   `esPrenda`) y `estado_objeto.dart` (`EstadoObjeto`: el estado de un objeto,
@@ -62,7 +62,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `services/fuente_logros.dart` (`FuenteLogros`: de dónde saca la pantalla sus
   datos, con respaldo para el backend viejo) y `theme/medallas.dart`
   (`ColoresMedalla`, colores fijos); ver `docs/funcionamiento/logros.md`.
-- `widgets/` — 49 ficheros:
+- `widgets/` — 48 ficheros:
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña
     `AvisoActualizacion` en un diálogo, T-061b);
@@ -86,7 +86,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     cuarto; «Probando» lleva el filo discontinuo; ver `objetos.md`;
   - dibujo de objeto (1): `DibujoObjeto` (`widgets/objeto/dibujo_objeto.dart`,
     T-129): una sola forma de dibujar «Nada», una pieza de la casa, una
-    comida, una prenda, un avatar o el icono de su categoría; ver `objetos.md`;
+    comida, una prenda o el icono de su categoría; ver `objetos.md`;
   - figura del día (1): `FiguraDelDia`, la figura de la identidad equipada
     quieta y en su estado final (constelación encendida, ramo atado o letrero
     encendido), a un `tamano` dado, sin animación ni red. Es lo que pinta la
@@ -138,7 +138,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     sin prendas, el dibujo de siempre; ver `nori-canonica.md`),
     `ImagenMascota` (Nori descodificada a su tamaño en pantalla: todo lo que
     pinte un PNG de Nori pasa por ella; también `AvatarUsuario`, en
-    `theme/avatares.dart`, que sin avatar equipado pinta tu Nori vestida,
+    `widgets/avatar_usuario.dart`, que pinta tu Nori vestida,
     con la fase de `faseMascotaNotifier` —sin ella, la cría— y siempre
     feliz: sale arriba de Mi cuenta, T-032), halo, terrario (con `nieve`: manto
     quieto y copos, que la pantalla de Nori pone entre las fechas del
@@ -212,8 +212,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     estrellas en Profundidad, ventanas en Neotokyo+ y burbujas a lápiz en
     Dulce);
   - tienda y vestidor (2): la vista previa de una identidad y
-    `VestidorNori` (ver «Las prendas de Nori»);
-  - retirado (1): `SelectorAvatarGratis`.
+    `VestidorNori` (ver «Las prendas de Nori»).
 - `screens/` — 10 pantallas: login, recuperación, elección de identidad
   (onboarding), tienda, mascota, logros, apariencia, perfil,
   actualización obligatoria (`ActualizacionObligatoriaScreen`) y el recetario
@@ -223,7 +222,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   frase de la mascota) y `TextosApp` (los textos que dependen de qué app es;
   ver los puntos de extensión).
 - `assets/` — animations (`confetti.json`, sin uso desde que
-  `CelebracionService` dejó Lottie), sounds, mascota y avatares (retirados).
+  `CelebracionService` dejó Lottie), sounds y mascota.
   `assets/mascota/canonica/` es Nori separada en cuerpo y brote, con su
   geometría y la máscara de la pantalla negra (Nori vestida, N-1): un
   contrato para el arte de las prendas,
