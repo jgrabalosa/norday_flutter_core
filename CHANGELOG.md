@@ -3,7 +3,11 @@
 Las versiones anteriores a la 0.55.0 no tienen entrada aquí: su historia
 está en `git log`.
 
-## Sin publicar
+## 0.67.0 — 16-dic-2026
+
+La del Menú de Habits para las dos apps: el panel común con el aspecto del
+Menú de Habits y «Cerrar sesión» en el Perfil. Y fuera lo que ya no se
+usaba: Colección y los avatares.
 
 ### Cambiado
 
