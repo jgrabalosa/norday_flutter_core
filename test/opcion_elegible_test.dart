@@ -114,27 +114,31 @@ void main() {
   });
 
   // T-269 (A7): la opción centrada, el chip de técnica de Focus.
-  Widget montarCentrada({required bool elegida, double escala = 1.0}) =>
-      MaterialApp(
-        theme: AppTheme.deTema(temaEquipadoNotifier.value),
-        home: MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.linear(escala)),
-          child: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 80,
-                child: OpcionElegible(
-                  titulo: 'Cronómetro',
-                  subtitulo: 'sin límite',
-                  centrada: true,
-                  elegida: elegida,
-                  alPulsar: () {},
-                ),
-              ),
+  // Por defecto, 80 de ancho: un chip de los cuatro en fila en un móvil de 360.
+  Widget montarCentrada({
+    required bool elegida,
+    double escala = 1.0,
+    double ancho = 80,
+  }) => MaterialApp(
+    theme: AppTheme.deTema(temaEquipadoNotifier.value),
+    home: MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(escala)),
+      child: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: ancho,
+            child: OpcionElegible(
+              titulo: 'Cronómetro',
+              subtitulo: 'sin límite',
+              centrada: true,
+              elegida: elegida,
+              alPulsar: () {},
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   for (final codigo in catalogoIdentidades.keys) {
     group('$codigo centrada', () {
@@ -184,17 +188,19 @@ void main() {
       });
 
       testWidgets('letra x2 sin desbordes', (tester) async {
-        // Un móvil de alto real: a ×2, en 80 dp, el título se parte letra a
-        // letra y en Dulce pasa de los 600 dp de la pantalla de test.
-        tester.view.physicalSize = const Size(400, 800);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.reset);
+        // Con letra grande, Focus pone las técnicas en columna
+        // (`letraGrande`): a ×2 el chip va a lo ancho, nunca en 80 dp, donde
+        // el título se partiría letra a letra.
         aplicarIdentidadEquipada(codigo);
         for (final elegida in [true, false]) {
           await tester.pumpWidget(
-            montarCentrada(elegida: elegida, escala: 2.0),
+            montarCentrada(elegida: elegida, escala: 2.0, ancho: 320),
           );
           expect(tester.takeException(), isNull);
+          expect(
+            tester.getSize(find.text('Cronómetro')).height,
+            lessThan(tester.getSize(find.text('Cronómetro')).width),
+          );
         }
       });
     });
