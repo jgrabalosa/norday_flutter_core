@@ -8,8 +8,8 @@ Consumidores hoy (detalle en `docs/funcionamiento/consumidores.md`):
 
 - `habitos_app_mobile` (Norday Habits) — por tag: `main`, `v0.65.0` (la 2.0,
   publicada el 15-dic-2026).
-- `enfoque_app_mobile` (Norday Focus) — `main`, `v0.62.0`; su rama de prueba,
-  un commit de la cadena de Focus, que sale encima de la 0.65.0.
+- `enfoque_app_mobile` (Norday Focus) — `main`, `v0.62.0`; la cadena de Focus
+  (enfoque#37, sin mergear), por tag `v0.66.0` (16-dic-2026).
 - `conocimiento_app_mobile` (Norday Conocimiento) — fijado al commit `a873d8f`
   (12-ago-2026, anterior a `v0.1.0`); no recibe nada de lo hecho desde entonces.
 
