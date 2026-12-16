@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/opcion_elegible.dart';
+import 'package:norday_flutter_core/widgets/lapiz.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -92,12 +93,15 @@ void main() {
     });
   }
 
-  testWidgets('en Dulce la elegida lleva el sombreado a rayas', (tester) async {
+  testWidgets('en Dulce la elegida no lleva rayas: filo a lápiz más grueso '
+      '(F6)', (tester) async {
     aplicarIdentidadEquipada('TEMA_DULCE');
     await tester.pumpWidget(montar(elegida: true));
     final t = tokens(tester.element(find.byType(OpcionElegible)));
-    final forma = decoracion(tester).shape as dynamic;
-    expect(forma.rayas, t.primaryTrazo);
+    final forma = decoracion(tester).shape as BordeLapiz;
+    expect(forma.rayas, isNull);
+    expect(forma.side.width, OpcionElegible.grosorLapiz);
+    expect(forma.side.color, t.primaryTrazo);
   });
 
   testWidgets('deshabilitada no responde al toque', (tester) async {
