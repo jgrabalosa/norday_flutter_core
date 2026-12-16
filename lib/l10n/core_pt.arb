@@ -235,7 +235,6 @@
   "recErrorEnviar": "Não foi possível enviar o código. Tenta de novo.",
   "recError": "Não foi possível redefinir a palavra-passe. Confirma o código e tenta de novo.",
   "navHoy": "Hoje",
-  "navColeccion": "Coleção",
   "dashCompletados": "CONCLUÍDOS",
   "puntos": "moedas",
   "monedasGanadas": "{n, plural, =1{+1 moeda} other{+{n} moedas}}",
@@ -300,26 +299,6 @@
   "logrosTeFaltanMedalla": "{n, plural, =1{Falta 1 para {medalla}} other{Faltam {n} para {medalla}}}",
   "logrosSiguienteEs": "Próximo: {nombre}, {medalla}",
   "logrosSerieCompleta": "Série completa",
-  "colSeccionAvatares": "Avatares",
-  "colSeccionConsumibles": "Consumíveis",
-  "colSeccionTemas": "Temas",
-  "colEligeAvatar": "Escolhe o teu primeiro avatar grátis 👇",
-  "colDescubre": "Descubra {seccion} na loja →",
-  "colSeleccionActual": "A tua seleção atual",
-  "colContador": "{poseidos}/{total}",
-  "colCantidad": "x{n}",
-  "colSeActivaSolo": "Ativa sozinho",
-  "colUsar": "Usar",
-  "colConseguir": "Conseguir",
-  "colConseguirEtiqueta": "Conseguir «{nombre}» na loja",
-  "@colConseguirEtiqueta": {
-    "placeholders": {
-      "nombre": {
-        "type": "String"
-      }
-    }
-  },
-  "colError": "Não foi possível concluir a operação. Tenta de novo.",
   "valTitulo": "Avaliação",
   "valEditar": "Editar avaliação",
   "valComoTeSentiste": "Como te sentiste?",
@@ -493,8 +472,6 @@
   "letreroOla": "A onda",
   "letreroKoi": "O koi",
   "letreroNori": "Nori",
-  "colAyudaEtiqueta": "Ajuda sobre a coleção",
-  "colAyuda": "O que já tens: equipa um tema ou usa o que compraste.",
   "indicadorNivel": "Nível {n} de 5",
   "actualizacionTitulo": "Há uma versão nova",
   "actualizacionTexto": "Para continuares a usar o Norday, atualiza a app. O teu progresso fica tal como está.",

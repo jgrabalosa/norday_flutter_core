@@ -1471,12 +1471,6 @@ abstract class NordayCoreLocalizations {
   /// **'Hoy'**
   String get navHoy;
 
-  /// No description provided for @navColeccion.
-  ///
-  /// In es, this message translates to:
-  /// **'Colección'**
-  String get navColeccion;
-
   /// No description provided for @dashCompletados.
   ///
   /// In es, this message translates to:
@@ -1812,84 +1806,6 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Serie completa'**
   String get logrosSerieCompleta;
-
-  /// No description provided for @colSeccionAvatares.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatares'**
-  String get colSeccionAvatares;
-
-  /// No description provided for @colSeccionConsumibles.
-  ///
-  /// In es, this message translates to:
-  /// **'Consumibles'**
-  String get colSeccionConsumibles;
-
-  /// No description provided for @colSeccionTemas.
-  ///
-  /// In es, this message translates to:
-  /// **'Temas'**
-  String get colSeccionTemas;
-
-  /// No description provided for @colEligeAvatar.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige tu primer avatar gratis 👇'**
-  String get colEligeAvatar;
-
-  /// No description provided for @colDescubre.
-  ///
-  /// In es, this message translates to:
-  /// **'Descubre {seccion} en la tienda →'**
-  String colDescubre(String seccion);
-
-  /// No description provided for @colSeleccionActual.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu selección actual'**
-  String get colSeleccionActual;
-
-  /// No description provided for @colContador.
-  ///
-  /// In es, this message translates to:
-  /// **'{poseidos}/{total}'**
-  String colContador(int poseidos, int total);
-
-  /// No description provided for @colCantidad.
-  ///
-  /// In es, this message translates to:
-  /// **'x{n}'**
-  String colCantidad(int n);
-
-  /// No description provided for @colSeActivaSolo.
-  ///
-  /// In es, this message translates to:
-  /// **'Se activa solo'**
-  String get colSeActivaSolo;
-
-  /// No description provided for @colUsar.
-  ///
-  /// In es, this message translates to:
-  /// **'Usar'**
-  String get colUsar;
-
-  /// No description provided for @colConseguir.
-  ///
-  /// In es, this message translates to:
-  /// **'Conseguir'**
-  String get colConseguir;
-
-  /// No description provided for @colConseguirEtiqueta.
-  ///
-  /// In es, this message translates to:
-  /// **'Conseguir «{nombre}» en la tienda'**
-  String colConseguirEtiqueta(String nombre);
-
-  /// No description provided for @colError.
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo completar la operación. Inténtalo de nuevo.'**
-  String get colError;
 
   /// No description provided for @valTitulo.
   ///
@@ -2904,18 +2820,6 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Nori'**
   String get letreroNori;
-
-  /// No description provided for @colAyudaEtiqueta.
-  ///
-  /// In es, this message translates to:
-  /// **'Ayuda sobre la colección'**
-  String get colAyudaEtiqueta;
-
-  /// No description provided for @colAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo que ya tienes: equipa un tema o usa lo que has comprado.'**
-  String get colAyuda;
 
   /// Lo que lee el lector de pantalla en IndicadorNivel cuando quien lo usa no pone su propia etiqueta.
   ///

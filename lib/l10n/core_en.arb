@@ -235,7 +235,6 @@
   "recErrorEnviar": "The code couldn't be sent. Please try again.",
   "recError": "The password couldn't be reset. Check the code and try again.",
   "navHoy": "Today",
-  "navColeccion": "Collection",
   "dashCompletados": "COMPLETED",
   "puntos": "coins",
   "monedasGanadas": "{n, plural, =1{+1 coin} other{+{n} coins}}",
@@ -300,26 +299,6 @@
   "logrosTeFaltanMedalla": "{n, plural, =1{1 more for {medalla}} other{{n} more for {medalla}}}",
   "logrosSiguienteEs": "Next: {nombre}, {medalla}",
   "logrosSerieCompleta": "Series complete",
-  "colSeccionAvatares": "Avatars",
-  "colSeccionConsumibles": "Consumables",
-  "colSeccionTemas": "Themes",
-  "colEligeAvatar": "Pick your first free avatar 👇",
-  "colDescubre": "Discover {seccion} in the shop →",
-  "colSeleccionActual": "Your current setup",
-  "colContador": "{poseidos}/{total}",
-  "colCantidad": "x{n}",
-  "colSeActivaSolo": "Activates on its own",
-  "colUsar": "Use",
-  "colConseguir": "Get",
-  "colConseguirEtiqueta": "Get “{nombre}” in the shop",
-  "@colConseguirEtiqueta": {
-    "placeholders": {
-      "nombre": {
-        "type": "String"
-      }
-    }
-  },
-  "colError": "Something went wrong. Please try again.",
   "valTitulo": "Rating",
   "valEditar": "Edit rating",
   "valComoTeSentiste": "How did it feel?",
@@ -493,8 +472,6 @@
   "letreroOla": "The wave",
   "letreroKoi": "The koi",
   "letreroNori": "Nori",
-  "colAyudaEtiqueta": "Help about the collection",
-  "colAyuda": "What you already own: equip a theme or use what you've bought.",
   "indicadorNivel": "Level {n} of 5",
   "actualizacionTitulo": "A new version is ready",
   "actualizacionTexto": "To keep using Norday, update the app. Your progress stays just as it is.",

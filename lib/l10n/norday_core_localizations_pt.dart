@@ -793,9 +793,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get navHoy => 'Hoje';
 
   @override
-  String get navColeccion => 'Coleção';
-
-  @override
   String get dashCompletados => 'CONCLUÍDOS';
 
   @override
@@ -1052,53 +1049,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get logrosSerieCompleta => 'Série completa';
-
-  @override
-  String get colSeccionAvatares => 'Avatares';
-
-  @override
-  String get colSeccionConsumibles => 'Consumíveis';
-
-  @override
-  String get colSeccionTemas => 'Temas';
-
-  @override
-  String get colEligeAvatar => 'Escolhe o teu primeiro avatar grátis 👇';
-
-  @override
-  String colDescubre(String seccion) {
-    return 'Descubra $seccion na loja →';
-  }
-
-  @override
-  String get colSeleccionActual => 'A tua seleção atual';
-
-  @override
-  String colContador(int poseidos, int total) {
-    return '$poseidos/$total';
-  }
-
-  @override
-  String colCantidad(int n) {
-    return 'x$n';
-  }
-
-  @override
-  String get colSeActivaSolo => 'Ativa sozinho';
-
-  @override
-  String get colUsar => 'Usar';
-
-  @override
-  String get colConseguir => 'Conseguir';
-
-  @override
-  String colConseguirEtiqueta(String nombre) {
-    return 'Conseguir «$nombre» na loja';
-  }
-
-  @override
-  String get colError => 'Não foi possível concluir a operação. Tenta de novo.';
 
   @override
   String get valTitulo => 'Avaliação';
@@ -1662,13 +1612,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get letreroNori => 'Nori';
-
-  @override
-  String get colAyudaEtiqueta => 'Ajuda sobre a coleção';
-
-  @override
-  String get colAyuda =>
-      'O que já tens: equipa um tema ou usa o que compraste.';
 
   @override
   String indicadorNivel(int n) {
