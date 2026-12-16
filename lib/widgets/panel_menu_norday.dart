@@ -1,11 +1,6 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../l10n/norday_core_localizations.dart';
 import '../theme/app_theme.dart';
-import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import 'superficie_identidad.dart';
 
@@ -16,8 +11,8 @@ class EntradaMenuNorday {
   final String texto;
   final VoidCallback alPulsar;
 
-  /// La entrada que merece destacar (p. ej. «Guarda a Nori»): fondo de
-  /// seleccionado y letra en negrita. El icono sigue en `textMuted`.
+  /// La entrada que merece destacar (p. ej. «Guarda a Nori»): icono en
+  /// `primaryTrazo` y texto en `successText`.
   final bool destacada;
 
   const EntradaMenuNorday({
@@ -28,159 +23,148 @@ class EntradaMenuNorday {
   });
 }
 
-/// El Menú como panel sobre la barra de abajo (D-107, D-108: se queda como
-/// panel, mejorado).
+/// El Menú de las apps Norday: el de Norday Habits, hecho pieza común (F3,
+/// 16-dic-2026; Quim: «me gusta el actual de Habits»).
 ///
-/// - Entradas de 48 dp como mínimo (crecen con la letra), con el icono en
-///   `textMuted`.
-/// - Forma de la identidad. En Dulce, sin sombra y con filo a lápiz; en las
-///   demás, la elevación de siempre ([elevacion]).
-/// - «Cerrar sesión» es la última entrada, aparte, y pide confirmar antes de
-///   llamar a [cerrarSesion].
+/// - Se ancla abajo a la derecha, encima del botón que lo abre: sale donde ha
+///   ido el dedo. Mide lo que mide su entrada más larga, nunca más que la
+///   pantalla menos 8 a cada lado (con letra grande, una entrada parte en dos
+///   líneas).
+/// - La superficie de la identidad (`SuperficieIdentidad` protagonista), con
+///   su forma.
+/// - Entradas de 44 dp como mínimo, con el icono en el color de las monedas
+///   (`points`).
+/// - Las entradas van por grupos; entre grupo y grupo, un filo corto en el
+///   color de las monedas que se desvanece por los lados. Un grupo vacío no
+///   pinta nada.
 ///
-/// [PanelMenuNorday.mostrar] lo abre con el velo (`AppOpacidad.velo`) y la
-/// entrada y salida de `AppMovimiento`, sin movimiento con «reducir
-/// movimiento».
+/// «Cerrar sesión» no está aquí: va en el Perfil (`PerfilScreen.alCerrarSesion`).
 class PanelMenuNorday extends StatelessWidget {
   /// Alto mínimo de una entrada.
-  static const double altoMinimoEntrada = 48;
+  static const double altoMinimoEntrada = 44;
 
-  /// La elevación del panel en las identidades que proyectan sombra.
-  static const double elevacion = 8;
+  /// El velo que atenúa lo de detrás mientras está abierto.
+  static const double velo = 0.35;
 
-  final List<EntradaMenuNorday> entradas;
-
-  /// Sin él no hay entrada de salida. Se llama sólo tras confirmar.
-  final VoidCallback? cerrarSesion;
+  final List<List<EntradaMenuNorday>> grupos;
 
   /// Se llama antes de ejecutar la acción de una entrada, para que quien abre
   /// el panel lo cierre. [mostrar] lo conecta con `Navigator.pop`.
   final VoidCallback? alCerrar;
 
-  const PanelMenuNorday({
-    super.key,
-    required this.entradas,
-    this.cerrarSesion,
-    this.alCerrar,
-  });
+  const PanelMenuNorday({super.key, required this.grupos, this.alCerrar});
 
-  /// Abre el panel sobre lo que haya, pegado abajo y por encima de una barra
-  /// de [alturaBarra].
+  /// Abre el panel encima de la barra de abajo. [alturaBarra] es su alto real,
+  /// con el margen del sistema; sin él, el de una `NavigationBar` estándar.
   static Future<void> mostrar(
     BuildContext context, {
-    required List<EntradaMenuNorday> entradas,
-    VoidCallback? cerrarSesion,
-    double alturaBarra = 0,
+    required List<List<EntradaMenuNorday>> grupos,
+    double? alturaBarra,
   }) {
-    final sinMovimiento = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    return showGeneralDialog<void>(
+    final alto = alturaBarra ?? MediaQuery.paddingOf(context).bottom + 80;
+    return showDialog<void>(
       context: context,
-      barrierDismissible: true,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: Colors.black.withValues(alpha: AppOpacidad.velo),
-      transitionDuration: sinMovimiento ? Duration.zero : AppMovimiento.medio,
-      pageBuilder: (ctx, _, _) => SafeArea(
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.sm + max(0.0, alturaBarra),
+      // Sin SafeArea: el alto de la barra ya incluye el margen del sistema y
+      // el panel cuenta desde el borde de la pantalla.
+      useSafeArea: false,
+      barrierColor: Colors.black.withValues(alpha: velo),
+      builder: (hoja) => Align(
+        alignment: Alignment.bottomRight,
+        child: Padding(
+          padding: EdgeInsets.only(
+            right: AppSpacing.sm,
+            bottom: alto + AppSpacing.sm,
+            left: AppSpacing.sm,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width - 2 * AppSpacing.sm,
             ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: PanelMenuNorday(
-                entradas: entradas,
-                cerrarSesion: cerrarSesion,
-                alCerrar: () => Navigator.of(ctx).pop(),
-              ),
+            child: PanelMenuNorday(
+              grupos: grupos,
+              alCerrar: () => Navigator.of(hoja).pop(),
             ),
           ),
         ),
       ),
-      transitionBuilder: (ctx, anim, _, child) {
-        if (sinMovimiento) return child;
-        final curva = CurvedAnimation(
-          parent: anim,
-          curve: AppMovimiento.curva,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: curva,
-          child: SlideTransition(
-            position: Tween(
-              begin: const Offset(0, 0.08),
-              end: Offset.zero,
-            ).animate(curva),
-            child: child,
-          ),
-        );
-      },
     );
-  }
-
-  Future<void> _pedirConfirmacion(BuildContext context) async {
-    final confirmado = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => _DialogoCerrarSesion(id: identidad(ctx)),
-    );
-    if (confirmado != true) return;
-    alCerrar?.call();
-    cerrarSesion?.call();
   }
 
   @override
   Widget build(BuildContext context) {
     final id = identidad(context);
     final t = id.tokens;
-    final l = NordayCoreLocalizations.of(context)!;
-    final dulce = id.forma == FormaIdentidad.pill;
-
+    final llenos = [
+      for (final g in grupos)
+        if (g.isNotEmpty) g,
+    ];
     final filas = <Widget>[
-      for (final e in entradas)
-        _FilaMenu(
-          icono: e.icono,
-          texto: e.texto,
-          destacada: e.destacada,
-          t: t,
-          alPulsar: () {
-            alCerrar?.call();
-            e.alPulsar();
-          },
-        ),
-      if (cerrarSesion != null) ...[
-        Divider(
-          height: 1,
-          color: t.textMuted.withValues(alpha: AppOpacidad.bordeSuave),
-        ),
-        _FilaMenu(
-          key: const Key('menu_cerrar_sesion'),
-          icono: LucideIcons.logOut,
-          texto: l.menuCerrarSesionAccion,
-          t: t,
-          alPulsar: () => _pedirConfirmacion(context),
-        ),
+      for (var i = 0; i < llenos.length; i++) ...[
+        if (i > 0) _Filo(t: t),
+        for (final e in llenos[i])
+          _FilaMenu(
+            icono: e.icono,
+            texto: e.texto,
+            destacada: e.destacada,
+            t: t,
+            alPulsar: () {
+              // Se cierra ANTES de navegar: si no, la ruta nueva se empuja
+              // debajo del panel y queda tapada.
+              alCerrar?.call();
+              e.alPulsar();
+            },
+          ),
       ],
     ];
-
-    return Material(
+    return SuperficieIdentidad(
       key: const Key('panel_menu_norday'),
-      color: t.surface,
-      // Dulce no proyecta sombra de Material: su filo es el lápiz.
-      elevation: dulce ? 0 : elevacion,
-      shadowColor: dulce ? Colors.transparent : null,
-      clipBehavior: Clip.antiAlias,
-      shape: formaIdentidad(
-        id,
-        radio: id.radioHero,
-        lado: dulce
-            ? BorderSide(color: t.primaryTrazo, width: 1.6)
-            : BorderSide.none,
+      protagonista: true,
+      relleno: EdgeInsets.zero,
+      child: ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: formaIdentidad(id, radio: id.radioHero),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: filas,
+            ),
+          ),
+        ),
       ),
-      child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: filas),
+    );
+  }
+}
+
+/// Separa un grupo del siguiente: lo que uno abre por gusto de lo que uno
+/// abre por necesidad (H37 de Habits).
+class _Filo extends StatelessWidget {
+  final TokensContextuales t;
+
+  const _Filo({required this.t});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const Key('panel_menu_filo'),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Center(
+        child: Container(
+          height: 1,
+          width: 64,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                t.points.withValues(alpha: 0.0),
+                t.points.withValues(alpha: 0.6),
+                t.points.withValues(alpha: 0.0),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -194,7 +178,6 @@ class _FilaMenu extends StatelessWidget {
   final VoidCallback alPulsar;
 
   const _FilaMenu({
-    super.key,
     required this.icono,
     required this.texto,
     required this.t,
@@ -204,90 +187,41 @@ class _FilaMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final estilo = Theme.of(context).textTheme.bodyMedium;
     return Semantics(
       button: true,
       excludeSemantics: true,
       label: texto,
       onTap: alPulsar,
-      child: Material(
-        color: destacada
-            ? t.primary.withValues(alpha: AppOpacidad.seleccion)
-            : Colors.transparent,
-        child: InkWell(
-          onTap: alPulsar,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: PanelMenuNorday.altoMinimoEntrada,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.ms,
-              ),
-              child: Row(
-                children: [
-                  Icon(icono, size: 20, color: t.textMuted),
-                  const SizedBox(width: AppSpacing.ms),
-                  Expanded(
-                    child: Text(
-                      texto,
-                      style: estilo?.copyWith(
-                        color: t.text,
-                        fontWeight: destacada ? FontWeight.w700 : null,
-                      ),
+      child: InkWell(
+        onTap: alPulsar,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: PanelMenuNorday.altoMinimoEntrada,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Row(
+              children: [
+                Icon(
+                  icono,
+                  size: 18,
+                  color: destacada ? t.primaryTrazo : t.points,
+                ),
+                const SizedBox(width: AppSpacing.ms),
+                Flexible(
+                  child: Text(
+                    texto,
+                    softWrap: true,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: destacada ? t.successText : t.text,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _DialogoCerrarSesion extends StatelessWidget {
-  final IdentidadPaleta id;
-
-  const _DialogoCerrarSesion({required this.id});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = id.tokens;
-    final l = NordayCoreLocalizations.of(context)!;
-    final dulce = id.forma == FormaIdentidad.pill;
-    return AlertDialog(
-      backgroundColor: t.surface,
-      shape: formaIdentidad(
-        id,
-        radio: id.radioHero,
-        lado: dulce
-            ? BorderSide(color: t.primaryTrazo, width: 1.6)
-            : BorderSide(color: t.primary.withValues(alpha: AppOpacidad.filo)),
-      ),
-      title: Text(l.menuCerrarSesionTitulo),
-      titleTextStyle: Theme.of(
-        context,
-      ).textTheme.titleMedium?.copyWith(color: t.text),
-      actions: [
-        TextButton(
-          key: const Key('menu_cerrar_sesion_cancelar'),
-          style: TextButton.styleFrom(foregroundColor: t.text),
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l.cancelar),
-        ),
-        TextButton(
-          key: const Key('menu_cerrar_sesion_confirmar'),
-          style: TextButton.styleFrom(
-            foregroundColor: t.text,
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l.menuCerrarSesionAccion),
-        ),
-      ],
     );
   }
 }

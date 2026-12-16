@@ -62,7 +62,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `services/fuente_logros.dart` (`FuenteLogros`: de dónde saca la pantalla sus
   datos, con respaldo para el backend viejo) y `theme/medallas.dart`
   (`ColoresMedalla`, colores fijos); ver `docs/funcionamiento/logros.md`.
-- `widgets/` — 48 ficheros:
+- `widgets/` — 60 ficheros:
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña
     `AvisoActualizacion` en un diálogo, T-061b);
@@ -154,13 +154,16 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     Elegida = relleno `primary` a `AppOpacidad.seleccion` + filo `primaryTrazo`
     + título `successText` (en Dulce, con rayas); no elegida =
     `SuperficieIdentidad(elegible: true)`. Estado a la derecha: `fin`;
-  - menú (1): `PanelMenuNorday` y `EntradaMenuNorday`
-    (`widgets/panel_menu_norday.dart`, T-226a): el Menú como panel sobre la
-    barra. La app pasa las entradas (`icono`, `texto`, `alPulsar`, `destacada`)
-    y, opcional, `cerrarSesion`, que sólo se llama tras confirmar. Se abre con
-    `PanelMenuNorday.mostrar(context, entradas:, cerrarSesion:, alturaBarra:)`.
-    Entradas ≥ 48 dp, iconos en `textMuted`, Dulce sin sombra y con filo a
-    lápiz, el resto con `PanelMenuNorday.elevacion` (8);
+  - menú (2): `PanelMenuNorday` y `EntradaMenuNorday`
+    (`widgets/panel_menu_norday.dart`, T-226a; el aspecto del Menú de Habits
+    desde T-264): el Menú de las apps, a la derecha y encima de la barra, tan
+    ancho como su entrada más larga, con la superficie de la identidad. La app
+    pasa las entradas por grupos (`icono`, `texto`, `alPulsar`, `destacada`);
+    entre grupo y grupo, un filo en el color de las monedas. Se abre con
+    `PanelMenuNorday.mostrar(context, grupos:, alturaBarra:)`. Entradas
+    ≥ 44 dp, iconos en `points` (la destacada, en `primaryTrazo`). Y
+    `confirmarCerrarSesion` (`widgets/confirmar_cerrar_sesion.dart`), el
+    diálogo de cerrar sesión que usa el Perfil;
   - lenguaje a lápiz (1): `lapiz.dart`, con el trazo, las rayas y
     `BordeLapiz`, que es el lenguaje de Dulce. `BordeLapiz` admite relleno a
     rayas, solo donde se pinta detrás del contenido. En Dulce, botones,
@@ -257,7 +260,7 @@ en el documento que se cita.
 - `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituyó a la antigua Colección, retirada en T-262).
 - `TiendaScreen`: el escaparate de cuatro pestañas, la ficha con el cuarto en pequeño y «Ponérmelo ahora». `tienda-escaparate.md`.
 - `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes». `logros.md`.
-- `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, borrar cuenta).
+- `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, cerrar sesión —con `alCerrarSesion`— y borrar cuenta).
 - `MascotaScreen`: el cuarto de Nori (modo zona) con sus hojas; la entrada espera a piezas y prendas descomprimidas a su ancho. `cuarto-nori.md`.
 - `RecetarioScreen`: el libro de comidas de Nori. `recetario.md`.
 

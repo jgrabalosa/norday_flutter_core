@@ -113,3 +113,9 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    (`onGenerateTitle`) es de cada app: no lo pinta el core.
    `TextosApp.noriBienvenida` (`WidgetBuilder?`, T-228) es el Nori de la
    bienvenida: la app pone el suyo de marca; sin registrar, `NoriMarca`.
+12. **`PerfilScreen.alCerrarSesion`** — `VoidCallback?`. Lo que hace la app al
+   cerrar sesión: el core no sabe a qué pantalla se vuelve (la bienvenida de
+   cada app). Con él, el Perfil enseña «Cerrar sesión» sobre «Zona de peligro»,
+   y pide confirmar (`confirmarCerrarSesion`) antes de llamarlo. Sin él no hay
+   botón, y tampoco sale a un invitado. Antes estaba en el Menú
+   (`PanelMenuNorday.cerrarSesion`, retirado en T-264).

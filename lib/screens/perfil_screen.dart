@@ -10,6 +10,7 @@ import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';
 import '../widgets/campo_identidad.dart';
+import '../widgets/confirmar_cerrar_sesion.dart';
 import '../widgets/fila_cuenta.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/guarda_a_nori.dart';
@@ -32,6 +33,12 @@ class PerfilScreen extends StatefulWidget {
   /// solo lo enciende la app cuyo backend manda esos avisos.
   final bool mostrarAvisosApp;
 
+  /// Cierra la sesión (lo que hace después lo decide la app: a la bienvenida
+  /// de cada una). Con él, el Perfil enseña «Cerrar sesión» sobre «Zona de
+  /// peligro», que pide confirmar; sin él, o con un invitado, no sale (F3,
+  /// 16-dic-2026: salió del Menú).
+  final VoidCallback? alCerrarSesion;
+
   /// Seams de test: por defecto, el servicio.
   @visibleForTesting
   static Future<void> Function(int, String, String, String) actualizarUsuario =
@@ -45,6 +52,7 @@ class PerfilScreen extends StatefulWidget {
     required this.usuarioId,
     required this.destinoTrasLogin,
     this.mostrarAvisosApp = false,
+    this.alCerrarSesion,
   });
 
   @override
@@ -341,6 +349,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           _tarjetaGuardarCuenta(l, t, id)
                         else
                           _tarjetaDatos(l, t, id),
+                        if (widget.alCerrarSesion != null && !_esInvitado) ...[
+                          const SizedBox(height: AppSpacing.ms),
+                          _botonCerrarSesion(l, t, id),
+                        ],
                         const SizedBox(height: AppSpacing.ms),
                         _tarjetaZonaPeligro(l, id),
                       ],
@@ -619,6 +631,34 @@ class _PerfilScreenState extends State<PerfilScreen> {
           );
         },
       ),
+    );
+  }
+
+  /// «Cerrar sesión», con lo de la cuenta (F3, 16-dic-2026). Neutro, no en el
+  /// tono de error: salir no borra nada. Pide confirmar antes de llamar a
+  /// [PerfilScreen.alCerrarSesion].
+  Widget _botonCerrarSesion(
+    NordayCoreLocalizations l,
+    TokensContextuales t,
+    IdentidadPaleta id,
+  ) {
+    return OutlinedButton.icon(
+      key: const Key('perfil_cerrar_sesion'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: t.text,
+        side: BorderSide(
+          color: t.textMuted.withValues(alpha: AppOpacidad.bordeSuave),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        shape: formaBotonIdentidad(id),
+      ),
+      onPressed: () async {
+        if (await confirmarCerrarSesion(context) && mounted) {
+          widget.alCerrarSesion?.call();
+        }
+      },
+      icon: const Icon(LucideIcons.logOut, size: 18),
+      label: Text(l.menuCerrarSesionAccion),
     );
   }
 
