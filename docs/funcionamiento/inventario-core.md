@@ -144,7 +144,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     feliz: sale arriba de Mi cuenta, T-032), halo, terrario (con `nieve`: manto
     quieto y copos, que la pantalla de Nori pone entre las fechas del
     manifiesto del arte), `AnilloIdentidad` (el aro de XP, que también usa el resumen del
-    día), `BurbujaContexto` y `CelebracionNivel`;
+    día; `AnilloIdentidad.grosorTrazo` da el grosor de su trazo, T-279), `BurbujaContexto` y `CelebracionNivel`;
   - pantallas de entrada (3): `NoriMarca` (con `vestida: true`, solo en el
     login, lleva la prenda de la temporada según el apartado `login` del
     manifiesto del arte, `ManifiestoArte.prendasLogin`; nunca lo equipado de
@@ -203,7 +203,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     ellos, `services/escribir_a_norday.dart` (`escribirANorday`) y la pista de
     la tienda (ver `CLAUDE.md`, «Ayudas y pistas»);
   - sesión (1): `AroCuentaAtras`, la cuenta atrás `mm:ss` dentro del
-    `AnilloIdentidad`, que se vacía con el tiempo;
+    `AnilloIdentidad`, que se vacía con el tiempo; con `AroCuentaAtras.haciaArriba`, el del cronómetro: cuenta hacia arriba, una vuelta por hora y un punto en el minuto 10 (T-279, ver `sesion-concentracion.md`);
   - genéricos (10): anillo de progreso, `+X` flotante, check, skeleton,
     splash, hoja de valoración, selector de idioma y zona,
     `EstrellaValoracion` (la estrella de la valoración: a lápiz en Dulce),

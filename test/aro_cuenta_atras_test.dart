@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
+import 'package:norday_flutter_core/theme/identidad_paleta.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/anillo_identidad.dart';
 import 'package:norday_flutter_core/widgets/aro_cuenta_atras.dart';
@@ -217,5 +218,319 @@ void main() {
     final centro = tester.getCenter(find.byKey(const ValueKey('centro')));
     final cifra = tester.getCenter(find.text('05:00'));
     expect(centro.dy, lessThan(cifra.dy));
+  });
+
+  // ── Hacia arriba: el cronómetro (T-279) ──────────────────────────────
+
+  group('hacia arriba (T-279)', () {
+    test(
+      'la cifra: mm:ss con los segundos enteros y, desde la hora, h:mm:ss',
+      () {
+        expect(AroCuentaAtras.cifraHaciaArriba(Duration.zero), '00:00');
+        expect(
+          AroCuentaAtras.cifraHaciaArriba(const Duration(milliseconds: 999)),
+          '00:00',
+        );
+        expect(
+          AroCuentaAtras.cifraHaciaArriba(const Duration(seconds: 1)),
+          '00:01',
+        );
+        expect(
+          AroCuentaAtras.cifraHaciaArriba(
+            const Duration(minutes: 9, seconds: 59, milliseconds: 999),
+          ),
+          '09:59',
+        );
+        expect(
+          AroCuentaAtras.cifraHaciaArriba(
+            const Duration(minutes: 59, seconds: 59),
+          ),
+          '59:59',
+        );
+        expect(
+          AroCuentaAtras.cifraHaciaArriba(const Duration(hours: 1)),
+          '1:00:00',
+        );
+        expect(
+          AroCuentaAtras.cifraHaciaArriba(
+            const Duration(hours: 1, minutes: 5, seconds: 12),
+          ),
+          '1:05:12',
+        );
+        expect(
+          AroCuentaAtras.cifraHaciaArriba(const Duration(minutes: 120)),
+          '2:00:00',
+        );
+        expect(
+          AroCuentaAtras.cifraHaciaArriba(const Duration(seconds: -3)),
+          '00:00',
+        );
+      },
+    );
+
+    test(
+      'una vuelta entera por hora; a la hora, entera; después, vuelve a empezar',
+      () {
+        expect(AroCuentaAtras.fraccionHaciaArriba(Duration.zero), 0);
+        expect(
+          AroCuentaAtras.fraccionHaciaArriba(const Duration(minutes: 15)),
+          0.25,
+        );
+        expect(
+          AroCuentaAtras.fraccionHaciaArriba(const Duration(minutes: 60)),
+          1,
+        );
+        expect(
+          AroCuentaAtras.fraccionHaciaArriba(const Duration(minutes: 75)),
+          0.25,
+        );
+        expect(
+          AroCuentaAtras.fraccionHaciaArriba(const Duration(minutes: 120)),
+          1,
+        );
+        expect(
+          AroCuentaAtras.fraccionHaciaArriba(const Duration(seconds: -1)),
+          0,
+        );
+      },
+    );
+
+    test('los minutos que oye el lector, enteros hacia abajo', () {
+      expect(AroCuentaAtras.minutosLlevados(Duration.zero), 0);
+      expect(AroCuentaAtras.minutosLlevados(const Duration(seconds: 59)), 0);
+      expect(
+        AroCuentaAtras.minutosLlevados(
+          const Duration(minutes: 10, seconds: 30),
+        ),
+        10,
+      );
+      expect(AroCuentaAtras.minutosLlevados(const Duration(seconds: -5)), 0);
+    });
+
+    test('el grosor del trazo es el de AnilloIdentidad, con sus topes', () {
+      expect(
+        AnilloIdentidad.grosorTrazo(FormaIdentidad.glass, 322),
+        closeTo(0.0217 * 322, 1e-9),
+      );
+      expect(
+        AnilloIdentidad.grosorTrazo(FormaIdentidad.chamfer, 322),
+        closeTo(0.0155 * 322, 1e-9),
+      );
+      expect(
+        AnilloIdentidad.grosorTrazo(FormaIdentidad.pill, 322),
+        closeTo(0.0373 * 322, 1e-9),
+      );
+      expect(AnilloIdentidad.grosorTrazo(FormaIdentidad.glass, 64), 3);
+      expect(AnilloIdentidad.grosorTrazo(FormaIdentidad.pill, 64), 5);
+    });
+
+    testWidgets('en las tres identidades: la cifra, el aro y el punto del '
+        'minuto 10 en el centro del trazo, en el color de las monedas', (
+      tester,
+    ) async {
+      usarCacheLapiz = false;
+      for (final codigo in catalogoIdentidades.keys) {
+        aplicarIdentidadEquipada(codigo);
+        await tester.pumpWidget(
+          montar(
+            const AroCuentaAtras.haciaArriba(
+              transcurrido: Duration(minutes: 15),
+              tamano: 200,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSize(find.byType(AroCuentaAtras)),
+          const Size(200, 200),
+          reason: codigo,
+        );
+        final aro = tester.widget<AnilloIdentidad>(
+          find.byType(AnilloIdentidad),
+        );
+        expect(aro.pct, 0.25, reason: codigo);
+        expect(find.text('15:00'), findsOneWidget, reason: codigo);
+
+        final grosor = AnilloIdentidad.grosorTrazo(
+          catalogoIdentidades[codigo]!.forma,
+          200,
+        );
+        final esquina = tester.getTopLeft(find.byType(AroCuentaAtras));
+        final esperado =
+            esquina +
+            AroCuentaAtras.centroMarca(
+              const Duration(minutes: 10),
+              200,
+              grosor,
+            );
+        final centro = tester.getCenter(find.byKey(AroCuentaAtras.claveMarca));
+        expect((centro - esperado).distance, lessThan(0.5), reason: codigo);
+        // El minuto 10 es la sexta parte de la vuelta: a la derecha de las 12
+        // y por encima del centro.
+        final medio = tester.getCenter(find.byType(AroCuentaAtras));
+        expect(centro.dx, greaterThan(medio.dx), reason: codigo);
+        expect(centro.dy, lessThan(medio.dy), reason: codigo);
+        final punto = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byKey(AroCuentaAtras.claveMarca),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        expect(
+          (punto.decoration as BoxDecoration).color,
+          tokens(tester.element(find.byType(AroCuentaAtras))).points,
+          reason: codigo,
+        );
+        expect(tester.takeException(), isNull, reason: codigo);
+      }
+    });
+
+    testWidgets('el punto solo en la primera vuelta, sin él con marca: null y '
+        'nunca en la cuenta atrás', (tester) async {
+      await tester.pumpWidget(
+        montar(
+          const AroCuentaAtras.haciaArriba(transcurrido: Duration(minutes: 61)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(AroCuentaAtras.claveMarca), findsNothing);
+      expect(find.text('1:01:00'), findsOneWidget);
+
+      await tester.pumpWidget(
+        montar(
+          const AroCuentaAtras.haciaArriba(
+            transcurrido: Duration(minutes: 5),
+            marca: null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(AroCuentaAtras.claveMarca), findsNothing);
+
+      await tester.pumpWidget(
+        montar(
+          const AroCuentaAtras(
+            restante: Duration(minutes: 5),
+            total: Duration(minutes: 25),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(AroCuentaAtras.claveMarca), findsNothing);
+    });
+
+    testWidgets('al pasar de la hora el aro vuelve a empezar de golpe, sin '
+        'recorrer la vuelta hacia atrás', (tester) async {
+      Widget aro(Duration t) =>
+          montar(AroCuentaAtras.haciaArriba(transcurrido: t));
+      AnilloIdentidad anillo() =>
+          tester.widget<AnilloIdentidad>(find.byType(AnilloIdentidad));
+
+      await tester.pumpWidget(aro(const Duration(minutes: 59, seconds: 59)));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(aro(const Duration(hours: 1, seconds: 1)));
+      expect(anillo().duracion, Duration.zero);
+      expect(anillo().pct, closeTo(1 / 3600, 1e-9));
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isFalse);
+
+      // El segundo siguiente, otra vez con su recorrido de siempre.
+      await tester.pumpWidget(aro(const Duration(hours: 1, seconds: 2)));
+      expect(anillo().duracion, const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('con reducir movimiento, cada segundo salta sin animación', (
+      tester,
+    ) async {
+      Widget aro(Duration t) => MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: montar(AroCuentaAtras.haciaArriba(transcurrido: t)),
+      );
+      await tester.pumpWidget(aro(const Duration(minutes: 10)));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(aro(const Duration(minutes: 10, seconds: 1)));
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('el lector oye los minutos que lleva, no la cifra', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await tester.pumpWidget(
+        montar(
+          const AroCuentaAtras.haciaArriba(
+            transcurrido: Duration(minutes: 25, seconds: 30),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel('Llevas 25 minutos'), findsOne);
+      expect(find.semantics.byLabel('25:30'), findsNothing);
+
+      await tester.pumpWidget(
+        montar(
+          const AroCuentaAtras.haciaArriba(
+            transcurrido: Duration(minutes: 1, seconds: 40),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel('Llevas 1 minuto'), findsOne);
+
+      await tester.pumpWidget(
+        montar(
+          const AroCuentaAtras.haciaArriba(transcurrido: Duration(minutes: 12)),
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel('12 minutes so far'), findsOne);
+
+      await tester.pumpWidget(
+        montar(
+          const AroCuentaAtras.haciaArriba(transcurrido: Duration(minutes: 12)),
+          locale: const Locale('pt'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel('Levas 12 minutos'), findsOne);
+      semantica.dispose();
+    });
+
+    testWidgets('con letra ×2 y una cifra grande, 1:59:59 cabe dentro del '
+        'trazo', (tester) async {
+      for (final codigo in catalogoIdentidades.keys) {
+        aplicarIdentidadEquipada(codigo);
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: montar(
+              const AroCuentaAtras.haciaArriba(
+                transcurrido: Duration(hours: 1, minutes: 59, seconds: 59),
+                tamano: 200,
+                estiloCifra: TextStyle(fontSize: 48),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('1:59:59'), findsOneWidget, reason: codigo);
+        final caja = tester.getRect(
+          find.descendant(
+            of: find.byType(AroCuentaAtras),
+            matching: find.byType(FittedBox),
+          ),
+        );
+        // Dentro del diámetro interior: el aro menos su trazo a cada lado.
+        final grosor = AnilloIdentidad.grosorTrazo(
+          catalogoIdentidades[codigo]!.forma,
+          200,
+        );
+        expect(caja.width, lessThan(200 - 2 * grosor), reason: codigo);
+        expect(tester.takeException(), isNull, reason: codigo);
+      }
+    });
   });
 }

@@ -3840,6 +3840,12 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Podrás guardar a Nori cuando quieras'**
   String get bienvenidaSinCuentaNota;
+
+  /// Lector de pantalla del aro del cronómetro (hacia arriba): minutos enteros que lleva la sesión
+  ///
+  /// In es, this message translates to:
+  /// **'{minutos, plural, =1{Llevas 1 minuto} other{Llevas {minutos} minutos}}'**
+  String aroHaciaArribaEtiqueta(int minutos);
 }
 
 class _NordayCoreLocalizationsDelegate

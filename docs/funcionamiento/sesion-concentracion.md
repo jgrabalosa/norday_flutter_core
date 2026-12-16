@@ -81,8 +81,8 @@ Movido del `CLAUDE.md` (punto de extensión 12). Código:
      movimiento», salta.
 
    **El cronómetro** (T-271). Una sesión que cuenta hacia arriba desde cero
-   hasta que el usuario la termina. Solo motor: la pantalla y el aro esperan a
-   la maqueta.
+   hasta que el usuario la termina. La pantalla es de la app; el aro,
+   `AroCuentaAtras.haciaArriba` (T-279, abajo).
    - `ModoSesion` (`cuentaAtras`, la de siempre, y `cronometro`) y
      `SesionConcentracion.modo`. `SesionConcentracion.prepararCronometro({reglas,
      datosApp, clave})` prepara una con `duracionObjetivo` =
@@ -100,3 +100,14 @@ Movido del `CLAUDE.md` (punto de extensión 12). Código:
      con la app delante. `transcurrido` vale también para la cuenta atrás.
    - Se guarda con `modo` en el JSON; una sesión guardada sin `modo` (las de
      antes) es `cuentaAtras`. El formato sigue en la versión 1.
+   - **El aro hacia arriba** (T-279): `AroCuentaAtras.haciaArriba(transcurrido:
+     …, marca: …)`, con `MotorSesion.transcurrido`. La cifra, `mm:ss` con los
+     segundos enteros y, desde la hora, `h:mm:ss` (`1:05:12`); el aro, una
+     vuelta entera por hora (`AroCuentaAtras.vuelta`) que al pasarla vuelve a
+     empezar de golpe, sin recorrerla hacia atrás (a la hora justa y a las dos,
+     entero); un punto en `points` en `marca` (por defecto el minuto 10; la app
+     le pasa `reglas.minimoParaContar`), en el centro del trazo
+     (`AnilloIdentidad.grosorTrazo`) y solo en la primera vuelta; TalkBack,
+     «Llevas N minutos» (`aroHaciaArribaEtiqueta`). Con «reducir movimiento»,
+     salta como el de la cuenta atrás. Si la cifra no cabe con la letra grande,
+     se encoge (`FittedBox`). El constructor de siempre no cambia.

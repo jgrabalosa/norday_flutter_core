@@ -641,5 +641,6 @@
   "bienvenidaEntrarCorreo": "Entrar com o meu email",
   "bienvenidaSinCuenta": "Começar sem conta",
   "bienvenidaSinCuentaNota": "Podes guardar o Nori quando quiseres",
-  "cuartoError": "Não foi possível abrir o quarto do Nori."
+  "cuartoError": "Não foi possível abrir o quarto do Nori.",
+  "aroHaciaArribaEtiqueta": "{minutos, plural, =1{Levas 1 minuto} other{Levas {minutos} minutos}}"
 }
