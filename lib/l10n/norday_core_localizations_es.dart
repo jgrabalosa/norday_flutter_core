@@ -1586,7 +1586,9 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get versionRecomendadaAhoraNo => 'Ahora no';
 
   @override
-  String get sesionAvisoSalir => 'Si sales de la app, pierdes la sesión';
+  String sesionAvisoSalir(int segundos) {
+    return 'Si sales más de $segundos segundos, pierdes la sesión';
+  }
 
   @override
   String get sesionAvisoGraciaTitulo => 'Vuelve a tu sesión';

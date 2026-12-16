@@ -189,6 +189,7 @@ class MotorSesion {
 
   final ValueNotifier<SesionConcentracion?> _sesion = ValueNotifier(null);
   final ValueNotifier<Duration> _restante = ValueNotifier(Duration.zero);
+  final ValueNotifier<Duration> _transcurrido = ValueNotifier(Duration.zero);
 
   /// La sesión actual: activa, o acabada y aún sin [cerrar]. `null` si no
   /// hay ninguna.
@@ -196,6 +197,10 @@ class MotorSesion {
 
   /// Lo que falta para la meta. Se refresca cada segundo con la app delante.
   ValueListenable<Duration> get restante => _restante;
+
+  /// Lo que lleva la sesión, sin pasar de la meta (en el cronómetro, del
+  /// tope). Se refresca como [restante]: cada segundo con la app delante.
+  ValueListenable<Duration> get transcurrido => _transcurrido;
 
   AppLifecycleListener? _oyente;
   AppLifecycleState? _ciclo;
@@ -241,18 +246,37 @@ class MotorSesion {
     required Duration duracionObjetivo,
     ReglasSesion reglas = const ReglasSesion(),
     Map<String, Object?>? datosApp,
-  }) => _enCola(() async {
+  }) => _empezarPreparada(
+    () => SesionConcentracion.preparar(
+      duracionObjetivo: duracionObjetivo,
+      reglas: reglas,
+      datosApp: datosApp,
+    ),
+  );
+
+  /// Empieza una sesión en modo cronómetro (T-271): cuenta hacia arriba desde
+  /// cero hasta que se termina, con el tope de
+  /// [SesionConcentracion.topeCronometro]. Lo demás, como [empezar].
+  Future<SesionConcentracion> empezarCronometro({
+    ReglasSesion reglas = const ReglasSesion(),
+    Map<String, Object?>? datosApp,
+  }) => _empezarPreparada(
+    () => SesionConcentracion.prepararCronometro(
+      reglas: reglas,
+      datosApp: datosApp,
+    ),
+  );
+
+  Future<SesionConcentracion> _empezarPreparada(
+    SesionConcentracion Function() preparar,
+  ) => _enCola(() async {
     if (!_iniciado) {
       throw StateError('MotorSesion.iniciar() antes de empezar');
     }
     if (_sesion.value != null) {
       throw StateError('Ya hay una sesión: ciérrala antes de empezar otra');
     }
-    final preparada = SesionConcentracion.preparar(
-      duracionObjetivo: duracionObjetivo,
-      reglas: reglas,
-      datosApp: datosApp,
-    );
+    final preparada = preparar();
     final mono = await reloj.monotonicoMs();
     final s = preparada.empezar(monoMs: mono, ahoraUtc: reloj.ahoraUtc());
     await _poner(s, anterior: preparada, mono: mono);
@@ -284,6 +308,7 @@ class MotorSesion {
   /// sin lanzar: sin sesión, o si la meta ya llegó (primero se aplica el
   /// tiempo, y gana completar) o la gracia venció. Lanza [ArgumentError] si
   /// [extra] no es positiva o si el objetivo pasaría de [maximo].
+  /// Con un cronómetro, [StateError]: no se alarga.
   Future<SesionConcentracion?> alargar(
     Duration extra, {
     Duration maximo = const Duration(minutes: 120),
@@ -346,6 +371,7 @@ class MotorSesion {
     _oyente?.dispose();
     _sesion.dispose();
     _restante.dispose();
+    _transcurrido.dispose();
   }
 
   /// Lo que hace el motor con cada cambio del ciclo de vida. Lo llama el
@@ -539,6 +565,7 @@ class MotorSesion {
     }
     if (_desechado) return;
     _restante.value = s == null ? Duration.zero : s.restante(mono);
+    _transcurrido.value = s == null ? Duration.zero : s.transcurrido(mono);
     if (s == null || !s.estado.activa) return;
     if (_enPrimerPlano) {
       _tic = Timer(const Duration(seconds: 1), _tictac);

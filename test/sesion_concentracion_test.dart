@@ -577,4 +577,125 @@ void main() {
     expect(s.transcurrido(inicio + 30 * min), const Duration(minutes: 25));
     expect(s.transcurrido(inicio - 1), Duration.zero);
   });
+
+  group('cronómetro', () {
+    SesionConcentracion cronometro() => SesionConcentracion.prepararCronometro()
+        .empezar(monoMs: inicio, ahoraUtc: inicioUtc);
+
+    Map<String, Object?> ida(SesionConcentracion s) =>
+        (jsonDecode(jsonEncode(s.toJson())) as Map).cast<String, Object?>();
+
+    test('prepararCronometro: modo y tope', () {
+      final s = SesionConcentracion.prepararCronometro();
+      expect(s.estado, EstadoSesion.preparada);
+      expect(s.modo, ModoSesion.cronometro);
+      expect(s.duracionObjetivo, SesionConcentracion.topeCronometro);
+      expect(SesionConcentracion.topeCronometro, const Duration(minutes: 120));
+      expect(
+        SesionConcentracion.preparar(
+          duracionObjetivo: const Duration(minutes: 25),
+        ).modo,
+        ModoSesion.cuentaAtras,
+      );
+    });
+
+    test('cuenta hacia arriba y empezar conserva el modo', () {
+      final s = cronometro();
+      expect(s.modo, ModoSesion.cronometro);
+      expect(s.transcurrido(inicio + 7 * min), const Duration(minutes: 7));
+      expect(s.restante(inicio + 7 * min), const Duration(minutes: 113));
+    });
+
+    test('terminar: por debajo del mínimo descarta, desde él cuenta', () {
+      final corto = cronometro().terminar(inicio + 9 * min + 59 * seg);
+      expect(corto.estado, EstadoSesion.descartada);
+      expect(corto.minutos, 0);
+
+      final justo = cronometro().terminar(inicio + 10 * min);
+      expect(justo.estado, EstadoSesion.terminada);
+      expect(justo.minutos, 10);
+
+      final largo = cronometro().terminar(inicio + 47 * min + 30 * seg);
+      expect(largo.estado, EstadoSesion.terminada);
+      expect(largo.minutos, 47);
+    });
+
+    test('el tope la completa sola, también detectado tarde', () {
+      final s = cronometro().actualizar(inicio + 120 * min);
+      expect(s.estado, EstadoSesion.completada);
+      expect(s.finMonoMs, inicio + 120 * min);
+      expect(s.minutos, 120);
+
+      final tarde = cronometro().actualizar(inicio + 200 * min);
+      expect(tarde.estado, EstadoSesion.completada);
+      expect(
+        tarde.transcurrido(inicio + 200 * min),
+        const Duration(minutes: 120),
+      );
+    });
+
+    test('la gracia es la de siempre', () {
+      final fuera = cronometro().salir(inicio + 30 * min);
+      final a = fuera.volver(inicio + 30 * min + 10 * seg);
+      expect(a.estado, EstadoSesion.corriendo);
+      expect(a.modo, ModoSesion.cronometro);
+
+      final tarde = fuera.actualizar(inicio + 30 * min + 10 * seg + 1);
+      expect(tarde.estado, EstadoSesion.perdida);
+      expect(tarde.motivoPerdida, MotivoPerdida.salida);
+    });
+
+    test('no se alarga', () {
+      expect(
+        () => cronometro().alargar(
+          const Duration(minutes: 5),
+          maximo: const Duration(minutes: 240),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('JSON: ida y vuelta conserva el modo', () {
+      final casos = {
+        'corriendo': cronometro(),
+        'enGracia': cronometro().salir(inicio + 30 * min),
+        'terminada': cronometro().terminar(inicio + 20 * min),
+        'completada': cronometro().actualizar(inicio + 120 * min),
+      };
+      casos.forEach((nombre, s) {
+        final vuelta = SesionConcentracion.fromJson(ida(s));
+        expect(vuelta, s, reason: nombre);
+        expect(vuelta!.modo, ModoSesion.cronometro, reason: nombre);
+      });
+    });
+
+    test('JSON: el nombre del modo, el que falta y el que no se conoce', () {
+      expect(cronometro().toJson()['modo'], 'cronometro');
+      expect(corriendo().toJson()['modo'], 'cuentaAtras');
+
+      final sinModo = {...corriendo().toJson()}..remove('modo');
+      expect(
+        SesionConcentracion.fromJson(sinModo)!.modo,
+        ModoSesion.cuentaAtras,
+      );
+
+      expect(
+        SesionConcentracion.fromJson({
+          ...cronometro().toJson(),
+          'modo': 'otro',
+        }),
+        isNull,
+      );
+    });
+
+    test('recomponer sigue corriendo en cronómetro', () {
+      final s = cronometro().recomponer(
+        monoMs: inicio + 40 * min,
+        ahoraUtc: inicioUtc.add(const Duration(minutes: 40)),
+      );
+      expect(s.estado, EstadoSesion.corriendo);
+      expect(s.modo, ModoSesion.cronometro);
+      expect(s.transcurrido(inicio + 40 * min), const Duration(minutes: 40));
+    });
+  });
 }

@@ -68,3 +68,24 @@ Nunca se pinta un vacío por un error: un fallo de red no es «no hay nada».
 
 Los esqueletos de carga son de T-180b; el error del cuarto de Nori es de T-179
 (`ErrorCuarto`) y no usa estas vistas.
+
+## Apartado desplegable (T-269)
+
+`ApartadoDesplegable(titulo, cuerpo, abierto, alPulsar)`
+(`widgets/apartado_desplegable.dart`): el apartado que se despliega al tocar
+su título, el de «Cómo funciona» de Norday Habits hecho pieza común (A12 de
+la auditoría de Focus).
+
+- **Aspecto:** `SuperficieIdentidad` sin relleno; la cabecera con el título
+  en `titleMedium` y el chevrón Lucide (abajo, cerrado; arriba, abierto) de
+  20 en `points`. Abierto, el cuerpo debajo con 16 a los lados y abajo; un
+  `Text` sin estilo sale en `bodyMedium` y `text`.
+- **Toque:** solo la cabecera, de 48 dp como mínimo
+  (`ApartadoDesplegable.altoMinimoCabecera`), con la forma de la tarjeta.
+- **Movimiento:** `AnimatedSize` con `AppMovimiento.corto`. Con «reducir
+  movimiento», de golpe y sin `AnimatedSize` (con duración cero salta una
+  aserción).
+- **TalkBack:** la cabecera es un botón con el título y `expanded`.
+- **Sin estado:** la pantalla lleva cuál está abierto; «uno a la vez» lo
+  decide ella. Habits («Cómo funciona») y Focus lo adoptarán en tarjetas
+  suyas.

@@ -2749,11 +2749,11 @@ abstract class NordayCoreLocalizations {
   /// **'Ahora no'**
   String get versionRecomendadaAhoraNo;
 
-  /// Sesión con bloqueo suave: aviso fijo en la pantalla de la sesión
+  /// Sesión con bloqueo suave: aviso fijo en la pantalla de la sesión. La app pasa los segundos de la gracia (ReglasSesion.gracia, 10 por defecto)
   ///
   /// In es, this message translates to:
-  /// **'Si sales de la app, pierdes la sesión'**
-  String get sesionAvisoSalir;
+  /// **'Si sales más de {segundos} segundos, pierdes la sesión'**
+  String sesionAvisoSalir(int segundos);
 
   /// Notificación local al salir de la app durante una sesión: título
   ///

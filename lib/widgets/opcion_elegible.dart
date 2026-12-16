@@ -15,6 +15,8 @@ import 'superficie_identidad.dart';
 ///   lápiz más grueso y **sin rayas** (F6, 16-dic-2026: en una fila ancha con
 ///   dos líneas, las rayas del indicador de la barra tapaban el texto).
 /// - **No elegida:** [SuperficieIdentidad] en modo `elegible`.
+/// - **Centrada** (`centrada: true`): título y subtítulo centrados en columna,
+///   sin `inicio` ni `fin` (el chip de técnica de Focus, T-269).
 ///
 /// 48 dp como mínimo y `Semantics.selected`. No guarda estado: quien la monta
 /// lleva [elegida] y atiende [alPulsar].
@@ -34,6 +36,12 @@ class OpcionElegible extends StatelessWidget {
   /// Con `false` no responde al toque y se atenúa ([AppOpacidad.deshabilitado]).
   final bool habilitada;
 
+  /// Con `true`, el título y el subtítulo van centrados, uno encima del
+  /// otro, y la opción no lleva [inicio] ni [fin]: el chip de técnica de
+  /// Focus (nombre y «25 min»; A7, T-269). La elegida se ve igual que en
+  /// fila.
+  final bool centrada;
+
   const OpcionElegible({
     super.key,
     required this.titulo,
@@ -43,7 +51,11 @@ class OpcionElegible extends StatelessWidget {
     required this.elegida,
     required this.alPulsar,
     this.habilitada = true,
-  });
+    this.centrada = false,
+  }) : assert(
+         !centrada || (inicio == null && fin == null),
+         'Una opción centrada no lleva inicio ni fin',
+       );
 
   static const double altoMinimo = 48;
 
@@ -54,31 +66,48 @@ class OpcionElegible extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
     final alPulsarEfectivo = habilitada ? alPulsar : null;
 
-    final contenido = Row(
+    final textos = Column(
+      crossAxisAlignment: centrada
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        if (inicio != null) ...[inicio!, const SizedBox(width: AppSpacing.ms)],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                titulo,
-                style: texto.bodyMedium?.copyWith(
-                  color: elegida ? t.successText : t.text,
-                  fontWeight: elegida ? FontWeight.w700 : FontWeight.w600,
-                ),
-              ),
-              if (subtitulo != null)
-                Text(
-                  subtitulo!,
-                  style: texto.bodySmall?.copyWith(color: t.textMuted),
-                ),
-            ],
+        Text(
+          titulo,
+          textAlign: centrada ? TextAlign.center : null,
+          style: texto.bodyMedium?.copyWith(
+            color: elegida ? t.successText : t.text,
+            fontWeight: elegida ? FontWeight.w700 : FontWeight.w600,
           ),
         ),
-        if (fin != null) ...[const SizedBox(width: AppSpacing.ms), fin!],
+        if (subtitulo != null)
+          Text(
+            subtitulo!,
+            textAlign: centrada ? TextAlign.center : null,
+            style: texto.bodySmall?.copyWith(color: t.textMuted),
+          ),
       ],
+    );
+
+    // Centrada: los textos solos, en columna. En fila: inicio, textos y fin.
+    final Widget contenido = centrada
+        ? textos
+        : Row(
+            children: [
+              if (inicio != null) ...[
+                inicio!,
+                const SizedBox(width: AppSpacing.ms),
+              ],
+              Expanded(child: textos),
+              if (fin != null) ...[const SizedBox(width: AppSpacing.ms), fin!],
+            ],
+          );
+    final alineacion = centrada ? Alignment.center : Alignment.centerLeft;
+    // Centrada va en un chip estrecho (hasta cuatro en fila, con el
+    // cronómetro): el relleno mínimo a los lados.
+    final relleno = EdgeInsets.symmetric(
+      horizontal: centrada ? AppSpacing.xs : AppSpacing.md,
+      vertical: AppSpacing.ms,
     );
 
     final Widget caja;
@@ -97,11 +126,8 @@ class OpcionElegible extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: altoMinimo),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.ms,
-                ),
-                child: Align(alignment: Alignment.centerLeft, child: contenido),
+                padding: relleno,
+                child: Align(alignment: alineacion, child: contenido),
               ),
             ),
           ),
@@ -113,11 +139,8 @@ class OpcionElegible extends StatelessWidget {
         child: SuperficieIdentidad(
           elegible: true,
           onTap: alPulsarEfectivo,
-          relleno: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.ms,
-          ),
-          child: Align(alignment: Alignment.centerLeft, child: contenido),
+          relleno: relleno,
+          child: Align(alignment: alineacion, child: contenido),
         ),
       );
     }

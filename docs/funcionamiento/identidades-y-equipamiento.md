@@ -144,8 +144,10 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
   (`theme/app_theme.dart`): las opacidades y duraciones con nombre. Lo nuevo sale
   de ahí; los usos viejos se irán pasando. Con «reducir movimiento»
   (`MediaQuery.disableAnimationsOf`) solo fundidos o nada: el pulso del coach
-  mark queda quieto, los «+X» no suben ni crecen, la burbuja flotante no pasea
-  y la nota de `AyudaCampo` no escala.
+  mark queda quieto, los «+X» no suben ni crecen, la burbuja flotante no pasea,
+  la nota de `AyudaCampo` no escala y el gesto de la celebración de un logro
+  (`GestoCelebracionIdentidad`) se queda en su forma final, sin que se vea nada
+  (T-270).
 - **`formaBotonIdentidad(id, {lado})`** (`widgets/superficie_identidad.dart`):
   la única forma de botón por identidad. `deTema` la usa en elevated, filled,
   outlined y segmented (48 de alto, `labelLarge` de la identidad). Diálogo con la
