@@ -106,6 +106,40 @@ class CatalogosCore {
     };
   }
 
+  /// Nombre de una categoría de Norday (T-280, D-122): la misma lista en
+  /// Habits y en Focus. Las 10 de serie llegan con `codigo` (`CAT_SALUD` …
+  /// `CAT_SUENO`) y se traducen aquí, con los nombres de Norday Habits; las
+  /// que crea el usuario llegan con `codigo` `null` y se enseñan con su
+  /// nombre. Misma caída que [producto]: código desconocido o `null`, el
+  /// nombre del backend, nunca el código crudo.
+  static String categoria(
+    BuildContext context,
+    String? codigo,
+    String nombreBackend,
+  ) => traducir(_categorias(context), codigo, nombreBackend);
+
+  /// Los códigos de las categorías de serie que traduce el core (para los
+  /// tests).
+  @visibleForTesting
+  static Iterable<String> codigosCategoria(BuildContext context) =>
+      _categorias(context).keys;
+
+  static Map<String, String> _categorias(BuildContext context) {
+    final l = NordayCoreLocalizations.of(context)!;
+    return {
+      'CAT_SALUD': l.catSalud,
+      'CAT_DEPORTE': l.catDeporte,
+      'CAT_ALIMENTACION': l.catAlimentacion,
+      'CAT_MENTE': l.catMente,
+      'CAT_TRABAJO': l.catTrabajo,
+      'CAT_ESTUDIO': l.catEstudio,
+      'CAT_FINANZAS': l.catFinanzas,
+      'CAT_SOCIAL': l.catSocial,
+      'CAT_CREATIVIDAD': l.catCreatividad,
+      'CAT_SUENO': l.catSueno,
+    };
+  }
+
   /// Busca primero en los logros que trae el core (los del motor y los de
   /// Habits y Focus, T-088) y luego en los que haya registrado la app. Lo del
   /// core manda: `registrarLogrosDeDominio` solo cubre los códigos que el core

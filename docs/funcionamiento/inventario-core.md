@@ -222,7 +222,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   (onboarding), tienda, mascota, logros, apariencia, perfil,
   actualización obligatoria (`ActualizacionObligatoriaScreen`) y el recetario
   de Nori (`RecetarioScreen`, ver `recetario.md`).
-- `l10n/` — `NordayCoreLocalizations`, `CatalogosCore`, `MensajesError`
+- `l10n/` — `NordayCoreLocalizations`, `CatalogosCore` (con `CatalogosCore.categoria`: los nombres de las 10 categorías de serie de Norday, `CAT_SALUD` … `CAT_SUENO`, los mismos que en Habits; T-280), `MensajesError`
   (errores de red al idioma activo), `MensajesMascota` (fase, estado y
   frase de la mascota) y `TextosApp` (los textos que dependen de qué app es;
   ver los puntos de extensión).
@@ -248,7 +248,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
 
 **En la app (disparadores):** `ApiServiceHabitos`, `AnalyticsHabitos`,
 `Habito`, `HomeShell`, dashboard, hábitos, detalle de hábito, alta/edición de
-hábito, `Catalogos` (categorías y logros de hábito), y `assets/branding/`.
+hábito, `Catalogos` (los logros de hábito y, hasta que Habits pase a `CatalogosCore.categoria`, sus categorías), y `assets/branding/`.
 
 ## Al día con la 2.0 (12-dic-2026): lo que faltaba en este inventario
 

@@ -9,6 +9,7 @@ está en `git log`.
 
 - `AroCuentaAtras.haciaArriba(transcurrido, marca)`: el aro del cronómetro. Cuenta hacia arriba (`mm:ss` y, desde la hora, `h:mm:ss`), da una vuelta entera por hora y vuelve a empezar de golpe, lleva un punto en `points` en el minuto 10 (solo en la primera vuelta) y TalkBack dice «Llevas N minutos» (`aroHaciaArribaEtiqueta`). El constructor de siempre no cambia (Q2, T-279).
 - `AnilloIdentidad.grosorTrazo(forma, tamano)`: el grosor con que pinta su trazo (T-279).
+- `CatalogosCore.categoria(context, codigo, nombreBackend)`: los nombres de las 10 categorías de serie de Norday (`CAT_SALUD` … `CAT_SUENO`) en es, en y pt, los mismos que en Norday Habits, con la caída obligatoria (una propia o un código desconocido, el nombre del backend). Para Focus (D-122, T-280). **Habits sigue con los suyos** (`Catalogos.categoria` y sus claves `cat*`) hasta su próxima versión del core; al pasar, que use `CatalogosCore.categoria` y borre los suyos. Mientras, las 10 claves están duplicadas: si cambia un nombre, en los dos sitios.
 
 ## 0.68.0 — 16-dic-2026
 

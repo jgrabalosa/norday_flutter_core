@@ -2216,4 +2216,34 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get catSalud => 'Salud';
+
+  @override
+  String get catDeporte => 'Deporte';
+
+  @override
+  String get catAlimentacion => 'Alimentación';
+
+  @override
+  String get catMente => 'Mente';
+
+  @override
+  String get catTrabajo => 'Trabajo';
+
+  @override
+  String get catEstudio => 'Estudio';
+
+  @override
+  String get catFinanzas => 'Finanzas';
+
+  @override
+  String get catSocial => 'Social';
+
+  @override
+  String get catCreatividad => 'Creatividad';
+
+  @override
+  String get catSueno => 'Sueño';
 }

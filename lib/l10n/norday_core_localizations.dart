@@ -3846,6 +3846,66 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'{minutos, plural, =1{Llevas 1 minuto} other{Llevas {minutos} minutos}}'**
   String aroHaciaArribaEtiqueta(int minutos);
+
+  /// Nombre de la categoría de serie CAT_SALUD (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Salud'**
+  String get catSalud;
+
+  /// Nombre de la categoría de serie CAT_DEPORTE (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Deporte'**
+  String get catDeporte;
+
+  /// Nombre de la categoría de serie CAT_ALIMENTACION (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Alimentación'**
+  String get catAlimentacion;
+
+  /// Nombre de la categoría de serie CAT_MENTE (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Mente'**
+  String get catMente;
+
+  /// Nombre de la categoría de serie CAT_TRABAJO (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo'**
+  String get catTrabajo;
+
+  /// Nombre de la categoría de serie CAT_ESTUDIO (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Estudio'**
+  String get catEstudio;
+
+  /// Nombre de la categoría de serie CAT_FINANZAS (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Finanzas'**
+  String get catFinanzas;
+
+  /// Nombre de la categoría de serie CAT_SOCIAL (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Social'**
+  String get catSocial;
+
+  /// Nombre de la categoría de serie CAT_CREATIVIDAD (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Creatividad'**
+  String get catCreatividad;
+
+  /// Nombre de la categoría de serie CAT_SUENO (el mismo que en Norday Habits)
+  ///
+  /// In es, this message translates to:
+  /// **'Sueño'**
+  String get catSueno;
 }
 
 class _NordayCoreLocalizationsDelegate
