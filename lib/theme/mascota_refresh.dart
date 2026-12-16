@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Señal global para forzar que la mascota vuelva a leer su estado del
-/// backend. Mismo patrón que `avatarEquipadoNotifier` en avatares.dart.
-///
+/// backend.///
 /// El valor en sí no significa nada: es un contador que solo existe para que
 /// cada incremento sea un cambio distinto y despierte a los oyentes. Quien
 /// escucha no mira el número, solo reacciona.

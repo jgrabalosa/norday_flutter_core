@@ -9,6 +9,7 @@ está en `git log`.
 
 - `ColeccionScreen` y sus textos (`navColeccion` y los 15 `col*`): la identidad
   se cambia en `AparienciaScreen` (T-151, T-262).
+- Los avatares: `SelectorAvatarGratis`, `catalogoAvatares`, `AvatarInfo`, `fondoAvatar`, `avatarEquipadoNotifier`, `aplicarAvatarEquipado`, `Equipamiento.equiparAvatar` y `desequiparAvatar`, `ApiServiceCore.otorgarProducto`, `assets/avatares/` y sus 22 textos. `AvatarUsuario` se queda, siempre con tu Nori, y pasa a `widgets/avatar_usuario.dart` (T-263).
 
 ## 0.66.0 — 16-dic-2026
 

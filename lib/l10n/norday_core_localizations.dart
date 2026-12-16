@@ -691,36 +691,6 @@ abstract class NordayCoreLocalizations {
   /// **'Escudo de racha'**
   String get prodEscudoRacha;
 
-  /// No description provided for @prodAvatarZorro.
-  ///
-  /// In es, this message translates to:
-  /// **'Zorro'**
-  String get prodAvatarZorro;
-
-  /// No description provided for @prodAvatarGato.
-  ///
-  /// In es, this message translates to:
-  /// **'Gato'**
-  String get prodAvatarGato;
-
-  /// No description provided for @prodAvatarBuho.
-  ///
-  /// In es, this message translates to:
-  /// **'Búho'**
-  String get prodAvatarBuho;
-
-  /// No description provided for @prodAvatarPanda.
-  ///
-  /// In es, this message translates to:
-  /// **'Panda'**
-  String get prodAvatarPanda;
-
-  /// No description provided for @prodAvatarTortuga.
-  ///
-  /// In es, this message translates to:
-  /// **'Tortuga'**
-  String get prodAvatarTortuga;
-
   /// No description provided for @prodComidaBasica.
   ///
   /// In es, this message translates to:
@@ -1849,18 +1819,6 @@ abstract class NordayCoreLocalizations {
   /// **'Ver mis logros'**
   String get celVerLogros;
 
-  /// No description provided for @selElegirGratis.
-  ///
-  /// In es, this message translates to:
-  /// **'Elegir gratis'**
-  String get selElegirGratis;
-
-  /// No description provided for @selError.
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo elegir el avatar. Inténtalo de nuevo.'**
-  String get selError;
-
   /// No description provided for @logroDescPrimerosPasos.
   ///
   /// In es, this message translates to:
@@ -1938,36 +1896,6 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Rosa suave, formas de píldora y un guiño manuscrito'**
   String get prodDescTemaDulce;
-
-  /// No description provided for @prodDescAvatarZorro.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de zorro'**
-  String get prodDescAvatarZorro;
-
-  /// No description provided for @prodDescAvatarGato.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de gato'**
-  String get prodDescAvatarGato;
-
-  /// No description provided for @prodDescAvatarBuho.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de búho'**
-  String get prodDescAvatarBuho;
-
-  /// No description provided for @prodDescAvatarPanda.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de panda'**
-  String get prodDescAvatarPanda;
-
-  /// No description provided for @prodDescAvatarTortuga.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de tortuga'**
-  String get prodDescAvatarTortuga;
 
   /// No description provided for @prodDescComidaBasica.
   ///
@@ -2346,66 +2274,6 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'{descripcion}\n{categoria} · {nivel}'**
   String logrosSubtitulo(String descripcion, String categoria, String nivel);
-
-  /// No description provided for @prodAvatarPerro.
-  ///
-  /// In es, this message translates to:
-  /// **'Perro'**
-  String get prodAvatarPerro;
-
-  /// No description provided for @prodAvatarConejo.
-  ///
-  /// In es, this message translates to:
-  /// **'Conejo'**
-  String get prodAvatarConejo;
-
-  /// No description provided for @prodAvatarKoala.
-  ///
-  /// In es, this message translates to:
-  /// **'Koala'**
-  String get prodAvatarKoala;
-
-  /// No description provided for @prodAvatarPinguino.
-  ///
-  /// In es, this message translates to:
-  /// **'Pingüino'**
-  String get prodAvatarPinguino;
-
-  /// No description provided for @prodAvatarLeon.
-  ///
-  /// In es, this message translates to:
-  /// **'León'**
-  String get prodAvatarLeon;
-
-  /// No description provided for @prodDescAvatarPerro.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de perro'**
-  String get prodDescAvatarPerro;
-
-  /// No description provided for @prodDescAvatarConejo.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de conejo'**
-  String get prodDescAvatarConejo;
-
-  /// No description provided for @prodDescAvatarKoala.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de koala'**
-  String get prodDescAvatarKoala;
-
-  /// No description provided for @prodDescAvatarPinguino.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de pingüino'**
-  String get prodDescAvatarPinguino;
-
-  /// No description provided for @prodDescAvatarLeon.
-  ///
-  /// In es, this message translates to:
-  /// **'Avatar ilustrado de león'**
-  String get prodDescAvatarLeon;
 
   /// No description provided for @errorSinConexion.
   ///

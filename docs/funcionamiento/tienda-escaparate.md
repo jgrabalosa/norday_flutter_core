@@ -20,7 +20,7 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
     de `TarjetaObjeto` (las mismas tarjetas que las hojas del cuarto y que la
     franja, de 128 de alto + 4 renglones extra con letra grande) con su dibujo (`DibujoObjeto`) y su estado (`EstadoObjeto`). **Las
     tarjetas no compran: al tocarlas, la ficha.** Nori agrupa las prendas por
-    colección; Identidades (temas y avatares) y Comida y pausas (lo demás), una
+    colección; Identidades (temas) y Comida y pausas (lo demás), una
     rejilla sin grupos. Lo consumible nunca es «Tuyo» (se vuelve a comprar) y
     lleva «Tienes N» de detalle. Una pestaña sin nada a la venta enseña un texto
     corto.
@@ -44,14 +44,14 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
     poner, «Ponérmelo ahora»** (T-132c): lo pone (`_equipar`, que ya sabe poner
     también lo de la casa con `Equipamiento.equiparCasa`), cierra la ficha y,
     si es de la casa o una prenda, llama a `alIrANori` (vuelve al cuarto, donde
-    ya se ve puesto); una identidad o un avatar se quedan en la tienda, ya
-    puestos. Si falla, la ficha sigue abierta con el error. Lo tuyo,
+    ya se ve puesto); una identidad se queda en la tienda, ya
+    puesta. Si falla, la ficha sigue abierta con el error. Lo tuyo,
     «Seguir mirando», que la cierra. Lo consumible conserva el botón.
 
 ## La regla, pura (`lib/models/escaparate_tienda.dart`)
 
 - `pestanaDe(producto)`: prendas → Nori; objetos de la casa (`esDeCasa`, la
-  categoría es una casilla de `casillasCasa`) → Casa; `Tema` y `Avatar` → Identidades; lo
+  categoría es una casilla de `casillasCasa`) → Casa; `Tema` → Identidades; lo
   demás, incluida una categoría que no se conoce → Comida y pausas.
 - `franjaEscaparate(catalogo, ahora)`:
   - **Temporada**: de los productos con una oferta vigente hoy y con `coleccion`,

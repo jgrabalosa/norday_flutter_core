@@ -5,7 +5,7 @@ import '../l10n/textos_app.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../services/api_service_core.dart';
 import '../theme/app_theme.dart';
-import '../theme/avatares.dart';
+import '../widgets/avatar_usuario.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';

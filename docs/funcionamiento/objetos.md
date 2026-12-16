@@ -111,8 +111,7 @@ lado = 48})`, con estas reglas por orden:
 2. `categoria` en `casillasCasa`: `ObjetoCasa(tarjeta: true)` en `lado`×`lado`.
 3. `categoria == 'Consumible'` (`categoriaComida`): `DibujoComida`.
 4. `categoria` en `sitiosPrenda`: `NoriVestida(CRIA, feliz)` con solo esa prenda.
-5. `Avatar` con código en `catalogoAvatares`: el PNG en un círculo.
-6. Lo demás: el icono de la categoría (Tema, Protección, Avatar, Consumible) o
+5. Lo demás: el icono de la categoría (Tema, Protección, Consumible) o
    `package` si no se conoce.
 
 Vestir (T-130) usa `DibujoObjeto` (Nori con la prenda puesta; «Nada», su icono);

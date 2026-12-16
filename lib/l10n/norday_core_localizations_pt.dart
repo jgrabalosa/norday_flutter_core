@@ -366,21 +366,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get prodEscudoRacha => 'Escudo de sequência';
 
   @override
-  String get prodAvatarZorro => 'Raposa';
-
-  @override
-  String get prodAvatarGato => 'Gato';
-
-  @override
-  String get prodAvatarBuho => 'Coruja';
-
-  @override
-  String get prodAvatarPanda => 'Panda';
-
-  @override
-  String get prodAvatarTortuga => 'Tartaruga';
-
-  @override
   String get prodComidaBasica => 'Bagas do bosque';
 
   @override
@@ -1072,12 +1057,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get celVerLogros => 'Ver as minhas conquistas';
 
   @override
-  String get selElegirGratis => 'Escolher grátis';
-
-  @override
-  String get selError => 'Não foi possível escolher o avatar. Tenta de novo.';
-
-  @override
   String get logroDescPrimerosPasos => 'Conclui o teu primeiro hábito';
 
   @override
@@ -1120,21 +1099,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   @override
   String get prodDescTemaDulce =>
       'Rosa suave, formas de pílula e um toque manuscrito';
-
-  @override
-  String get prodDescAvatarZorro => 'Avatar ilustrado de raposa';
-
-  @override
-  String get prodDescAvatarGato => 'Avatar ilustrado de gato';
-
-  @override
-  String get prodDescAvatarBuho => 'Avatar ilustrado de coruja';
-
-  @override
-  String get prodDescAvatarPanda => 'Avatar ilustrado de panda';
-
-  @override
-  String get prodDescAvatarTortuga => 'Avatar ilustrado de tartaruga';
 
   @override
   String get prodDescComidaBasica =>
@@ -1344,36 +1308,6 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String logrosSubtitulo(String descripcion, String categoria, String nivel) {
     return '$descripcion\n$categoria · $nivel';
   }
-
-  @override
-  String get prodAvatarPerro => 'Cachorro';
-
-  @override
-  String get prodAvatarConejo => 'Coelho';
-
-  @override
-  String get prodAvatarKoala => 'Coala';
-
-  @override
-  String get prodAvatarPinguino => 'Pinguim';
-
-  @override
-  String get prodAvatarLeon => 'Leão';
-
-  @override
-  String get prodDescAvatarPerro => 'Avatar ilustrado de cachorro';
-
-  @override
-  String get prodDescAvatarConejo => 'Avatar ilustrado de coelho';
-
-  @override
-  String get prodDescAvatarKoala => 'Avatar ilustrado de coala';
-
-  @override
-  String get prodDescAvatarPinguino => 'Avatar ilustrado de pinguim';
-
-  @override
-  String get prodDescAvatarLeon => 'Avatar ilustrado de leão';
 
   @override
   String get errorSinConexion =>

@@ -8,13 +8,13 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/models/manifiesto_arte.dart';
 import 'package:norday_flutter_core/screens/perfil_screen.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
-import 'package:norday_flutter_core/theme/avatares.dart';
 import 'package:norday_flutter_core/theme/mascota_assets.dart';
 import 'package:norday_flutter_core/theme/mascota_refresh.dart';
+import 'package:norday_flutter_core/widgets/avatar_usuario.dart';
 import 'package:norday_flutter_core/widgets/imagen_mascota.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// T-032: sin avatar equipado, `AvatarUsuario` es tu Nori —su fase, de
+/// T-032: `AvatarUsuario` es tu Nori —su fase, de
 /// `faseMascotaNotifier`, y lo que lleva puesto—, siempre feliz. Y sale en
 /// Mi cuenta, con «Tu Nori» para el lector.
 void main() {
@@ -23,7 +23,6 @@ void main() {
 
   setUp(() {
     faseMascotaNotifier.value = null;
-    aplicarAvatarEquipado(null);
   });
   tearDown(() => faseMascotaNotifier.value = null);
 
@@ -69,22 +68,6 @@ void main() {
     faseMascotaNotifier.value = 'ADULTO';
     await tester.pump();
     expect(assetPintado(tester), assetMascota(fase: 'ADULTO', estado: 'feliz'));
-  });
-
-  testWidgets('con un avatar equipado, el avatar, como siempre', (
-    tester,
-  ) async {
-    faseMascotaNotifier.value = 'ADULTO';
-    aplicarAvatarEquipado('AVATAR_ZORRO');
-    addTearDown(() => aplicarAvatarEquipado(null));
-    await tester.pumpWidget(app(const AvatarUsuario(radius: 26)));
-
-    expect(find.byType(ImagenMascota), findsNothing);
-    final imagen = tester.widget<Image>(find.byType(Image));
-    expect(
-      (imagen.image as AssetImage).assetName,
-      'assets/avatares/AVATAR_ZORRO.png',
-    );
   });
 
   testWidgets('con una prenda puesta, pinta su capa en la fase de tu Nori', (

@@ -20,7 +20,6 @@ import '../theme/comidas.dart';
 import '../theme/casa_nori.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
-import '../theme/avatares.dart';
 import '../theme/equipamiento.dart';
 import '../theme/prendas.dart';
 import '../widgets/ayuda_campo.dart';
@@ -189,7 +188,6 @@ class _TiendaScreenState extends State<TiendaScreen>
   static const iconosCategoria = {
     'Tema': LucideIcons.palette,
     'Protección': LucideIcons.shield,
-    'Avatar': LucideIcons.userRound,
     // Sin esta entrada, la comida caía en iconoCategoriaDesconocida y se
     // dibujaba con la caja genérica. La categoría la manda el backend con
     // la C mayúscula: 'Consumible', no 'CONSUMIBLE' (eso es el `tipo`).
@@ -349,8 +347,6 @@ class _TiendaScreenState extends State<TiendaScreen>
           productoId,
           codigo,
         );
-      } else if (categoria == 'Avatar') {
-        await Equipamiento.equiparAvatar(widget.usuarioId, productoId, codigo);
       } else if (sitiosPrenda.contains(categoria) && codigo != null) {
         logros = await Equipamiento.equiparPrenda(
           widget.usuarioId,
@@ -384,8 +380,8 @@ class _TiendaScreenState extends State<TiendaScreen>
 
   /// «Ponérmelo ahora» (D-98): lo pone, cierra la ficha y, si es de la casa o
   /// una prenda y quien abrió la tienda sabe volver a Nori (`alIrANori`), lleva
-  /// al cuarto, donde ya se ve puesto. Una identidad o un avatar se quedan en
-  /// la tienda, ya puestos.
+  /// al cuarto, donde ya se ve puesto. Una identidad se queda en
+  /// la tienda, ya puesta.
   Future<void> _ponermeloAhora(BuildContext hoja, Map producto) async {
     final categoria = producto['categoria'] as String;
     final puesto = await _equipar(
@@ -1450,10 +1446,6 @@ class _TiendaScreenState extends State<TiendaScreen>
     );
   }
 
-  /// Los avatares se ven, no se describen: si el código está en el catálogo se
-  /// pinta el PNG real. Cualquier otra cosa —incluido un avatar que este
-  /// cliente aún no conozca— cae al icono de su categoría.
-  ///
   /// Una pieza de la casa (su categoría es una casilla de `casillasCasa`) se ve
   /// con su tarjeta, en el mismo hueco del icono.
   Widget _iconoProducto(String categoria, String? codigo, IconData icono) {
@@ -1464,9 +1456,6 @@ class _TiendaScreenState extends State<TiendaScreen>
         child: ObjetoCasa(codigo: codigo, sitio: categoria, tarjeta: true),
       );
     }
-    final avatar = categoria == 'Avatar' && codigo != null
-        ? catalogoAvatares[codigo]
-        : null;
     if (categoria == 'Protección') {
       return Image.asset(
         'assets/tienda/pausa.png',
@@ -1477,21 +1466,7 @@ class _TiendaScreenState extends State<TiendaScreen>
         excludeFromSemantics: true,
       );
     }
-    if (avatar == null) {
-      return Icon(icono, size: 24, color: tokens(context).text);
-    }
-    return CircleAvatar(
-      radius: 16,
-      backgroundColor: fondoAvatar,
-      // El PNG cuadrado no llena el círculo: se deja aire alrededor, igual
-      // que en AvatarUsuario.
-      child: Image.asset(
-        avatar.asset,
-        package: 'norday_flutter_core',
-        width: 24,
-        height: 24,
-      ),
-    );
+    return Icon(icono, size: 24, color: tokens(context).text);
   }
 
   /// Enseña el tema antes de pagarlo. Las acciones cierran la hoja y delegan

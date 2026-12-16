@@ -519,29 +519,6 @@ void main() {
       expect(backend, contains('comprar 21'));
     });
 
-    testWidgets('un avatar que ya es tuyo se equipa como antes', (
-      tester,
-    ) async {
-      catalogo = [
-        {
-          'productoId': 30,
-          'codigo': 'AVATAR_ZORRO',
-          'nombre': 'Zorro',
-          'descripcion': '',
-          'tipo': 'EQUIPABLE',
-          'categoria': 'Avatar',
-          'precio': 500,
-        },
-      ];
-      inventario = [_inv(30)];
-      await montar(tester);
-      await tester.tap(find.text('Equipar'));
-      await tester.pump();
-      await tester.pump();
-      expect(backend, contains('equipar 30'));
-      expect(prendasEquipadasNotifier.value, isEmpty);
-    });
-
     testWidgets('un tema que ya es tuyo se equipa como antes', (tester) async {
       catalogo = [_temaDulce];
       inventario = [_inv(21)];

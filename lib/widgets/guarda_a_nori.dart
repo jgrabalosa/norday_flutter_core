@@ -11,7 +11,7 @@ import '../services/analytics_service.dart';
 import '../services/api_error.dart';
 import '../services/api_service_core.dart';
 import '../theme/app_theme.dart';
-import '../theme/avatares.dart';
+import 'avatar_usuario.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';
 import 'campo_identidad.dart';

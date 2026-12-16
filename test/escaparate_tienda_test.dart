@@ -58,13 +58,9 @@ void main() {
       );
     });
 
-    test('temas y avatares van a Identidades', () {
+    test('los temas van a Identidades', () {
       expect(
         pestanaDe(_producto(6, 'TEMA_DULCE', 'Tema')),
-        PestanaTienda.identidades,
-      );
-      expect(
-        pestanaDe(_producto(7, 'AVATAR_GATO', 'Avatar')),
         PestanaTienda.identidades,
       );
     });

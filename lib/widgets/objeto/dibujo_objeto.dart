@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../theme/app_theme.dart';
-import '../../theme/avatares.dart';
 import '../../theme/casa_nori.dart';
 import '../../theme/prendas.dart';
 import '../dibujo_comida.dart';
@@ -16,7 +15,6 @@ const String categoriaComida = 'Consumible';
 /// la Tienda).
 const Map<String, IconData> _iconosCategoria = {
   'Tema': LucideIcons.palette,
-  'Avatar': LucideIcons.userRound,
   categoriaComida: LucideIcons.apple,
 };
 
@@ -24,7 +22,7 @@ const Map<String, IconData> _iconosCategoria = {
 const IconData _iconoCategoriaDesconocida = LucideIcons.package;
 
 /// Una sola forma de dibujar cualquier objeto (D-95): «Nada», una pieza de la
-/// casa, una comida, una prenda, un avatar o, si no se conoce, el icono de su
+/// casa, una comida, una prenda o, si no se conoce, el icono de su
 /// categoría. Las reglas salen de lo que hacían las hojas del cuarto y la
 /// Tienda, por este orden:
 ///
@@ -33,8 +31,7 @@ const IconData _iconoCategoriaDesconocida = LucideIcons.package;
 /// 2. Una casilla de [casillasCasa]: [ObjetoCasa] con `tarjeta: true`.
 /// 3. [categoriaComida]: [DibujoComida].
 /// 4. Una prenda ([sitiosPrenda]): [NoriVestida] con solo esa prenda.
-/// 5. `Avatar` conocido en [catalogoAvatares]: el PNG en un círculo.
-/// 6. Lo demás: el icono de su categoría.
+/// 5. Lo demás: el icono de su categoría.
 class DibujoObjeto extends StatefulWidget {
   final String? codigo;
   final String categoria;
@@ -122,20 +119,6 @@ class _DibujoObjetoState extends State<DibujoObjeto> {
           estado: 'feliz',
           tamano: lado,
           prendas: _soloPrenda(categoria, codigo),
-        ),
-      );
-    }
-    final avatar = categoria == 'Avatar' ? catalogoAvatares[codigo] : null;
-    if (avatar != null) {
-      return CircleAvatar(
-        radius: lado / 3,
-        backgroundColor: fondoAvatar,
-        // El PNG cuadrado no llena el círculo: se deja aire alrededor.
-        child: Image.asset(
-          avatar.asset,
-          package: 'norday_flutter_core',
-          width: lado / 2,
-          height: lado / 2,
         ),
       );
     }
