@@ -642,5 +642,15 @@
   "bienvenidaSinCuenta": "Start without an account",
   "bienvenidaSinCuentaNota": "You can save Nori whenever you want",
   "cuartoError": "Nori's room couldn't be opened.",
-  "aroHaciaArribaEtiqueta": "{minutos, plural, =1{1 minute so far} other{{minutos} minutes so far}}"
+  "aroHaciaArribaEtiqueta": "{minutos, plural, =1{1 minute so far} other{{minutos} minutes so far}}",
+  "catSalud": "Health",
+  "catDeporte": "Exercise",
+  "catAlimentacion": "Nutrition",
+  "catMente": "Mind",
+  "catTrabajo": "Work",
+  "catEstudio": "Study",
+  "catFinanzas": "Finances",
+  "catSocial": "Social",
+  "catCreatividad": "Creativity",
+  "catSueno": "Sleep"
 }
