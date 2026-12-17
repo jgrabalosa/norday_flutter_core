@@ -29,6 +29,24 @@ class SonidoService {
 
   static bool _contextoConfigurado = false;
 
+  /// El contexto de cada efecto: un sonido de la interfaz, no música
+  /// (Quim, 17-dic-2026: el de logro asustaba con el móvil en silencio).
+  /// En Android, `USAGE_ASSISTANCE_SONIFICATION` lo pone en el volumen del
+  /// sistema, que el modo silencio y el de vibración callan; sin pedir el foco
+  /// de audio, no corta la música de otra app ni la de Focus.
+  /// https://developer.android.com/reference/android/media/AudioAttributes#USAGE_ASSISTANCE_SONIFICATION
+  static final AudioContext contextoEfectos = AudioContext(
+    android: const AudioContextAndroid(
+      contentType: AndroidContentType.sonification,
+      usageType: AndroidUsageType.assistanceSonification,
+      audioFocus: AndroidAudioFocus.none,
+    ),
+    iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
+  );
+
+  /// El volumen de los efectos, sobre el del sistema: la mitad.
+  static const double volumenEfectos = 0.5;
+
   static Future<void> cargarPreferencia() async {
     final prefs = await SharedPreferences.getInstance();
     activado = prefs.getBool(_claveActivado) ?? true;
@@ -68,7 +86,8 @@ class SonidoService {
       final player = AudioPlayer();
       player.audioCache = _cache;
       player.onPlayerComplete.listen((_) => player.dispose());
-      await player.play(AssetSource(ruta));
+      await player.setAudioContext(contextoEfectos);
+      await player.play(AssetSource(ruta), volume: volumenEfectos);
     } catch (_) {
       // El sonido nunca debe romper la app
     }
