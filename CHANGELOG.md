@@ -3,6 +3,12 @@
 Las versiones anteriores a la 0.55.0 no tienen entrada aquí: su historia
 está en `git log`.
 
+## Sin publicar
+
+### Cambiado
+
+- `SonidoService`: los efectos (logro, completar) suenan como sonidos de la interfaz (`SonidoService.contextoEfectos`: en Android, `USAGE_ASSISTANCE_SONIFICATION`, sin pedir el foco de audio), así que el modo silencio y el de vibración los callan y van con el volumen del sistema, no con el de la música; y a la mitad (`SonidoService.volumenEfectos`, 0,5). Antes sonaban por multimedia, a todo volumen y también en silencio (Quim, 17-dic).
+
 ## 0.69.0 — 17-dic-2026
 
 ### Añadido
