@@ -2188,4 +2188,15 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get bienvenidaSinCuentaNota => 'You can save Nori whenever you want';
+
+  @override
+  String aroHaciaArribaEtiqueta(int minutos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutos,
+      locale: localeName,
+      other: '$minutos minutes so far',
+      one: '1 minute so far',
+    );
+    return '$_temp0';
+  }
 }

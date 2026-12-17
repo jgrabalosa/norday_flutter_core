@@ -1734,5 +1734,7 @@
   "bienvenidaSinCuenta": "Empezar sin cuenta",
   "@bienvenidaSinCuenta": {"description": "Bienvenida: enlace que entra como invitado"},
   "bienvenidaSinCuentaNota": "Podrás guardar a Nori cuando quieras",
-  "@bienvenidaSinCuentaNota": {"description": "Bienvenida: nota bajo «Empezar sin cuenta»"}
+  "@bienvenidaSinCuentaNota": {"description": "Bienvenida: nota bajo «Empezar sin cuenta»"},
+  "aroHaciaArribaEtiqueta": "{minutos, plural, =1{Llevas 1 minuto} other{Llevas {minutos} minutos}}",
+  "@aroHaciaArribaEtiqueta": {"description": "Lector de pantalla del aro del cronómetro (hacia arriba): minutos enteros que lleva la sesión", "placeholders": {"minutos": {"type": "int", "example": "12"}}}
 }

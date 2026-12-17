@@ -45,6 +45,12 @@ class AnilloIdentidad extends StatelessWidget {
     this.duracion = const Duration(milliseconds: 700),
   });
 
+  /// El grosor del trazo de [forma] en un aro de [tamano] de diámetro, el
+  /// mismo con que lo pinta este widget. Para poner algo encima del trazo, en
+  /// su centro: el punto del cronómetro de `AroCuentaAtras` (T-279).
+  static double grosorTrazo(FormaIdentidad forma, double tamano) =>
+      _trazoDe(forma).grosorPara(tamano);
+
   @override
   Widget build(BuildContext context) {
     final id = identidad(context);
@@ -125,6 +131,13 @@ const _trazoPill = _TrazoAnillo(
   alfaPista: 0.75,
 );
 
+/// El trazo de cada forma.
+_TrazoAnillo _trazoDe(FormaIdentidad forma) => switch (forma) {
+  FormaIdentidad.glass => _trazoGlass,
+  FormaIdentidad.chamfer => _trazoChamfer,
+  FormaIdentidad.pill => _trazoPill,
+};
+
 class _AnilloIdentidadPainter extends CustomPainter {
   final FormaIdentidad forma;
   final double progreso;
@@ -147,11 +160,7 @@ class _AnilloIdentidadPainter extends CustomPainter {
   /// único que no hay que explicarle a nadie.
   static const _inicio = -math.pi / 2;
 
-  _TrazoAnillo get _trazo => switch (forma) {
-    FormaIdentidad.glass => _trazoGlass,
-    FormaIdentidad.chamfer => _trazoChamfer,
-    FormaIdentidad.pill => _trazoPill,
-  };
+  _TrazoAnillo get _trazo => _trazoDe(forma);
 
   @override
   void paint(Canvas canvas, Size size) {

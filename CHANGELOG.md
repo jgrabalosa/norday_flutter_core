@@ -3,6 +3,13 @@
 Las versiones anteriores a la 0.55.0 no tienen entrada aquí: su historia
 está en `git log`.
 
+## Sin publicar
+
+### Añadido
+
+- `AroCuentaAtras.haciaArriba(transcurrido, marca)`: el aro del cronómetro. Cuenta hacia arriba (`mm:ss` y, desde la hora, `h:mm:ss`), da una vuelta entera por hora y vuelve a empezar de golpe, lleva un punto en `points` en el minuto 10 (solo en la primera vuelta) y TalkBack dice «Llevas N minutos» (`aroHaciaArribaEtiqueta`). El constructor de siempre no cambia (Q2, T-279).
+- `AnilloIdentidad.grosorTrazo(forma, tamano)`: el grosor con que pinta su trazo (T-279).
+
 ## 0.68.0 — 16-dic-2026
 
 ### Cambiado

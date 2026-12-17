@@ -641,5 +641,6 @@
   "bienvenidaEntrarCorreo": "Sign in with my email",
   "bienvenidaSinCuenta": "Start without an account",
   "bienvenidaSinCuentaNota": "You can save Nori whenever you want",
-  "cuartoError": "Nori's room couldn't be opened."
+  "cuartoError": "Nori's room couldn't be opened.",
+  "aroHaciaArribaEtiqueta": "{minutos, plural, =1{1 minute so far} other{{minutos} minutes so far}}"
 }
