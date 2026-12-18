@@ -9,8 +9,11 @@ import '../l10n/textos_app.dart';
 import '../models/usuario.dart';
 import '../services/analytics_service.dart';
 import '../services/api_error.dart';
+import '../screens/eleccion_identidad_screen.dart';
 import '../services/api_service_core.dart';
+import '../services/sesion_invitado.dart';
 import '../theme/app_theme.dart';
+import '../theme/equipamiento.dart';
 import 'avatar_usuario.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';
@@ -68,12 +71,13 @@ class GuardaANori {
     if (!context.mounted) return null;
 
     final mensajero = ScaffoldMessenger.maybeOf(context);
+    final navegador = Navigator.of(context, rootNavigator: true);
     final l = NordayCoreLocalizations.of(context)!;
     final t = tokens(context);
     final id = identidad(context);
     unawaited(AnalyticsCore.muroVisto(origen));
 
-    final resultado = await showModalBottomSheet<ResultadoGuardaANori>(
+    final cierre = await showModalBottomSheet<_Cierre>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -82,10 +86,17 @@ class GuardaANori {
       builder: (_) => _Hoja(origen: origen, destinoTrasLogin: destinoTrasLogin),
     );
 
-    final salida = resultado ?? ResultadoGuardaANori.masTarde;
+    final salida = cierre?.resultado ?? ResultadoGuardaANori.masTarde;
     switch (salida) {
       case ResultadoGuardaANori.guardada:
         mensajero?.showSnackBar(SnackBar(content: Text(l.guardaAvisoGuardada)));
+        if (cierre != null && cierre.juntada) {
+          await _empezarDeNuevoConLaCuenta(
+            navegador,
+            cierre.usuarioId,
+            destinoTrasLogin,
+          );
+        }
       case ResultadoGuardaANori.masTarde:
         unawaited(AnalyticsCore.muroMasTarde(origen));
       case ResultadoGuardaANori.otraCuenta:
@@ -93,6 +104,70 @@ class GuardaANori {
     }
     return salida;
   }
+
+  /// Al juntar, el usuario es otro: se carga lo de su cuenta (identidad,
+  /// prendas, casa, preferencias) y la app vuelve a empezar como tras un
+  /// login, quitando todas las pantallas. Si cargar falla se sigue igual.
+  static Future<void> _empezarDeNuevoConLaCuenta(
+    NavigatorState navegador,
+    int usuarioId,
+    Widget Function(BuildContext, bool) destinoTrasLogin,
+  ) async {
+    final posee = await Equipamiento.cargarDeUsuarioSiSePuede(usuarioId);
+    try {
+      await sincronizarPreferenciasTrasEntrar(usuarioId);
+    } catch (_) {
+      // Sin preferencias de la cuenta se sigue con lo que haya en local.
+    }
+    if (!navegador.mounted) return;
+    unawaited(
+      navegador.pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (_) => _destinoTrasEntrar(
+            usuarioId: usuarioId,
+            esNuevo: false,
+            posee: posee,
+            destinoTrasLogin: destinoTrasLogin,
+          ),
+        ),
+        (_) => false,
+      ),
+    );
+  }
+}
+
+/// Adónde ir tras una sesión buena: si el usuario no posee identidad
+/// ([posee] == `false`) se intercala la elección antes del destino de la app;
+/// con `null` («no se pudo averiguar») se deja pasar. Misma decisión que
+/// `LoginScreen._irADestino`.
+Widget _destinoTrasEntrar({
+  required int usuarioId,
+  required bool esNuevo,
+  required bool? posee,
+  required Widget Function(BuildContext, bool) destinoTrasLogin,
+}) {
+  return Builder(
+    builder: (ctx) => posee == false
+        ? EleccionIdentidadScreen(
+            usuarioId: usuarioId,
+            alElegir: () => Navigator.pushReplacement(
+              ctx,
+              MaterialPageRoute<void>(
+                builder: (ctx2) => destinoTrasLogin(ctx2, esNuevo),
+              ),
+            ),
+          )
+        : destinoTrasLogin(ctx, esNuevo),
+  );
+}
+
+/// Cómo se cierra la hoja: el resultado público, si fue una juntada y la
+/// cuenta a la que se pasó.
+class _Cierre {
+  final ResultadoGuardaANori resultado;
+  final bool juntada;
+  final int usuarioId;
+  const _Cierre(this.resultado, {this.juntada = false, this.usuarioId = 0});
 }
 
 enum _Via { google, correo }
@@ -142,7 +217,7 @@ class _HojaState extends State<_Hoja> {
         });
         return;
       }
-      await _salioBien('google', usuario.usuarioId);
+      await _salioBien('google', usuario.usuarioId, juntada: false);
     } catch (e) {
       await _fallo(e, l, correo: null);
     }
@@ -167,13 +242,17 @@ class _HojaState extends State<_Hoja> {
         contrasena: _contrasena.text,
       );
       if (!mounted) return;
-      await _salioBien('correo', usuario.usuarioId);
+      await _salioBien('correo', usuario.usuarioId, juntada: false);
     } catch (e) {
       await _fallo(e, l, correo: email);
     }
   }
 
-  Future<void> _salioBien(String metodo, int usuarioId) async {
+  Future<void> _salioBien(
+    String metodo,
+    int usuarioId, {
+    required bool juntada,
+  }) async {
     await AnalyticsCore.registro(
       usuarioId,
       metodo: metodo,
@@ -181,7 +260,14 @@ class _HojaState extends State<_Hoja> {
     );
     await AnalyticsCore.muroAceptado(widget.origen, metodo);
     if (!mounted) return;
-    Navigator.pop(context, ResultadoGuardaANori.guardada);
+    Navigator.pop(
+      context,
+      _Cierre(
+        ResultadoGuardaANori.guardada,
+        juntada: juntada,
+        usuarioId: usuarioId,
+      ),
+    );
   }
 
   Future<void> _fallo(
@@ -209,7 +295,7 @@ class _HojaState extends State<_Hoja> {
       builder: (_) => _DialogoJuntar(correo: correo),
     );
     if (juntada == null || !mounted) return;
-    await _salioBien(juntada.metodo, juntada.usuarioId);
+    await _salioBien(juntada.metodo, juntada.usuarioId, juntada: true);
   }
 
   Widget _cargando(Color color) => SizedBox(
@@ -281,8 +367,10 @@ class _HojaState extends State<_Hoja> {
               TextButton(
                 onPressed: _ocupada
                     ? null
-                    : () =>
-                          Navigator.pop(context, ResultadoGuardaANori.masTarde),
+                    : () => Navigator.pop(
+                        context,
+                        const _Cierre(ResultadoGuardaANori.masTarde),
+                      ),
                 style: TextButton.styleFrom(foregroundColor: t.textMuted),
                 child: Text(l.guardaMasTarde),
               ),

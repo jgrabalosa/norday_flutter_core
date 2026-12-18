@@ -120,7 +120,14 @@ hoja. «Entrar y traer lo de aquí» (principal) junta al invitado con esa cuent
   y «Continuar con Google» (T-231): una cuenta hecha con Google no tiene
   contraseña. Junta con `juntarConGoogle` (nunca `juntarConCorreo`), sin pedir
   la contraseña; cancelar o fallar deja el diálogo abierto.
-- Bien: la hoja se cierra con `guardada` (mismos eventos que al guardar).
+- Bien: la hoja se cierra con `guardada` (mismos eventos que al guardar) y el
+  usuario ahora es otro (T-311): `GuardaANori.mostrar` carga el equipamiento y
+  las preferencias de la cuenta (`Equipamiento.cargarDeUsuarioSiSePuede` y
+  `sincronizarPreferenciasTrasEntrar`; si fallan, se sigue) y la app vuelve a
+  empezar desde `destinoTrasLogin(context, false)`, quitando todas las
+  pantallas (con `EleccionIdentidadScreen` antes si la cuenta no tiene
+  identidad). El aviso «Tu cuenta está guardada» sale igual. Al **convertir**
+  (el usuario es el mismo) no se hace nada de esto.
 - Contraseña mala (400) o sin red: el error bajo el campo (`MensajesError.de`),
   el diálogo y la hoja siguen abiertos.
 

@@ -15,6 +15,7 @@ import 'package:norday_flutter_core/services/api_error.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/arte_prendas_service.dart';
 import 'package:norday_flutter_core/services/manifiesto_compartido.dart';
+import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/widgets/boton_google.dart';
 import 'package:norday_flutter_core/widgets/campo_identidad.dart';
 import 'package:norday_flutter_core/widgets/guarda_a_nori.dart';
@@ -52,7 +53,22 @@ void main() {
     200,
   );
 
+  // Al juntar se carga el equipamiento de la cuenta (T-311): sin red de verdad.
+  final inventarios = <int>[];
+
   setUp(() {
+    inventarios.clear();
+    Equipamiento.obtenerInventario = (id) async {
+      inventarios.add(id);
+      // La cuenta ya tiene identidad: sin ella iría antes la elección.
+      return <dynamic>[
+        {
+          'usuarioProductoId': 1,
+          'equipado': true,
+          'producto': {'codigo': 'TEMA_PROFUNDIDAD'},
+        },
+      ];
+    };
     peticiones.clear();
     eventos.clear();
     resultado = null;
@@ -77,6 +93,7 @@ void main() {
   });
 
   tearDown(() {
+    Equipamiento.obtenerInventario = ApiServiceCore.getInventarioProductos;
     reiniciarManifiestoParaTest();
     GuardaANori.convertirConGoogle = ApiServiceCore.convertirInvitadoConGoogle;
   });
@@ -84,6 +101,16 @@ void main() {
   Future<void> bombear(WidgetTester tester) async {
     for (var i = 0; i < 6; i++) {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// Deja correr el tiempo real (los `Future` de la carga de la cuenta) y pinta.
+  Future<void> esperarRealYPintar(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
@@ -101,7 +128,8 @@ void main() {
                 resultado = await GuardaANori.mostrar(
                   context,
                   origen: 'menu',
-                  destinoTrasLogin: (_, _) => const Text('destino'),
+                  destinoTrasLogin: (_, _) =>
+                      const Scaffold(body: Text('destino')),
                 );
                 terminado = true;
               },
@@ -431,6 +459,122 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text(l.guardaJuntarGoogleNota), findsNothing);
     expect(botonGoogleDelDialogo(), findsNothing);
+  });
+
+  // T-311: al juntar, el usuario es otro y la app vuelve a empezar.
+  group('juntar: la app pasa a la cuenta', () {
+    Usuario cuenta42() => Usuario(
+      usuarioId: 42,
+      nombre: 'Ana',
+      username: 'ana',
+      email: 'ana@example.com',
+      token: 'tok-cuenta',
+    );
+
+    Future<void> abrirConPantallaDeAntes(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates:
+              NordayCoreLocalizations.localizationsDelegates,
+          supportedLocales: NordayCoreLocalizations.supportedLocales,
+          home: Scaffold(
+            key: const Key('antes'),
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async {
+                  resultado = await GuardaANori.mostrar(
+                    context,
+                    origen: 'menu',
+                    destinoTrasLogin: (_, _) => const Scaffold(
+                      body: Text('destino', key: Key('destino')),
+                    ),
+                  );
+                  terminado = true;
+                },
+                child: const Text('abrir'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('abrir'));
+      await bombear(tester);
+    }
+
+    testWidgets('por correo: carga la cuenta 42, destino y SnackBar', (
+      tester,
+    ) async {
+      respuesta = () => http.Response('', 409);
+      GuardaANori.juntarConCorreo =
+          ({required String email, required String contrasena}) async =>
+              cuenta42();
+      await abrirConPantallaDeAntes(tester);
+      await rellenarCorreo(tester);
+      await escribirContrasenaYEntrar(tester, 'la-de-esa-cuenta');
+      await esperarRealYPintar(tester);
+
+      expect(resultado, ResultadoGuardaANori.guardada);
+      expect(inventarios, [42]);
+      expect(find.byKey(const Key('destino')), findsOneWidget);
+      expect(find.byKey(const Key('antes')), findsNothing);
+      expect(find.text(l.guardaAvisoGuardada), findsOneWidget);
+    });
+
+    testWidgets('por Google: carga la cuenta 42, destino y SnackBar', (
+      tester,
+    ) async {
+      GuardaANori.convertirConGoogle = () async => throw const ApiException(
+        TipoErrorApi.peticionInvalida,
+        codigoEstado: 409,
+      );
+      GuardaANori.juntarConGoogle = () async => cuenta42();
+      await abrirConPantallaDeAntes(tester);
+      await tester.tap(find.widgetWithText(BotonGoogle, l.guardaConGoogle));
+      await bombear(tester);
+      await tester.tap(find.widgetWithText(FilledButton, l.guardaEntrarYTraer));
+      await esperarRealYPintar(tester);
+
+      expect(resultado, ResultadoGuardaANori.guardada);
+      expect(inventarios, [42]);
+      expect(find.byKey(const Key('destino')), findsOneWidget);
+      expect(find.byKey(const Key('antes')), findsNothing);
+      expect(find.text(l.guardaAvisoGuardada), findsOneWidget);
+    });
+
+    testWidgets('convertir: no se vuelve a empezar ni se pide inventario', (
+      tester,
+    ) async {
+      respuesta = cuentaLocal;
+      await abrirConPantallaDeAntes(tester);
+      await rellenarCorreo(tester);
+      await bombear(tester);
+
+      expect(resultado, ResultadoGuardaANori.guardada);
+      expect(inventarios, isEmpty);
+      expect(find.byKey(const Key('antes')), findsOneWidget);
+      expect(find.byKey(const Key('destino')), findsNothing);
+      expect(find.text(l.guardaAvisoGuardada), findsOneWidget);
+    });
+
+    testWidgets('si las preferencias fallan, vuelve a empezar igual', (
+      tester,
+    ) async {
+      // 409 al convertir; todo lo demás (preferencias) falla con 500.
+      respuesta = () => peticiones.last.url.path.endsWith('/convertir')
+          ? http.Response('', 409)
+          : http.Response('', 500);
+      GuardaANori.juntarConCorreo =
+          ({required String email, required String contrasena}) async =>
+              cuenta42();
+      await abrirConPantallaDeAntes(tester);
+      await rellenarCorreo(tester);
+      await escribirContrasenaYEntrar(tester, 'la-de-esa-cuenta');
+      await esperarRealYPintar(tester);
+
+      expect(find.byKey(const Key('destino')), findsOneWidget);
+      expect(find.byKey(const Key('antes')), findsNothing);
+    });
   });
 
   testWidgets('«Más tarde»: masTarde y muro_mas_tarde', (tester) async {
