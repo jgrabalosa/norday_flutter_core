@@ -14,6 +14,7 @@ import '../services/api_error.dart';
 import '../services/analytics_service.dart';
 import '../services/manifiesto_compartido.dart';
 import '../services/notificaciones_service.dart';
+import '../services/como_nos_conociste.dart';
 import '../services/origen_instalacion_service.dart';
 import '../services/sesion_invitado.dart';
 import '../theme/equipamiento.dart';
@@ -148,6 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
         forzar: true,
       );
       unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuario.usuarioId));
+      unawaited(ComoNosConociste.enviarPendiente());
       await sincronizarPreferenciasTrasEntrar(usuario.usuarioId);
       final posee = await Equipamiento.cargarDeUsuarioSiSePuede(
         usuario.usuarioId,
@@ -212,6 +214,7 @@ class _LoginScreenState extends State<LoginScreen> {
         forzar: true,
       );
       unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuario.usuarioId));
+      unawaited(ComoNosConociste.enviarPendiente());
       await sincronizarPreferenciasTrasEntrar(usuario.usuarioId);
       final posee = await Equipamiento.cargarDeUsuarioSiSePuede(
         usuario.usuarioId,

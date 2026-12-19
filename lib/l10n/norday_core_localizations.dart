@@ -3906,6 +3906,72 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Sueño'**
   String get catSueno;
+
+  /// «¿Cómo nos conociste?» (D-132): la pregunta, la dice Nori
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo me has encontrado?'**
+  String get comoNosConocisteTitulo;
+
+  /// «¿Cómo nos conociste?» (D-132): la opción Instagram (código del backend en ComoNosConociste.opciones)
+  ///
+  /// In es, this message translates to:
+  /// **'Instagram'**
+  String get comoNosConocisteInstagram;
+
+  /// «¿Cómo nos conociste?» (D-132): la opción Tiktok (código del backend en ComoNosConociste.opciones)
+  ///
+  /// In es, this message translates to:
+  /// **'TikTok'**
+  String get comoNosConocisteTiktok;
+
+  /// «¿Cómo nos conociste?» (D-132): la opción Youtube (código del backend en ComoNosConociste.opciones)
+  ///
+  /// In es, this message translates to:
+  /// **'YouTube'**
+  String get comoNosConocisteYoutube;
+
+  /// «¿Cómo nos conociste?» (D-132): la opción Threads (código del backend en ComoNosConociste.opciones)
+  ///
+  /// In es, this message translates to:
+  /// **'Threads'**
+  String get comoNosConocisteThreads;
+
+  /// «¿Cómo nos conociste?» (D-132): la opción Pinterest (código del backend en ComoNosConociste.opciones)
+  ///
+  /// In es, this message translates to:
+  /// **'Pinterest'**
+  String get comoNosConocistePinterest;
+
+  /// «¿Cómo nos conociste?» (D-132): la opción GooglePlay (código del backend en ComoNosConociste.opciones)
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando en Google Play'**
+  String get comoNosConocisteGooglePlay;
+
+  /// «¿Cómo nos conociste?» (D-132): la opción Recomendacion (código del backend en ComoNosConociste.opciones)
+  ///
+  /// In es, this message translates to:
+  /// **'Me lo recomendó alguien'**
+  String get comoNosConocisteRecomendacion;
+
+  /// «¿Cómo nos conociste?» (D-132): la opción Linkedin (código del backend en ComoNosConociste.opciones)
+  ///
+  /// In es, this message translates to:
+  /// **'LinkedIn'**
+  String get comoNosConocisteLinkedin;
+
+  /// «¿Cómo nos conociste?» (D-132): la opción Otro (código del backend en ComoNosConociste.opciones)
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get comoNosConocisteOtro;
+
+  /// «¿Cómo nos conociste?»: el enlace de abajo, que cierra sin elegir (se guarda como saltado)
+  ///
+  /// In es, this message translates to:
+  /// **'Saltar'**
+  String get comoNosConocisteSaltar;
 }
 
 class _NordayCoreLocalizationsDelegate

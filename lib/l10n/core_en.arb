@@ -652,5 +652,16 @@
   "catFinanzas": "Finances",
   "catSocial": "Social",
   "catCreatividad": "Creativity",
-  "catSueno": "Sleep"
+  "catSueno": "Sleep",
+  "comoNosConocisteTitulo": "How did you find me?",
+  "comoNosConocisteInstagram": "Instagram",
+  "comoNosConocisteTiktok": "TikTok",
+  "comoNosConocisteYoutube": "YouTube",
+  "comoNosConocisteThreads": "Threads",
+  "comoNosConocistePinterest": "Pinterest",
+  "comoNosConocisteGooglePlay": "Searching on Google Play",
+  "comoNosConocisteRecomendacion": "Someone recommended it to me",
+  "comoNosConocisteLinkedin": "LinkedIn",
+  "comoNosConocisteOtro": "Other",
+  "comoNosConocisteSaltar": "Skip"
 }

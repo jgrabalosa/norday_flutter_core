@@ -20,6 +20,8 @@ export 'services/idioma_service.dart';
 export 'services/zona_service.dart';
 export 'services/notificaciones_service.dart';
 export 'services/origen_instalacion_service.dart';
+export 'services/como_nos_conociste.dart';
+export 'services/valoracion_play.dart';
 export 'services/recorrido_service.dart';
 export 'services/version_minima_service.dart';
 export 'services/sesion_concentracion.dart';
@@ -150,6 +152,7 @@ export 'widgets/wordmark_identidad.dart';
 // ── Pantallas ────────────────────────────────────────────
 export 'screens/eleccion_identidad_screen.dart';
 export 'screens/bienvenida_screen.dart';
+export 'screens/como_nos_conociste_screen.dart';
 export 'screens/login_screen.dart';
 export 'screens/recuperacion_screen.dart';
 export 'screens/tienda_screen.dart';
