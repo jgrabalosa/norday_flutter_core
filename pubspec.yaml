@@ -36,6 +36,8 @@ dependencies:
   firebase_analytics: ^12.4.3
   permission_handler: ^12.0.3
   play_install_referrer: ^0.5.0
+  # La valoración de Play (ValoracionPlay, D-132); la misma que usa Habits.
+  in_app_review: ^2.0.12
   in_app_update: ^5.0.0
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.3

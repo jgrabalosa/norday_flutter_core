@@ -8,6 +8,7 @@ está en `git log`.
 ### Añadido
 
 - **«¿Cómo nos conociste?»** (D-132): `ComoNosConociste.preguntarSiToca(context)`, que cada app llama al final de su bienvenida, y `ComoNosConocisteScreen` («¿Cómo me has encontrado?», nueve opciones de un toque y «Saltar», en es, en y pt). Sale una vez por móvil y app; la respuesta (también «Saltar», como `SALTADO`) va suelta con `ApiServiceCore.registrarComoNosConociste` a `POST /api/como-nos-conociste` (backend V51) y, si falla, se reintenta al entrar.
+- **La valoración de Play** (D-132): `ValoracionPlay.pedirSiToca()` abre la tarjeta de Google tal cual (`in_app_review`, sin preguntas antes ni nada encima) una sola vez por móvil y app, y devuelve si la pidió. Cuándo llamarla lo decide cada app.
 
 ## 0.70.0 — 18-dic-2026
 

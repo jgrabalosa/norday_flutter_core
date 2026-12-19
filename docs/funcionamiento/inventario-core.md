@@ -17,7 +17,11 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `preguntarSiToca(context)` al final de su bienvenida; sale una vez por
   móvil y app, un toque o «Saltar», y la respuesta va suelta a
   `POST /api/como-nos-conociste`, sin el usuario; si no llega, se reintenta
-  al entrar, junto al origen) y
+  al entrar, junto al origen),
+  `ValoracionPlay` (la valoración de Play, D-132: `pedirSiToca()` abre la
+  tarjeta de Google tal cual una sola vez por móvil y app y devuelve si la
+  pidió, para que la app apunte su evento; cuándo llamarla lo decide cada
+  app) y
   `RecorridoService` (si el recorrido guiado
   ya se hizo; sólo un sí o un no) y `NotificacionesService` (el permiso de
   notificaciones y el registro del aviso en el backend: el login solo
