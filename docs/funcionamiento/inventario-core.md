@@ -12,7 +12,12 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   con el modo flexible de Play; ver `docs/funcionamiento/aviso-actualizacion.md`),
   `CelebracionService`, `SonidoService`,
   `IdiomaService`, `ZonaService`, `OrigenInstalacionService` (install referrer
-  de Play, enviado una vez por dispositivo tras el primer login) y
+  de Play, enviado una vez por dispositivo tras el primer login),
+  `ComoNosConociste` («¿Cómo nos conociste?», D-132: la app llama a
+  `preguntarSiToca(context)` al final de su bienvenida; sale una vez por
+  móvil y app, un toque o «Saltar», y la respuesta va suelta a
+  `POST /api/como-nos-conociste`, sin el usuario; si no llega, se reintenta
+  al entrar, junto al origen) y
   `RecorridoService` (si el recorrido guiado
   ya se hizo; sólo un sí o un no) y `NotificacionesService` (el permiso de
   notificaciones y el registro del aviso en el backend: el login solo
@@ -259,6 +264,7 @@ en el documento que se cita.
 - `BienvenidaScreen`: la primera pantalla sin sesión, Nori y tres salidas (Google, correo, sin cuenta; D-99). `cuenta-invitado.md`.
 - `LoginScreen` y `RecuperacionScreen`: el login con correo o Google y la recuperación de contraseña; tras entrar, `destinoTrasLogin` (`puntos-de-extension.md`).
 - `EleccionIdentidadScreen`: la identidad gratis del alta (carrusel).
+- `ComoNosConocisteScreen`: «¿Cómo me has encontrado?», Nori, las nueve opciones (`OpcionElegible`) y «Saltar»; devuelve el código y no manda nada (lo hace `ComoNosConociste`).
 - `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituyó a la antigua Colección, retirada en T-262).
 - `TiendaScreen`: el escaparate de cuatro pestañas, la ficha con el cuarto en pequeño y «Ponérmelo ahora». `tienda-escaparate.md`.
 - `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes». `logros.md`.

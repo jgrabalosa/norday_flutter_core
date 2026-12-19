@@ -6,6 +6,7 @@ import 'analytics_service.dart';
 import 'api_service_core.dart';
 import 'idioma_service.dart';
 import 'notificaciones_service.dart';
+import 'como_nos_conociste.dart';
 import 'origen_instalacion_service.dart';
 import 'zona_service.dart';
 
@@ -48,6 +49,7 @@ Future<({int? usuarioId, bool? posee})> completarEntradaConGoogle(
   }
   await NotificacionesService.registrarSiHayPermiso(usuarioId, forzar: true);
   unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuarioId));
+  unawaited(ComoNosConociste.enviarPendiente());
   await sincronizarPreferenciasTrasEntrar(usuarioId);
   final posee = await Equipamiento.cargarDeUsuarioSiSePuede(usuarioId);
   return (usuarioId: usuarioId, posee: posee);
@@ -77,6 +79,7 @@ class SesionInvitado {
       forzar: true,
     );
     unawaited(OrigenInstalacionService.enviarSiHaceFalta(usuario.usuarioId));
+    unawaited(ComoNosConociste.enviarPendiente());
     await sincronizarPreferenciasTrasEntrar(usuario.usuarioId);
     final posee = await Equipamiento.cargarDeUsuarioSiSePuede(
       usuario.usuarioId,

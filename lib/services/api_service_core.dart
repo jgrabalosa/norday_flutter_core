@@ -896,6 +896,22 @@ class ApiServiceCore {
     verificar(response, ok: const [204]);
   }
 
+  /// «¿Cómo nos conociste?» (D-132): la opción, suelta. El backend guarda
+  /// la opción, la app (cabecera `X-Norday-App`) y la fecha, sin el usuario;
+  /// pide token solo para que no escriba cualquiera. Responde 204; un código
+  /// fuera de la lista, 400.
+  static Future<void> registrarComoNosConociste(String opcion) async {
+    final headers = await getHeaders();
+    final response = await enviar(
+      () => cliente.post(
+        Uri.parse('$baseUrl/como-nos-conociste'),
+        headers: headers,
+        body: jsonEncode({'opcion': opcion}),
+      ),
+    );
+    verificar(response, ok: const [204]);
+  }
+
   // ── Notificaciones ─────────────────────────────────────
   /// Registra el token de avisos de este dispositivo para esta app
   /// (`X-Norday-App`, ver [appId]). El backend guarda uno por usuario y app.

@@ -2246,4 +2246,37 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get catSueno => 'Sueño';
+
+  @override
+  String get comoNosConocisteTitulo => '¿Cómo me has encontrado?';
+
+  @override
+  String get comoNosConocisteInstagram => 'Instagram';
+
+  @override
+  String get comoNosConocisteTiktok => 'TikTok';
+
+  @override
+  String get comoNosConocisteYoutube => 'YouTube';
+
+  @override
+  String get comoNosConocisteThreads => 'Threads';
+
+  @override
+  String get comoNosConocistePinterest => 'Pinterest';
+
+  @override
+  String get comoNosConocisteGooglePlay => 'Buscando en Google Play';
+
+  @override
+  String get comoNosConocisteRecomendacion => 'Me lo recomendó alguien';
+
+  @override
+  String get comoNosConocisteLinkedin => 'LinkedIn';
+
+  @override
+  String get comoNosConocisteOtro => 'Otro';
+
+  @override
+  String get comoNosConocisteSaltar => 'Saltar';
 }
