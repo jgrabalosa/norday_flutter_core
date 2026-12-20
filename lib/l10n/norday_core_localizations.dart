@@ -1459,6 +1459,24 @@ abstract class NordayCoreLocalizations {
   /// **'{n, plural, =1{+1 moneda} other{+{n} monedas}}'**
   String monedasGanadas(int n);
 
+  /// Lo ganado, delante del dibujo de la moneda (LineaGanado, D-127: sin la palabra; TalkBack lee ganadoPremio o monedasGanadas)
+  ///
+  /// In es, this message translates to:
+  /// **'+{monedas}'**
+  String ganadoMonedas(int monedas);
+
+  /// La XP de Nori ganada, detrás de la moneda y las monedas (LineaGanado)
+  ///
+  /// In es, this message translates to:
+  /// **'· +{xp} XP'**
+  String ganadoXp(int xp);
+
+  /// Lo que lee TalkBack de LineaGanado con monedas y XP (lo que se ve es «+25», la moneda y «· +5 XP»)
+  ///
+  /// In es, this message translates to:
+  /// **'{monedas, plural, =1{+1 moneda · +{xp} XP} other{+{monedas} monedas · +{xp} XP}}'**
+  String ganadoPremio(int monedas, int xp);
+
   /// No description provided for @tiendaTitulo.
   ///
   /// In es, this message translates to:

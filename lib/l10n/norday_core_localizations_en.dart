@@ -793,6 +793,27 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   }
 
   @override
+  String ganadoMonedas(int monedas) {
+    return '+$monedas';
+  }
+
+  @override
+  String ganadoXp(int xp) {
+    return '· +$xp XP';
+  }
+
+  @override
+  String ganadoPremio(int monedas, int xp) {
+    String _temp0 = intl.Intl.pluralLogic(
+      monedas,
+      locale: localeName,
+      other: '+$monedas coins · +$xp XP',
+      one: '+1 coin · +$xp XP',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get tiendaTitulo => 'Shop';
 
   @override

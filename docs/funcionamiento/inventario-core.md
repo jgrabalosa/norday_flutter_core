@@ -72,7 +72,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `services/fuente_logros.dart` (`FuenteLogros`: de dónde saca la pantalla sus
   datos, con respaldo para el backend viejo) y `theme/medallas.dart`
   (`ColoresMedalla`, colores fijos); ver `docs/funcionamiento/logros.md`.
-- `widgets/` — 84 ficheros (73 + 1 en `lib/widgets/` y 10 en `lib/widgets/objeto/`, contados en T-269). Las categorías de abajo suman 61; lo que no está en ellas, en «Al día con la 2.0»:
+- `widgets/` — 85 ficheros (73 + 1 en `lib/widgets/` y 11 en `lib/widgets/objeto/`: contados en T-269, más `linea_ganado.dart` en la 0.72.0). Las categorías de abajo suman 62; lo que no está en ellas, en «Al día con la 2.0»:
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña
     `AvisoActualizacion` en un diálogo, T-061b);
@@ -97,6 +97,11 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   - dibujo de objeto (1): `DibujoObjeto` (`widgets/objeto/dibujo_objeto.dart`,
     T-129): una sola forma de dibujar «Nada», una pieza de la casa, una
     comida, una prenda o el icono de su categoría; ver `objetos.md`;
+  - lo ganado (1): `LineaGanado` (`widgets/objeto/linea_ganado.dart`, D-126 y
+    D-127, 0.72.0; venía de Focus): «+25», `IconoMoneda` y «· +5 XP», sin la
+    palabra «monedas»; con 0 monedas, solo «+5 XP»; con los dos a 0, nada.
+    TalkBack lee la frase entera (`ganadoPremio` o `monedasGanadas`). La usan
+    Focus (historial y resultado) y Habits (detalle del hábito);
   - figura del día (1): `FiguraDelDia`, la figura de la identidad equipada
     quieta y en su estado final (constelación encendida, ramo atado o letrero
     encendido), a un `tamano` dado, sin animación ni red. Es lo que pinta la
