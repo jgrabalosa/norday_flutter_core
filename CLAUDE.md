@@ -6,12 +6,12 @@ dependencia Git.
 
 Consumidores hoy (detalle en `docs/funcionamiento/consumidores.md`):
 
-- `habitos_app_mobile` (Norday Habits) — por tag: `main`, `v0.65.0` (la 2.0,
-  publicada el 15-dic-2026).
-- `enfoque_app_mobile` (Norday Focus) — `main`, `v0.62.0`; la cadena de Focus
-  (enfoque#37, sin mergear), por tag `v0.66.0` (16-dic-2026).
-- `conocimiento_app_mobile` (Norday Conocimiento) — fijado al commit `a873d8f`
-  (12-ago-2026, anterior a `v0.1.0`); no recibe nada de lo hecho desde entonces.
+- `habitos_app_mobile` (Norday Habits) — por tag: `main` en `v0.65.0` (la 2.0);
+  la que va a salir (`wip-habits-071`), en `v0.72.0`.
+- `enfoque_app_mobile` (Norday Focus) — por tag: `main` en `v0.62.0`; sus ramas
+  sin mergear, en `v0.70.0` y `v0.71.0`.
+- `conocimiento_app_mobile` (Norday Conocimiento) — fijado al commit `a873d8f`,
+  anterior a `v0.1.0`.
 
 ## Antes de tocar…, lee…
 
@@ -145,8 +145,8 @@ crudo.
   `fontSize` a mano.
 - Iconos: Lucide Icons. Verde Esmeralda `#27C76F` nunca como texto pequeño sobre
   fondo claro (usar Verde Oscuro `#1EA85B`).
-- **Si la cara de Norday es la brújula o Nori está por decidir**: no dar ninguna
-  de las dos como decidida.
+- **La cara de Norday es Nori** (Quim, 20-dic-2026). La brújula con la N sigue
+  solo donde ya está (la marca; detalle en `marca.md`).
 - Un tamaño o animación sobre un área calculada: protege el recorrido con
   `max(0.0, …)` antes de usarlo en `clamp`, divisor o `width`/`height`
   (detalle en `flutter-y-tests.md`).

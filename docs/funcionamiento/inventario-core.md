@@ -232,10 +232,11 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     Dulce);
   - tienda y vestidor (2): la vista previa de una identidad y
     `VestidorNori` (ver «Las prendas de Nori»).
-- `screens/` — 10 pantallas: login, recuperación, elección de identidad
-  (onboarding), tienda, mascota, logros, apariencia, perfil,
-  actualización obligatoria (`ActualizacionObligatoriaScreen`) y el recetario
-  de Nori (`RecetarioScreen`, ver `recetario.md`).
+- `screens/` — 12 pantallas: bienvenida, login, recuperación, elección de
+  identidad (onboarding), «¿Cómo nos conociste?», tienda, mascota, logros,
+  apariencia, perfil, actualización obligatoria
+  (`ActualizacionObligatoriaScreen`) y el recetario de Nori
+  (`RecetarioScreen`, ver `recetario.md`).
 - `l10n/` — `NordayCoreLocalizations`, `CatalogosCore` (con `CatalogosCore.categoria`: los nombres de las 10 categorías de serie de Norday, `CAT_SALUD` … `CAT_SUENO`, los mismos que en Habits; T-280), `MensajesError`
   (errores de red al idioma activo), `MensajesMascota` (fase, estado y
   frase de la mascota) y `TextosApp` (los textos que dependen de qué app es;

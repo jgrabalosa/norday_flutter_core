@@ -27,8 +27,7 @@ app lo escuchan, así que cambian a la vez.
 - Pintarlas en Nori (las capas) es `NoriVestida` (N-9).
 - **Dónde se ponen y se compran (N-10):** el vestidor (`VestidorNori`), en la
   pantalla de Nori, debajo del selector de fases, y la sección «Nori» de la
-  tienda. **Las prendas no van en Colección** (se filtran antes de agrupar) y
-  **el vestidor nunca las busca en el catálogo**: sale del inventario que la
+  tienda. **El vestidor nunca las busca en el catálogo**: sale del inventario que la
   pantalla ya pide, porque al acabar la temporada la prenda deja de venderse
   pero sigue siendo tuya. La tienda enseña el precio de la oferta de hoy
   (`precioEnTienda`, con la fecha del móvil) y no enseña lo que hoy no se

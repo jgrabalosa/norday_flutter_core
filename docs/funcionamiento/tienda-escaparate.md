@@ -177,7 +177,7 @@ Decidido por Quim el 9-dic (H5 y H6).
 
 ## La cabecera (T-183b)
 
-- **El «?» del título** (Tienda y Colección) es un `AyudaCampo` normal a la
+- **El «?» del título** de la Tienda es un `AyudaCampo` normal a la
   derecha del título: icono de 18 en una caja de 48, centrado en vertical, con
   `AppSpacing.xs` de separación. El parámetro `superindice` sigue existiendo en
   `AyudaCampo`, pero hoy no lo usa nadie en el core. El título lleva `Flexible` y
@@ -191,7 +191,8 @@ Decidido por Quim el 9-dic (H5 y H6).
   Brote y Básica son un cuarto entero y no se pueden fundir.
 - **Comida sin arte** (`DibujoComida`): un círculo de `t.inactivo` con la silueta
   del cuenco de Comer (`assets/tienda/boton_comer.png`, 60 % del lado, en
-  `t.textMuted`), con o sin `silueta`. `iconoComida` se queda para Colección.
+  `t.textMuted`), con o sin `silueta`. `iconoComida` (`theme/comidas.dart`) ya
+  no tiene llamadores en `lib/`.
 - **Pestañas: `PestanasBotones` (T-246, H43)**: la Tienda ya no usa
   `PestanasObjeto`. Son cuatro botones del mismo ancho (12 de margen, 8 entre
   ellos, 68 de alto mínimo) con icono de Lucide de 22 y el nombre debajo, sin

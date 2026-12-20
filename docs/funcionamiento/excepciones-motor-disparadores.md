@@ -4,7 +4,7 @@ Movido del `CLAUDE.md`. La regla (ningún widget ni servicio del core conoce
 conceptos de dominio) sigue en el `CLAUDE.md`; aquí, lo que hoy se la salta.
 
 **Excepciones conocidas**, que se saltan la regla y están pendientes de
-limpiar (comprobadas contra el código el 20-nov-2026, v0.59.1):
+limpiar (comprobadas contra el código el 20-dic-2026, v0.72.0):
 
 - **Los textos de los logros de Habits y de Focus viven en el core** (T-088,
   30-nov-2026; decisión de Quim del 24-nov). Así cada app nombra también los

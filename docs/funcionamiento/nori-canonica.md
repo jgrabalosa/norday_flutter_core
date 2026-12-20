@@ -76,8 +76,8 @@ manifiesto.
 - Sale vestida en la pantalla de Nori (la grande y las miniaturas del
   selector de fases), en la mini Nori de Hoy (`vestida: true`) y, desde
   T-032, en el avatar (`AvatarUsuario`: tu Nori, con la
-  fase de `faseMascotaNotifier` y siempre feliz; en Colección y en Mi
-  cuenta). El splash y el login (`NoriMarca`), no (decisión 16, que para el
+  fase de `faseMascotaNotifier` y siempre feliz; en Mi cuenta y en «Guarda a
+  Nori»). El splash y el login (`NoriMarca`), no (decisión 16, que para el
   avatar cambió T-032).
 
 ## El contrato
