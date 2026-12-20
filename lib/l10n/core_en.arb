@@ -194,6 +194,8 @@
   "perfilCambiarPass": "Change password",
   "perfilZonaPeligro": "Danger zone",
   "perfilEliminarCuenta": "Delete my account",
+  "perfilPoliticaPrivacidad": "Privacy policy",
+  "perfilPrivacidadNoAbre": "Couldn't open the browser.",
   "loginTagline": "A little every day, your way",
   "loginIniciarSesion": "Log in",
   "loginRegistrarse": "Sign up",

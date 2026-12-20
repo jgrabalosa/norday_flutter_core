@@ -5,6 +5,12 @@ está en `git log`.
 
 ## Sin publicar
 
+## 0.73.0 — 20-dic-2026
+
+### Añadido
+
+- **La política de privacidad dentro de la app** (Play la pide en la ficha y también dentro de la app): al final del Perfil, discreto y también para el invitado, el enlace «Política de privacidad», que abre `https://api.norday.app/privacidad.html` (la misma que en Play Console) en el navegador; si no se puede abrir, lo avisa. `services/politica_privacidad.dart` (`urlPoliticaPrivacidad`, `abrirPoliticaPrivacidad`). Textos nuevos en es, en y pt: `perfilPoliticaPrivacidad` y `perfilPrivacidadNoAbre`. Las apps no tienen que hacer nada: les llega con el Perfil.
+
 ## 0.72.0 — 20-dic-2026
 
 ### Añadido

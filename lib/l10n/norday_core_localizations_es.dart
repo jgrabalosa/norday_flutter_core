@@ -663,6 +663,12 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get perfilEliminarCuenta => 'Eliminar mi cuenta';
 
   @override
+  String get perfilPoliticaPrivacidad => 'Política de privacidad';
+
+  @override
+  String get perfilPrivacidadNoAbre => 'No se ha podido abrir el navegador.';
+
+  @override
   String get loginTagline => 'Un poco cada día, a tu manera';
 
   @override

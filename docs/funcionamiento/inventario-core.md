@@ -277,7 +277,7 @@ en el documento que se cita.
 - `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituyó a la antigua Colección, retirada en T-262).
 - `TiendaScreen`: el escaparate de cuatro pestañas, la ficha con el cuarto en pequeño y «Ponérmelo ahora». `tienda-escaparate.md`.
 - `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes». `logros.md`.
-- `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, cerrar sesión —con `alCerrarSesion`— y borrar cuenta).
+- `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, cerrar sesión —con `alCerrarSesion`— y borrar cuenta). Al final, discreto y también para el invitado, el enlace «Política de privacidad» (0.73.0; Play lo pide dentro de la app): `services/politica_privacidad.dart` abre `urlPoliticaPrivacidad` (`https://api.norday.app/privacidad.html`, la misma que en Play Console: no se cambia aquí sin cambiarla antes allí) en el navegador; seam de test, `abrirEnlacePrivacidad`.
 - `MascotaScreen`: el cuarto de Nori (modo zona) con sus hojas; la entrada espera a piezas y prendas descomprimidas a su ancho. `cuarto-nori.md`.
 - `RecetarioScreen`: el libro de comidas de Nori. `recetario.md`.
 
