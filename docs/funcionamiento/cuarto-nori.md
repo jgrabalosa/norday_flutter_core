@@ -4,8 +4,8 @@ T-111a (fase 1, parte 1) y T-111b (parte 2). El cuarto de marketing: una pieza
 nueva del core que lee las casillas de un JSON y pinta el cuarto con piezas
 provisionales; con T-111b, lo que se ve por la ventana cambia según la hora
 (ver «El exterior y la luz»). **Desde T-111c lo monta `MascotaScreen` en modo
-zona** (`disenoZona: true`), con la barra fina, los
-cinco botones y la hoja plegada (ver `casa-nori.md`, «La pantalla»). Sin
+zona** (`disenoZona: true`), con la barra fina y los
+cinco botones (ver `casa-nori.md`, «La pantalla»). Sin
 `piezas`: el arte va en otra tarjeta.
 
 **La barra como pantalla (T-219, H-30):** `MascotaScreen(disenoZona: true)` sin
@@ -40,17 +40,14 @@ Una pantalla de referencia de **1080 × 2340** (vertical):
 ni la hoja (Motor vs Disparadores): los pone quien lo monta. `nori` es lo que se
 pone en la casilla «nori» (llena su rectángulo; el ejemplo lo alinea abajo).
 
-## La hoja y los botones siguen la identidad (T-146)
+## La hoja y los botones, con la paleta del cuarto (D-107)
 
-- **La hoja plegada** (`_hojaBase` de `MascotaScreen`; el aviso «¡Nori estrena
-  cuarto!» ya no la usa: es una tarjeta, T-154c) es una `SuperficieIdentidad` protagonista, la misma
-  que la hoja abierta (`HojaNori`): Profundidad, radio `radioHero` (24);
-  Neotokyo+, achaflanada con su filo; Dulce, con el borde a lápiz. No hay un
-  `BorderRadius` fijo: si cambia una, cambia la otra.
-- **Los cinco botones** (`_botonCuarto`) tienen la forma de
-  `formaIdentidad(…, radio: radioSecundario)`, en el `Material` y en el
-  `InkWell`. Borde `textMuted` al 0,3 en Profundidad y Dulce; en Neotokyo+, el
-  filo de neón (`filoNeotokyo`, el mismo de `SuperficieIdentidad`). Tamaño 56.
+- **La hoja abierta** (`HojaNori`) y **los cinco botones** (`_botonCuarto`)
+  van con `PaletaCuarto`: crema, borde `PaletaCuarto.borde` y radio 20, igual
+  en las tres identidades (T-146 los hacía seguir la identidad; lo cambió
+  D-107). La hoja, en `casa-nori.md` («La tarjeta flotante»). Los botones:
+  60 × 60, el icono de `assets/tienda/boton_*.png` (32, en `PaletaCuarto.tinta`)
+  y el nombre debajo en una cápsula crema. La hoja plegada se quitó en T-173.
 - **Las pestañas** de la hoja y las del escaparate de la Tienda son la misma
   pieza, `PestanasObjeto`. En la Tienda se conservan el `TabController` y el
   `TabBarView`: la elegida sigue al controlador y tocar una llama a `animateTo`.
@@ -127,15 +124,14 @@ de botones y de la hoja.
 - **`altoMinimoHoja`** (por defecto 0; `CuartoNori` lo recibe y lo pasa):
   si es > 0, `k` también se limita a `(alto − altoMinimoHoja) / hoja_desde_px`,
   así la hoja asoma al menos esos píxeles de PANTALLA (no de referencia). Nunca
-  negativo. `MascotaScreen` pasa 96, lo que mide la hoja plegada (asa + franja).
-  Con 0, todo sale como antes.
+  negativo. `MascotaScreen` no lo pasa (0). Con 0, todo sale como antes.
 - **`altoHojaFijo`** (por defecto 0; `CuartoNori` lo recibe y lo pasa; T-154a):
   si es > 0, la hoja asoma EXACTAMENTE eso en px de pantalla
   (`hojaArriba = alto − altoHojaFijo`), `k` también se limita a
   `max(0, alto − altoHojaFijo) / hoja_desde_px`, y los botones (pegados encima,
   4 px de referencia·k) y el suelo (`hojaArriba + 640·k`) bajan con ella.
-  `MascotaScreen` pasa 40 más el `padding.bottom` del sistema. Ejemplo, 411 × 770
-  con 40: `k = 411/1080`, hoja en 730, botones unos 83 dp más abajo que antes.
+  `MascotaScreen` pasa el `padding.bottom` del sistema más 12
+  (`AppSpacing.ms`; sin hoja plegada desde T-173), y lo mismo al esqueleto.
   Con 0, todo sale como antes.
 - El cuarto se ancla arriba (y = 0). Si manda el alto (tablet, plegable), el
   cuarto queda centrado en horizontal y el techo, la pared y el suelo llegan a los
@@ -212,7 +208,7 @@ nunca lanza. La resolución del proveedor va en un `StatefulWidget` privado
   app consigue sola las nueve piezas de `piezasBasicasCuarto` (a 0 puntos) y
   pone las que falten, una vez por cuenta; después, una vez por cuenta, el aviso
   «¡Nori estrena cuarto!» sale como tarjeta (diálogo) sobre la pantalla, con los
-  botones y la hoja plegada debajo, oscurecidos, hasta «¡A verlo!» (T-154c).
+  botones debajo, oscurecidos, hasta «¡A verlo!» (T-154c).
   Reglas y marcas en `casa-nori.md` («La alfombra de regalo y la habitación
   básica de serie»).
 

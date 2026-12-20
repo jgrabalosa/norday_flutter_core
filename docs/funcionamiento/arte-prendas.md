@@ -342,8 +342,8 @@ objeto, una sola imagen:
 - Sin `imagen`, la entrada se ignora; un apartado que no es un mapa tampoco
   lanza. Un manifiesto sin `comidas` queda con el mapa vacío.
 - `DibujoComida` (`lib/widgets/dibujo_comida.dart`) pinta la imagen si llega, y
-  si no el icono de la comida (`iconoComida` en `lib/theme/comidas.dart`). Pide la
-  imagen una sola vez. Lo usan la hoja Comer, la tienda y Colección.
+  si no la silueta del cuenco (`tienda-escaparate.md`, «Comida sin arte»). Pide
+  la imagen una sola vez. Lo usan la hoja Comer, la tienda y el recetario.
 - **En silueta** (`silueta: true`, el recetario, T-108b): la imagen se pinta
   teñida de `textMuted` (`ColorFiltered` con `BlendMode.srcIn`); sin imagen, el
   icono en `textMuted`.

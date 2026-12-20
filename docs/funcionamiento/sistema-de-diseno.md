@@ -11,8 +11,8 @@ Una sola barra: `BarraProgreso(valor, etiquetaSemantica)`
 hecho (`valor` limitado a 0..1). No usa `LinearProgressIndicator` (el de
 Material 3 deja un hueco y un punto al final).
 
-- **Normal:** relleno `success` sobre la pista `inactivo`. La usan Recetario,
-  Logros y Colección.
+- **Normal:** relleno `success` sobre la pista `inactivo`. La usan Recetario
+  y Logros.
 - **`BarraProgreso.cuarto`:** `PaletaCuarto.verde` sobre `PaletaCuarto.pista`,
   igual en las tres identidades (D-107). La usan la XP del cuarto y la hoja
   Comer.

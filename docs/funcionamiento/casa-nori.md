@@ -167,7 +167,7 @@ Opción A del encargo: el cuarto solo cambia la
 pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
 
 - **Las capas**, de atrás adelante: el cuarto a pantalla completa (con Nori en
-  su casilla, los botones y la hoja plegada); la barra fina arriba; la burbuja
+  su casilla y los botones); la barra fina arriba; la burbuja
   encima de Nori; y, con una hoja abierta, la hoja.
 - **La barra fina** (`_barraCuarto`; opción 1 de las tres, las otras dos están
   en el encargo cuarto-integracion), **plegable (T-154b)**:
@@ -190,24 +190,21 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   Si se cambia de opción, solo cambia ese método y la burbuja.
 - **Los cinco botones** (`_botonesCuarto`): Comer (con el ancla del recorrido),
   Vestir, Decorar, Tienda y Compartir (solo con `alCompartir`; apagado mientras
-  se prepara la postal). Círculo de 56 con icono Lucide y el nombre debajo; se
-  encogen (`FittedBox`) antes que desbordar. Iconos: `utensils`, `shirt`,
-  `sofa`, `shoppingBag`, `share2`.
-- **La hoja plegada** (`_hojaPlegada`): una tira de 40 dp (más el margen de
-  abajo del sistema; T-154a, `altoHojaFijo`) con el asa y nada más
-  (`Key('hoja_plegada')`); los cinco botones y el suelo van pegados a ella. Desde T-118 (4-dic-2026) **no lleva
-  la franja del día** (la frase del momento y «Ver mis hábitos»): decidido por
-  Quim, «fuera de la pantalla de Nori lo que lleva a Hábitos, y la frase
-  también, por ahora» (cambia D-89). `alVerHabitos` salió de
-  `MascotaScreen` en T-142 (9-dic-2026); los textos `momento*` siguen en el
-  `.arb`. No se arrastra ni se despliega (vendrá).
+  se prepara la postal). Cómo son, en `cuarto-nori.md` («La hoja y los
+  botones, con la paleta del cuarto»); se encogen antes que desbordar.
+- **Sin hoja plegada (T-173)**: el cuarto, suelo incluido, llega hasta el
+  borde de abajo, y los cinco botones quedan a 12 dp (`AppSpacing.ms`) por
+  encima del margen del sistema (`altoHojaFijo` = `padding.bottom` + 12). Abajo
+  no hay franja del día (la frase del momento ni «Ver mis hábitos»; T-118,
+  cambia D-89): `alVerHabitos` salió de `MascotaScreen` en T-142; los textos
+  `momento*` siguen en el `.arb`.
 - **La burbuja** sobre Nori: la frase de la comida (4 s, también con una hoja
   abierta, porque se come desde ella) o, si no hay, la de ánimo, 8 s **al tocar
   a Nori** (T-157, cambia D-89: ya no sale sola al entrar, tapaba la cama). Un
   segundo toque mientras se ve la esconde. Con una hoja abierta no hay área de
   Nori ni burbuja de ánimo; en Decorar las casillas se tocan como siempre.
   El área de Nori (`casilla_nori`) es un botón con la etiqueta `cuartoTocarNori`.
-- **Con una hoja abierta**, los botones y la hoja plegada desaparecen y el cuarto
+- **Con una hoja abierta**, los botones desaparecen y el cuarto
   se aleja entero (T-154a: escala desde arriba al centro, 250 ms, sin animar con
   «reducir movimiento») hasta caber, con 16 px de margen, encima de la hoja
   abierta; ya no sube. Ver «Cómo se aleja» en `cuarto-nori.md`.
@@ -304,7 +301,7 @@ sola), el título (header para el lector de pantalla), el texto y «¡A verlo!»
 todo el ancho. **No se cierra tocando fuera ni con «atrás»**: solo con «¡A
 verlo!», que pone la marca `cuarto_aviso_<usuarioId>` (si guardar falla, se
 cierra igual; un segundo toque no hace nada). Debajo, la pantalla se ve tal
-cual, oscurecida: los botones y la hoja plegada están en el árbol, sin hueco.
+cual, oscurecida: los botones están en el árbol, sin hueco.
 
 Sale UNA vez por cuenta. `_revisarAviso` (al acabar `_asegurarBasicas`) lo deja
 pendiente (`_avisoPendiente`) con el modo zona, la marca de las básicas y sin la

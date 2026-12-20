@@ -18,10 +18,10 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    código, manda el core.
    **`CatalogosCore.registrarProductosDeDominio`** hace lo mismo con los
    productos propios de una app: `nombres`, `descripciones` y `usos`. `usos`
-   es para un consumible que no se gasta desde Colección sino desde una
-   pantalla de la app: Colección enseña ese texto en vez del botón «Usar»
-   (`CatalogosCore.productoUso`). Norday Habits registra así la pausa
-   (`PAUSA_HABITO`). Si el core traduce el mismo código, manda el core.
+   lo leía Colección (retirada en T-262) en vez del botón «Usar»; hoy
+   `CatalogosCore.productoUso` no tiene ningún llamador en el core. Norday
+   Habits registra así la pausa (`PAUSA_HABITO`). Si el core traduce el mismo
+   código, manda el core.
 3. **`nordayNavigatorKey`** (`navegacion.dart`) — cada app se lo pasa a su
    `MaterialApp` en vez de declarar el suyo. Lo usa `CelebracionService`, que
    puede dispararse desde cualquier sitio.
