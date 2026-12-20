@@ -5,6 +5,16 @@ está en `git log`.
 
 ## Sin publicar
 
+## 0.72.0 — 20-dic-2026
+
+### Añadido
+
+- **`LineaGanado`** (`widgets/objeto/linea_ganado.dart`, D-126 y D-127), que antes solo tenía Focus: lo ganado, «+25», la moneda (`IconoMoneda`) y «· +5 XP», sin la palabra «monedas»; con 0 monedas, solo «+5 XP»; con los dos a 0, nada. TalkBack lee la frase entera («+25 monedas · +5 XP», `ganadoPremio`, con plural; solo monedas, `monedasGanadas`). Parámetros: `monedas`, `xp`, `estilo` y `ladoMoneda` (16). Textos nuevos en es, en y pt: `ganadoMonedas`, `ganadoXp` y `ganadoPremio`. La usan Focus (historial y resultado) y Habits (detalle del hábito).
+
+### Aviso para Focus
+
+- **Al subir a 0.72.0, Focus tiene que borrar en el mismo cambio su `lib/widgets/linea_ganado.dart`** (y su test) **y sus claves `ganadoMonedas` y `ganadoXp`** de los `app_*.arb`. Si no, `LineaGanado` llega por dos sitios y el nombre queda ambiguo en `estadisticas_screen.dart` y `resultado_screen.dart`, que dejan de compilar. Los tests que las leen de `AppLocalizations` pasan a las del core (`NordayCoreLocalizations`): `primera_sesion_test.dart` (`ganadoMonedas`, `ganadoXp`) y `composicion_test.dart` (`resultadoPremio` pasa a `ganadoPremio`). Tras el cambio, su `resultadoPremio` queda sin uso en `lib/`; `resultadoMonedas` sigue en uso en `resultado_screen.dart`.
+
 ## 0.71.0 — 20-dic-2026
 
 ### Añadido
