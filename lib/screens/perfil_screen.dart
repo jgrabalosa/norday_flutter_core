@@ -4,6 +4,7 @@ import '../l10n/mensajes_error.dart';
 import '../l10n/textos_app.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../services/api_service_core.dart';
+import '../services/politica_privacidad.dart';
 import '../theme/app_theme.dart';
 import '../widgets/avatar_usuario.dart';
 import '../theme/identidad_paleta.dart';
@@ -355,6 +356,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
                         ],
                         const SizedBox(height: AppSpacing.ms),
                         _tarjetaZonaPeligro(l, id),
+                        const SizedBox(height: AppSpacing.md),
+                        _enlacePrivacidad(l, t),
                       ],
                     ),
                   ),
@@ -659,6 +662,28 @@ class _PerfilScreenState extends State<PerfilScreen> {
       },
       icon: const Icon(LucideIcons.logOut, size: 18),
       label: Text(l.menuCerrarSesionAccion),
+    );
+  }
+
+  /// La política de privacidad, discreta, al final (Play la pide dentro de la
+  /// app, además de en la ficha). Sale también al invitado. Abre
+  /// [urlPoliticaPrivacidad] en el navegador.
+  Widget _enlacePrivacidad(NordayCoreLocalizations l, TokensContextuales t) {
+    return Center(
+      child: TextButton.icon(
+        key: const Key('perfil_privacidad'),
+        style: TextButton.styleFrom(foregroundColor: t.textMuted),
+        onPressed: () async {
+          final abierta = await abrirPoliticaPrivacidad();
+          if (!abierta && mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l.perfilPrivacidadNoAbre)));
+          }
+        },
+        icon: const Icon(LucideIcons.externalLink, size: 16),
+        label: Text(l.perfilPoliticaPrivacidad),
+      ),
     );
   }
 

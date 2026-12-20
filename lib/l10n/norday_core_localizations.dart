@@ -1225,6 +1225,18 @@ abstract class NordayCoreLocalizations {
   /// **'Eliminar mi cuenta'**
   String get perfilEliminarCuenta;
 
+  /// Enlace al final del Perfil que abre la política de privacidad en el navegador
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get perfilPoliticaPrivacidad;
+
+  /// No description provided for @perfilPrivacidadNoAbre.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido abrir el navegador.'**
+  String get perfilPrivacidadNoAbre;
+
   /// Caída neutra del lema del login. Cada app pone el suyo con TextosApp.lemaLogin
   ///
   /// In es, this message translates to:

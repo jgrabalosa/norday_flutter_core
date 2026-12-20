@@ -347,6 +347,11 @@
   "perfilCambiarPass": "Cambiar contraseña",
   "perfilZonaPeligro": "Zona de peligro",
   "perfilEliminarCuenta": "Eliminar mi cuenta",
+  "perfilPoliticaPrivacidad": "Política de privacidad",
+  "@perfilPoliticaPrivacidad": {
+    "description": "Enlace al final del Perfil que abre la política de privacidad en el navegador"
+  },
+  "perfilPrivacidadNoAbre": "No se ha podido abrir el navegador.",
   "loginTagline": "Un poco cada día, a tu manera",
   "@loginTagline": {
     "description": "Caída neutra del lema del login. Cada app pone el suyo con TextosApp.lemaLogin"

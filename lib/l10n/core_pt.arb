@@ -194,6 +194,8 @@
   "perfilCambiarPass": "Alterar palavra-passe",
   "perfilZonaPeligro": "Zona de perigo",
   "perfilEliminarCuenta": "Eliminar a minha conta",
+  "perfilPoliticaPrivacidad": "Política de privacidade",
+  "perfilPrivacidadNoAbre": "Não foi possível abrir o navegador.",
   "loginTagline": "Um pouco todos os dias, à tua maneira",
   "loginIniciarSesion": "Entrar",
   "loginRegistrarse": "Criar conta",
