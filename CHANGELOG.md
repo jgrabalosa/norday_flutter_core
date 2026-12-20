@@ -5,6 +5,8 @@ está en `git log`.
 
 ## Sin publicar
 
+## 0.71.0 — 20-dic-2026
+
 ### Añadido
 
 - **«¿Cómo nos conociste?»** (D-132): `ComoNosConociste.preguntarSiToca(context)`, que cada app llama al final de su bienvenida, y `ComoNosConocisteScreen` («¿Cómo me has encontrado?», nueve opciones de un toque y «Saltar», en es, en y pt). Sale una vez por móvil y app; la respuesta (también «Saltar», como `SALTADO`) va suelta con `ApiServiceCore.registrarComoNosConociste` a `POST /api/como-nos-conociste` (backend V51) y, si falla, se reintenta al entrar.
