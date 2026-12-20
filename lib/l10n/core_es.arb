@@ -400,6 +400,36 @@
       }
     }
   },
+  "ganadoMonedas": "+{monedas}",
+  "@ganadoMonedas": {
+    "description": "Lo ganado, delante del dibujo de la moneda (LineaGanado, D-127: sin la palabra; TalkBack lee ganadoPremio o monedasGanadas)",
+    "placeholders": {
+      "monedas": {
+        "type": "int"
+      }
+    }
+  },
+  "ganadoXp": "· +{xp} XP",
+  "@ganadoXp": {
+    "description": "La XP de Nori ganada, detrás de la moneda y las monedas (LineaGanado)",
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "ganadoPremio": "{monedas, plural, =1{+1 moneda · +{xp} XP} other{+{monedas} monedas · +{xp} XP}}",
+  "@ganadoPremio": {
+    "description": "Lo que lee TalkBack de LineaGanado con monedas y XP (lo que se ve es «+25», la moneda y «· +5 XP»)",
+    "placeholders": {
+      "monedas": {
+        "type": "int"
+      },
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
   "tiendaTitulo": "Tienda",
   "tiendaCatalogo": "Catálogo",
   "tiendaComprar": "Comprar",

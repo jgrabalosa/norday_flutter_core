@@ -241,6 +241,9 @@
       }
     }
   },
+  "ganadoMonedas": "+{monedas}",
+  "ganadoXp": "· +{xp} XP",
+  "ganadoPremio": "{monedas, plural, =1{+1 moeda · +{xp} XP} other{+{monedas} moedas · +{xp} XP}}",
   "tiendaTitulo": "Loja",
   "tiendaCatalogo": "Catálogo",
   "tiendaComprar": "Comprar",
