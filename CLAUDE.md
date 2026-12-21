@@ -6,10 +6,10 @@ dependencia Git.
 
 Consumidores hoy (detalle en `docs/funcionamiento/consumidores.md`):
 
-- `habitos_app_mobile` (Norday Habits) — por tag: `main` en `v0.65.0` (la 2.0);
-  la que va a salir (`wip-habits-071`), en `v0.72.0`.
-- `enfoque_app_mobile` (Norday Focus) — por tag: `main` en `v0.62.0`; sus ramas
-  sin mergear, en `v0.70.0` y `v0.71.0`.
+- `habitos_app_mobile` (Norday Habits) — por tag: `main` en `v0.73.0` (la 2.1,
+  publicada; la app, en pausa).
+- `enfoque_app_mobile` (Norday Focus) — por tag: `main` en `v0.73.0` (la 1.0.0,
+  para la prueba cerrada; la app, en pausa).
 - `conocimiento_app_mobile` (Norday Conocimiento) — fijado al commit `a873d8f`,
   anterior a `v0.1.0`.
 
