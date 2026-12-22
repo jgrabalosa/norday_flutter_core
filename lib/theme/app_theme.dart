@@ -1,10 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../widgets/lapiz.dart';
 import '../widgets/superficie_identidad.dart';
 import 'identidad_paleta.dart';
 import 'identidades_paleta.dart';
+
+/// El color de los iconos de la barra de estado (la hora, la batería). La
+/// barra de navegación de Android no se toca.
+SystemUiOverlayStyle iconosBarraEstado({required bool iconosOscuros}) =>
+    SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: iconosOscuros
+          ? Brightness.dark
+          : Brightness.light,
+      // iOS lo dice al revés: el brillo de lo que hay debajo.
+      statusBarBrightness: iconosOscuros ? Brightness.light : Brightness.dark,
+    );
 
 /// ── Design Tokens — Identidad oficial Norday ──
 class AppColors {
@@ -509,6 +522,13 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        // La hora y la batería, según el fondo de la identidad. Sin esto,
+        // Material las deduce del fondo transparente (que toma por negro) y
+        // salen blancas también en Dulce.
+        systemOverlayStyle: iconosBarraEstado(
+          iconosOscuros:
+              ThemeData.estimateBrightnessForColor(t.bg) == Brightness.light,
+        ),
         // Explícito y no heredado: Material saca el título del AppBar de
         // `titleLarge`, que en esta escala es la cabecera de grupo y vale 16.
         // El título de una pantalla es `headlineSmall`.
