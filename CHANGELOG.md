@@ -5,6 +5,8 @@ está en `git log`.
 
 ## Sin publicar
 
+## 0.74.0 — 22-dic-2026
+
 ### Añadido
 
 - **Logros de Norday Conocimiento**: «Tus series» sabe nombrar sus seis series (`CONO_MEMORIA`, `CONO_ACIERTOS`, `CONO_RACHA`, `CONO_DIAS`, `CONO_PILDORAS` y `CONO_RUTAS`) y la categoría «Memoria» tiene texto e icono (`LucideIcons.brain`). Textos nuevos en es, en y pt: `logrosSerieCono…` y `logroCatMemoria`.
