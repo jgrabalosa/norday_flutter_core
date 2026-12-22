@@ -243,9 +243,13 @@ void main() {
       expect(CatalogosCore.origenesDeLogro({'origenApp': 'habitos'}), [
         'habitos',
       ]);
+      expect(CatalogosCore.origenesDeLogro({'origenApp': 'conocimiento'}), [
+        'conocimiento',
+      ]);
       expect(CatalogosCore.origenesDeLogro({'origenApp': null}), [
         'habitos',
         'enfoque',
+        'conocimiento',
       ]);
       expect(CatalogosCore.origenesDeLogro({'origenApp': 'otra'}), isEmpty);
     });

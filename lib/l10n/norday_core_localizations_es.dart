@@ -1011,6 +1011,24 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get logrosSerieEnfoqueSesion => 'Sesión más larga (min)';
 
   @override
+  String get logrosSerieConoMemoria => 'Retos recordados tras 7 días';
+
+  @override
+  String get logrosSerieConoAciertos => 'Retos acertados';
+
+  @override
+  String get logrosSerieConoRacha => 'Racha de curiosidad';
+
+  @override
+  String get logrosSerieConoDias => 'Días leyendo o repasando';
+
+  @override
+  String get logrosSerieConoPildoras => 'Píldoras hechas';
+
+  @override
+  String get logrosSerieConoRutas => 'Rutas completas';
+
+  @override
   String get medallaBronce => 'bronce';
 
   @override
@@ -1325,6 +1343,9 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get logroCatRitmo => 'Ritmo';
+
+  @override
+  String get logroCatMemoria => 'Memoria';
 
   @override
   String get nivelFacil => 'Fácil';

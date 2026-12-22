@@ -59,6 +59,7 @@ class _LogrosScreenState extends State<LogrosScreen> {
     'Volumen': LucideIcons.chartColumn,
     'Variedad': LucideIcons.palette,
     'Exploración': LucideIcons.compass,
+    'Memoria': LucideIcons.brain,
   };
 
   /// El catálogo lo manda el backend y puede crecer sin que la app se entere.
@@ -372,6 +373,12 @@ class _LogrosScreenState extends State<LogrosScreen> {
         'ENFOQUE_SEGUIDOS' => l.logrosSerieEnfoqueSeguidos,
         'ENFOQUE_HORAS' => l.logrosSerieEnfoqueHoras,
         'ENFOQUE_SESION' => l.logrosSerieEnfoqueSesion,
+        'CONO_MEMORIA' => l.logrosSerieConoMemoria,
+        'CONO_ACIERTOS' => l.logrosSerieConoAciertos,
+        'CONO_RACHA' => l.logrosSerieConoRacha,
+        'CONO_DIAS' => l.logrosSerieConoDias,
+        'CONO_PILDORAS' => l.logrosSerieConoPildoras,
+        'CONO_RUTAS' => l.logrosSerieConoRutas,
         _ => null,
       };
 

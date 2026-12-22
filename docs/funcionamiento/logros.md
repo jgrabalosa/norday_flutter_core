@@ -60,13 +60,21 @@ diamante `#3D8FD9`).
 
 Cada logro lleva **una etiqueta por app** (un `Wrap`), no una «Las dos».
 `CatalogosCore.origenesDeLogro(logro)`: `origenApp` conocido → esa app; `null`
-(compartido) → `appsConLogros` (`habitos`, `enfoque`; al tener Conocimiento
-logros, se añade `conocimiento`); desconocido → ninguna. El nombre sale de
+(compartido) → `appsConLogros` (`habitos`, `enfoque`, `conocimiento`);
+desconocido → ninguna. El nombre sale de
 `etiquetaApp` y el color de `colorDeApp` (`theme/colores_app.dart`), fijos y
 iguales en las tres identidades: Habits `#5FA84A`, Focus `#8C7BD6`, Conocimiento
 `#D9663F`. Fondo al 16 %, borde al 55 %, texto `t.text`, en la forma de la
 identidad. Sin color conocido, la etiqueta gris de antes.
 `etiquetaOrigenLogro` y `logroOrigenAmbas` se quitaron en T-261.
+
+### Qué series conoce
+
+`_nombreSerie` (`logros_screen.dart`): las cinco de Habits, las cuatro de Focus
+y las seis de Conocimiento (`CONO_…`). Una serie nueva del backend necesita aquí
+su nombre: sin él no sale en «Tus series» y sus logros se quedan en «Por
+conseguir». Los **textos** de los logros de Conocimiento los pone su app; en
+Habits y en Focus salen con el nombre en español que manda el backend.
 
 ### La fila de «Tus series» (T-162)
 
