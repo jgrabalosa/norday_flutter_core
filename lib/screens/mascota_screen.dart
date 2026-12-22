@@ -1339,6 +1339,8 @@ class _MascotaScreenState extends State<MascotaScreen> {
       // Neotokyo+). Título «Nori», como la pastilla de la barra del cuarto.
       appBar: widget.disenoZona
           ? AppBar(
+              // El techo es crema en las tres identidades: la hora, oscura.
+              systemOverlayStyle: iconosBarraEstado(iconosOscuros: true),
               foregroundColor: PaletaCuarto.tinta,
               iconTheme: const IconThemeData(color: PaletaCuarto.tinta),
               title: Text(

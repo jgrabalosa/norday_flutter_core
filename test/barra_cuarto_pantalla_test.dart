@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -88,6 +89,27 @@ void main() {
       }
     },
   );
+
+  testWidgets('la hora se lee: oscura en el cuarto y, en las demás barras, '
+      'según el fondo de la identidad', (tester) async {
+    for (final codigo in catalogoIdentidades.keys) {
+      for (final disenoZona in [true, false]) {
+        await montar(tester, identidad: codigo, disenoZona: disenoZona);
+        final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+          ),
+        );
+        final oscura = disenoZona || codigo == 'TEMA_DULCE';
+        expect(
+          region.value.statusBarIconBrightness,
+          oscura ? Brightness.dark : Brightness.light,
+          reason: '$codigo, cuarto: $disenoZona',
+        );
+      }
+    }
+  });
 
   testWidgets('sin disenoZona la barra sigue como estaba: «Mascota»', (
     tester,

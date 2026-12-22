@@ -230,16 +230,15 @@ class CatalogosCore {
   }
 
   /// Origen de un logro tal como lo manda el backend (`origenApp`): `habitos`,
-  /// `enfoque` o `null` si es compartido. Un logro sin el campo cuenta como
+  /// `enfoque`, `conocimiento` o `null` si es compartido. Un logro sin el campo cuenta como
   /// compartido (T-088).
   static String? origenDeLogro(Map<dynamic, dynamic> logro) {
     final origen = logro['origenApp'];
     return origen is String ? origen : null;
   }
 
-  /// Las apps cuyos logros cuentan en los compartidos, en este orden. Al salir
-  /// Conocimiento con logros, se añade `'conocimiento'`.
-  static const appsConLogros = ['habitos', 'enfoque'];
+  /// Las apps cuyos logros cuentan en los compartidos, en este orden.
+  static const appsConLogros = ['habitos', 'enfoque', 'conocimiento'];
 
   /// Apps a las que pertenece un logro: la suya si `origenApp` es conocido,
   /// todas las de [appsConLogros] si es `null` (compartido), ninguna si es
@@ -247,9 +246,7 @@ class CatalogosCore {
   static List<String> origenesDeLogro(Map<dynamic, dynamic> logro) {
     final origen = origenDeLogro(logro);
     if (origen == null) return appsConLogros;
-    return appsConLogros.contains(origen) || origen == 'conocimiento'
-        ? [origen]
-        : [];
+    return appsConLogros.contains(origen) ? [origen] : [];
   }
 
   /// Nombre de una app para su etiqueta; `null` si no se conoce.
@@ -511,6 +508,7 @@ class CatalogosCore {
       'Identidad': l.logroCatIdentidad,
       'Mascota': l.logroCatMascota,
       'Ritmo': l.logroCatRitmo,
+      'Memoria': l.logroCatMemoria,
     };
   }
 

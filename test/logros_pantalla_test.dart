@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/l10n/catalogos_core.dart';
 import 'package:norday_flutter_core/models/logros_progreso.dart';
@@ -265,6 +266,39 @@ void main() {
     expect(find.text('Tus series'), findsNothing);
     expect(find.text('Logro 10'), findsOneWidget);
     expect(find.text('Logro 11'), findsOneWidget);
+  });
+
+  testWidgets('las seis series de Conocimiento salen con su nombre', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 6000);
+    addTearDown(tester.view.reset);
+    const nombres = {
+      'CONO_MEMORIA': 'Retos recordados tras 7 días',
+      'CONO_ACIERTOS': 'Retos acertados',
+      'CONO_RACHA': 'Racha de curiosidad',
+      'CONO_DIAS': 'Días leyendo o repasando',
+      'CONO_PILDORAS': 'Píldoras hechas',
+      'CONO_RUTAS': 'Rutas completas',
+    };
+    await montar(
+      tester,
+      catalogo: [logro(10, serie: 'CONO_MEMORIA')],
+      progreso: [for (final s in nombres.keys) serie(s, 1)],
+    );
+    for (final nombre in nombres.values) {
+      expect(find.text('$nombre · 1'), findsOneWidget, reason: nombre);
+    }
+    expect(find.text('Logro 10'), findsNothing);
+  });
+
+  testWidgets('la categoría «Memoria» se traduce y tiene su icono', (
+    tester,
+  ) async {
+    await montar(tester, catalogo: [logro(10, categoria: 'Memoria')]);
+    expect(find.byIcon(LucideIcons.brain), findsOneWidget);
+    final contexto = tester.element(find.byType(LogrosScreen));
+    expect(CatalogosCore.logroCategoria(contexto, 'MEMORIA'), 'Memoria');
   });
 
   testWidgets('con progreso null, el no conseguido con serie sí sale', (

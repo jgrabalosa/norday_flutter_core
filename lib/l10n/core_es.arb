@@ -623,6 +623,30 @@
   "@logrosSerieEnfoqueSesion": {
     "description": "Nombre de la serie ENFOQUE_SESION."
   },
+  "logrosSerieConoMemoria": "Retos recordados tras 7 días",
+  "@logrosSerieConoMemoria": {
+    "description": "Nombre de la serie CONO_MEMORIA (Norday Conocimiento)."
+  },
+  "logrosSerieConoAciertos": "Retos acertados",
+  "@logrosSerieConoAciertos": {
+    "description": "Nombre de la serie CONO_ACIERTOS (Norday Conocimiento)."
+  },
+  "logrosSerieConoRacha": "Racha de curiosidad",
+  "@logrosSerieConoRacha": {
+    "description": "Nombre de la serie CONO_RACHA (Norday Conocimiento)."
+  },
+  "logrosSerieConoDias": "Días leyendo o repasando",
+  "@logrosSerieConoDias": {
+    "description": "Nombre de la serie CONO_DIAS (Norday Conocimiento)."
+  },
+  "logrosSerieConoPildoras": "Píldoras hechas",
+  "@logrosSerieConoPildoras": {
+    "description": "Nombre de la serie CONO_PILDORAS (Norday Conocimiento)."
+  },
+  "logrosSerieConoRutas": "Rutas completas",
+  "@logrosSerieConoRutas": {
+    "description": "Nombre de la serie CONO_RUTAS (Norday Conocimiento)."
+  },
   "medallaBronce": "bronce",
   "@medallaBronce": {
     "description": "Nombre del metal de la medalla de bronce, bajo el número."
@@ -886,6 +910,7 @@
   "logroCatIdentidad": "Identidad",
   "logroCatMascota": "Mascota",
   "logroCatRitmo": "Ritmo",
+  "logroCatMemoria": "Memoria",
   "nivelFacil": "Fácil",
   "nivelMedio": "Medio",
   "nivelDificil": "Difícil",

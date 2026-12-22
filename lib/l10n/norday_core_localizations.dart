@@ -1735,6 +1735,42 @@ abstract class NordayCoreLocalizations {
   /// **'Sesión más larga (min)'**
   String get logrosSerieEnfoqueSesion;
 
+  /// Nombre de la serie CONO_MEMORIA (Norday Conocimiento).
+  ///
+  /// In es, this message translates to:
+  /// **'Retos recordados tras 7 días'**
+  String get logrosSerieConoMemoria;
+
+  /// Nombre de la serie CONO_ACIERTOS (Norday Conocimiento).
+  ///
+  /// In es, this message translates to:
+  /// **'Retos acertados'**
+  String get logrosSerieConoAciertos;
+
+  /// Nombre de la serie CONO_RACHA (Norday Conocimiento).
+  ///
+  /// In es, this message translates to:
+  /// **'Racha de curiosidad'**
+  String get logrosSerieConoRacha;
+
+  /// Nombre de la serie CONO_DIAS (Norday Conocimiento).
+  ///
+  /// In es, this message translates to:
+  /// **'Días leyendo o repasando'**
+  String get logrosSerieConoDias;
+
+  /// Nombre de la serie CONO_PILDORAS (Norday Conocimiento).
+  ///
+  /// In es, this message translates to:
+  /// **'Píldoras hechas'**
+  String get logrosSerieConoPildoras;
+
+  /// Nombre de la serie CONO_RUTAS (Norday Conocimiento).
+  ///
+  /// In es, this message translates to:
+  /// **'Rutas completas'**
+  String get logrosSerieConoRutas;
+
   /// Nombre del metal de la medalla de bronce, bajo el número.
   ///
   /// In es, this message translates to:
@@ -2280,6 +2316,12 @@ abstract class NordayCoreLocalizations {
   /// In es, this message translates to:
   /// **'Ritmo'**
   String get logroCatRitmo;
+
+  /// No description provided for @logroCatMemoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Memoria'**
+  String get logroCatMemoria;
 
   /// No description provided for @nivelFacil.
   ///
