@@ -10,8 +10,8 @@ Consumidores hoy (detalle en `docs/funcionamiento/consumidores.md`):
   publicada; la app, en pausa).
 - `enfoque_app_mobile` (Norday Focus) — por tag: `main` en `v0.73.0` (la 1.0.0,
   para la prueba cerrada; la app, en pausa).
-- `conocimiento_app_mobile` (Norday Conocimiento) — fijado al commit `a873d8f`,
-  anterior a `v0.1.0`.
+- `conocimiento_app_mobile` (Norday Conocimiento) — por tag: `wip-conocimiento`
+  en `v0.73.0` (en construcción); su `main`, aún en el commit `a873d8f`.
 
 ## Antes de tocar…, lee…
 
