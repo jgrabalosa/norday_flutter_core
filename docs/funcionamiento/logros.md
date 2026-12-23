@@ -76,7 +76,9 @@ su nombre, **o que lo mande el servidor** (`ProgresoSerie.nombre`, el campo
 `nombre` del progreso: para las series que dependen del contenido de una app). Sin
 ninguno de los dos no sale en «Tus series» y sus logros se quedan en «Por
 conseguir». El texto de aquí manda sobre el del servidor. Los **textos** de los logros de Conocimiento los pone su app; en
-Habits y en Focus salen con el nombre en español que manda el backend.
+Habits y en Focus salen con el nombre en español que manda el backend. Las
+categorías con icono propio están en `iconosCategoria` (`logros_screen.dart`); la
+de Conocimiento es «Memoria».
 
 ### La insignia de un logro conseguido
 
@@ -118,10 +120,11 @@ El diálogo que sale al conseguir un logro (D-93):
   `puntos`), no hay fila.
 - **«Ver mis logros».** El core no sabe el usuario ni cómo abre cada app sus
   pantallas: la app pone `CelebracionService.alVerLogros` (un `VoidCallback`,
-  que abre `LogrosScreen` con su usuario). Con `null` no sale el enlace
-  (Focus, de momento; Habits lo pone en T-123e).
-- **`CelebracionService.alVerLogro`** (con el código del logro): lo mismo, pero para
-  abrir Logros en él. Si está puesto, manda sobre `alVerLogros`.
+  que abre `LogrosScreen` con su usuario; lo ponen Habits, Focus y
+  Conocimiento). Con los dos a `null`, no sale el enlace.
+- **`CelebracionService.alVerLogro`** (con el código del logro, 0.75.0): lo
+  mismo, pero para abrir Logros en él (`LogrosScreen(irA:)`). Si está puesto,
+  manda sobre `alVerLogros`. Ninguna app lo pone aún.
 - Al tocar el enlace, el diálogo se cierra devolviendo `true`, **se vacía la
   cola** (los demás logros ya se ven en Logros) y se llama a `alVerLogro` o
   a `alVerLogros`.

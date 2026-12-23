@@ -1,13 +1,11 @@
 # Ayudas y pistas de la primera vez
 
-Movido del `CLAUDE.md` (12-dic-2026, al ponerlo por debajo de 200 líneas).
-
 - **`AyudaCampo.alSaberMas`** (`VoidCallback?`): con él, la nota lleva
   «Saber más →»; tocarla cierra la nota y llama al callback. Sin él, igual que
   siempre. Qué abre lo decide la app.
 - **`escribirANorday({direccion, asunto})`** (`services/escribir_a_norday.dart`):
   abre un `mailto:` con el cuerpo «dos líneas en blanco + app, versión y
-  sistema». La dirección la pone la app (el core no conoce ninguna). Devuelve
+  sistema». No está en el barril: se importa por su ruta. La dirección la pone la app (el core no conoce ninguna). Devuelve
   `false` si no hay app de correo y nunca lanza. Seams de test: `infoAppCorreo`,
   `sistemaCorreo`, `lanzarCorreo` y `correoANorday` (construye el `Uri`).
 - **Pistas de la primera vez**: una marca booleana en `SharedPreferences`, que

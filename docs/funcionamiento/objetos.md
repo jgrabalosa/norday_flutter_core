@@ -21,9 +21,7 @@ Con `hasta` (aLaVenta y teFaltan) el texto añade « · hasta el 7 ene».
 
 - `destacado`: equipado o probando. `conMoneda`: aLaVenta con precio > 0 o
   teFaltan (va con el icono de monedas).
-- `filoDiscontinuo`: solo probando. **Solo se marca**: el filo discontinuo se
-  dibuja en `TarjetaObjeto` (paso 4); hasta entonces las hojas dibujan su filo
-  de siempre.
+- `filoDiscontinuo`: solo probando; lo dibuja `TarjetaObjeto`.
 
 ## Quién lo usa hoy
 
@@ -31,8 +29,9 @@ Con `hasta` (aLaVenta y teFaltan) el texto añade « · hasta el 7 ene».
   `EstadoTarjeta` y `textoEstadoTarjeta(l, tarjeta, locale)` devuelve su texto.
   Desde T-155 las hojas solo dan `nada`, `equipado` y `tuyo` (no venden).
 - Apariencia: la identidad equipada dice `objetoEquipado`.
-- La Tienda sigue con sus textos de antes hasta el paso 6; las claves viejas
-  (`hojaEnUso`, `hojaLoTienes`…) no se han borrado.
+- La Tienda (escaparate), en las tarjetas, la franja y la ficha.
+
+Las claves viejas (`hojaEnUso`, `hojaLoTienes`…) siguen en los `.arb` sin uso.
 
 # La pastilla del saldo (`PastillaSaldo`)
 
@@ -49,8 +48,8 @@ siempre; **el color depende de dónde esté**:
 
 - Sin `colores`, la pastilla usa la identidad; con `colores`, los que se le dan.
 - TalkBack lee `objetoPrecio(saldo)` («1.240 monedas»).
-- Pendiente: la tienda «de siempre» (`escaparate: false`) y la pantalla de
-  Logros siguen con su saldo de antes.
+- Logros la lleva en la barra de arriba. La tienda «de siempre»
+  (`escaparate: false`) sigue con su saldo grande.
 
 # El botón de precio (`BotonPrecio`)
 
@@ -74,9 +73,9 @@ Lleva **solo el precio**, sin verbo.
 
 # La tarjeta de objeto (`TarjetaObjeto`)
 
-`widgets/objeto/tarjeta_objeto.dart` (T-129, D-95). Hoy solo el tamaño
-`TarjetaObjeto.compacta`, el de las hojas del cuarto (`HojaNori` la usa para
-cada `TarjetaHoja`); el de rejilla llegará con la Tienda.
+`widgets/objeto/tarjeta_objeto.dart` (T-129, D-95). Un solo tamaño,
+`TarjetaObjeto.compacta`: el de la rejilla y la franja de la Tienda. Las hojas
+del cuarto pintan sus objetos en círculos (`HojaNori`, T-177; `casa-nori.md`).
 
 - Recibe `clave`, `nombre`, `dibujo`, `estado` (`EstadoObjeto`), `detalle`,
   `nueva`, `ocupada` y `alTocar`. Las claves de test son `tarjeta_$clave` (la
@@ -87,8 +86,7 @@ cada `TarjetaHoja`); el de rejilla llegará con la Tienda.
   hijo de la columna, alineada al principio; TalkBack añade su texto al final.
 - **`conFondo`** (`false` por defecto): en Profundidad (`FormaIdentidad.glass`)
   pinta su caja (`surfaceAlta`, `formaIdentidad(id, radio: radioSecundario)`)
-  bajo la superficie; en Neotokyo+ y Dulce no cambia nada. Las hojas del cuarto
-  no lo pasan.
+  bajo la superficie; en Neotokyo+ y Dulce no cambia nada.
 - **Nombre y estado (T-183a):** el nombre, a dos líneas y centrado. Con
   `estado.conMoneda`, el estado es `IconoMoneda(14)` + solo el número; si no,
   `estado.textoCorto(l, locale)`: lo mismo que `texto` pero **sin la fecha**
@@ -107,12 +105,11 @@ cada `TarjetaHoja`); el de rejilla llegará con la Tienda.
 `widgets/objeto/dibujo_objeto.dart` (T-129). `DibujoObjeto({codigo, categoria,
 lado = 48})`, con estas reglas por orden:
 
-1. `codigo == null` («Nada»): `Icon(circleOff, 32)`.
+1. `codigo == null` («Nada»): `assets/tienda/nada.png` (32), teñido con el
+   texto. Y la categoría `Protección` (la pausa), `pausa.png`.
 2. `categoria` en `casillasCasa`: `ObjetoCasa(tarjeta: true)` en `lado`×`lado`.
 3. `categoria == 'Consumible'` (`categoriaComida`): `DibujoComida`.
 4. `categoria` en `sitiosPrenda`: `NoriVestida(CRIA, feliz)` con solo esa prenda.
-5. Lo demás: el icono de la categoría (Tema, Protección, Consumible) o
-   `package` si no se conoce.
+5. Lo demás: el icono de la categoría (`Tema`) o `package` si no se conoce.
 
-Vestir (T-130) usa `DibujoObjeto` (Nori con la prenda puesta; «Nada», su icono);
-la Tienda sigue con sus propios dibujos hasta el paso 6.
+La usan las tres hojas del cuarto y la Tienda (rejilla, franja y ficha).

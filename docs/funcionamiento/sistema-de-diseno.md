@@ -1,7 +1,7 @@
 # Sistema de diseño
 
-> Nota: el documento de T-168 no estaba en esta rama; este fichero nace con el
-> apartado de T-180a. Al juntar ramas, fusionarlo con el de T-168.
+Los tokens y las piezas de la identidad (`TituloConFirma`, `AppOpacidad`,
+`PaletaCuarto`…), en `identidades-y-equipamiento.md`, «Tokens y piezas comunes».
 
 ## Barra de progreso (T-182b)
 
@@ -14,8 +14,7 @@ Material 3 deja un hueco y un punto al final).
 - **Normal:** relleno `success` sobre la pista `inactivo`. La usan Recetario
   y Logros.
 - **`BarraProgreso.cuarto`:** `PaletaCuarto.verde` sobre `PaletaCuarto.pista`,
-  igual en las tres identidades (D-107). La usan la XP del cuarto y la hoja
-  Comer.
+  igual en las tres identidades (D-107). La usa la XP del cuarto.
 - **Semántica:** `label` = `etiquetaSemantica`, `value` = «67 %» (redondeado).
 - Un `LinearProgressIndicator` sin `value` sigue valiendo como «cargando».
 
@@ -43,8 +42,8 @@ botón principal y «Ahora no».
   borde y radio de `PaletaCuarto`, letra del cuarto, igual en las tres
   identidades. Solo se usa para lo que vive en el cuarto («¡Nori estrena
   cuarto!», con el cuarto a sangre en caja cuadrada 1:1).
-- **Habits** pasará a usarla para la bienvenida, el gorro, el permiso de avisos
-  y «así fue tu semana» (otra tarjeta), en lugar de sus cuatro copias.
+- **Habits** la usa para la presentación de Nori, el gorro, el permiso de avisos
+  y «Así fue tu semana».
 
 ## Error y vacío (T-180a)
 
@@ -87,5 +86,5 @@ la auditoría de Focus).
   aserción).
 - **TalkBack:** la cabecera es un botón con el título y `expanded`.
 - **Sin estado:** la pantalla lleva cuál está abierto; «uno a la vez» lo
-  decide ella. Habits («Cómo funciona») y Focus lo adoptarán en tarjetas
-  suyas.
+  decide ella. Lo usan Focus y Conocimiento («Cómo funciona», entre otros);
+  Habits sigue con el suyo.

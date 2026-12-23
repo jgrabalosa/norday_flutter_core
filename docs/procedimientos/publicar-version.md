@@ -1,7 +1,5 @@
 # Publicar una versión
 
-Movido del `CLAUDE.md` (Lecciones aprendidas › Publicar una versión).
-
 - **La versión va en dos sitios: la `version:` del `pubspec.yaml` y
   `versionCore` (`lib/version_core.dart`).** Al subir una, la otra también:
   lo vigila `test/version_core_test.dart`. El core la manda en

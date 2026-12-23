@@ -16,7 +16,7 @@ producto es la casilla, en minúscula, igual que los ids de
 
 - `casillasCasa` (`lib/theme/casa_nori.dart`): `alfombra`, `planta`,
   `lampara_leer`, `cama`, `mesilla`, `despertador`, `libreria`, `sillon`,
-  `lampara_techo`, `cortina`, `pared`, `suelo`, `techo`. Ese orden es el de la
+  `lampara_techo`, `ventana`, `cortina`, `pared`, `suelo`, `techo`. Ese orden es el de la
   tienda y el de las pestañas de Decorar. Pared, suelo y techo no tienen caja
   en el JSON. `sitiosCasa` ya no existe.
 - `casillaNecesita` y `casillaDisponible(casilla, casa)` (T-176): una casilla
@@ -39,17 +39,19 @@ producto es la casilla, en minúscula, igual que los ids de
   `null`. `ObjetoCasa`: dibujo de reserva de `alfombra` (el de Suelo), `planta`
   (el de Izquierda) y `lampara_leer` (el de Derecha); cualquier otra casilla,
   un rectángulo redondeado neutro.
-- **Decorar** (`MascotaScreen._hojaDecorar`): sin fondos. Una pestaña
+- **Decorar** (`MascotaScreen._hojaDecorar`): una pestaña
   `pestanaObjetosCasa` por casilla, **solo las que tienen algo** (algo tuyo en
   el inventario, algo a la venta hoy o algo puesto); si no sale ninguna, la de
   `alfombra`. Una casilla con algo solo en la Tienda tiene pestaña, con «Nada»
-  y «Más en la tienda» (T-155). Empieza en la primera que salga; si la guardada
+  y el enlace a la Tienda (T-155). **Pared, suelo y techo no llevan «Nada»**
+  (`casillasEstructura`, T-199): siempre hay una puesta. Empieza en la primera que salga; si la guardada
   no sale, la primera.
 - La alfombra de regalo (una de las nueve básicas) se mira y se pone en `alfombra`.
 - **Decorar en el cuarto (T-111e2)**: `CuartoNori` pinta lo puesto
   (`_casaPuesta`), como un `ObjetoCasa` por casilla de
   `casillasCasa` (`piezas`). Con Decorar abierta, **solo se marca la casilla de
-  la pestaña abierta** (borde `marca_<id>` con su nombre); **tocar una pieza del
+  la pestaña abierta** (borde `marca_<id>`, que se desvanece; ver
+  `cuarto-nori.md`); **tocar una pieza del
   cuarto abre su pestaña** (`casilla_<id>` → `_tocarSitioDecorar`); **solo se
   pueden tocar las casillas que tienen pestaña** (las mismas que calcula
   `_casillasDecorar`: una casilla sin nada, como `cama` sin productos, no
@@ -67,20 +69,20 @@ no tienes se compra en la Tienda (T-155). Una sola pieza para las tres
 
 - **No es un `showModalBottomSheet`**: es un panel que se pinta DENTRO de la
   pantalla, en un `Stack`, pegado abajo; la escena de encima se sigue viendo y
-  tocando. `HojaNori.alturaMaxima(alto)` (la mitad) es lo que la pantalla usa
-  para subir el cuarto. Con más tarjetas, se desplazan dentro.
+  tocando. Mide siempre `HojaNori.alto(context)`, con tope en la mitad de la
+  pantalla (`HojaNori.alturaMaxima`; T-253, `cuarto-nori.md`). Con más
+  tarjetas, se desplazan dentro.
 - **La tarjeta flotante (T-177, H27)**: la hoja es una tarjeta crema separada
   `HojaNori.margen` (12) de los lados y 12 por encima del margen de abajo del
   sistema (`MediaQuery.paddingOf(context).bottom`), radio 20, fondo
   `PaletaCuarto.cremaOpaca`, borde de 1 `PaletaCuarto.borde`, sin sombra, sin
   asa, relleno 12 × 14. Todo con `PaletaCuarto` y `textoCuarto()`, igual en las
-  tres identidades (D-107). Alto máximo: la mitad de la pantalla (la medida
-  incluye los 12 de abajo). Todo el cambio vive en `HojaNori`; si no gusta,
-  se rehace ahí.
+  tres identidades (D-107).
 - **Lleva**: cabecera en una fila (título, enlace a la Tienda y ✕ de 48 px con
-  tooltip `comunCerrar`), subtítulo, `cabecera` opcional (Comer: barra de
-  progreso; Vestir: las fases), pestañas (la elegida en `tinta` sobre cápsula
-  `hueco`), los objetos en círculos y `pie` opcional.
+  tooltip `comunCerrar`), subtítulo, `cabecera` opcional (Comer: «Hoy puede
+  comer»), pestañas (con dos o más; la elegida en `tinta` sobre cápsula
+  `hueco`), los objetos en círculos (o `PestanaHoja.contenido`: las fases de
+  Vestir) y `pie` opcional (Comer: el libro de comidas).
 - **Los objetos (T-177)**: círculo de 64 en `hueco` con el dibujo (44) y el
   nombre debajo (`labelMedium`, dos líneas con «…»). Cantidad: pastilla `tinta`
   abajo a la derecha (`cantidad_<codigo>`); la semántica sigue diciendo «Tienes
@@ -91,21 +93,18 @@ no tienes se compra en la Tienda (T-155). Una sola pieza para las tres
 - **Datos**: `PestanaHoja(id, nombre, tarjetas, tienda)` y `TarjetaHoja(codigo,
   nombre, dibujo, estado, cantidad, nueva, ocupada, alTocar)`. `EstadoTarjeta`:
   `nada`, `puesta`, `tuya`. La hoja ordena siempre: «Nada» (o lo de serie) y lo
-  tuyo (estable dentro de cada grupo). Textos: «Nada», «En uso», «Lo tienes» y
-  «Tienes {n}» (`cantidad` > 1).
+  tuyo (estable dentro de cada grupo). Los textos del estado son los de
+  `EstadoObjeto` (`objetos.md`).
 - **A la Tienda (T-155)**: con `PestanaHoja.tienda` (`TarjetaATienda(texto,
   alTocar, destacada)`), el enlace (`hoja_ir_tienda`) va **en la cabecera**, a la
-  derecha del título, en `labelLarge` y `PaletaCuarto.verdeTexto` («Comprar ›» en
-  Comer; «Tienda ›» en Vestir y Decorar; el «›» lo pone el widget). Es un botón
-  para TalkBack con ese texto, de 48 × 48 como mínimo. `destacada` (Comer sin
-  comida) lo pasa a cápsula rellena de `verdeTexto` con el texto en `crema`.
-  Ya no hay celda de Tienda al final de la rejilla. Sin `tienda`, no sale.
-- **En fila (T-159)**: con `enFila: true` los objetos van en una sola fila que
-  se desliza de lado (`hoja_fila`, celdas de `HojaNori.anchoCeldaFila` = 88,
-  `AppSpacing.ms` entre ellas). Sin objetos no se pinta la fila. Sin `enFila`, la
-  rejilla de tres columnas.
-- **Título tocable (T-159)**: con `alTocarTitulo`, el título (con `›`) es un
-  botón de 48 de alto como mínimo (`hoja_titulo`); sigue a la izquierda.
+  derecha del título, en `labelLarge` y `PaletaCuarto.verdeTexto` («Tienda ›» en
+  las tres hojas; el «›» lo pone el widget). Con letra grande baja a su línea,
+  bajo el título. Es un botón para TalkBack con ese texto, de 48 × 48 como
+  mínimo. No hay celda de Tienda al final de la rejilla. Sin `tienda`, no sale.
+- **Sin uso hoy en el core** (T-205 los dejó de usar en Comer): `destacada` (el
+  enlace en cápsula rellena), `enFila` (los objetos en una fila que se desliza)
+  y `alTocarTitulo` (el título como botón). Sin `enFila`, la rejilla de tres
+  columnas.
 - **Reglas**: nunca una hoja encima de otra (al abrirse una, la anterior llama a
   su `alCerrar`); Atrás y el botón de cerrar llaman a `alCerrar` (`PopScope`);
   una tarjeta `ocupada` no se puede volver a tocar.
@@ -116,18 +115,17 @@ no tienes se compra en la Tienda (T-155). Una sola pieza para las tres
   centro; el core no esconde nada. Cierra por la X, Atrás o abriendo otra. Si la
   pantalla deja de estar `activa` (cambio de pestaña) con una hoja abierta, la
   cierra y avisa `false`; en `dispose` con una hoja abierta, también.
-- **Burbuja grande en el cuarto (T-160)**: las dos burbujas de Nori (la frase de
-  la comida y la de ánimo) van con `BurbujaContexto(grande: true)`: letra
-  `tamanoLectura(id, 16)`, color `t.text` y fondo opaco `t.surface` sin
-  degradado. Fuera del cuarto (tienda, `AyudaCampo`) no cambia.
+- **Las burbujas de Nori**: la frase de la comida, con `BurbujaContexto(enCuarto:
+  true)` (la paleta del cuarto); la de ánimo, con la forma de la identidad
+  (T-244), sin `enCuarto`.
 - **Accesibilidad**: cada tarjeta es un botón con «nombre, estado» (y «Nuevo»),
   de 48 px como mínimo. Con «reducir movimiento», la hoja aparece sin animar.
-- Las superficies son `SuperficieIdentidad` y los botones usan los tokens.
 
 ### «Nuevo»: `NovedadesNori`
 
 `services/novedades_nori.dart`, en `SharedPreferences` y por usuario
-(`novedades_nori_vistas_<usuarioId>`): guarda los códigos ya vistos.
+(`novedades_nori_vistas_<usuarioId>`): guarda los códigos ya vistos. **Hoy no lo
+usa nadie**: `MascotaScreen` monta las tres hojas sin tarjetas nuevas.
 
 - `nuevas(tenidos)`: la PRIMERA vez todo lo que ya se tiene se da por visto y
   no devuelve nada (para que no salga todo como nuevo al estrenar la pantalla);
@@ -164,7 +162,8 @@ test/hoja_nori_test.dart --plain-name exporta` (un PNG por identidad).
 
 **Desde T-111c el modo zona es el cuarto** (`CuartoNori`, ver `cuarto-nori.md`).
 Opción A del encargo: el cuarto solo cambia la
-pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
+pestaña de Nori. Si las casillas del JSON no cargan, sale `ErrorCuarto`
+(`cuarto-nori.md`, «Cargando y error»).
 
 - **Las capas**, de atrás adelante: el cuarto a pantalla completa (con Nori en
   su casilla y los botones); la barra fina arriba; la burbuja
@@ -204,10 +203,9 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   segundo toque mientras se ve la esconde. Con una hoja abierta no hay área de
   Nori ni burbuja de ánimo; en Decorar las casillas se tocan como siempre.
   El área de Nori (`casilla_nori`) es un botón con la etiqueta `cuartoTocarNori`.
-- **Con una hoja abierta**, los botones desaparecen y el cuarto
-  se aleja entero (T-154a: escala desde arriba al centro, 250 ms, sin animar con
-  «reducir movimiento») hasta caber, con 16 px de margen, encima de la hoja
-  abierta; ya no sube. Ver «Cómo se aleja» en `cuarto-nori.md`.
+- **Con una hoja abierta**, los botones desaparecen y el cuarto se queda quieto
+  a pantalla completa: la hoja flota encima (`cuarto-nori.md`, «Casilla
+  elegida y casillas tocables»).
 - **El exterior** lo da un `RelojExterior()` (sin ubicación ni lluvia) que crea
   y libera la pantalla.
 - **Quitado** del modo zona: las píldoras Casa y Jardín, el botón de compartir
@@ -215,28 +213,24 @@ pestaña de Nori. Si las casillas del JSON no cargan, sale el esqueleto.
   «Luego». Los textos siguen en los `.arb`.
 - **Decorar en el cuarto** (T-111e2): el cuarto pinta lo puesto y, con Decorar
   abierta, marca la casilla elegida y deja tocar las casillas con pestaña
-  (ver «Las casillas»). Con Decorar, el cuarto se aleja entero (no sube): caben
-  encima de la hoja Nori y todas las casillas, así que no salta al cambiar de
-  pestaña. Los toques de las casillas se transforman con la escala.
+  (ver «Las casillas»).
 - **Saldo**: se pide al cargar y al volver de la tienda; si falla, no se pinta.
 
 ## Las hojas (T-065a2)
 
 En el modo zona, los botones Comer, Vestir y Decorar abren su hoja (`HojaNori`).
-Solo hay una abierta. Con ella, la tarjeta del momento y el panel no se pintan:
-la escena sube hasta `HojaNori.alturaMaxima` y la hoja va pegada abajo. Cerrarla
-(su X, Atrás o abrir otra) vuelven la tarjeta y el panel. Las hojas no
-compran (T-155): solo enseñan lo tuyo y su última tarjeta abre la Tienda.
+Solo hay una abierta; con ella, los botones del cuarto no se pintan, y vuelven
+al cerrarla (su X, Atrás). Las hojas no compran (T-155): solo enseñan lo tuyo, y
+el «Tienda ›» de la cabecera abre la Tienda.
 
-- **Comer**: una pestaña con tus comidas (ver «La hoja Comer…») y al final
-  «Comprar comida», que abre la Tienda en «Comida y pausas».
-- **Vestir**: el selector de fases arriba y una pestaña por sitio (`Cabeza` y
-  `Cuerpo`). «Nada» quita lo puesto en ese sitio. Lo tuyo se pone. Al final,
-  «Más en la tienda», que abre la Tienda en Nori.
+- **Comer**: tus comidas (ver «La hoja Comer…»). La Tienda, en «Comida y pausas».
+- **Vestir**: una pestaña por sitio (`Cabeza` y `Cuerpo`) y la de «Fase»
+  (T-253). «Nada» quita lo puesto en ese sitio. Lo tuyo se pone. La Tienda, en
+  Nori.
 - **Decorar**: una pestaña por casilla con algo (ver «Las casillas»). Las
   casillas se marcan en el cuarto; tocar una cambia la pestaña de la hoja (la
-  hoja la sigue por `pestanaInicial`). Al final, «Más en la tienda», que abre la
-  Tienda en Casa filtrada en esa casilla (`casillaInicial`).
+  hoja la sigue por `pestanaInicial`). La Tienda, en Casa filtrada en esa
+  casilla (`casillaInicial`).
 - **La Tienda desde una hoja**: `_abrirTiendaZona(pestana:, casilla:)` abre el
   escaparate con `alIrANori` (vuelve con `pop`). **La hoja se queda abierta**:
   al volver se recargan los datos y el saldo, y ya sale lo comprado para
@@ -244,8 +238,7 @@ compran (T-155): solo enseñan lo tuyo y su última tarjeta abre la Tienda.
 - **El catálogo** (`getCatalogoProductos`) se carga con el saldo en el modo
   zona: lo usan las básicas de la casa y las casillas de Decorar con algo a la
   venta. Si falla, esas casillas no salen.
-- **Iconos provisionales** hasta el arte de marketing: comida `apple`; prendas
-  `crown` (Cabeza) y `shirt` (Cuerpo); «Comprar más» `plus`; «Nada» `circleOff`.
+- **Los dibujos**, con `DibujoObjeto` (`objetos.md`).
 
 ## Los objetos en el cuarto (T-068b1)
 
@@ -259,9 +252,10 @@ grises neutras, nunca un hueco. Ver `docs/funcionamiento/arte-prendas.md`
 
 Cada pestaña de Decorar es `pestanaObjetosCasa`
 (`lib/widgets/decorar_casa.dart`), una función pura: «Nada» primero (siempre con
-estado `nada`; tocarla quita lo puesto si hay algo), lo tuyo de la casilla
-(puesto o tuyo) y, con `tienda`, «Más en la tienda» al final. Un objeto de otra
-casilla nunca sale, y lo que no tienes tampoco.
+estado `nada`; tocarla quita lo puesto si hay algo; sin ella con `conNada:
+false`), lo tuyo de la casilla (puesto o tuyo) y, con `tienda`, el enlace a la
+Tienda de la cabecera. Un objeto de otra casilla nunca sale, y lo que no tienes
+tampoco.
 
 - Tocar un objeto tuyo lo pone (`Equipamiento.equiparCasa` con su casilla).
 
@@ -292,13 +286,10 @@ librería, lámpara de techo y alfombra.
 
 ### El aviso «¡Nori estrena cuarto!» (T-112e, T-154c)
 
-Es una **tarjeta de novedad** como la del gorro de Papá Noel: un diálogo
-(`showGeneralDialog`) centrado sobre una barrera `Colors.black54`, con escala y
-fundido de 300 ms (sin transición con «reducir movimiento»). Dentro, una
-`SuperficieIdentidad` protagonista (clave `aviso_cuarto`) con el cuarto en
-pequeño (`CuartoEnPequeno`, 160 dp, con lo que tiene puesto; sin casillas, Nori
-sola), el título (header para el lector de pantalla), el texto y «¡A verlo!» a
-todo el ancho. **No se cierra tocando fuera ni con «atrás»**: solo con «¡A
+Es una `TarjetaNovedad.enCuarto` (`sistema-de-diseno.md`; clave
+`aviso_cuarto`), bloqueante y sin «Ahora no», con el cuarto en pequeño a sangre
+en una caja cuadrada (`DibujoCuartoNuevo`, con lo que tiene puesto; sin
+casillas, Nori sola), el título, el texto y «¡A verlo!». **No se cierra tocando fuera ni con «atrás»**: solo con «¡A
 verlo!», que pone la marca `cuarto_aviso_<usuarioId>` (si guardar falla, se
 cierra igual; un segundo toque no hace nada). Debajo, la pantalla se ve tal
 cual, oscurecida: los botones están en el árbol, sin hueco.
@@ -321,23 +312,23 @@ el backend solo regala la alfombra a quien elige identidad con este core.
 `MascotaScreen._hojaComer` (modo zona) enseña las seis comidas de
 `codigosComida` (`lib/theme/comidas.dart`), en su orden:
 
-- **Lo tuyo** (inventario con `cantidad > 0`): cada una con su cantidad («Tienes
-  {n}») y su dibujo. Tocarla da de comer ese producto (`_darComida`, el mismo
-  camino que la pantalla de hoy: el tope del día, la XP, la reacción y el
-  nivel).
-- **Al final**, «Comprar comida», que abre la Tienda en «Comida y pausas»
-  (T-155). Lo de la venta ya no sale en la hoja.
-- **Una bandeja (T-159)**: la hoja va con `enFila: true` (una fila que se
-  desliza, «Comprar comida» debajo a todo el ancho). El título es «El libro de
-  comidas de Nori ›», centrado, y abre el libro (`alTocarTitulo`); ya no hay pie.
-- **Arriba**, centrada, «Hoy: {n} de {max}» (si el tope del día viene en
-  `/mascota`) y, si se sabe, « · {n} de {total} probadas» (`comerProbadas`).
-  **Sin comida**, debajo, «No te queda comida. Hay más en la tienda.»
-  (`hojaSinComida`, `hoja_sin_comida`) y «Comprar comida» destacada.
+- **Lo tuyo** (inventario con `cantidad > 0`), en la rejilla de tres: cada una
+  con su cantidad y su dibujo. Tocarla da de comer ese producto (`_darComida`,
+  el mismo camino que la pantalla de hoy: el tope del día, la XP, la reacción y
+  el nivel).
+- **«La comida primero» (T-205, H33)**: el título es «Comer» y la cabecera lleva
+  «Tienda ›», como las otras dos.
+- **Arriba** (si el tope del día viene en `/mascota`), «Hoy puede comer», un
+  punto por comida del día (llenos los dados, `punto_comida_lleno`) y «N más»;
+  con el tope, «Por hoy ya ha comido». TalkBack lee «Hoy: {n} de {max}»
+  (`comerHoyDe`). **Sin comida**, debajo, «No te queda comida. Hay más en la
+  tienda.» (`hoja_sin_comida`).
+- **Al pie**, la fila «El libro de comidas · N de M ›» (`hoja_libro_comidas`),
+  que abre el libro (`recetario.md`).
 
 La pantalla de hoy (`disenoZona: false`) sigue dando de comer `COMIDA_BASICA`,
 como antes. El dibujo de cada comida es su imagen del manifiesto (`comidas`) o
-su icono (`DibujoComida`). La tarjeta «Comprar más» ya no existe.
+la silueta del cuenco (`DibujoComida`).
 
 ## La reacción a cada comida (T-079b)
 
@@ -385,8 +376,8 @@ cara ni nada del backend.
   con su hora de fin. Al volver a abrir la app dentro de esos 10 minutos, el
   estado sigue; pasados, se quita y se borra la clave. Un valor mal escrito se
   ignora.
-- **Dónde se ve**: en la escena de la pantalla de Nori nueva (bajo el nombre del
-  panel sale «Con hipo» o «Mimoso», mientras el panel se ve) y en la mini Nori.
+- **Dónde se ve**: en la escena de la pantalla de Nori nueva (junto al nombre, en
+  la barra desplegada, sale «Con hipo» o «Mimoso») y en la mini Nori.
 - **Reducir movimiento**: ni saltitos, ni balanceo, ni burbujas, ni corazones.
   La línea de texto sí sale.
 - La pantalla de hoy (`disenoZona: false`) no cambia.

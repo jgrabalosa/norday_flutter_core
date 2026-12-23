@@ -42,8 +42,8 @@ alrededor del corazón (`PEDIDO_APP_2026-12-10_nori-suavizadas`). La
 transparencia, idéntica al píxel: solo cambian el original y su `_cuerpo`;
 brote, pantalla y `geometria.json` no cambian.
 
-**En el `pubspec.yaml`, desde N-9 (T-027), uno a uno:** los 24 `…_cuerpo.png`
-y `…_brote.png` (unos 3,5 MB). `assets/mascota/` declara solo los ficheros de
+**En el `pubspec.yaml`, desde N-9 (T-027), uno a uno:** los 36 `…_cuerpo.png`
+y `…_brote.png` (18 estados: los 12 y los 6 de comer). `assets/mascota/` declara solo los ficheros de
 esa carpeta, no los de `canonica/`; las máscaras `…_pantalla.png` y
 `geometria.json` son de las herramientas y no entran en las apps. Los 12
 originales siguen: los usan `NoriMarca` y Nori sin prendas (también la del
@@ -77,8 +77,9 @@ manifiesto.
   selector de fases), en la mini Nori de Hoy (`vestida: true`) y, desde
   T-032, en el avatar (`AvatarUsuario`: tu Nori, con la
   fase de `faseMascotaNotifier` y siempre feliz; en Mi cuenta y en «Guarda a
-  Nori»). El splash y el login (`NoriMarca`), no (decisión 16, que para el
-  avatar cambió T-032).
+  Nori»). El splash no se viste; el login, solo con la prenda de la temporada
+  del apartado `login` del manifiesto, nunca con lo equipado
+  (`arte-prendas.md`).
 
 ## El contrato
 

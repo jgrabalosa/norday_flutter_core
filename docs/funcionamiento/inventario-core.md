@@ -1,14 +1,16 @@
 # Qué vive en el core: inventario
 
-Movido del `CLAUDE.md` (sección «Qué vive aquí y qué vive en cada app»). La
-regla Motor vs Disparadores sigue en el `CLAUDE.md`; aquí está el inventario
-detallado de lo que hay en cada carpeta, y qué se queda en la app.
+La regla Motor vs Disparadores está en el `CLAUDE.md`; aquí, el inventario
+detallado de lo que hay en cada carpeta, y qué se queda en la app. **Al día con
+la 0.75.0** (23-dic-2026).
 
 **Aquí (motor):**
 
 - `services/` — `ApiServiceCore` (sesión, usuario, preferencias, gamificación,
   tienda, mascota, notificaciones), `ApiException`/`TipoErrorApi`,
-  `AnalyticsCore` (login y alta), `AvisoActualizacion` (aviso de versión nueva
+  `AnalyticsCore` (los eventos comunes: entradas y altas, bienvenida, invitado,
+  ayudas y pistas, avisos de versión, widget, libro de comidas),
+  `AvisoActualizacion` (aviso de versión nueva
   con el modo flexible de Play; ver `docs/funcionamiento/aviso-actualizacion.md`),
   `CelebracionService`, `SonidoService`,
   `IdiomaService`, `ZonaService`, `OrigenInstalacionService` (install referrer
@@ -43,7 +45,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   para la nieve y las prendas),
   y la sesión de concentración con bloqueo suave: `SesionConcentracion` (la
   máquina de estados pura) y `MotorSesion` (ciclo de vida, persistencia y
-  avisos; ver los puntos de extensión),
+  avisos; ver `sesion-concentracion.md`),
   y `WidgetNori` (deja con `home_widget` los datos que lee el widget nativo de
   Nori; no hace nada hasta que la app llama a `iniciar`; ver
   `docs/funcionamiento/widget-nori.md`).
@@ -63,7 +65,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `tonoError`, `progreso_dia.dart` (cuántos hay, cuántos hechos y cuánto se
   lleva del día con lo hecho a medias, sin decir cuáles: de ahí dibuja el
   fondo), `prendas.dart` (los sitios de las prendas de Nori y lo que lleva
-  puesto, ver «Equipamiento»).
+  puesto, ver `prendas-de-nori.md`).
 - `models/` — `usuario.dart`, `manifiesto_arte.dart` y `precio_tienda.dart`
   (`precioEnTienda`: el precio de hoy de un producto según sus `ofertas`, y
   `esPrenda`) y `estado_objeto.dart` (`EstadoObjeto`: el estado de un objeto,
@@ -72,7 +74,8 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   `services/fuente_logros.dart` (`FuenteLogros`: de dónde saca la pantalla sus
   datos, con respaldo para el backend viejo) y `theme/medallas.dart`
   (`ColoresMedalla`, colores fijos); ver `docs/funcionamiento/logros.md`.
-- `widgets/` — 85 ficheros (73 + 1 en `lib/widgets/` y 11 en `lib/widgets/objeto/`: contados en T-269, más `linea_ganado.dart` en la 0.72.0). Las categorías de abajo suman 62; lo que no está en ellas, en «Al día con la 2.0»:
+- `widgets/` — 85 ficheros: 74 en `lib/widgets/` y 11 en
+  `lib/widgets/objeto/`. Lo que no está en estas categorías, en «Lo demás»:
   - versión recomendada (1): `TarjetaVersionRecomendada` (Nori, título, texto
     y «Actualizar» / «Ahora no», sobre `SuperficieIdentidad`; la enseña
     `AvisoActualizacion` en un diálogo, T-061b);
@@ -80,20 +83,20 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     (`widgets/objeto/pastilla_saldo.dart`, T-127): icono de monedas y cifra
     en una pastilla con la forma de la identidad; colores de la identidad,
     o, con `enCuarto: true`, solo icono y cifra en la tinta del cuarto; ver `objetos.md`;
-  - pestañas (1): `PestanasObjeto` y `PestanaObjeto`
-    (`widgets/objeto/pestanas_objeto.dart`, T-146): las pestañas de las hojas
-    del cuarto y del escaparate de la Tienda (elegida en `primary` y negrita,
-    punto de «nuevo», mínimo 48 × 48, desplazables); claves
-    `<prefijoClave>pestana_<id>` y `<prefijoClave>punto_<id>` (`hoja_` en
-    `HojaNori`); la Tienda usa `PestanasBotones`
-    (`widgets/objeto/pestanas_botones.dart`, T-246): cuatro botones con icono
-    (`PestanaObjeto.icono`), mismas claves con `tienda_`;
+  - pestañas (2): `PestanasBotones` (`widgets/objeto/pestanas_botones.dart`,
+    T-246), los cuatro botones con icono de la Tienda; claves
+    `tienda_pestana_<id>` y `tienda_punto_<id>`. Y `PestanasObjeto` y
+    `PestanaObjeto` (`widgets/objeto/pestanas_objeto.dart`, T-146): de
+    `PestanasObjeto` no tira nadie hoy (las hojas del cuarto pintan sus
+    pestañas en `HojaNori`);
   - botón de compra (1): `BotonPrecio` (`widgets/objeto/boton_precio.dart`,
     T-128): solo el precio (monedas y cifra, «Gratis» o «Te faltan N»
     apagado), con `primary` y `tinta` de la identidad; ver `objetos.md`;
   - tarjeta de objeto (1): `TarjetaObjeto.compacta`
-    (`widgets/objeto/tarjeta_objeto.dart`, T-129): la tarjeta de las hojas del
-    cuarto; «Probando» lleva el filo discontinuo; ver `objetos.md`;
+    (`widgets/objeto/tarjeta_objeto.dart`, T-129): la tarjeta de la rejilla y la
+    franja de la Tienda; «Probando» lleva el filo discontinuo; ver `objetos.md`;
+  - piezas de la Tienda (3, en `widgets/objeto/`): `CabeceraColeccion`,
+    `TituloPlegable` e `InsigniaTienda`; ver `tienda-escaparate.md`;
   - dibujo de objeto (1): `DibujoObjeto` (`widgets/objeto/dibujo_objeto.dart`,
     T-129): una sola forma de dibujar «Nada», una pieza de la casa, una
     comida, una prenda o el icono de su categoría; ver `objetos.md`;
@@ -215,7 +218,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     `AnalyticsCore.enviarEvento`. Con `alSaberMas` (`VoidCallback?`) la nota
     lleva debajo «Saber más →», que la cierra y llama al callback. Cerca de
     ellos, `services/escribir_a_norday.dart` (`escribirANorday`) y la pista de
-    la tienda (ver `CLAUDE.md`, «Ayudas y pistas»);
+    la tienda (ver `ayudas-y-pistas.md`);
   - sesión (1): `AroCuentaAtras`, la cuenta atrás `mm:ss` dentro del
     `AnilloIdentidad`, que se vacía con el tiempo; con `AroCuentaAtras.haciaArriba`, el del cronómetro: cuenta hacia arriba, una vuelta por hora y un punto en el minuto 10 (T-279, ver `sesion-concentracion.md`);
   - genéricos (10): anillo de progreso, `+X` flotante, check, skeleton,
@@ -231,7 +234,7 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
     estrellas en Profundidad, ventanas en Neotokyo+ y burbujas a lápiz en
     Dulce);
   - tienda y vestidor (2): la vista previa de una identidad y
-    `VestidorNori` (ver «Las prendas de Nori»).
+    `VestidorNori` (ver `prendas-de-nori.md`).
 - `screens/` — 12 pantallas: bienvenida, login, recuperación, elección de
   identidad (onboarding), «¿Cómo nos conociste?», tienda, mascota, logros,
   apariencia, perfil, actualización obligatoria
@@ -239,22 +242,25 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
   (`RecetarioScreen`, ver `recetario.md`).
 - `l10n/` — `NordayCoreLocalizations`, `CatalogosCore` (con `CatalogosCore.categoria`: los nombres de las 10 categorías de serie de Norday, `CAT_SALUD` … `CAT_SUENO`, los mismos que en Habits; T-280), `MensajesError`
   (errores de red al idioma activo), `MensajesMascota` (fase, estado y
-  frase de la mascota) y `TextosApp` (los textos que dependen de qué app es;
+  frase de la mascota), `frases_comida.dart` (la frase y el recuerdo de cada
+  comida; `recetario.md`) y `TextosApp` (los textos que dependen de qué app es;
   ver los puntos de extensión).
 - `assets/` — animations (`confetti.json`, sin uso desde que
-  `CelebracionService` dejó Lottie), sounds y mascota.
+  `CelebracionService` dejó Lottie), sounds, cuarto (`cuarto-nori.md`), tienda
+  (`tienda-escaparate.md`), logros (las cuatro medallas) y mascota.
   `assets/mascota/canonica/` es Nori separada en cuerpo y brote, con su
   geometría y la máscara de la pantalla negra (Nori vestida, N-1): un
   contrato para el arte de las prendas,
   en `docs/funcionamiento/nori-canonica.md`. Desde N-9 se declaran en el
-  `pubspec.yaml`, uno a uno, sus 24 cuerpos y brotes (no las máscaras ni
+  `pubspec.yaml`, uno a uno, sus 36 cuerpos y brotes (no las máscaras ni
   `geometria.json`, que son de las herramientas).
 - `tool/nori_canonica/` — scripts de Python: `separar_brote.py` (genera esa
   carpeta), `hoja_revision.py` (la hoja con la que se revisa el arte de Nori
   y de sus prendas, N-2) y `sacar_prenda.py` (saca la prenda de una imagen de
   IA y la deja en el lienzo de Nori, M-8) y `publicar_arte.py` (pasa las
-  prendas revisadas a WebP con el alfa sin pérdida y la huella de los
-  píxeles en el nombre, y escribe el manifiesto, N-13), con sus tests
+  prendas, los objetos de la casa y las comidas ya revisados a WebP con el alfa
+  sin pérdida y la huella de los píxeles en el nombre, y escribe el
+  manifiesto; `arte-prendas.md`), con sus tests
   (`py -m unittest discover -s tool/nori_canonica -p "test_*.py"`).
 - `tool/letreros_neotokyo/` — `letreros.py` (los 8 letreros de Neotokyo+ en
   PNG, para revisarlos; necesita Pillow y numpy) y `generar_dart.py`, que
@@ -263,12 +269,11 @@ detallado de lo que hay en cada carpeta, y qué se queda en la app.
 
 **En la app (disparadores):** `ApiServiceHabitos`, `AnalyticsHabitos`,
 `Habito`, `HomeShell`, dashboard, hábitos, detalle de hábito, alta/edición de
-hábito, `Catalogos` (los logros de hábito y, hasta que Habits pase a `CatalogosCore.categoria`, sus categorías), y `assets/branding/`.
+hábito, `Catalogos` (los logros de hábito y la pausa), y `assets/branding/`.
 
-## Al día con la 2.0 (12-dic-2026): lo que faltaba en este inventario
+## Lo demás
 
-Repasado contra `lib/` de `wip-prueba-4dic` (desde el 13-dic, `main` en `v0.65.0`). Una línea por pieza; el detalle,
-en el documento que se cita.
+Una línea por pieza; el detalle, en el documento que se cita.
 
 **Pantallas (`screens/`)**
 - `BienvenidaScreen`: la primera pantalla sin sesión, Nori y tres salidas (Google, correo, sin cuenta; D-99). `cuenta-invitado.md`.
@@ -277,7 +282,7 @@ en el documento que se cita.
 - `ComoNosConocisteScreen`: «¿Cómo me has encontrado?», Nori, las nueve opciones (`OpcionElegible`) y «Saltar»; devuelve el código y no manda nada (lo hace `ComoNosConociste`).
 - `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituyó a la antigua Colección, retirada en T-262).
 - `TiendaScreen`: el escaparate de cuatro pestañas, la ficha con el cuarto en pequeño y «Ponérmelo ahora». `tienda-escaparate.md`.
-- `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes». `logros.md`.
+- `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes»; con `irA`, se abre en un logro. `logros.md`.
 - `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, cerrar sesión —con `alCerrarSesion`— y borrar cuenta). Al final, discreto y también para el invitado, el enlace «Política de privacidad» (0.73.0; Play lo pide dentro de la app): `services/politica_privacidad.dart` abre `urlPoliticaPrivacidad` (`https://api.norday.app/privacidad.html`, la misma que en Play Console: no se cambia aquí sin cambiarla antes allí) en el navegador; seam de test, `abrirEnlacePrivacidad`.
 - `MascotaScreen`: el cuarto de Nori (modo zona) con sus hojas; la entrada espera a piezas y prendas descomprimidas a su ancho. `cuarto-nori.md`.
 - `RecetarioScreen`: el libro de comidas de Nori. `recetario.md`.
@@ -309,4 +314,4 @@ en el documento que se cita.
 - `sesion_invitado.dart` (entrar sin cuenta, juntar con la cuenta, preferencias tras entrar) y `GuardaANori` (la hoja «Guarda a Nori»). `cuenta-invitado.md`.
 - `preparacion_tarjeta_nori.dart`: deja lista la postal de «Compartir mi Nori» antes de capturarla. `tarjeta-nori.md`.
 
-`colores_app.dart` (colores de marca sueltos) queda por inercia.
+`colores_app.dart`: el color de cada app en las etiquetas de origen de Logros (`logros.md`).

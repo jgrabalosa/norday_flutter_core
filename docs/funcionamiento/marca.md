@@ -10,7 +10,8 @@ El espaciado y la escala de letra, que valen en cada cambio de UI, están en el
   de las apps son Nori (Habits desde el 4-dic-2026; Focus, con auriculares) y
   también el icono de los avisos de Habits.
 - **La brújula con la N** sigue donde ya está: la marca de abajo en el arranque
-  de Norday Habits. Es un asset de cada app, no de este paquete.
+  de Norday Habits y de Norday Focus (`SplashGenerico.rutaMarca`). Es un asset
+  de cada app, no de este paquete.
 - **Nori** es la mascota y una funcionalidad central, y también aparece como
   presencia de marca en el login y en el splash por defecto (`NoriMarca`).
 - **Tipografía**: la guía original fijaba Manrope como única familia. Hoy el

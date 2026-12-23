@@ -32,9 +32,9 @@ Completarlo es un objetivo **sin obligar a nada**: sin rachas, sin avisos y sin
 
 Solo en el modo zona (`disenoZona: true`). Al comer, si la respuesta trae
 `primeraVez: true`, además de la reacción de siempre (partículas, frase, XP y
-nivel, sin cambios) sale **una tarjetita** arriba, bajo la barra (en la misma columna, así que sigue
-a la barra plegada o desplegada, T-154b), con el dibujo
-de la comida, «¡Nuevo en el recetario!» y la frase de recuerdo. Dura unos 4 s y,
+nivel, sin cambios) sale **una tarjetita** arriba, bajo la barra (en la misma
+columna, así que sigue a la barra plegada o desplegada, T-154b), con el dibujo
+de la comida, «¡Nuevo en el libro de comidas!» y la frase de recuerdo. Dura unos 4 s y,
 al tocarla, abre `RecetarioScreen`.
 
 **No es un `SnackBar`.** Abajo la taparía la hoja Comer, que está abierta al
@@ -61,13 +61,9 @@ con la identidad:
   la pista: «En la tienda» si `aLaVenta`, «Vuelve en su temporada» si no;
 - cargando, sin red o con error: un indicador o un aviso con «Reintentar».
 
-**La entrada** (T-159), el título de la hoja Comer (modo zona): «El libro de
-comidas de Nori ›», centrado y tocable (`HojaNori.alTocarTitulo`,
-`ValueKey('hoja_titulo')`). Ya no hay botón en el pie (`boton_recetario` se
-quitó). La cuenta («2 de 6 probadas», `comerProbadas`) sale de `getRecetario`,
-que se pide al abrir la hoja, y va en la cabecera tras «Hoy: 1 de 3 · »; si
-falla, la cabecera sale sin ella. El nombre nuevo es el mismo en el libro, en la
-tarjetita («¡Nuevo en el libro de comidas!») y en el título.
+**La entrada** (T-205): la fila al pie de la hoja Comer (modo zona), «El libro de
+comidas · 2 de 6 ›» (`ValueKey('hoja_libro_comidas')`). La cuenta sale de
+`getRecetario`, que se pide al abrir la hoja; si falla, la fila sale sin ella.
 
 ## Los logros
 
