@@ -5,6 +5,19 @@ está en `git log`.
 
 ## Sin publicar
 
+## 0.75.0 — 23-dic-2026
+
+### Añadido
+
+- **Logros se puede abrir en un logro**: `LogrosScreen(irA: codigo)` baja hasta él, despliega «Antes» si estaba plegado y lo resalta un momento (con «reducir movimiento», sin parpadeo; TalkBack lo lee). Si no está conseguido, va a la fila de su serie o a «Por conseguir». Sin `irA`, la pantalla es la de siempre.
+- **«Ver mis logros» puede llevar al logro que se celebra**: `CelebracionService.alVerLogro`, con su código. Si la app lo pone, manda sobre `alVerLogros`; si no, nada cambia.
+- **Series con el nombre que manda el servidor** (`ProgresoSerie.nombre`): una serie que el core no conoce sale en «Tus series» si trae nombre. Las que ya conocía siguen con su texto traducido.
+
+### Cambiado
+
+- **Un logro que es medalla de una serie sale con su medalla** (bronce, plata, oro o diamante) y no con el trofeo, en «Conseguido» y en su celebración. Los sueltos siguen con el trofeo. Se nota en Habits y en Focus al subir de core.
+- **Dos series de Norday Conocimiento cambian de nombre**: «Píldoras hechas» es «Píldoras leídas» y «Rutas completas», «Colecciones completas» (es, en y pt).
+
 ## 0.74.0 — 22-dic-2026
 
 ### Añadido

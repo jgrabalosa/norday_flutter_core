@@ -1762,13 +1762,13 @@ abstract class NordayCoreLocalizations {
   /// Nombre de la serie CONO_PILDORAS (Norday Conocimiento).
   ///
   /// In es, this message translates to:
-  /// **'Píldoras hechas'**
+  /// **'Píldoras leídas'**
   String get logrosSerieConoPildoras;
 
   /// Nombre de la serie CONO_RUTAS (Norday Conocimiento).
   ///
   /// In es, this message translates to:
-  /// **'Rutas completas'**
+  /// **'Colecciones completas'**
   String get logrosSerieConoRutas;
 
   /// Nombre del metal de la medalla de bronce, bajo el número.
