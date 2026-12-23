@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:intl/intl.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../l10n/catalogos_core.dart';
@@ -29,11 +32,17 @@ class LogrosScreen extends StatefulWidget {
   /// El reloj, para los tests.
   final DateTime Function()? ahora;
 
+  /// El código de un logro: la pantalla se abre desplazada hasta él y lo resalta
+  /// un momento. Si no está conseguido, va a su serie o a «Por conseguir». Con
+  /// un código que no está, se abre arriba, como siempre.
+  final String? irA;
+
   const LogrosScreen({
     super.key,
     required this.usuarioId,
     this.fuente = FuenteLogros.api,
     this.ahora,
+    this.irA,
   });
 
   @override
@@ -48,6 +57,9 @@ class _LogrosScreenState extends State<LogrosScreen> {
   Set<int> _idsConseguidos = {};
   List<ProgresoSerie>? _progreso;
   bool _antesDesplegado = false;
+
+  /// La fila de [LogrosScreen.irA].
+  final GlobalKey _claveDestino = GlobalKey();
 
   /// Mismo criterio que la tienda: Lucide, no emoji. Los emoji los pinta la
   /// fuente del sistema y cambian de dibujo, color y peso entre plataformas,
@@ -97,8 +109,10 @@ class _LogrosScreenState extends State<LogrosScreen> {
         _conseguidos = conseguidos;
         _idsConseguidos = ids;
         _progreso = progreso;
+        _antesDesplegado = _antesDesplegado || _destinoPlegado();
         _loading = false;
       });
+      if (!_irAHecho) _irAlDestino();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -109,6 +123,55 @@ class _LogrosScreenState extends State<LogrosScreen> {
       ).showSnackBar(SnackBar(content: Text(MensajesError.de(context, e))));
     }
   }
+
+  bool _irAHecho = false;
+
+  bool get _destinoConseguido =>
+      _conseguidos.any((c) => c['logro']['codigo'] == widget.irA);
+
+  /// La serie del logro al que se va, si aún no lo tiene.
+  String? get _serieDelDestino {
+    if (widget.irA == null || _destinoConseguido) return null;
+    for (final logro in _catalogo) {
+      if (logro['codigo'] == widget.irA) return logro['serie'] as String?;
+    }
+    return null;
+  }
+
+  /// El destino está en «Antes», que puede salir plegado.
+  bool _destinoPlegado() {
+    if (widget.irA == null) return false;
+    final ahora = (widget.ahora ?? DateTime.now)();
+    return agruparConseguidos(
+      _conseguidos,
+      ahora,
+    ).antes.any((c) => c['logro']['codigo'] == widget.irA);
+  }
+
+  /// Baja hasta la fila, con lo de arriba ya pintado.
+  void _irAlDestino() {
+    if (widget.irA == null) return;
+    _irAHecho = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final fila = _claveDestino.currentContext;
+      if (!mounted || fila == null) return;
+      final quieta = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      unawaited(
+        Scrollable.ensureVisible(
+          fila,
+          alignment: 0.3,
+          duration: quieta ? Duration.zero : AppMovimiento.medio,
+          curve: AppMovimiento.curva,
+        ),
+      );
+    });
+  }
+
+  /// [fila], resaltada si es la del logro al que se va.
+  Widget _siEsDestino(String? codigo, Widget fila) =>
+      codigo == null || codigo != widget.irA
+      ? fila
+      : _Destino(key: _claveDestino, child: fila);
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +207,11 @@ class _LogrosScreenState extends State<LogrosScreen> {
                     child: ListView(
                       padding: const EdgeInsets.all(16),
                       physics: const AlwaysScrollableScrollPhysics(),
+                      // Con destino, todas las filas montadas: a una que no lo
+                      // está no se puede ir.
+                      scrollCacheExtent: widget.irA == null
+                          ? null
+                          : const ScrollCacheExtent.pixels(100000),
                       children: _contenido(l, id, t),
                     ),
                   ),
@@ -192,14 +260,18 @@ class _LogrosScreenState extends State<LogrosScreen> {
             ),
           ),
         ),
-        ...filas.map((c) => _filaConseguida(l, id, t, c, ahora)),
+        for (final c in filas)
+          _siEsDestino(
+            '${c['logro']['codigo']}',
+            _filaConseguida(l, id, t, c, ahora),
+          ),
       ],
     );
 
     // Las series que se conocen; una desconocida no sale.
     final series = [
       for (final p in _progreso ?? const <ProgresoSerie>[])
-        if (_nombreSerie(l, p.serie) != null) p,
+        if (_nombreDe(l, p) != null) p,
     ];
     // Fuera de «Por conseguir» solo los de una serie que sale en «Tus series»:
     // los de una serie desconocida (un backend más nuevo que la app) se quedan
@@ -232,11 +304,16 @@ class _LogrosScreenState extends State<LogrosScreen> {
       ],
       if (series.isNotEmpty) ...[
         seccion(l.logrosSeccionSeries),
-        ...series.map((p) => _filaSerie(l, t, p, _nombreSerie(l, p.serie)!)),
+        for (final p in series)
+          _siEsDestino(
+            _serieDelDestino == p.serie ? widget.irA : null,
+            _filaSerie(l, t, p, _nombreDe(l, p)!),
+          ),
       ],
       if (porConseguir.isNotEmpty) ...[
         seccion(l.logrosSeccionPorConseguir),
-        ...porConseguir.map((logro) => _logroCard(l, logro, t)),
+        for (final logro in porConseguir)
+          _siEsDestino('${logro['codigo']}', _logroCard(l, logro, t)),
       ],
     ];
   }
@@ -327,7 +404,11 @@ class _LogrosScreenState extends State<LogrosScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _insignia(id, t, true),
+          // El de una serie, con su medalla, como en «Tus series».
+          switch (Medalla.deCodigo(logro['medalla'] as String?)) {
+            final medalla? => MedallaLogro(medalla: medalla, lado: 44),
+            null => _insignia(id, t, true),
+          },
           const SizedBox(width: AppSpacing.ms),
           Expanded(
             child: Column(
@@ -360,6 +441,10 @@ class _LogrosScreenState extends State<LogrosScreen> {
       ),
     );
   }
+
+  /// El de aquí, traducido; si no se conoce, el que mande el servidor.
+  String? _nombreDe(NordayCoreLocalizations l, ProgresoSerie p) =>
+      _nombreSerie(l, p.serie) ?? p.nombre;
 
   /// El nombre de una serie por su código; null si no se conoce.
   String? _nombreSerie(NordayCoreLocalizations l, String codigo) =>
@@ -694,6 +779,89 @@ class _LogrosScreenState extends State<LogrosScreen> {
           const SizedBox(height: AppSpacing.sm),
           ...List.generate(5, (_) => const SkeletonCard(height: 76)),
         ],
+      ),
+    );
+  }
+}
+
+/// La fila a la que se ha venido: un filo en el color de las monedas que se va
+/// solo. Con «reducir movimiento» no parpadea: se queda.
+class _Destino extends StatefulWidget {
+  const _Destino({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Destino> createState() => _DestinoState();
+}
+
+class _DestinoState extends State<_Destino>
+    with SingleTickerProviderStateMixin {
+  static const Duration _dura = Duration(milliseconds: 2400);
+
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: _dura,
+  );
+
+  /// Entra, se queda un momento y se va.
+  late final Animation<double> _brillo = TweenSequence<double>([
+    TweenSequenceItem(tween: Tween(begin: 0, end: 1), weight: 1),
+    TweenSequenceItem(tween: ConstantTween(1), weight: 4),
+    TweenSequenceItem(tween: Tween(begin: 1, end: 0), weight: 3),
+  ]).animate(_c);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final quieta = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!quieta && _c.isDismissed) unawaited(_c.forward());
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tokens(context);
+    final id = identidad(context);
+    final quieta = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return Semantics(
+      container: true,
+      // TalkBack la lee al llegar.
+      liveRegion: true,
+      child: AnimatedBuilder(
+        animation: _brillo,
+        builder: (context, hijo) => Stack(
+          children: [
+            hijo!,
+            Positioned.fill(
+              // Las filas llevan su hueco debajo: el filo, no.
+              bottom: AppSpacing.sm,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  key: const ValueKey('logro_destino'),
+                  decoration: ShapeDecoration(
+                    shape: formaIdentidad(
+                      id,
+                      radio: id.radioSecundario,
+                      lado: BorderSide(
+                        color: t.points.withValues(
+                          alpha: quieta ? 1 : _brillo.value,
+                        ),
+                        width: 3,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        child: widget.child,
       ),
     );
   }

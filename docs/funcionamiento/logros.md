@@ -72,9 +72,27 @@ identidad. Sin color conocido, la etiqueta gris de antes.
 
 `_nombreSerie` (`logros_screen.dart`): las cinco de Habits, las cuatro de Focus
 y las seis de Conocimiento (`CONO_…`). Una serie nueva del backend necesita aquí
-su nombre: sin él no sale en «Tus series» y sus logros se quedan en «Por
-conseguir». Los **textos** de los logros de Conocimiento los pone su app; en
+su nombre, **o que lo mande el servidor** (`ProgresoSerie.nombre`, el campo
+`nombre` del progreso: para las series que dependen del contenido de una app). Sin
+ninguno de los dos no sale en «Tus series» y sus logros se quedan en «Por
+conseguir». El texto de aquí manda sobre el del servidor. Los **textos** de los logros de Conocimiento los pone su app; en
 Habits y en Focus salen con el nombre en español que manda el backend.
+
+### La insignia de un logro conseguido
+
+El que es de una serie (el servidor manda `medalla`) sale con su `MedallaLogro`,
+como en «Tus series»; el suelto, con el trofeo en la figura de la identidad. Lo
+mismo en el diálogo de la celebración. Uno por conseguir lleva siempre el candado.
+
+### Abrirla en un logro (`irA`)
+
+`LogrosScreen(irA: codigo)` se abre desplazada hasta ese logro: conseguido, su fila
+(si está en «Antes», se despliega); sin conseguir, la de su serie o, si no sale en
+«Tus series», la suya de «Por conseguir». Con un código que no está, arriba, como
+siempre. La fila lleva un filo en el color de las monedas que se va solo
+(`_Destino`); con «reducir movimiento» se queda, sin parpadear. Va en una región
+viva: TalkBack la lee al llegar. Con `irA` la lista monta todas las filas
+(`scrollCacheExtent`): a una sin montar no se puede bajar.
 
 ### La fila de «Tus series» (T-162)
 
@@ -102,8 +120,11 @@ El diálogo que sale al conseguir un logro (D-93):
   pantallas: la app pone `CelebracionService.alVerLogros` (un `VoidCallback`,
   que abre `LogrosScreen` con su usuario). Con `null` no sale el enlace
   (Focus, de momento; Habits lo pone en T-123e).
+- **`CelebracionService.alVerLogro`** (con el código del logro): lo mismo, pero para
+  abrir Logros en él. Si está puesto, manda sobre `alVerLogros`.
 - Al tocar el enlace, el diálogo se cierra devolviendo `true`, **se vacía la
-  cola** (los demás logros ya se ven en Logros) y se llama a `alVerLogros`.
+  cola** (los demás logros ya se ven en Logros) y se llama a `alVerLogro` o
+  a `alVerLogros`.
   «¡Genial!» y tocar fuera siguen igual: pasan al siguiente de la cola.
 
 ## Lo que falta
