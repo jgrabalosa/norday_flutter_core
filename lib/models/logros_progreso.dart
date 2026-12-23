@@ -46,6 +46,10 @@ class EscalonSiguiente {
 /// Una entrada de `GET /gamificacion/logros/progreso/{id}`.
 class ProgresoSerie {
   final String serie;
+
+  /// Cómo se llama, si lo dice el servidor: para las series que no son fijas.
+  /// Las que el core conoce llevan su propio texto traducido.
+  final String? nombre;
   final String app;
   final int valor;
 
@@ -57,6 +61,7 @@ class ProgresoSerie {
 
   const ProgresoSerie({
     required this.serie,
+    this.nombre,
     required this.app,
     required this.valor,
     this.medalla,
@@ -65,8 +70,10 @@ class ProgresoSerie {
 
   factory ProgresoSerie.fromJson(Map<String, dynamic> json) {
     final sig = json['siguiente'];
+    final nombre = json['nombre'];
     return ProgresoSerie(
       serie: json['serie'] as String,
+      nombre: nombre is String && nombre.trim().isNotEmpty ? nombre : null,
       app: json['app'] as String,
       valor: json['valor'] as int,
       medalla: Medalla.deCodigo(json['medalla'] as String?),

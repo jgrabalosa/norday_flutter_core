@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../l10n/catalogos_core.dart';
+import '../models/logros_progreso.dart';
 import '../navegacion.dart';
 import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../widgets/celebracion_nivel.dart';
+import '../widgets/medalla_logro.dart';
 import '../widgets/objeto/icono_moneda.dart';
 import '../widgets/superficie_identidad.dart';
 import 'api_service_core.dart';
@@ -30,16 +32,23 @@ class CelebracionService {
   /// `null`, no sale el enlace.
   static VoidCallback? alVerLogros;
 
+  /// Como [alVerLogros], con el código del logro que se está celebrando: para
+  /// abrir Logros en ese (`LogrosScreen.irA`). Si está, manda sobre
+  /// [alVerLogros].
+  static void Function(String codigo)? alVerLogro;
+
   static Future<void> _procesarCola() async {
     Map<String, String> nombres = {};
     Map<String, String> descripciones = {};
     Map<String, int?> puntos = {};
+    Map<String, Medalla?> medallas = {};
     try {
       final catalogo = await ApiServiceCore.getCatalogoLogros();
       for (var l in catalogo) {
         nombres[l['codigo']] = l['nombre'];
         descripciones[l['codigo']] = l['descripcion'] ?? '';
         puntos[l['codigo']] = l['puntos'] as int?;
+        medallas[l['codigo']] = Medalla.deCodigo(l['medalla'] as String?);
       }
       // Silencio a propósito: el nombre y la descripción del logro salen primero
       // de las traducciones del motor y de la app (CatalogosCore.logro). Lo del
@@ -78,7 +87,8 @@ class CelebracionService {
                     nombreBackend: nombres[codigo] ?? codigo,
                     descripcionBackend: descripciones[codigo] ?? '',
                     puntos: puntos[codigo],
-                    conEnlace: alVerLogros != null,
+                    medalla: medallas[codigo],
+                    conEnlace: alVerLogro != null || alVerLogros != null,
                   ),
                 ),
               ),
@@ -98,7 +108,11 @@ class CelebracionService {
       if (verLogros == true) {
         // Los demás logros en cola ya se ven en la pantalla de Logros.
         _cola.clear();
-        alVerLogros?.call();
+        if (alVerLogro case final abrir?) {
+          abrir(codigo);
+        } else {
+          alVerLogros?.call();
+        }
         break;
       }
 
@@ -112,12 +126,16 @@ class _CelebracionDialog extends StatelessWidget {
   final String nombreBackend;
   final String descripcionBackend;
   final int? puntos;
+
+  /// La medalla, si el logro es de una serie.
+  final Medalla? medalla;
   final bool conEnlace;
   const _CelebracionDialog({
     required this.codigo,
     required this.nombreBackend,
     required this.descripcionBackend,
     this.puntos,
+    this.medalla,
     this.conEnlace = false,
   });
 
@@ -158,7 +176,10 @@ class _CelebracionDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _insignia(id, t),
+              if (medalla case final medalla?)
+                MedallaLogro(medalla: medalla, lado: _ladoInsignia)
+              else
+                _insignia(id, t),
               const SizedBox(height: 20),
               // «Logro desbloqueado» pasa a ser una etiqueta pequeña: dice qué
               // ha ocurrido, pero no merece el titular. El titular es el
