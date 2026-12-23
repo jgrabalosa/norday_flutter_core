@@ -1021,10 +1021,10 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get logrosSerieConoDias => 'Dias a ler ou a rever';
 
   @override
-  String get logrosSerieConoPildoras => 'Pílulas feitas';
+  String get logrosSerieConoPildoras => 'Pílulas lidas';
 
   @override
-  String get logrosSerieConoRutas => 'Percursos completos';
+  String get logrosSerieConoRutas => 'Coleções completas';
 
   @override
   String get medallaBronce => 'bronze';

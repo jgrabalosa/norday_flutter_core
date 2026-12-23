@@ -278,8 +278,8 @@ void main() {
       'CONO_ACIERTOS': 'Retos acertados',
       'CONO_RACHA': 'Racha de curiosidad',
       'CONO_DIAS': 'Días leyendo o repasando',
-      'CONO_PILDORAS': 'Píldoras hechas',
-      'CONO_RUTAS': 'Rutas completas',
+      'CONO_PILDORAS': 'Píldoras leídas',
+      'CONO_RUTAS': 'Colecciones completas',
     };
     await montar(
       tester,

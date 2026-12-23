@@ -639,11 +639,11 @@
   "@logrosSerieConoDias": {
     "description": "Nombre de la serie CONO_DIAS (Norday Conocimiento)."
   },
-  "logrosSerieConoPildoras": "Píldoras hechas",
+  "logrosSerieConoPildoras": "Píldoras leídas",
   "@logrosSerieConoPildoras": {
     "description": "Nombre de la serie CONO_PILDORAS (Norday Conocimiento)."
   },
-  "logrosSerieConoRutas": "Rutas completas",
+  "logrosSerieConoRutas": "Colecciones completas",
   "@logrosSerieConoRutas": {
     "description": "Nombre de la serie CONO_RUTAS (Norday Conocimiento)."
   },
