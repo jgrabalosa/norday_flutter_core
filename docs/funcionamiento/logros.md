@@ -120,11 +120,11 @@ El diálogo que sale al conseguir un logro (D-93):
   `puntos`), no hay fila.
 - **«Ver mis logros».** El core no sabe el usuario ni cómo abre cada app sus
   pantallas: la app pone `CelebracionService.alVerLogros` (un `VoidCallback`,
-  que abre `LogrosScreen` con su usuario; lo ponen Habits, Focus y
+  que abre `LogrosScreen` con su usuario; lo pone Habits, y lo pusieron Focus y
   Conocimiento). Con los dos a `null`, no sale el enlace.
 - **`CelebracionService.alVerLogro`** (con el código del logro, 0.75.0): lo
   mismo, pero para abrir Logros en él (`LogrosScreen(irA:)`). Si está puesto,
-  manda sobre `alVerLogros`. Ninguna app lo pone aún.
+  manda sobre `alVerLogros`. Lo ponen Focus (1.0.1) y Conocimiento; Habits, al subir de core.
 - Al tocar el enlace, el diálogo se cierra devolviendo `true`, **se vacía la
   cola** (los demás logros ya se ven en Logros) y se llama a `alVerLogro` o
   a `alVerLogros`.
