@@ -1,7 +1,6 @@
 # Lecciones: método de trabajo (vale para los cinco repos)
 
-Movido del `CLAUDE.md` (Lecciones aprendidas › Método de trabajo). Las reglas de
-Git que valen en cada sesión (`--no-pager`) se repiten en el `CLAUDE.md`.
+Las reglas de Git que valen en cada sesión (`--no-pager`) se repiten en el `CLAUDE.md`.
 
 - **La primera línea de un prompt se comprueba, no se recuerda.** Son cinco
   repos: cuatro están en `C:\Dev\Norday\` (`habitos-app`,

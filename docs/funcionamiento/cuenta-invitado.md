@@ -2,8 +2,9 @@
 
 Las apps dejan probar sin registrarse. El backend crea una **cuenta de
 invitado**: un usuario normal con `proveedorAuth` `INVITADO`, un correo de
-relleno (`…@norday.invalid`) y sin contraseña conocida. Esta capa vive en
-`ApiServiceCore` y `AnalyticsCore`; las pantallas son de otras tarjetas.
+relleno (`…@norday.invalid`) y sin contraseña conocida. La capa de datos vive en
+`ApiServiceCore` y `AnalyticsCore`; las pantallas son `BienvenidaScreen` y la
+hoja `GuardaANori`. Qué hace cada app con ellas, en su documentación.
 
 ## Qué guarda el móvil y dónde
 
@@ -208,6 +209,10 @@ Test: `bienvenida_screen_test.dart`.
   cuenta o la cuenta ya no es invitada; 400 si los datos no valen.
 - `POST /usuarios/{id}/convertir-google` (con sesión) `{"idToken"}` → igual;
   400 si el token no vale.
+- `POST /usuarios/{id}/juntar` `{"email", "contrasena"}` y
+  `/juntar-google` `{"idToken"}` (con la sesión del invitado) → 200 con la sesión
+  de la otra cuenta; 400 si las credenciales no valen; 409 si la cuenta ya no es
+  invitada.
 
 Tests: `invitado_entrar_test.dart`, `invitado_caducidad_test.dart`,
 `invitado_convertir_test.dart`.

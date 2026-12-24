@@ -5,7 +5,8 @@ que hay una versión nueva **sin obligar**: obligar es cosa de la versión míni
 del backend (`VersionMinimaService` → `ActualizacionObligatoriaScreen`, modo
 inmediato). Genérico: no sabe de ninguna app; cada app decide cuándo llama a
 `AvisoActualizacion.comprobar(context)` (nunca durante el alta ni con otra
-tarjeta abierta). Hoy solo lo llama Habits (T-058b).
+tarjeta abierta). Lo llaman Habits (T-058b) y, desde su 1.0.1, Focus (T-366;
+nunca en su app de prueba ni con una sesión en marcha).
 
 ## Cuándo avisa
 
@@ -56,7 +57,7 @@ apertura. Con `appId` vacío no pregunta.
 - **La tarjeta** (`TarjetaVersionRecomendada`) va en un diálogo, sin bloquear a
   quien llama: `comprobar` termina al enseñarla. «Actualizar» abre Play por
   `ActualizacionObligatoriaScreen.abrirActualizacion()` (el mismo seam
-  `actualizar`). En la app de prueba, la actualización dentro de la app
+  `actualizar`). En la Habits de prueba, la actualización dentro de la app
   falla (no se instaló desde Play) y se abre la ficha de Play de su paquete,
   `com.norday.habitos.prueba`, que no existe. Igual en la pantalla de
   versión obligatoria. Aceptado por Quim el 23-nov-2026: no rompe nada y

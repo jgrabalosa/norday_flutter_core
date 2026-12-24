@@ -4,8 +4,8 @@ Motor compartido del ecosistema Norday: red, sesión, temas y tokens de diseño,
 gamificación, mascota, onboarding y preferencias.
 
 Casi nada de lo que hay aquí sabe de un dominio concreto (las excepciones
-conocidas, en `CLAUDE.md`) — ni de hábitos, ni de lecciones. Eso lo pone
-cada app encima.
+conocidas, en `docs/funcionamiento/excepciones-motor-disparadores.md`). Eso lo
+pone cada app encima.
 
 ## Uso
 
@@ -25,7 +25,9 @@ con `git tag`.
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 ```
 
-Un solo import: el paquete exporta todo por su fichero barril.
+Un solo import para casi todo. Lo que no está en el fichero barril (p. ej.
+`services/escribir_a_norday.dart` o `widgets/nori_vestida.dart`) se importa por
+su ruta.
 
 ## Lo que hay que enchufar desde la app
 
@@ -41,9 +43,8 @@ TextosApp.registrar(
   lemaLogin: (context) => ...,
   actualizacionObligatoria: (context) => ...,
   eliminarCuenta: (context) => ...,
-  // Opcionales: las pestañas de la vista previa de identidades y la línea
-  // del widget grande en la hoja del widget.
-  // pestanas: [...], widgetGrande: (context) => ...,
+  // Y los opcionales, todos en docs/funcionamiento/puntos-de-extension.md
+  // (el pie de la bienvenida, los textos del invitado, las pestañas…).
 );
 
 // 1. El navigator del motor, en vez de uno propio.
@@ -59,11 +60,13 @@ MaterialApp(
 )
 
 // 2. Adónde va el login cuando la sesión ya es buena.
+//    Sin sesión, las apps abren BienvenidaScreen, que lleva al login y deja
+//    empezar sin cuenta (docs/funcionamiento/cuenta-invitado.md).
 LoginScreen(destinoTrasLogin: (context, mostrarOnboarding) =>
     MiPantallaPrincipal(mostrarOnboarding: mostrarOnboarding))
 
-// 3. Los logros propios, para que LogrosScreen y las celebraciones los
-//    traduzcan. Una vez, antes de runApp.
+// 3. Los logros propios que el core no traduzca ya (los de Habits y Focus sí),
+//    para LogrosScreen y las celebraciones. Una vez, antes de runApp.
 CatalogosCore.registrarLogrosDeDominio(nombres: ..., descripciones: ...);
 // Y los productos propios, si los hay (en Norday Habits, la pausa).
 CatalogosCore.registrarProductosDeDominio(

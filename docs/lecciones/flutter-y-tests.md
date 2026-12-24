@@ -1,7 +1,6 @@
 # Lecciones: Flutter y tests
 
-Movido del `CLAUDE.md` (Lecciones aprendidas › Flutter y tests). Errores que ya
-se cometieron una vez. No se vuelven a cometer.
+Errores que ya se cometieron una vez. No se vuelven a cometer.
 
 - **En `flutter test` Firebase no está inicializado**: acceder a
   `FirebaseAnalytics.instance` lanza `[core/no-app]`. Sirve para probar que un

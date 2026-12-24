@@ -25,8 +25,7 @@ La postal: una imagen quieta de 360 × 450 lógicos (`TarjetaNori.ancho` y
   atajo desde lo que entrega `alCompartir`. `prendas`, `manifiesto` e `imagen`
   son para tests, como en `NoriVestida`.
 - **`nieve` ya no se usa** (desde T-153a): la postal pinta el cuarto, que no
-  tiene terrario. Se queda para que Habits compile y se quitará cuando deje de
-  pasarlo.
+  tiene terrario. Ninguna app lo pasa ya: se puede quitar en otra versión.
 - **La ventana**: `exterior` (que en `DatosNori.exterior` manda la pantalla de
   Nori: el `RelojExterior` al pulsar «Compartir») o, con `null`,
   `estadoExterior(DateTime.now())`. Lo puesto, no la prueba.
@@ -73,7 +72,8 @@ ve por la ventana; `null` si la pantalla no lo lleva).
   veces); se reactiva aunque falle.
 - Sin él, la pantalla queda como antes.
 
-Focus lo reutiliza pasando su propio `alCompartir` y, si quiere, `marca`.
+Hoy solo lo pasa Habits. Otra app lo reutiliza con su propio `alCompartir` y, si
+quiere, `marca`.
 
 ## Probarlo a ojo
 

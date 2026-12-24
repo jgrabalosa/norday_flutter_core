@@ -1,11 +1,13 @@
 # Los puntos de extensión
 
-Movido del `CLAUDE.md` (sección «Los puntos de extensión»). La sesión con
-bloqueo suave (punto 12) está en `sesion-concentracion.md`.
+La sesión con bloqueo suave (`FuenteReloj`, `FuentePantalla`, `AvisosSesion`)
+está en `sesion-concentracion.md`.
 
 1. **`LoginScreen.destinoTrasLogin`** y **`PerfilScreen.destinoTrasLogin`** —
    `Widget Function(BuildContext, bool mostrarOnboarding)`. El paquete no sabe
-   cuál es la pantalla principal de cada app.
+   cuál es la pantalla principal de cada app. Con
+   **`BienvenidaScreen.destinoTrasInvitado`**, a dónde va quien empieza sin
+   cuenta (`cuenta-invitado.md`).
 2. **`CatalogosCore.registrarLogrosDeDominio`** — la app le pasa sus logros
    (nombres y descripciones) al arrancar. Aquí viven los logros que no saben
    de dominio: `BIENVENIDO`, `PRIMEROS_PASOS`, `LOGIN_GOOGLE`, los tres de
@@ -13,9 +15,9 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    `IDENTIDAD_DULCE`), los dos de la mascota (`MASCOTA_CRIA`,
    `MASCOTA_ADULTO`) e `INTERACCION_RESENA` (retirado el 24-ago-2026). Desde
    T-088 también los de Habits y Focus (ver
-   `excepciones-motor-disparadores.md`): ya no hace falta registrarlos, aunque
-   sigue sirviendo para los que el core no tenga. Si el core ya traduce un
-   código, manda el core.
+   `excepciones-motor-disparadores.md`): ya no hace falta registrarlos.
+   Sirve para los que el core no tiene (los de Conocimiento). Si el core ya
+   traduce un código, manda el core.
    **`CatalogosCore.registrarProductosDeDominio`** hace lo mismo con los
    productos propios de una app: `nombres`, `descripciones` y `usos`. `usos`
    lo leía Colección (retirada en T-262) en vez del botón «Usar»; hoy
@@ -24,7 +26,9 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    código, manda el core.
 3. **`nordayNavigatorKey`** (`navegacion.dart`) — cada app se lo pasa a su
    `MaterialApp` en vez de declarar el suyo. Lo usa `CelebracionService`, que
-   puede dispararse desde cualquier sitio.
+   puede dispararse desde cualquier sitio. Qué abre su «Ver mis logros» lo
+   pone la app: **`CelebracionService.alVerLogro`** (con el código) o
+   `alVerLogros` (`logros.md`).
 4. **`MascotaScreen.ayudaAnimo`** y **`MascotaScreen.ayudaXp`** — `Widget?`.
    El core deja el hueco de la ayuda y la app pone el texto, porque explicar
    por qué Nori está como está o de dónde sale la XP es hablar del dominio.
@@ -33,6 +37,8 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
    **`MascotaScreen.alCompartir`** — `Future<void> Function(DatosNori)?`: con
    él sale el botón de compartir; la app captura `TarjetaNori` y la comparte
    (ver `tarjeta-nori.md`).
+   **`MascotaScreen.alCambiarHojaAbierta`** — avisa de que se abre o se cierra
+   una hoja del cuarto, para que la app esconda sus pestañas (`casa-nori.md`).
    **`MascotaScreen.intentarPista`** — `Future<bool> Function(String id)?` — y
    **`MascotaScreen.cerrarPista`** — `void Function(String id)?` (T-207): las
    dos pistas de la primera vez del cuarto. Los ids son `PistasCuarto.cuarto`
@@ -101,14 +107,18 @@ bloqueo suave (punto 12) está en `sesion-concentracion.md`.
 11. **`TextosApp`** (`l10n/textos_app.dart`) — los textos que dependen de qué
    app es, como `String Function(BuildContext)` ya traducidos: `nombre`
    (wordmark del login), `lemaLogin`, `actualizacionObligatoria` (cuerpo de
-   `ActualizacionObligatoriaScreen`) y `eliminarCuenta` (primera
+   `ActualizacionObligatoriaScreen`), `eliminarCuenta` (primera
    confirmación de `PerfilScreen`) y `widgetGrande` (la línea del widget 4×2 en
    `HojaWidgetNori`). La app llama a `TextosApp.registrar(...)`
    en `main()`, antes de `runApp`; registrar sustituye todos, y lo que
    quede a `null` cae en la caída neutra del core (`appTitulo` «Norday»,
    `loginTagline`, `actualizacionTexto`, `perfilEliminarCuerpo`,
    `hojaWidgetLineaGrande`), que no
-   nombra ningún dominio. El core lee con `TextosApp.nombreDe(context)` y
+   nombra ningún dominio. También `pieBienvenida` (sin registrar, no sale) y
+   los del invitado, `invitadoGuardar`, `invitadoPerfil` e `invitadoBorrar`,
+   cuya caída sí habla de hábitos (`cuenta-invitado.md`); y `pestanas` (una
+   lista de `PestanaDeApp`: icono y texto), las de la vista previa de una
+   identidad, que sin registrar son las de Habits. El core lee con `TextosApp.nombreDe(context)` y
    sus hermanos, nunca la clave directamente. El título de la tarea
    (`onGenerateTitle`) es de cada app: no lo pinta el core.
    `TextosApp.noriBienvenida` (`WidgetBuilder?`, T-228) es el Nori de la

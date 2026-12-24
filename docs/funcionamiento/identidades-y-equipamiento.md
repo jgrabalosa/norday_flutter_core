@@ -109,8 +109,7 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
   vista previa; la equipada va con «En uso» y su borde. Tocar otra la equipa
   con `Equipamiento.equiparTema`, una vez. Si hay alguna que no tienes, abajo
   enlaza al escaparate de la tienda en la pestaña Identidades
-  (`TiendaScreen.pestanaInicial`). En Habits, es el destino del Menú cuando el
-  interruptor de la pantalla de Nori está encendido.
+  (`TiendaScreen.pestanaInicial`). Se abre desde el Menú de cada app.
 - Colección se retiró en T-262 (D-68): la identidad se cambia en Apariencia y
   lo demás, en la Tienda y el cuarto.
 
@@ -118,7 +117,10 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
 
 - **AppBar transparente por tema (T-187b).** `appBarTheme` de `deTema` ya
   es transparente, con `elevation` y `scrolledUnderElevation` a 0: ninguna
-  pantalla lo pone a mano.
+  pantalla lo pone a mano. **La hora y la batería** (0.74.0): con la barra
+  transparente, Material las ponía siempre blancas; su color sale del fondo de
+  la identidad (`iconosBarraEstado`, `app_theme.dart`), y en el cuarto abierto
+  como pantalla van oscuras.
 
 - **Acento: relleno, texto o trazo (T-182a).** `primary` y `points` como
   **relleno** (fondo de botón, halo, barra) se quedan. Como **texto**,

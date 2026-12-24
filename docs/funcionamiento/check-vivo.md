@@ -45,9 +45,9 @@ identidades), `alfaEstelaProfundidad = 1.0` (antes 0,7), `alfaHaloNeotokyo =
 sigue al 0,55; su radio y su `blur` crecen con el grosor.
 
 Y `colorCuerpoCohete = Color(0xFFFFF8E7)` (de Quim, 25-nov): el cuerpo del
-cohete de Profundidad, casi blanco como una estrella fugaz. El `streak` es el
-mismo amarillo que el aro sin hacer (`aroCheck`) y amarillo sobre amarillo no
-se veía; el brillo y la estela siguen en el amarillo. Si en el móvil no
+cohete de Profundidad, casi blanco como una estrella fugaz. El `streak` era el
+mismo amarillo que el aro sin hacer de entonces (hoy, gris: `aroVacio`) y
+amarillo sobre amarillo no se veía; el brillo y la estela siguen en el amarillo. Si en el móvil no
 convence, se cambia ese valor.
 
 ## Dónde va el dibujo de cada identidad

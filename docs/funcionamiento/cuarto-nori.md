@@ -9,7 +9,7 @@ cinco botones (ver `casa-nori.md`, «La pantalla»). Sin
 `piezas`: el arte va en otra tarjeta.
 
 **La barra como pantalla (T-219, H-30):** `MascotaScreen(disenoZona: true)` sin
-`embebida` (la abre así el Menú de Focus) lleva un `AppBar` con
+`embebida` (hoy ninguna app la abre así: las tres la embeben) lleva un `AppBar` con
 `PaletaCuarto.tinta` fija para la flecha y el título, no `t.text`: sobre la
 pared crema, `t.text` es blanco en Profundidad y Neotokyo+. El título es
 «Nori» (`cuartoBarraNori`). Sin `disenoZona`, la barra de siempre («Mascota»).
@@ -19,8 +19,8 @@ Embebida, no hay barra. Test: `test/barra_cuarto_pantalla_test.dart`.
 Compartir ya no son Lucide sino el arte de marketing
 (`assets/tienda/boton_comer|vestir|decorar|tienda|compartir.png`, 144 px,
 blanco puro). Se pintan con `Image.asset(..., package: 'norday_flutter_core',
-width: 32, height: 32, color: t.text, colorBlendMode: BlendMode.srcIn)`, es
-decir, teñidos con el color de texto de la identidad. Desde T-158 el botón mide
+width: 32, height: 32, color: PaletaCuarto.tinta, colorBlendMode:
+BlendMode.srcIn)`, igual en las tres identidades (D-107). Desde T-158 el botón mide
 60 dp y el icono 32 (`_ladoBotonCuarto`, `_ladoIconoBotonCuarto`; antes 56 y
 26); el `FittedBox` los encoge si no caben. `_botonCuarto` recibe la
 ruta del PNG, no un `IconData`.
@@ -48,9 +48,8 @@ pone en la casilla «nori» (llena su rectángulo; el ejemplo lo alinea abajo).
   D-107). La hoja, en `casa-nori.md` («La tarjeta flotante»). Los botones:
   60 × 60, el icono de `assets/tienda/boton_*.png` (32, en `PaletaCuarto.tinta`)
   y el nombre debajo en una cápsula crema. La hoja plegada se quitó en T-173.
-- **Las pestañas** de la hoja y las del escaparate de la Tienda son la misma
-  pieza, `PestanasObjeto`. En la Tienda se conservan el `TabController` y el
-  `TabBarView`: la elegida sigue al controlador y tocar una llama a `animateTo`.
+- **Las pestañas** de la hoja las pinta `HojaNori`; las de la Tienda son
+  `PestanasBotones` (`tienda-escaparate.md`).
 - No cambian la barra crema de arriba, sus colores fijos ni el arte.
 
 ## Las hojas abiertas: una sola altura y Vestir (T-253)
@@ -262,17 +261,17 @@ Tres parámetros opcionales, para Decorar. Sin ellos el cuarto es idéntico (la
 capa `casillas_tocables` ni entra en el árbol):
 
 - `casillaElegida` (`String?`): se marca con un borde redondeado (radio 12,
-  3 px, `tokens.primary`) del tamaño de su casilla, con una etiqueta pequeña
-  centrada encima (fondo blanco al 90 %, borde del mismo color, `labelMedium`).
-  Clave: `ValueKey('marca_<id>')`.
+  2 dp, `PaletaCuarto.verdeTexto`) del tamaño de su casilla, sin nombre (T-201):
+  aparece en 150 ms, se queda 600 ms y se desvanece en 500 ms. Con «reducir
+  movimiento», fija al 60 %. Clave: `ValueKey('marca_<id>')`.
 - `casillasTocables` (`Set<String>`, vacío) y `alTocarCasilla`
   (`ValueChanged<String>?`): sobre cada casilla tocable, un área transparente
   (`ValueKey('casilla_<id>')`, `Semantics(button: true, label: nombre)`) que
   llama con su id. Si dos se pisan, gana la de delante (la que va después en
   `ordenCapasCuarto`). Valen también `pared`, `suelo` y `techo` (su rectángulo
   es el de `g.fondos`).
-- `nombreCasilla` (`String Function(String)?`): el nombre de la etiqueta y de
-  Semantics; sin él, el id.
+- `nombreCasilla` (`String Function(String)?`): el nombre para `Semantics`; sin
+  él, el id.
 - `casillaProbando` (`String?`, T-132b): la casilla con una pieza a prueba que
   aún no es tuya. Su rectángulo lleva el filo discontinuo de «Probando»
   (`PintorFiloDiscontinuo`, radio 12, `tokens.primary`), sin etiqueta ni

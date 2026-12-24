@@ -8,10 +8,10 @@ Consumidores hoy (detalle en `docs/funcionamiento/consumidores.md`):
 
 - `habitos_app_mobile` (Norday Habits) — por tag: `main` en `v0.73.0` (la 2.1,
   publicada; la app, en pausa).
-- `enfoque_app_mobile` (Norday Focus) — por tag: `main` en `v0.73.0` (la 1.0.0,
-  para la prueba cerrada; la app, en pausa).
-- `conocimiento_app_mobile` (Norday Conocimiento) — por tag: `wip-conocimiento`
-  en `v0.73.0` (en construcción); su `main`, aún en el commit `a873d8f`.
+- `enfoque_app_mobile` (Norday Focus) — por tag: `main` en `v0.73.0` (la
+  1.0.0) y la rama de la 1.0.1, en pruebas, en `v0.75.0`; sin publicar.
+- `conocimiento_app_mobile` (Norday Conocimiento) — por tag:
+  `wip-conocimiento` en `v0.75.0` (en construcción, sin publicar).
 
 ## Antes de tocar…, lee…
 
@@ -23,7 +23,7 @@ Este fichero solo lleva lo que vale en cada sesión. El resto está en `docs/`:
   textos de una app), lee `docs/funcionamiento/excepciones-motor-disparadores.md`.
 - Antes de tocar **cualquier punto por el que la app enchufa algo**
   (`destinoTrasLogin`, `CatalogosCore.registrar…`, `nordayNavigatorKey`,
-  `ayudaAnimo`/`ayudaXp`, `alElegir`, progreso y cierre del día,
+  `ayudaAnimo`/`ayudaXp`, `alElegir`, `alVerLogro`, progreso y cierre del día,
   `SplashGenerico.rutaImagen`, `ApiServiceCore.appId`, `NORDAY_API_URL`,
   `TextosApp`), lee `docs/funcionamiento/puntos-de-extension.md`.
 - Antes de tocar `services/aviso_actualizacion.dart` (el aviso de versión
@@ -54,7 +54,7 @@ Este fichero solo lleva lo que vale en cada sesión. El resto está en `docs/`:
   `docs/funcionamiento/prendas-de-nori.md` (y `arte-prendas.md` y
   `nori-canonica.md` para el arte).
 - Si tocas **Logros o la celebración de un logro** (`LogrosScreen`,
-  `FuenteLogros`, `CelebracionService`, `alVerLogros`), lee
+  `FuenteLogros`, `CelebracionService`), lee
   `docs/funcionamiento/logros.md`.
 - Antes de **tocar nombre, símbolo, tipografía, paleta o iconos de marca**, lee
   `docs/funcionamiento/marca.md`.

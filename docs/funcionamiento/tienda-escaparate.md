@@ -5,10 +5,10 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
 `TiendaScreen` tiene dos formas, con `escaparate` (por defecto `false`):
 
 - **La tienda de siempre** (`escaparate: false`): saldo grande arriba y una
-  lista «Catálogo» con las prendas en la sección Nori y el resto debajo. Focus
-  la usa y no tiene casa, así que **no enseña fondos ni objetos**: van al
-  escaparate y a Decorar.
-- **El escaparate** (`escaparate: true`):
+  lista «Catálogo» con las prendas en la sección Nori y el resto debajo. **No
+  enseña fondos ni objetos**: van al escaparate y a Decorar. Hoy ninguna app la
+  usa (solo la abre la pantalla de Nori sin `disenoZona`).
+- **El escaparate** (`escaparate: true`), el de Habits, Focus y Conocimiento:
   - **Cabecera**: el saldo pequeño (con el icono de puntos) en la barra de arriba. La
     tarjeta grande del saldo no sale.
   - **Franja «Temporada»** (solo si hay temporada): una fila con scroll de
@@ -29,8 +29,8 @@ La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera; las
     debajo, cada colección con su título y lo tuyo («Brote · 1 de 13 tuyas»,
     «Básica · tuya entera»; la cuenta es de la colección entera, no de lo
     filtrado), lo que no tiene colección después y **la básica (`CASA`) al
-    final**. Todo plegable desde su cabecera (de entrada, Brote y Básica
-    plegadas; ver «Plegar (T-156)»). Una colección sin nada que pase el filtro
+    final**. Todo plegable desde su cabecera y, de entrada, plegado (ver «Plegar
+    (T-156)»). Una colección sin nada que pase el filtro
     no sale.
   - **La ficha** (`_FichaTienda`, una hoja desde abajo): el nombre, la colección
     (y la casilla en la casa), el saldo con `PastillaSaldo`, la vista, el estado,
@@ -73,8 +73,8 @@ Tests: `test/escaparate_tienda_test.dart` (la regla) y
 ## «Probar» ya no sale en el escaparate (D-98)
 
 Desde T-132 el escaparate no tiene «Probar»: la ficha enseña cómo queda.
-`alIrANori` solo lo usa «Ponérmelo ahora» (vuelve al cuarto con `pop`); lo pasa
-la pantalla de Nori del modo zona. La petición a la pantalla de Nori
+`alIrANori` solo lo usa «Ponérmelo ahora» (vuelve al cuarto); lo pasan la
+pantalla de Nori del modo zona y el Menú de cada app. La petición a la pantalla de Nori
 (`peticionHojaNoriNotifier`) ya no existe (T-155). La tienda de siempre (sin
 escaparate) no cambia: `_HojaProbar` para las prendas.
 
@@ -83,12 +83,10 @@ escaparate) no cambia: `_HojaProbar` para las prendas.
 - `pestanaInicial`: la pestaña con la que se abre (sin ella, Nori).
 - `casillaInicial`: la casilla del filtro de Casa con la que se abre (solo con
   el escaparate). Si esa casilla no tiene nada, «Todas». Las colecciones de
-  Casa que tienen algo de esa casilla salen **abiertas** aunque estén plegadas
-  de entrada o guardadas plegadas, sin guardarlo; tocar su cabecera la pliega
-  como siempre y ya manda lo tocado.
-- Las hojas del cuarto: Comer («Comprar comida») en «Comida y pausas»; Vestir
-  («Más en la tienda») en Nori; Decorar («Más en la tienda») en Casa con la
-  casilla de su pestaña. El botón Tienda del cuarto, sin nada (Nori). Ver
+  Casa que tienen algo de esa casilla salen **abiertas**; tocar su cabecera la
+  pliega como siempre y ya manda lo tocado.
+- Las hojas del cuarto, con su «Tienda ›»: Comer en «Comida y pausas»; Vestir
+  en Nori; Decorar en Casa con la casilla de su pestaña. El botón Tienda del cuarto, sin nada (Nori). Ver
   `docs/funcionamiento/casa-nori.md`.
 
 **Arte de la tienda:** la moneda (`IconoMoneda`, `moneda.png`, a todo color), la
@@ -180,7 +178,7 @@ Decidido por Quim el 9-dic (H5 y H6).
 - **El «?» del título** de la Tienda es un `AyudaCampo` normal a la
   derecha del título: icono de 18 en una caja de 48, centrado en vertical, con
   `AppSpacing.xs` de separación. El parámetro `superindice` sigue existiendo en
-  `AyudaCampo`, pero hoy no lo usa nadie en el core. El título lleva `Flexible` y
+  `AyudaCampo`: lo usan las apps en `ayudaAnimo` y `ayudaXp`, no el core. El título lleva `Flexible` y
   puntos suspensivos para no desbordar con letra grande.
 - **`CabeceraColeccion(integrada: true)`**: en una identidad oscura
   (`estimateBrightnessForColor(t.bg)`), la imagen va sin `ClipPath` ni forma,
@@ -200,8 +198,10 @@ Decidido por Quim el 9-dic (H5 y H6).
   con texto e icono en `tinta` y sombra; los demás, `surface2` con borde fino.
   La forma es la de la identidad (`BeveledRectangleBorder` con `chaflan` en
   Neotokyo+; `RoundedRectangleBorder` con `radioSecundario` en las otras).
-  Claves `tienda_pestana_<id>` y `tienda_punto_<id>`. `PestanasObjeto`
-  (con `repartidas`) se queda para las hojas del cuarto.
+  Claves `tienda_pestana_<id>` y `tienda_punto_<id>`. `PestanasObjeto` sigue en
+  el core sin nadie que la use (las hojas del cuarto pintan las suyas). Con el
+  `TabController` y el `TabBarView`, la elegida sigue al controlador y tocar una
+  llama a `animateTo`.
   **Una palabra nunca se parte (T-255)**: el nombre parte solo entre palabras
   («Comida y pausas» en dos líneas). Si la palabra más larga no cabe en el
   ancho del botón, `escalaParaPalabras(texto, estilo, escala, ancho)` da el

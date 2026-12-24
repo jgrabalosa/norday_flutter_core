@@ -1,7 +1,7 @@
 # Consumidores del core
 
-En el `CLAUDE.md` queda una línea por app. **Al día el 22-dic-2026**
-(comprobado en el `pubspec.yaml` y el `pubspec.lock` de `main` de cada app).
+En el `CLAUDE.md` queda una línea por app. **Al día el 23-dic-2026**
+(comprobado en el `pubspec.yaml` de cada app, en la rama que se cita).
 
 - `habitos_app_mobile` (Norday Habits) — por tag (`ref: vX.Y.Z`):
   - **`main`: `v0.73.0`**: la 2.1.0 (14), publicada en Play el 20-dic-2026.
@@ -11,11 +11,12 @@ En el `CLAUDE.md` queda una línea por app. **Al día el 22-dic-2026**
     el tag que sube Quim (`docs/procedimientos/publicar-version.md`).
 - `enfoque_app_mobile` (Norday Focus) — por tag:
   - **`main`: `v0.73.0`**: la 1.0.0 (1), preparada para la prueba cerrada de
-    Play. Ya usa la `LineaGanado` del core (su copia, borrada). La app queda
-    en pausa (su `docs/CIERRE.md`).
+    Play, sin publicar.
+  - **`wip-focus-101`: `v0.75.0`**: la 1.0.1, en pruebas en el móvil
+    (su `docs/CIERRE.md`).
 - `conocimiento_app_mobile` (Norday Conocimiento) — en construcción, nunca
   publicada:
-  - **`wip-conocimiento`: `v0.73.0`**, por tag. Es la app de verdad (su
+  - **`wip-conocimiento`: `v0.75.0`**, por tag. Es la app de verdad (su
     `docs/ESTADO.md`): usa la bienvenida, el invitado, Nori, la tienda, los
     logros, `LineaGanado` y «¿Cómo nos conociste?». **Se la cuenta como a las
     otras dos** al cambiar una firma pública.

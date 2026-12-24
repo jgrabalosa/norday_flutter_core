@@ -25,11 +25,11 @@ app lo escuchan, así que cambian a la vez.
   cuenta, sin errores. Si un sitio tuviera dos equipadas (no debería, N-5),
   gana la de `usuarioProductoId` más alto.
 - Pintarlas en Nori (las capas) es `NoriVestida` (N-9).
-- **Dónde se ponen y se compran (N-10):** el vestidor (`VestidorNori`), en la
-  pantalla de Nori, debajo del selector de fases, y la sección «Nori» de la
-  tienda. **El vestidor nunca las busca en el catálogo**: sale del inventario que la
-  pantalla ya pide, porque al acabar la temporada la prenda deja de venderse
-  pero sigue siendo tuya. La tienda enseña el precio de la oferta de hoy
+- **Dónde se ponen y se compran:** la hoja Vestir del cuarto (`casa-nori.md`) y
+  la pestaña Nori de la tienda. `VestidorNori` (N-10) queda en la pantalla de
+  Nori sin `disenoZona`, que ninguna app usa. **Lo tuyo nunca se busca en el
+  catálogo**: sale del inventario que la pantalla ya pide, porque al acabar la
+  temporada la prenda deja de venderse pero sigue siendo tuya. La tienda enseña el precio de la oferta de hoy
   (`precioEnTienda`, con la fecha del móvil) y no enseña lo que hoy no se
-  vende; «Probar» no llama al backend. Un 409 al comprar se dice con un texto
+  vende. Un 409 al comprar se dice con un texto
   propio (`tiendaCompraRechazada`), nunca con el del backend, y recarga.

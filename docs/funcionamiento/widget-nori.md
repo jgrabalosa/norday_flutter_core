@@ -1,8 +1,9 @@
 # Widget de Nori: los datos que deja el core
 
 `WidgetNori` (`lib/services/widget_nori.dart`) guarda, con el paquete
-`home_widget`, todo lo que necesita el widget nativo de Nori (T-009, en la app,
-en Kotlin) para pintarse sin abrir la app, también al cambiar de día.
+`home_widget`, todo lo que necesita el widget nativo de Nori (en la app, en
+Kotlin; hoy, solo en Habits: su `docs/funcionamiento/widget-nori.md`) para
+pintarse sin abrir la app, también al cambiar de día.
 
 **El widget no calcula nada.** El ánimo de cada día lo da el backend (decisión
 de Quim, 13-nov); las frases, los colores y los textos ya vienen resueltos. Así
@@ -12,12 +13,13 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 
 ## Cómo se usa
 
-- `WidgetNori.iniciar(nombreAndroid: '…')` — lo llama la app (T-009) con el
+- `WidgetNori.iniciar(nombreAndroid: '…')` — lo llama la app con el
   nombre del proveedor del widget. **Hasta que alguien lo llame no escribe
-  nada**: `conocimiento_app_mobile` no lo llama nunca y no se entera.
+  nada**: Focus (su widget es otro, por su propio canal) y Conocimiento no lo
+  llaman nunca y no se enteran.
 - **Varios receptores** (un widget por tamaño: 2×1, 2×2 y 4×2):
   `WidgetNori.iniciar(nombresAndroid: [...])`. Si viene, manda sobre
-  `nombreAndroid` (que se queda para Focus y Habits de hoy) y cada repintado
+  `nombreAndroid` (hoy nadie lo usa) y cada repintado
   llama a `HomeWidget.updateWidget` una vez por nombre, con el mismo criterio de
   nombre completo/corto. `anclar` (sin tamaño) y `puedeAnclar` usan el primero
   de la lista; `tieneWidget` mira todos. Con `receptoresPorTamano` ver «Los tres
@@ -48,11 +50,11 @@ No sabe de hábitos: solo habla de progreso (`hechos` de `total`).
 | `iniciar` | identidad (`nori_identidad` y colores) y textos/frases, en el idioma actual |
 | Cada lectura correcta de `ApiServiceCore.getMascota` | `nori_sesion`=`true`, `nori_fecha`, `nori_fase`, `nori_nombre`, `nori_animo`, `nori_animos_siguientes`, `nori_asset_*` |
 | Cambia `progresoDiaNotifier` y su `fecha` es **hoy** | `nori_hechos`, `nori_total`, `nori_avance`, `nori_progreso_fecha`, `nori_habitos_hoy`. Si no es hoy (el usuario mira otro día de la tira), se ignora |
-| Cambia `identidadEquipadaNotifier` | `nori_identidad` y los seis `nori_color_*` |
+| Cambia `identidadEquipadaNotifier` | `nori_identidad` y los siete `nori_color_*` |
 | Cambia `IdiomaService.localeNotifier` | las cinco `nori_frase_*` y los seis `nori_texto_*` |
 | `ApiServiceCore._limpiarSesionLocal` (`logout`, cuenta eliminada, sesión caducada en marcha y token caducado al arrancar) | borra **todas** las claves y deja `nori_sesion`=`false` |
 
-## El contrato (lo que lee T-009)
+## El contrato (lo que lee el widget nativo)
 
 | Clave | Tipo | Qué es |
 |---|---|---|
@@ -151,12 +153,6 @@ un rincón de su cuarto; el Kotlin no ve el cuarto, así que el core lo dibuja.
   si algo falla, la clave se borra y el widget usa su fondo de hoy.
   `alCerrarSesion` borra la clave y la carpeta.
 
-## Qué falta
-
-- El widget nativo y su llamada a `iniciar` (T-009, en la app).
-- Que el backend mande `animosSiguientes` (T-008a/T-008c); mientras tanto se
-  guarda `[]`.
-
 ## Ofrecer el widget desde la app
 
 Casi nadie añade un widget si la app no se lo ofrece. El core pone lo
@@ -183,7 +179,7 @@ Tres funciones de `WidgetNori`, que **nunca lanzan**:
 
 `enum TamanoWidgetNori { pequeno, mediano, grande }` (2×1, 2×2, 4×2).
 `iniciar(receptoresPorTamano: {…})` dice qué receptor es cada uno; es opcional y
-**sin él todo va como antes** (Focus no lo pasa). Los receptores que se
+**sin él todo va como antes**. Los receptores que se
 repintan son sus valores, en el orden de `nombresAndroid` si también llega y, si
 no, mediano, pequeño, grande (el primero es el que ancla `anclar()` sin tamaño).
 `WidgetNori.tamanosDisponibles` los lista (vacío sin el mapa) y
