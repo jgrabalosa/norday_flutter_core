@@ -102,3 +102,8 @@ flutter:
     # cabeceras de colección. Tal cual, sin recomprimir.
     - assets/tienda/
     - assets/logros/
+  # Los mundos (D-152). Una app los pide con la ruta entera:
+  # `packages/norday_flutter_core/shaders/mundo_disco.frag`.
+  shaders:
+    - shaders/mundo_disco.frag
+    - shaders/mundo_capa.frag

@@ -39,6 +39,8 @@ Este fichero solo lleva lo que vale en cada sesión. El resto está en `docs/`:
 - Antes de tocar `CuartoNori`, `casillas_nori_v1.json`, `MascotaScreen` en modo
   zona o el ejemplo, lee `docs/funcionamiento/cuarto-nori.md`; las piezas de la
   casa y su catálogo, `casa-nori.md` y `objetos.md`.
+- Antes de tocar `lib/mundo/` o `shaders/` (los mundos, en pruebas), lee
+  `docs/funcionamiento/mundos.md`.
 - Antes de tocar `AyudaCampo`, `escribirANorday` o una pista de la primera vez
   (`pista_vista_*`, `AnalyticsCore.pistaVista`), lee
   `docs/funcionamiento/ayudas-y-pistas.md`.

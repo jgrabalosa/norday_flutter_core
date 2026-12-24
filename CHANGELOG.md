@@ -5,6 +5,10 @@ está en `git log`.
 
 ## Sin publicar
 
+### Añadido
+
+- **La galaxia de Profundidad, en pruebas** (los mundos, D-152): `VistaGalaxia` y `ArteGalaxia`, con dos shaders. No la usa ninguna app publicada; ver `docs/funcionamiento/mundos.md`.
+
 ## 0.75.0 — 23-dic-2026
 
 ### Añadido

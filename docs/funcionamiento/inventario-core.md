@@ -66,6 +66,8 @@ la 0.75.0** (23-dic-2026).
   lleva del día con lo hecho a medias, sin decir cuáles: de ahí dibuja el
   fondo), `prendas.dart` (los sitios de las prendas de Nori y lo que lleva
   puesto, ver `prendas-de-nori.md`).
+- `mundo/` y `shaders/` — los mundos de D-152, en pruebas y solo en la rama
+  `wip-mundos`: `VistaGalaxia` y `ArteGalaxia`; ver `mundos.md`.
 - `models/` — `usuario.dart`, `manifiesto_arte.dart` y `precio_tienda.dart`
   (`precioEnTienda`: el precio de hoy de un producto según sus `ofertas`, y
   `esPrenda`) y `estado_objeto.dart` (`EstadoObjeto`: el estado de un objeto,

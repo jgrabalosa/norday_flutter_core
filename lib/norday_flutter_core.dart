@@ -150,6 +150,16 @@ export 'widgets/wordmark_identidad.dart';
 // mismo fichero. Exportarlo rompe la compilación del móvil. Dentro del core se
 // usa por import relativo desde Tienda y Elección de identidad.
 
+// ── Mundos (en pruebas, D-152) ───────────────────────────
+export 'mundo/galaxia_arte.dart' show ArteGalaxia;
+export 'mundo/galaxia_cuentas.dart'
+    show
+        DatosGalaxia,
+        FiguraGalaxia,
+        maximoPiezasGalaxia,
+        piezasPorConstelacion;
+export 'mundo/vista_galaxia.dart';
+
 // ── Pantallas ────────────────────────────────────────────
 export 'screens/eleccion_identidad_screen.dart';
 export 'screens/bienvenida_screen.dart';
