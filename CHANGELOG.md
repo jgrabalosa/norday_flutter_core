@@ -5,6 +5,8 @@ está en `git log`.
 
 ## Sin publicar
 
+## 0.76.0 — 25-dic-2026
+
 ### Añadido
 
 - **Cambiar el correo pide la contraseña actual**, en la misma hoja, y la manda al backend (`ApiServiceCore.actualizarUsuario(…, contrasena:)`). Uno anterior la ignora.
@@ -14,7 +16,6 @@ está en `git log`.
 ### Cambiado
 
 - **Cambiar la contraseña no te echa.** El backend nuevo (V55) cierra todas las sesiones de la cuenta y contesta con una; `ApiServiceCore.cambiarContrasena` la guarda. Con uno anterior, nada cambia.
-
 
 ## 0.75.0 — 23-dic-2026
 
