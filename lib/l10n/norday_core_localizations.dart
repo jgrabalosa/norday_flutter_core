@@ -1081,6 +1081,30 @@ abstract class NordayCoreLocalizations {
   /// **'No se pudo cambiar la contraseña. Revisa los datos e inténtalo de nuevo.'**
   String get perfilErrorPass;
 
+  /// No description provided for @perfilErrorCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cambiar el email. Revisa la contraseña, o puede que ese correo ya tenga cuenta.'**
+  String get perfilErrorCorreo;
+
+  /// TalkBack: el ojo de un campo de contraseña oculto
+  ///
+  /// In es, this message translates to:
+  /// **'Ver la contraseña'**
+  String get verContrasena;
+
+  /// TalkBack: el ojo de un campo de contraseña a la vista
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar la contraseña'**
+  String get ocultarContrasena;
+
+  /// TalkBack: cada estrella de «¿Cómo te ha ido?»
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 estrella} other{{n} estrellas}}'**
+  String valEstrellas(int n);
+
   /// No description provided for @perfilErrorEliminar.
   ///
   /// In es, this message translates to:

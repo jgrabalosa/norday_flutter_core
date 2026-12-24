@@ -587,6 +587,27 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
       'Não foi possível alterar a palavra-passe. Verifica os dados e tenta novamente.';
 
   @override
+  String get perfilErrorCorreo =>
+      'Não foi possível alterar o email. Verifica a palavra-passe, ou esse email já pode ter conta.';
+
+  @override
+  String get verContrasena => 'Mostrar a palavra-passe';
+
+  @override
+  String get ocultarContrasena => 'Ocultar a palavra-passe';
+
+  @override
+  String valEstrellas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n estrelas',
+      one: '1 estrela',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get perfilErrorEliminar =>
       'Não foi possível eliminar a conta. Tenta novamente.';
 

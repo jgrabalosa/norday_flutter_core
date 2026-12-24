@@ -412,6 +412,7 @@ class _HojaState extends State<_Hoja> {
             size: 18,
             color: t.textMuted,
           ),
+          tooltip: _ocultarContrasena ? l.verContrasena : l.ocultarContrasena,
           onPressed: () =>
               setState(() => _ocultarContrasena = !_ocultarContrasena),
         ),
@@ -552,6 +553,7 @@ class _DialogoJuntarState extends State<_DialogoJuntar> {
                       size: 18,
                       color: t.textMuted,
                     ),
+                    tooltip: _ocultar ? l.verContrasena : l.ocultarContrasena,
                     onPressed: () => setState(() => _ocultar = !_ocultar),
                   ),
                 ),

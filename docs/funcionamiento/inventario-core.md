@@ -2,7 +2,7 @@
 
 La regla Motor vs Disparadores está en el `CLAUDE.md`; aquí, el inventario
 detallado de lo que hay en cada carpeta, y qué se queda en la app. **Al día con
-la 0.75.0** (23-dic-2026).
+la 0.76.0** (25-dic-2026).
 
 **Aquí (motor):**
 
@@ -280,7 +280,7 @@ Una línea por pieza; el detalle, en el documento que se cita.
 - `LoginScreen` y `RecuperacionScreen`: el login con correo o Google y la recuperación de contraseña; tras entrar, `destinoTrasLogin` (`puntos-de-extension.md`).
 - `EleccionIdentidadScreen`: la identidad gratis del alta (carrusel).
 - `ComoNosConocisteScreen`: «¿Cómo me has encontrado?», Nori, las nueve opciones (`OpcionElegible`) y «Saltar»; devuelve el código y no manda nada (lo hace `ComoNosConociste`).
-- `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituyó a la antigua Colección, retirada en T-262).
+- `AparienciaScreen`: cambiar de identidad entre las que tienes; quien no tiene ninguna, elige ahí la primera (0.76.0). Sustituyó a la antigua Colección, retirada en T-262.
 - `TiendaScreen`: el escaparate de cuatro pestañas, la ficha con el cuarto en pequeño y «Ponérmelo ahora». `tienda-escaparate.md`.
 - `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes»; con `irA`, se abre en un logro. `logros.md`.
 - `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, cerrar sesión —con `alCerrarSesion`— y borrar cuenta). Al final, discreto y también para el invitado, el enlace «Política de privacidad» (0.73.0; Play lo pide dentro de la app): `services/politica_privacidad.dart` abre `urlPoliticaPrivacidad` (`https://api.norday.app/privacidad.html`, la misma que en Play Console: no se cambia aquí sin cambiarla antes allí) en el navegador; seam de test, `abrirEnlacePrivacidad`.

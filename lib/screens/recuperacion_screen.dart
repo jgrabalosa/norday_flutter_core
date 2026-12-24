@@ -155,6 +155,9 @@ class _RecuperacionScreenState extends State<RecuperacionScreen> {
                       icon: Icon(
                         _obscurePassword ? LucideIcons.eye : LucideIcons.eyeOff,
                       ),
+                      tooltip: _obscurePassword
+                          ? l.verContrasena
+                          : l.ocultarContrasena,
                       onPressed: () =>
                           setState(() => _obscurePassword = !_obscurePassword),
                     ),

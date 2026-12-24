@@ -7,6 +7,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/models/escaparate_tienda.dart';
 import 'package:norday_flutter_core/screens/apariencia_screen.dart';
 import 'package:norday_flutter_core/screens/tienda_screen.dart';
+import 'package:norday_flutter_core/services/api_error.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
@@ -217,5 +218,57 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(tarjeta(20), findsOneWidget);
+  });
+
+  group('quien aún no tiene ninguna identidad', () {
+    late List<int> elegidas;
+    setUp(() {
+      inventario = [];
+      elegidas = [];
+      AparienciaScreen.elegirPrimera = (u, p) async {
+        elegidas.add(p);
+        inventario = [_enInventario(p)];
+        return const [];
+      };
+    });
+
+    testWidgets('las ve todas, ninguna «Equipada» y sin enlace a la tienda', (
+      tester,
+    ) async {
+      await montar(tester);
+      for (final id in [20, 21, 22]) {
+        expect(tarjeta(id), findsOneWidget);
+      }
+      expect(find.text('Equipado'), findsNothing);
+      expect(find.text(textoVerMas()), findsNothing);
+    });
+
+    testWidgets('tocar una es su elección gratuita, una sola vez', (
+      tester,
+    ) async {
+      await montar(tester, pantalla: const Size(400, 1600));
+      await tester.tap(tarjeta(21));
+      await tester.tap(tarjeta(21));
+      await asentar(tester);
+
+      expect(elegidas, [21]);
+      expect(equipados, isEmpty);
+      expect(identidadEquipadaNotifier.value.codigo, 'TEMA_DULCE');
+      expect(tarjeta(21), findsOneWidget);
+      expect(tarjeta(20), findsNothing);
+      expect(find.text('Equipado'), findsOneWidget);
+      expect(find.text(textoVerMas()), findsOneWidget);
+    });
+
+    testWidgets('si falla, avisa y se puede volver a tocar', (tester) async {
+      AparienciaScreen.elegirPrimera = (u, p) async =>
+          throw const ApiException(TipoErrorApi.sinConexion);
+      await montar(tester, pantalla: const Size(400, 1600));
+      await tester.tap(tarjeta(21));
+      await asentar(tester);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(identidadEquipadaNotifier.value.codigo, 'TEMA_PROFUNDIDAD');
+      expect(tarjeta(21), findsOneWidget);
+    });
   });
 }

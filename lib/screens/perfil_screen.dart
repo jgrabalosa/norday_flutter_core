@@ -42,8 +42,14 @@ class PerfilScreen extends StatefulWidget {
 
   /// Seams de test: por defecto, el servicio.
   @visibleForTesting
-  static Future<void> Function(int, String, String, String) actualizarUsuario =
-      ApiServiceCore.actualizarUsuario;
+  static Future<void> Function(
+    int,
+    String,
+    String,
+    String, {
+    String? contrasena,
+  })
+  actualizarUsuario = ApiServiceCore.actualizarUsuario;
   @visibleForTesting
   static Future<void> Function(int, String, String) cambiarContrasena =
       ApiServiceCore.cambiarContrasena;
@@ -106,8 +112,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
     }
   }
 
-  /// Guarda nombre y email. Devuelve si salió bien.
-  Future<bool> _guardar() async {
+  /// Guarda nombre y email. Devuelve si salió bien. [contrasena], la actual,
+  /// solo al cambiar el correo.
+  Future<bool> _guardar({String? contrasena}) async {
     final l = NordayCoreLocalizations.of(context)!;
     try {
       await PerfilScreen.actualizarUsuario(
@@ -115,6 +122,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
         _nombreController.text.trim(),
         _usernameController.text.trim(),
         _emailController.text.trim(),
+        contrasena: contrasena,
       );
       if (mounted) {
         ScaffoldMessenger.of(
@@ -127,7 +135,13 @@ class _PerfilScreenState extends State<PerfilScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              MensajesError.de(context, e, generico: l.perfilErrorGuardar),
+              MensajesError.de(
+                context,
+                e,
+                generico: contrasena == null
+                    ? l.perfilErrorGuardar
+                    : l.perfilErrorCorreo,
+              ),
             ),
           ),
         );
@@ -444,6 +458,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     controlador: _emailController,
                     etiqueta: l.perfilLabelEmail,
                     icono: LucideIcons.mail,
+                    pideContrasena: true,
                     validador: (v) {
                       if (v == null || v.trim().isEmpty) {
                         return l.perfilEmailVacio;
@@ -485,15 +500,19 @@ class _PerfilScreenState extends State<PerfilScreen> {
   }
 
   /// Hoja de nombre o email: un campo sobre una copia del controlador y
-  /// «Guardar cambios». Si el guardado falla, la fila vuelve a su valor.
+  /// «Guardar cambios». Si el guardado falla, la fila vuelve a su valor. Con
+  /// [pideContrasena] (el correo) lleva también la contraseña actual.
   Future<void> _editar({
     required TextEditingController controlador,
     required String etiqueta,
     required IconData icono,
     required String? Function(String?) validador,
     TextCapitalization capitalizacion = TextCapitalization.none,
+    bool pideContrasena = false,
   }) async {
     final copia = TextEditingController(text: controlador.text);
+    final contrasena = TextEditingController();
+    var verContrasena = false;
     final clave = GlobalKey<FormState>();
     var enMarcha = false;
     await _hoja(
@@ -514,6 +533,25 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   prefijo: Icon(icono, size: 18),
                   validador: validador,
                 ),
+                if (pideContrasena) ...[
+                  const SizedBox(height: AppSpacing.ms),
+                  CampoIdentidad(
+                    controlador: contrasena,
+                    etiqueta: l.perfilPassActual,
+                    oculto: !verContrasena,
+                    prefijo: const Icon(LucideIcons.lock, size: 18),
+                    sufijo: _ojo(
+                      l,
+                      t,
+                      visible: verContrasena,
+                      alPulsar: () =>
+                          setHoja(() => verContrasena = !verContrasena),
+                    ),
+                    validador: (v) => (v == null || v.isEmpty)
+                        ? l.perfilPassActualVacia
+                        : null,
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton(
                   onPressed: enMarcha
@@ -523,7 +561,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           final anterior = controlador.text;
                           controlador.text = copia.text;
                           setHoja(() => enMarcha = true);
-                          final ok = await _guardar();
+                          final ok = await _guardar(
+                            contrasena: pideContrasena ? contrasena.text : null,
+                          );
                           if (!ok) controlador.text = anterior;
                           if (!ctx.mounted) return;
                           setHoja(() => enMarcha = false);
@@ -549,6 +589,22 @@ class _PerfilScreenState extends State<PerfilScreen> {
     // La copia no se libera aquí: la hoja aún anima su salida y la usa.
     if (mounted) setState(() {});
   }
+
+  /// El ojo de una contraseña, con su nombre para TalkBack.
+  Widget _ojo(
+    NordayCoreLocalizations l,
+    TokensContextuales t, {
+    required bool visible,
+    required VoidCallback alPulsar,
+  }) => IconButton(
+    icon: Icon(
+      visible ? LucideIcons.eyeOff : LucideIcons.eye,
+      size: 18,
+      color: t.textMuted,
+    ),
+    tooltip: visible ? l.ocultarContrasena : l.verContrasena,
+    onPressed: alPulsar,
+  );
 
   /// Hoja de la contraseña: los dos campos de siempre y su botón.
   Future<void> _editarContrasena() async {
@@ -584,13 +640,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   etiqueta: l.perfilPassNueva,
                   oculto: !_verContrasenas,
                   prefijo: const Icon(LucideIcons.keyRound, size: 18),
-                  sufijo: IconButton(
-                    icon: Icon(
-                      _verContrasenas ? LucideIcons.eyeOff : LucideIcons.eye,
-                      size: 18,
-                      color: t.textMuted,
-                    ),
-                    onPressed: () =>
+                  sufijo: _ojo(
+                    l,
+                    t,
+                    visible: _verContrasenas,
+                    alPulsar: () =>
                         setHoja(() => _verContrasenas = !_verContrasenas),
                   ),
                   validador: (v) {

@@ -414,6 +414,7 @@ class _LoginScreenState extends State<LoginScreen> {
               size: 18,
               color: t.textMuted,
             ),
+            tooltip: _obscurePassword ? l.verContrasena : l.ocultarContrasena,
             onPressed: () => setState(() {
               _obscurePassword = !_obscurePassword;
             }),
