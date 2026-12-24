@@ -5,6 +5,17 @@ está en `git log`.
 
 ## Sin publicar
 
+### Añadido
+
+- **Cambiar el correo pide la contraseña actual**, en la misma hoja, y la manda al backend (`ApiServiceCore.actualizarUsuario(…, contrasena:)`). Uno anterior la ignora.
+- **Apariencia, para quien aún no tiene ninguna identidad**, las enseña todas, y tocar una es su elección gratuita. Antes salía vacía; se nota en Norday Conocimiento, que la ofrece a partir del segundo día.
+- **Nombre para TalkBack** en el ojo de las contraseñas y en las estrellas de «¿Cómo te ha ido?».
+
+### Cambiado
+
+- **Cambiar la contraseña no te echa.** El backend nuevo (V55) cierra todas las sesiones de la cuenta y contesta con una; `ApiServiceCore.cambiarContrasena` la guarda. Con uno anterior, nada cambia.
+
+
 ## 0.75.0 — 23-dic-2026
 
 ### Añadido

@@ -586,6 +586,27 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'Couldn\'t change your password. Check the details and try again.';
 
   @override
+  String get perfilErrorCorreo =>
+      'The email couldn\'t be changed. Check your password, or that email may already have an account.';
+
+  @override
+  String get verContrasena => 'Show password';
+
+  @override
+  String get ocultarContrasena => 'Hide password';
+
+  @override
+  String valEstrellas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get perfilErrorEliminar =>
       'Couldn\'t delete your account. Please try again.';
 

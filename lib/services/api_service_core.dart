@@ -432,12 +432,16 @@ class ApiServiceCore {
     verificar(response, ok: const [201]);
   }
 
+  /// [contrasena] es la actual, y solo hace falta al cambiar el correo: con él
+  /// se recupera la cuenta (`seguridad-cuenta.md` del backend). Sin ella, el
+  /// campo no va.
   static Future<void> actualizarUsuario(
     int usuarioId,
     String nombre,
     String username,
-    String email,
-  ) async {
+    String email, {
+    String? contrasena,
+  }) async {
     final headers = await getHeaders();
     final response = await enviar(
       () => cliente.put(
@@ -447,6 +451,7 @@ class ApiServiceCore {
           'nombre': nombre,
           'username': username,
           'email': email,
+          'contrasena': ?contrasena,
         }),
       ),
     );
@@ -459,6 +464,9 @@ class ApiServiceCore {
     await prefs.setString('email', email);
   }
 
+  /// El backend cierra todas las sesiones de la cuenta, también esta, y
+  /// contesta con una nueva: se guarda para no echar a quien la ha cambiado. Uno
+  /// anterior contesta un texto y no cierra nada.
   static Future<void> cambiarContrasena(
     int usuarioId,
     String contrasenaActual,
@@ -476,6 +484,18 @@ class ApiServiceCore {
       ),
     );
     verificar(response);
+    final token = _tokenDelCuerpo(response.body);
+    if (token != null) await saveToken(token);
+  }
+
+  /// El `token` de una respuesta, o null si el cuerpo no es un JSON que lo traiga.
+  static String? _tokenDelCuerpo(String cuerpo) {
+    try {
+      final data = jsonDecode(cuerpo);
+      return data is Map ? data['token'] as String? : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   // ── Recuperación de contraseña ─────────────────────────

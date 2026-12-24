@@ -110,6 +110,8 @@ aplica esa copia y reintenta hasta 3 veces cada 15 s.
   con `Equipamiento.equiparTema`, una vez. Si hay alguna que no tienes, abajo
   enlaza al escaparate de la tienda en la pestaña Identidades
   (`TiendaScreen.pestanaInicial`). Se abre desde el Menú de cada app.
+- **Quien aún no tiene ninguna** ve todas en Apariencia y tocar una es su elección
+  gratuita (`elegirIdentidad`; un 409 se relee, como en `EleccionIdentidadScreen`).
 - Colección se retiró en T-262 (D-68): la identidad se cambia en Apariencia y
   lo demás, en la Tienda y el cuarto.
 

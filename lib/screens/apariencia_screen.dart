@@ -4,6 +4,7 @@ import '../l10n/catalogos_core.dart';
 import '../l10n/mensajes_error.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../models/escaparate_tienda.dart';
+import '../services/api_error.dart';
 import '../services/api_service_core.dart';
 import '../services/celebracion_service.dart';
 import '../theme/app_theme.dart';
@@ -20,6 +21,10 @@ import 'tienda_screen.dart';
 /// identidades que tienes, con una vista previa cada una; la equipada va marcada
 /// «En uso». Tocar otra la equipa, como lo hace Colección. Abajo, si hay alguna
 /// identidad que no tienes, un enlace al escaparate, en la pestaña Identidades.
+///
+/// **Quien aún no tiene ninguna** (en Norday Conocimiento se ofrece a partir del
+/// segundo día) las ve todas y tocar una es su elección gratuita, la misma de
+/// `EleccionIdentidadScreen`. Antes la pantalla salía vacía.
 ///
 /// La identidad la pone el backend (`Equipamiento.equiparTema`); esta pantalla
 /// solo la elige y se repinta con `identidadEquipadaNotifier`.
@@ -41,8 +46,14 @@ class AparienciaScreen extends StatefulWidget {
   static Future<List<dynamic>> Function(int) obtenerInventario =
       ApiServiceCore.getInventarioProductos;
 
+  /// La primera identidad, gratis (una por cuenta).
+  @visibleForTesting
+  static Future<List<String>> Function(int, int) elegirPrimera =
+      ApiServiceCore.elegirIdentidad;
+
   @visibleForTesting
   static void reiniciarParaTest() {
+    elegirPrimera = ApiServiceCore.elegirIdentidad;
     obtenerCatalogo = ApiServiceCore.getCatalogoProductos;
     obtenerInventario = ApiServiceCore.getInventarioProductos;
   }
@@ -127,24 +138,61 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
     _cargarDatos();
   }
 
-  /// Las identidades que tienes, en el orden del catálogo.
-  List<Map> get _tuyas => [
+  /// Las identidades del catálogo, en su orden.
+  List<Map> get _identidades => [
     for (final p in _catalogo)
       if (p is Map &&
           p['categoria'] == 'Tema' &&
-          catalogoIdentidades[p['codigo']] != null &&
-          _tenidos.contains(p['productoId']))
+          catalogoIdentidades[p['codigo']] != null)
         p,
   ];
 
-  /// ¿Hay alguna identidad del catálogo que no tienes?
-  bool get _hayAjenas => _catalogo.any(
-    (p) =>
-        p is Map &&
-        p['categoria'] == 'Tema' &&
-        catalogoIdentidades[p['codigo']] != null &&
-        !_tenidos.contains(p['productoId']),
-  );
+  bool _tiene(Map p) => _tenidos.contains(p['productoId']);
+
+  /// Aún no ha elegido ninguna: se le enseñan todas para que elija.
+  bool get _sinIdentidad => !_identidades.any(_tiene);
+
+  /// Las que se enseñan: las tuyas o, si no tienes ninguna, todas.
+  List<Map> get _aLaVista =>
+      _sinIdentidad ? _identidades : _identidades.where(_tiene).toList();
+
+  /// ¿Hay alguna identidad del catálogo que no tienes? Sin ninguna, están todas
+  /// a la vista: no hace falta la tienda.
+  bool get _hayAjenas => !_sinIdentidad && _identidades.any((p) => !_tiene(p));
+
+  /// La primera, gratis. Un 409 dice que ya tenía una (elegida en otra app o
+  /// dada por el backend): se relee, como en `EleccionIdentidadScreen`.
+  Future<void> _elegirPrimera(int productoId, String codigo) async {
+    if (_procesando != null) return;
+    setState(() => _procesando = productoId);
+    List<String> logros = const [];
+    try {
+      logros = await AparienciaScreen.elegirPrimera(
+        widget.usuarioId,
+        productoId,
+      );
+      aplicarIdentidadEquipada(codigo);
+    } catch (e) {
+      if (e is ApiException && e.codigoEstado == 409) {
+        await Equipamiento.cargarDeUsuarioSiSePuede(widget.usuarioId);
+      } else {
+        if (mounted) {
+          setState(() => _procesando = null);
+          MensajesError.enSnackBar(
+            context,
+            e,
+            generico: NordayCoreLocalizations.of(
+              context,
+            )!.identidadErrorGenerico,
+          );
+        }
+        return;
+      }
+    }
+    if (mounted) await _cargarDatos();
+    if (mounted) setState(() => _procesando = null);
+    if (mounted) await CelebracionService.mostrar(logros);
+  }
 
   /// Equipa la identidad. Un segundo toque mientras tanto no llama otra vez, ni
   /// uno dado antes de que la tarjeta se repinte con «En uso» (ya es la
@@ -228,7 +276,7 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
                           ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
                         ),
                         const SizedBox(height: 16),
-                        for (final p in _tuyas) _tarjeta(l, p),
+                        for (final p in _aLaVista) _tarjeta(l, p),
                         if (_hayAjenas)
                           Align(
                             alignment: Alignment.centerLeft,
@@ -277,7 +325,9 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
     final productoId = producto['productoId'] as int;
     final codigo = producto['codigo'] as String;
     final identidadTema = catalogoIdentidades[codigo]!;
-    final equipada = identidadEquipadaNotifier.value.codigo == codigo;
+    // Sin ninguna elegida, la app se pinta con la de serie, pero no es suya.
+    final equipada =
+        !_sinIdentidad && identidadEquipadaNotifier.value.codigo == codigo;
     final ocupada = _procesando == productoId;
     final texto = Theme.of(context).textTheme;
 
@@ -290,7 +340,9 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
           : null,
       onTap: equipada || _procesando != null
           ? null
-          : () => _equipar(productoId, codigo),
+          : () => _sinIdentidad
+                ? _elegirPrimera(productoId, codigo)
+                : _equipar(productoId, codigo),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

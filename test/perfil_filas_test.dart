@@ -25,9 +25,10 @@ void main() {
 
   setUp(() {
     llamadas.clear();
-    PerfilScreen.actualizarUsuario = (id, nombre, username, email) async {
-      llamadas.add([id, nombre, username, email]);
-    };
+    PerfilScreen.actualizarUsuario =
+        (id, nombre, username, email, {contrasena}) async {
+          llamadas.add([id, nombre, username, email, ?contrasena]);
+        };
   });
 
   Future<void> asentar(WidgetTester tester) async {
@@ -100,6 +101,30 @@ void main() {
     ]);
     expect(find.byType(CampoIdentidad), findsNothing);
     expect(find.text('Ana'), findsOneWidget);
+  });
+
+  testWidgets('cambiar el correo pide la contraseña actual y la manda', (
+    tester,
+  ) async {
+    await montar(tester, 'LOCAL');
+    await tester.tap(find.text('Email'));
+    await tester.pumpAndSettle();
+    final campos = find.byType(TextFormField);
+    expect(campos, findsNWidgets(2));
+    await tester.enterText(campos.first, 'otra@example.com');
+    await tester.tap(find.text('Guardar cambios'));
+    await tester.pumpAndSettle();
+    expect(find.text(_l(tester).perfilPassActualVacia), findsOneWidget);
+    expect(llamadas, isEmpty);
+
+    await tester.enterText(campos.last, 'mi-clave');
+    expect(find.byTooltip('Ver la contraseña'), findsOneWidget);
+    await tester.tap(find.text('Guardar cambios'));
+    await tester.pumpAndSettle();
+    expect(llamadas, [
+      [7, 'Ana', 'ana', 'otra@example.com', 'mi-clave'],
+    ]);
+    expect(find.text('otra@example.com'), findsOneWidget);
   });
 
   testWidgets('nombre vacío: error y no se llama', (tester) async {
