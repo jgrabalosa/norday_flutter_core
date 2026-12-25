@@ -168,6 +168,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('un aviso de la pantalla de debajo no tapa «Saltar» (P9)', (
+    tester,
+  ) async {
+    await montar(tester);
+    ScaffoldMessenger.of(
+      tester.element(find.text('preguntar')),
+    ).showSnackBar(const SnackBar(content: Text('sin conexión')));
+    await tester.pump(const Duration(milliseconds: 750));
+    ComoNosConociste.preguntarSiToca(
+      tester.element(find.text('preguntar')),
+    ).ignore();
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(l.comoNosConocisteSaltar).hitTestable(), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   group('desde el segundo día (P9, D-157)', () {
     late DateTime ahora;
     late BuildContext contexto;
