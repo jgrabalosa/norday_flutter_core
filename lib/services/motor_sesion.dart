@@ -54,8 +54,10 @@ abstract interface class FuentePantalla {
 ///
 /// Los textos pueden salir del core sin `BuildContext`:
 /// `lookupNordayCoreLocalizations(IdiomaService.localeNotifier.value)` y
-/// `sesionAvisoGraciaTitulo`, `sesionAvisoGraciaCuerpo(segundos)`,
-/// `sesionAvisoFinTitulo` y `sesionAvisoFinCuerpo`.
+/// `sesionAvisoGraciaTitulo`, `sesionAvisoGraciaCuerpo(segundos)` (o, si
+/// [SesionConcentracion.contaraSiNoVuelve],
+/// `sesionAvisoGraciaCuerpoCuenta(segundos)`), `sesionAvisoFinTitulo` y
+/// `sesionAvisoFinCuerpo`.
 ///
 /// El permiso (`POST_NOTIFICATIONS`, Android 13+,
 /// https://developer.android.com/develop/ui/views/notifications/notification-permission)
@@ -66,6 +68,7 @@ abstract interface class FuentePantalla {
 /// al recomponer, el motor vuelve a programar el fin.
 abstract interface class AvisosSesion {
   /// Aviso inmediato: el usuario ha salido y le quedan [quedan] de gracia.
+  /// `MotorSesion.sesion` ya es la que está en la gracia.
   /// Conviene que la notificación caduque sola a ese plazo (en Android,
   /// `setTimeoutAfter(quedan)` del `NotificationCompat.Builder`; en
   /// `flutter_local_notifications`, `timeoutAfter`): pasada la gracia ya no
@@ -135,7 +138,8 @@ class AvisosSesionNulos implements AvisosSesion {
 /// garantía completa. Lo que se escape se resuelve como mucho al volver: la
 /// sesión sigue y se completa o se pierde por tiempo.
 ///
-/// `resumed` dentro de la gracia vuelve a corriendo; fuera, perdida. El fin
+/// `resumed` dentro de la gracia vuelve a corriendo; fuera, terminada si al
+/// salir llevaba el mínimo hecho y perdida si no (D-155). El fin
 /// por tiempo se detecta con un temporizador (cada segundo con la app
 /// delante; con la app detrás, uno solo a la meta o al fin de la gracia) y,
 /// si el proceso estaba dormido, al volver.

@@ -234,6 +234,26 @@ void main() {
     motor.dispose();
   });
 
+  testWidgets('volver tarde con 10 minutos hechos: terminada, cuenta hasta la '
+      'salida, y fuera los avisos (D-155)', (tester) async {
+    final motor = await empezado(tester);
+    reloj.avanzar(const Duration(minutes: 12));
+    await ciclo(tester, irse);
+    await segundaConsulta(tester);
+    expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+    expect(motor.sesion.value!.contaraSiNoVuelve, isTrue);
+
+    reloj.avanzar(const Duration(seconds: 11));
+    await ciclo(tester, volver);
+    final s = motor.sesion.value!;
+    expect(s.estado, EstadoSesion.terminada);
+    expect(s.acabadaAlSalir, isTrue);
+    expect(s.minutos, 12);
+    expect(avisos.llamadas, containsAllInOrder(['-gracia', '-fin']));
+    expect((await guardada())!['estado'], 'terminada');
+    motor.dispose();
+  });
+
   testWidgets('la gracia vence con la app detrás y el proceso vivo', (
     tester,
   ) async {

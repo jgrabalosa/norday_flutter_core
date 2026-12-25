@@ -142,12 +142,97 @@ void main() {
       expect(s.minutos, 25);
     });
 
-    test('si la meta llega después de la gracia, perdida', () {
+    test('si la meta llega después de la gracia, cuenta hasta la salida', () {
       final s = corriendo()
           .salir(inicio + 25 * min - 11 * seg)
           .actualizar(inicio + 25 * min);
-      expect(s.estado, EstadoSesion.perdida);
-      expect(s.motivoPerdida, MotivoPerdida.salida);
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.minutos, 24);
+    });
+
+    test('con el mínimo hecho, no volver la da por terminada en la salida '
+        '(D-155)', () {
+      final s = corriendo()
+          .salir(inicio + 12 * min + 30 * seg)
+          .volver(inicio + 40 * min);
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.acabadaAlSalir, isTrue);
+      expect(s.motivoPerdida, isNull);
+      expect(s.salidaMonoMs, isNull);
+      expect(s.finMonoMs, inicio + 12 * min + 30 * seg);
+      expect(s.minutos, 12);
+    });
+
+    test('el borde de los 10 minutos se mide en la salida, no al vencer la '
+        'gracia', () {
+      final justo = corriendo()
+          .salir(inicio + 10 * min)
+          .actualizar(inicio + 11 * min);
+      expect(justo.estado, EstadoSesion.terminada);
+      expect(justo.minutos, 10);
+
+      // A 9:59,999 no llega, aunque la gracia venza pasados los 10.
+      final casi = corriendo()
+          .salir(inicio + 10 * min - 1)
+          .actualizar(inicio + 11 * min);
+      expect(casi.estado, EstadoSesion.perdida);
+      expect(casi.motivoPerdida, MotivoPerdida.salida);
+      expect(casi.acabadaAlSalir, isFalse);
+      expect(casi.minutos, 0);
+    });
+
+    test('contaraSiNoVuelve lo dice en la gracia, y solo en ella', () {
+      expect(corriendo().salir(inicio + 9 * min).contaraSiNoVuelve, isFalse);
+      expect(corriendo().salir(inicio + 10 * min).contaraSiNoVuelve, isTrue);
+      expect(corriendo().contaraSiNoVuelve, isFalse);
+      expect(
+        corriendo().terminar(inicio + 15 * min).contaraSiNoVuelve,
+        isFalse,
+      );
+    });
+
+    test('terminar a mano no es acabar al salir', () {
+      final s = corriendo().terminar(inicio + 15 * min);
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.acabadaAlSalir, isFalse);
+    });
+
+    test('con el proceso muerto entre las dos consultas, la marca vale como '
+        'salida', () {
+      final s = corriendo()
+          .marcarSalidaPendiente(inicio + 20 * min)
+          .recomponer(
+            monoMs: inicio + 50 * min,
+            ahoraUtc: inicioUtc.add(const Duration(minutes: 50)),
+          );
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.acabadaAlSalir, isTrue);
+      expect(s.minutos, 20);
+    });
+
+    test('acabadaAlSalir se guarda y vuelve; sin la clave, falso', () {
+      final s = corriendo()
+          .salir(inicio + 15 * min)
+          .actualizar(inicio + min * 20);
+      final json = s.toJson();
+      expect(SesionConcentracion.fromJson(json), s);
+      expect(SesionConcentracion.fromJson(json)!.acabadaAlSalir, isTrue);
+      final vieja = SesionConcentracion.fromJson(
+        {...json}..remove('acabadaAlSalir'),
+      )!;
+      expect(vieja.estado, EstadoSesion.terminada);
+      expect(vieja.acabadaAlSalir, isFalse);
+      // En otro estado no cuadra: ilegible.
+      final perdida = corriendo()
+          .salir(inicio + min)
+          .actualizar(inicio + 5 * min);
+      expect(
+        SesionConcentracion.fromJson({
+          ...perdida.toJson(),
+          'acabadaAlSalir': true,
+        }),
+        isNull,
+      );
     });
 
     test('salir dos veces no mueve el inicio de la gracia', () {
@@ -641,8 +726,12 @@ void main() {
       expect(a.modo, ModoSesion.cronometro);
 
       final tarde = fuera.actualizar(inicio + 30 * min + 10 * seg + 1);
-      expect(tarde.estado, EstadoSesion.perdida);
-      expect(tarde.motivoPerdida, MotivoPerdida.salida);
+      expect(tarde.estado, EstadoSesion.terminada);
+      expect(tarde.acabadaAlSalir, isTrue);
+      expect(tarde.minutos, 30);
+
+      final corta = cronometro().salir(inicio + 9 * min);
+      expect(corta.actualizar(inicio + 10 * min).estado, EstadoSesion.perdida);
     });
 
     test('no se alarga', () {

@@ -2848,7 +2848,7 @@ abstract class NordayCoreLocalizations {
   /// Sesión con bloqueo suave: aviso fijo en la pantalla de la sesión. La app pasa los segundos de la gracia (ReglasSesion.gracia, 10 por defecto)
   ///
   /// In es, this message translates to:
-  /// **'Si sales más de {segundos} segundos, pierdes la sesión'**
+  /// **'Si sales más de {segundos} segundos, se acaba la sesión'**
   String sesionAvisoSalir(int segundos);
 
   /// Notificación local al salir de la app durante una sesión: título
@@ -2857,11 +2857,17 @@ abstract class NordayCoreLocalizations {
   /// **'Vuelve a tu sesión'**
   String get sesionAvisoGraciaTitulo;
 
-  /// Notificación local al salir de la app durante una sesión: cuerpo
+  /// Notificación local al salir de la app durante una sesión que aún no llega al mínimo (10 min): cuerpo
   ///
   /// In es, this message translates to:
   /// **'Si no vuelves en {segundos} s, la pierdes.'**
   String sesionAvisoGraciaCuerpo(int segundos);
+
+  /// Notificación local al salir de la app con el mínimo ya hecho (10 min): si no vuelve, la sesión acaba y cuenta hasta ahí (D-155). Cuerpo
+  ///
+  /// In es, this message translates to:
+  /// **'Si no vuelves en {segundos} s, se acaba aquí. Lo hecho cuenta.'**
+  String sesionAvisoGraciaCuerpoCuenta(int segundos);
 
   /// Notificación local al llegar a la meta de una sesión: título
   ///

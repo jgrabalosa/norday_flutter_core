@@ -31,8 +31,12 @@ Android de Norday Habits, que no lo tiene. El permiso
 
 Reglas: gracia de 10 s y mínimo de 10 min (`ReglasSesion`, con los bordes
 dentro); terminar antes del mínimo da `descartada` (no se envía);
-rendirse o volver tarde, `perdida`; minutos = enteros hacia abajo y solo
-si cuenta. Sale de la app solo un `paused` con dos consultas de pantalla
+rendirse, `perdida`; minutos = enteros hacia abajo y solo si cuenta.
+**Salir y no volver a tiempo (D-155)**: si al salir ya llevaba el mínimo,
+`terminada` con el fin en la salida y `acabadaAlSalir` en cierto (se guarda;
+sin la clave, falso); si no, `perdida`. El mínimo se mira en la salida, no al
+vencer la gracia. Para el texto del aviso, `contaraSiNoVuelve`: si es cierto,
+`sesionAvisoGraciaCuerpoCuenta`; si no, `sesionAvisoGraciaCuerpo`. Sale de la app solo un `paused` con dos consultas de pantalla
 (al llegar y a los 400 ms) que digan encendida y desbloqueada; `inactive`
 y `hidden` nunca. Tras la primera consulta positiva se guarda una marca
 provisional (`salidaPendienteMonoMs`): si el proceso muere antes de la
@@ -55,7 +59,7 @@ en `SharedPreferences` (`sesion_concentracion_actual`); una sesión
 acabada se queda guardada hasta que la app la recoge y llama a
 `MotorSesion.cerrar()`. Una sola sesión a la vez. El aviso fijo de la
 pantalla de la sesión es `sesionAvisoSalir(segundos)` («Si sales más de 10
-segundos, pierdes la sesión»): la app le pasa
+segundos, se acaba la sesión»): la app le pasa
 `sesion.reglas.gracia.inSeconds`, para que el texto diga siempre la gracia
 de verdad (T-270).
 
@@ -69,7 +73,7 @@ puede alargar la misma sesión (el «+5 min» de Focus; el core no sabe de eso):
   tras reiniciar la app sigue alargada; el formato no cambia.
 - `MotorSesion.alargar(extra, {maximo = 120 min})`, en la cola como las
   demás. Primero aplica el tiempo (`actualizar`): si la meta acababa de
-  llegar (o la gracia venció), esa sesión se completa o se pierde y
+  llegar (o la gracia venció), esa sesión se completa, se termina o se pierde y
   devuelve `null`; gana completar. Sin sesión, o ya final, `null` sin
   lanzar. Si alarga: guarda, notifica `sesion`, `restante` al momento, y
   `cancelarFin` + `programarFin(fin nuevo)`; en la gracia solo

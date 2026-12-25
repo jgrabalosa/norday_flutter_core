@@ -1061,7 +1061,7 @@
   "@versionRecomendadaAhoraNo": {
     "description": "Tarjeta de versión recomendada: botón que la cierra; no vuelve hasta la siguiente versión recomendada"
   },
-  "sesionAvisoSalir": "Si sales más de {segundos} segundos, pierdes la sesión",
+  "sesionAvisoSalir": "Si sales más de {segundos} segundos, se acaba la sesión",
   "@sesionAvisoSalir": {
     "description": "Sesión con bloqueo suave: aviso fijo en la pantalla de la sesión. La app pasa los segundos de la gracia (ReglasSesion.gracia, 10 por defecto)",
     "placeholders": {
@@ -1077,7 +1077,17 @@
   },
   "sesionAvisoGraciaCuerpo": "Si no vuelves en {segundos} s, la pierdes.",
   "@sesionAvisoGraciaCuerpo": {
-    "description": "Notificación local al salir de la app durante una sesión: cuerpo",
+    "description": "Notificación local al salir de la app durante una sesión que aún no llega al mínimo (10 min): cuerpo",
+    "placeholders": {
+      "segundos": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "sesionAvisoGraciaCuerpoCuenta": "Si no vuelves en {segundos} s, se acaba aquí. Lo hecho cuenta.",
+  "@sesionAvisoGraciaCuerpoCuenta": {
+    "description": "Notificación local al salir de la app con el mínimo ya hecho (10 min): si no vuelve, la sesión acaba y cuenta hasta ahí (D-155). Cuerpo",
     "placeholders": {
       "segundos": {
         "type": "int",

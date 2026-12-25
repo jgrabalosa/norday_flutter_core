@@ -5,6 +5,15 @@ está en `git log`.
 
 ## Sin publicar
 
+### Cambiado
+
+- **Salir más de 10 s con 10 minutos hechos ya no pierde la sesión** (D-155): `SesionConcentracion` acaba `terminada`, con el fin en la salida, y `acabadaAlSalir` lo dice. Con menos de 10, `perdida`, como antes. Solo se nota en Norday Focus, la única que usa la sesión del core.
+- **El aviso fijo de la sesión** (`sesionAvisoSalir`) dice que la sesión se acaba, no que se pierde (es, en y pt).
+
+### Añadido
+
+- `SesionConcentracion.contaraSiNoVuelve`, para saber en la gracia si lo hecho cuenta, y su texto del aviso, `sesionAvisoGraciaCuerpoCuenta` (es, en y pt).
+
 ## 0.76.0 — 25-dic-2026
 
 ### Añadido

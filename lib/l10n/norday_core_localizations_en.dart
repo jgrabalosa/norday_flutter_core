@@ -1646,7 +1646,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String sesionAvisoSalir(int segundos) {
-    return 'If you leave for more than $segundos seconds, you lose the session';
+    return 'If you leave for more than $segundos seconds, the session ends';
   }
 
   @override
@@ -1655,6 +1655,11 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   @override
   String sesionAvisoGraciaCuerpo(int segundos) {
     return 'If you\'re not back in $segundos s, you\'ll lose it.';
+  }
+
+  @override
+  String sesionAvisoGraciaCuerpoCuenta(int segundos) {
+    return 'If you\'re not back in $segundos s, it ends here. What you\'ve done counts.';
   }
 
   @override
