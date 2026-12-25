@@ -11,6 +11,7 @@ import '../services/analytics_service.dart';
 import '../services/api_error.dart';
 import '../screens/eleccion_identidad_screen.dart';
 import '../services/api_service_core.dart';
+import '../services/contrasena.dart';
 import '../services/sesion_invitado.dart';
 import '../theme/app_theme.dart';
 import '../theme/equipamiento.dart';
@@ -230,6 +231,10 @@ class _HojaState extends State<_Hoja> {
       setState(() => _error = l.loginError);
       return;
     }
+    if (!contrasenaValida(_contrasena.text)) {
+      setState(() => _error = l.perfilMinimo8);
+      return;
+    }
     setState(() {
       _convirtiendo = _Via.correo;
       _error = null;
@@ -404,6 +409,7 @@ class _HojaState extends State<_Hoja> {
       CampoIdentidad(
         controlador: _contrasena,
         etiqueta: l.loginLabelContrasena,
+        textoAyuda: l.perfilMinimo8,
         oculto: _ocultarContrasena,
         habilitado: !_ocupada,
         sufijo: IconButton(

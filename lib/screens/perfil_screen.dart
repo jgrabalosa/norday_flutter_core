@@ -4,6 +4,7 @@ import '../l10n/mensajes_error.dart';
 import '../l10n/textos_app.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../services/api_service_core.dart';
+import '../services/contrasena.dart';
 import '../services/politica_privacidad.dart';
 import '../theme/app_theme.dart';
 import '../widgets/avatar_usuario.dart';
@@ -651,8 +652,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     if (v == null || v.isEmpty) {
                       return l.perfilPassNuevaVacia;
                     }
-                    if (v.length < 6) {
-                      return l.perfilMinimo6;
+                    if (!contrasenaValida(v)) {
+                      return l.perfilMinimo8;
                     }
                     return null;
                   },

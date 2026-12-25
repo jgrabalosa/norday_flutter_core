@@ -6,7 +6,6 @@ import '../l10n/norday_core_localizations.dart';
 import '../l10n/textos_app.dart';
 import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
-import 'objeto/icono_moneda.dart';
 import 'superficie_identidad.dart';
 
 /// Chip con el nombre de una identidad de paleta, escrito con SU propio
@@ -129,42 +128,10 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l.navHoy,
-                          style: GoogleFonts.getFont(
-                            id.fontDisplay,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: p.text,
-                          ),
-                        ),
-                      ),
-                      _pastilla(
-                        id: id,
-                        icono: const IconoMoneda(lado: 16),
-                        texto: '120',
-                        color: p.points,
-                        colorTexto: p.pointsText,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _tarjetaHabito(
-                    id: id,
-                    texto: l.plantillaBeberAgua,
-                    hecha: true,
-                    sobrePrimary: sobrePrimary,
-                  ),
-                  const SizedBox(height: 10),
-                  _tarjetaHabito(
-                    id: id,
-                    texto: l.tiendaPreviewHabito2,
-                    hecha: false,
-                    sobrePrimary: sobrePrimary,
-                  ),
+                  if (TextosApp.muestraIdentidad case final muestra?)
+                    muestra(context, id)
+                  else
+                    ..._deSerie(l, id, sobrePrimary),
                   const SizedBox(height: 16),
                   _barraNavSimulada(context, id, p),
                 ],
@@ -175,6 +142,37 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
       ),
     );
   }
+
+  /// La de una app que no pone la suya: «Hoy» y dos hábitos.
+  List<Widget> _deSerie(
+    NordayCoreLocalizations l,
+    IdentidadPaleta id,
+    Color sobrePrimary,
+  ) => [
+    Text(
+      l.navHoy,
+      style: GoogleFonts.getFont(
+        id.fontDisplay,
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+        color: id.tokens.text,
+      ),
+    ),
+    const SizedBox(height: 16),
+    _tarjetaHabito(
+      id: id,
+      texto: l.plantillaBeberAgua,
+      hecha: true,
+      sobrePrimary: sobrePrimary,
+    ),
+    const SizedBox(height: 10),
+    _tarjetaHabito(
+      id: id,
+      texto: l.tiendaPreviewHabito2,
+      hecha: false,
+      sobrePrimary: sobrePrimary,
+    ),
+  ];
 
   List<Widget> _estrellasDeFondo(TokensContextuales p) => [
     Positioned(
@@ -206,17 +204,11 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
     ),
   ];
 
-  /// Una tarjeta de hábito de mentira, con el lenguaje de [id] —su superficie,
-  /// su letra, su color— y nunca con el de la identidad equipada: aquí no se
-  /// usa ni `SuperficieIdentidad` ni `CheckCircular`, que leen la equipada.
-  Widget _tarjetaHabito({
-    required IdentidadPaleta id,
-    required String texto,
-    required bool hecha,
-    required Color sobrePrimary,
-  }) {
+  /// La superficie de una tarjeta en el lenguaje de [id], para la muestra que
+  /// ponga la app ([TextosApp.muestraIdentidad]).
+  static Decoration decoracionTarjeta(IdentidadPaleta id) {
     final p = id.tokens;
-    final Decoration decoracion = switch (id.forma) {
+    return switch (id.forma) {
       FormaIdentidad.glass => BoxDecoration(
         color: p.surface,
         borderRadius: BorderRadius.circular(id.radioSecundario),
@@ -241,10 +233,21 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
         ],
       ),
     };
+  }
 
+  /// Una tarjeta de hábito de mentira, con el lenguaje de [id] —su superficie,
+  /// su letra, su color— y nunca con el de la identidad equipada: aquí no se
+  /// usa ni `SuperficieIdentidad` ni `CheckCircular`, que leen la equipada.
+  Widget _tarjetaHabito({
+    required IdentidadPaleta id,
+    required String texto,
+    required bool hecha,
+    required Color sobrePrimary,
+  }) {
+    final p = id.tokens;
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: decoracion,
+      decoration: decoracionTarjeta(id),
       child: Row(
         children: [
           _casilla(id: id, hecha: hecha, sobrePrimary: sobrePrimary),
@@ -334,9 +337,8 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          // Cada elemento reparte el ancho a partes iguales; la etiqueta es
-          // una línea con «…». La maqueta va sin escala de letra (es un
-          // dibujo), así que no hace falta encoger nada.
+          // Cada elemento reparte el ancho a partes iguales. Es un dibujo: una
+          // etiqueta larga («Estadísticas») se encoge en vez de cortarse.
           for (final (icono, etiqueta) in items)
             Expanded(
               child: Column(
@@ -344,15 +346,16 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
                 children: [
                   Icon(icono, size: 18, color: p.textMuted),
                   const SizedBox(height: 2),
-                  Text(
-                    etiqueta,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.getFont(
-                      id.fontDisplay,
-                      // 11 es el suelo de la escala (labelSmall); a 10 se salía.
-                      fontSize: 11,
-                      color: p.textMuted,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      etiqueta,
+                      maxLines: 1,
+                      style: GoogleFonts.getFont(
+                        id.fontDisplay,
+                        fontSize: 11,
+                        color: p.textMuted,
+                      ),
                     ),
                   ),
                 ],
@@ -362,36 +365,4 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
       ),
     );
   }
-
-  /// Pastilla de color de la maqueta (racha, puntos): fondo tenue del mismo
-  /// color que el contenido, igual que en la app de verdad.
-  Widget _pastilla({
-    required IdentidadPaleta id,
-    required Widget icono,
-    required String texto,
-    required Color color,
-    required Color colorTexto,
-  }) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.15),
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        icono,
-        const SizedBox(width: 4),
-        Text(
-          texto,
-          style: GoogleFonts.getFont(
-            id.fontDisplay,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: colorTexto,
-          ),
-        ),
-      ],
-    ),
-  );
 }

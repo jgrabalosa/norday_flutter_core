@@ -1225,11 +1225,11 @@ abstract class NordayCoreLocalizations {
   /// **'Introduce la nueva contraseña'**
   String get perfilPassNuevaVacia;
 
-  /// No description provided for @perfilMinimo6.
+  /// No description provided for @perfilMinimo8.
   ///
   /// In es, this message translates to:
-  /// **'Mínimo 6 caracteres'**
-  String get perfilMinimo6;
+  /// **'Mínimo 8 caracteres'**
+  String get perfilMinimo8;
 
   /// No description provided for @perfilCambiarPass.
   ///

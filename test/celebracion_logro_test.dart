@@ -3,7 +3,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/models/logros_progreso.dart';
 import 'package:norday_flutter_core/navegacion.dart';
@@ -11,6 +10,7 @@ import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/celebracion_service.dart';
 import 'package:norday_flutter_core/services/sonido_service.dart';
 import 'package:norday_flutter_core/widgets/medalla_logro.dart';
+import 'package:norday_flutter_core/widgets/nori_logro.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -81,7 +81,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   });
 
-  testWidgets('el de una serie sale con su medalla; el suelto, con el trofeo', (
+  testWidgets('el de una serie sale con su medalla; el suelto, con Nori', (
     tester,
   ) async {
     final l = await montar(tester);
@@ -91,7 +91,7 @@ void main() {
       tester.widget<MedallaLogro>(find.byType(MedallaLogro)).medalla,
       Medalla.plata,
     );
-    expect(find.byIcon(LucideIcons.trophy), findsNothing);
+    expect(find.byType(NoriLogro), findsNothing);
 
     await tester.tap(find.text(l.celGenial));
     await tester.pump(const Duration(milliseconds: 500));
@@ -99,7 +99,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Logro A'), findsOneWidget);
     expect(find.byType(MedallaLogro), findsNothing);
-    expect(find.byIcon(LucideIcons.trophy), findsOneWidget);
+    expect(find.byType(NoriLogro), findsOneWidget);
 
     await tester.tap(find.text(l.celGenial));
     await tester.pump(const Duration(milliseconds: 500));

@@ -10,6 +10,7 @@ import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';
 import '../services/api_service_core.dart';
+import '../services/contrasena.dart';
 import '../services/api_error.dart';
 import '../services/analytics_service.dart';
 import '../services/manifiesto_compartido.dart';
@@ -189,6 +190,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _registro() async {
     final l = NordayCoreLocalizations.of(context)!;
+    if (!contrasenaValida(_contrasenaController.text)) {
+      setState(() => _error = l.perfilMinimo8);
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
@@ -407,6 +412,7 @@ class _LoginScreenState extends State<LoginScreen> {
         CampoIdentidad(
           controlador: _contrasenaController,
           etiqueta: l.loginLabelContrasena,
+          textoAyuda: _isLogin ? null : l.perfilMinimo8,
           oculto: _obscurePassword,
           sufijo: IconButton(
             icon: Icon(

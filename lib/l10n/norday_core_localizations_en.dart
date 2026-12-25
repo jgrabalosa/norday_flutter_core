@@ -670,7 +670,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get perfilPassNuevaVacia => 'Enter the new password';
 
   @override
-  String get perfilMinimo6 => 'At least 6 characters';
+  String get perfilMinimo8 => 'At least 8 characters';
 
   @override
   String get perfilCambiarPass => 'Change password';

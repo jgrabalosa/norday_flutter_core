@@ -7,6 +7,7 @@ import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';
 import '../services/api_service_core.dart';
+import '../services/contrasena.dart';
 
 class RecuperacionScreen extends StatefulWidget {
   const RecuperacionScreen({super.key});
@@ -57,6 +58,10 @@ class _RecuperacionScreenState extends State<RecuperacionScreen> {
     if (_codigoController.text.trim().isEmpty ||
         _contrasenaController.text.isEmpty) {
       setState(() => _error = l.recRellenaCampos);
+      return;
+    }
+    if (!contrasenaValida(_contrasenaController.text)) {
+      setState(() => _error = l.perfilMinimo8);
       return;
     }
     setState(() {
@@ -149,7 +154,7 @@ class _RecuperacionScreenState extends State<RecuperacionScreen> {
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     labelText: l.perfilPassNueva,
-                    helperText: l.perfilMinimo6,
+                    helperText: l.perfilMinimo8,
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       icon: Icon(

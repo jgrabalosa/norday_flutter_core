@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -42,8 +44,17 @@ class ComoNosConociste {
   static Future<void> Function(String opcion) enviarAlBackend =
       ApiServiceCore.registrarComoNosConociste;
 
+  /// El día (`yyyy-MM-dd`, del móvil) en que se pasó por primera vez por
+  /// [preguntarDesdeElSegundoDia].
+  static const clavePrimerDia = 'como_nos_conociste_primer_dia';
+
+  /// El reloj. Sustituible en tests.
+  @visibleForTesting
+  static DateTime Function() ahora = DateTime.now;
+
   @visibleForTesting
   static void reiniciarParaTest() {
+    ahora = DateTime.now;
     enviarAlBackend = ApiServiceCore.registrarComoNosConociste;
   }
 
@@ -70,6 +81,29 @@ class ComoNosConociste {
     await prefs.setString(clavePendiente, respuesta);
     await prefs.setBool(claveHecho, true);
     await enviarPendiente();
+  }
+
+  /// [preguntarSiToca], pero nunca el primer día (P9, D-157): quien acaba de
+  /// llegar viene a probar la app, no a contestar. El primer día es el de la
+  /// primera llamada en este móvil. Devuelve si la ha enseñado ahora.
+  static Future<bool> preguntarDesdeElSegundoDia(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(claveHecho) ?? false) {
+      unawaited(enviarPendiente());
+      return false;
+    }
+    final a = ahora();
+    final hoy = DateTime(
+      a.year,
+      a.month,
+      a.day,
+    ).toIso8601String().substring(0, 10);
+    final primero = prefs.getString(clavePrimerDia);
+    if (primero == null) await prefs.setString(clavePrimerDia, hoy);
+    if (primero == null || primero == hoy) return false;
+    if (!context.mounted) return false;
+    await preguntarSiToca(context);
+    return true;
   }
 
   /// Manda la respuesta pendiente, si la hay. Si falla, se queda para el

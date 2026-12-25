@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../navegacion.dart';
 import '../screens/actualizacion_obligatoria_screen.dart';
@@ -95,6 +96,7 @@ class VersionMinimaService {
     if (appId.isEmpty) return false;
     try {
       final minima = await pedirVersionMinima(appId);
+      await _guardarMinima(appId, minima);
       final instalada = await leerVersionInstalada();
       return instalada < minima;
     } catch (e) {
@@ -106,6 +108,44 @@ class VersionMinimaService {
           : '';
       debugPrint('Versión mínima: no se pudo comprobar: $e$causa');
       return false;
+    }
+  }
+
+  /// La de [hayQueActualizar] para el splash, sin esperar a la red (P8, D-157):
+  /// con mala red eran 5 s de pantalla de arranque en cada apertura.
+  ///
+  /// Decide con la última mínima que dio el backend en este móvil. Si esa ya
+  /// deja pasar (o no hay ninguna guardada), contesta que no enseguida y
+  /// pregunta por detrás: si ahora hay que actualizar, [bloquear] sale solo.
+  /// Si la guardada ya no llega, espera al backend, que es quien manda.
+  static Future<bool> hayQueActualizarAlArrancar() async {
+    final appId = ApiServiceCore.appId;
+    if (appId.isEmpty) return false;
+    if (await _bastaLaGuardada(appId)) {
+      unawaited(_comprobarYBloquear());
+      return false;
+    }
+    return hayQueActualizar();
+  }
+
+  static String _claveMinima(String appId) => 'version_minima_$appId';
+
+  static Future<bool> _bastaLaGuardada(String appId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final minima = prefs.getInt(_claveMinima(appId));
+      return minima == null || await leerVersionInstalada() >= minima;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> _guardarMinima(String appId, int minima) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_claveMinima(appId), minima);
+    } catch (_) {
+      // Sin ella, el próximo arranque pregunta por detrás.
     }
   }
 

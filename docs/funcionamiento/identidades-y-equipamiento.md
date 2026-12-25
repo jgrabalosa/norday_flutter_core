@@ -98,6 +98,11 @@ tras el splash con sesión guardada, así que hasta que responde se ve el tema
 por defecto. Sigue sin ser fuente de verdad —manda siempre el backend—, pero
 las dos guardan por usuario la última identidad que el backend confirmó
 (`identidad_equipada_<usuarioId>`); no se borra al cerrar sesión.
+En el splash se usa `Equipamiento.cargarAlArrancar(usuarioId)` (D-157): con copia
+local la pone y contesta enseguida, y pide el inventario por detrás; sin copia,
+espera 5 s como mucho. Lo que se equipe mientras tanto no lo pisa la respuesta
+que salió antes.
+
 `cargarDeUsuario` deja subir el fallo de red. `cargarDeUsuarioSiSePuede` no:
 aplica esa copia y reintenta hasta 3 veces cada 15 s.
 

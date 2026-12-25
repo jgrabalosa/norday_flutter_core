@@ -350,7 +350,7 @@
   "perfilPassNueva": "Nueva contraseña",
   "perfilPassActualVacia": "Introduce tu contraseña actual",
   "perfilPassNuevaVacia": "Introduce la nueva contraseña",
-  "perfilMinimo6": "Mínimo 6 caracteres",
+  "perfilMinimo8": "Mínimo 8 caracteres",
   "perfilCambiarPass": "Cambiar contraseña",
   "perfilZonaPeligro": "Zona de peligro",
   "perfilEliminarCuenta": "Eliminar mi cuenta",

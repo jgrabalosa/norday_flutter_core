@@ -52,11 +52,21 @@ class Equipamiento {
     _reintento = null;
     obtenerInventario = ApiServiceCore.getInventarioProductos;
     esperaReintento = const Duration(seconds: 15);
+    esperaAlArrancar = const Duration(seconds: 5);
     equiparEnBackend = ApiServiceCore.equiparProducto;
     desequiparEnBackend = ApiServiceCore.desequiparProducto;
   }
 
+  /// Seam de test: lo que espera el splash al inventario cuando no hay copia.
+  @visibleForTesting
+  static Duration esperaAlArrancar = const Duration(seconds: 5);
+
   static const int _maxReintentos = 3;
+
+  /// Sube con cada cambio hecho en este móvil y con cada carga. Una carga que
+  /// salió antes de un cambio, o de que entrara otra cuenta, no pisa lo nuevo
+  /// con lo que había.
+  static int _cambios = 0;
   static Timer? _reintento;
   static String _clave(int usuarioId) => 'identidad_equipada_$usuarioId';
   static String _clavePrendas(int usuarioId) => 'prendas_equipadas_$usuarioId';
@@ -68,6 +78,7 @@ class Equipamiento {
   ///
   /// Una sola petición para los dos: son el mismo inventario.
   static Future<void> cargarDeUsuario(int usuarioId) async {
+    _cambios++;
     final inventario = await obtenerInventario(usuarioId);
     await _aplicarYGuardar(usuarioId, inventario);
   }
@@ -90,15 +101,59 @@ class Equipamiento {
   static Future<bool?> cargarDeUsuarioSiSePuede(int usuarioId) async {
     _reintento?.cancel();
     _reintento = null;
+    final antes = ++_cambios;
     try {
       final inventario = await obtenerInventario(usuarioId);
-      await _aplicarYGuardar(usuarioId, inventario);
+      if (antes == _cambios) await _aplicarYGuardar(usuarioId, inventario);
       return _poseeIdentidad(inventario);
     } catch (_) {
       // El aspecto nunca debe romper el arranque.
       await _aplicarCopiaLocal(usuarioId);
       _programarReintento(usuarioId, 1);
       return null;
+    }
+  }
+
+  /// La de [cargarDeUsuarioSiSePuede] para el splash, sin esperar a la red
+  /// (P8, D-157): con mala red eran 15 s de pantalla de arranque.
+  ///
+  /// Si este móvil ya sabe la identidad del usuario, la pone (con las prendas y
+  /// la casa) y contesta `true` enseguida; el inventario se pide por detrás y,
+  /// si en otro móvil se cambió algo, se repinta al llegar. Si no la sabe, hay
+  /// que preguntar (de eso depende el onboarding), pero como mucho
+  /// [esperaAlArrancar]; después, `null`: «no bloquear», y lo que llegue tarde
+  /// se aplica igual.
+  static Future<bool?> cargarAlArrancar(int usuarioId) async {
+    if (await _hayCopiaDeIdentidad(usuarioId)) {
+      await _aplicarCopiaLocal(usuarioId);
+      unawaited(_cargarPorDetras(usuarioId));
+      return true;
+    }
+    return cargarDeUsuarioSiSePuede(
+      usuarioId,
+    ).timeout(esperaAlArrancar, onTimeout: () => null);
+  }
+
+  static Future<bool> _hayCopiaDeIdentidad(int usuarioId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return catalogoIdentidades.containsKey(
+        prefs.getString(_clave(usuarioId)),
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> _cargarPorDetras(int usuarioId) async {
+    _reintento?.cancel();
+    _reintento = null;
+    final antes = ++_cambios;
+    try {
+      final inventario = await obtenerInventario(usuarioId);
+      if (antes == _cambios) await _aplicarYGuardar(usuarioId, inventario);
+    } catch (_) {
+      if (antes == _cambios) _programarReintento(usuarioId, 1);
     }
   }
 
@@ -112,9 +167,19 @@ class Equipamiento {
     String? codigo,
   ) async {
     final logros = await equiparEnBackend(usuarioId, productoId);
+    _cambios++;
     aplicarIdentidadEquipada(codigo);
     await _guardarCopia(usuarioId, codigo);
     return logros;
+  }
+
+  /// La primera identidad, recién elegida: el backend ya la equipó al darla,
+  /// así que aquí solo se pinta y se guarda la copia local, para que el
+  /// siguiente arranque no tenga que preguntar por ella.
+  static Future<void> recordarElegida(int usuarioId, String codigo) async {
+    _cambios++;
+    aplicarIdentidadEquipada(codigo);
+    await _guardarCopia(usuarioId, codigo);
   }
 
   /// Pone una prenda en su sitio (Nori vestida, N-7): lo dice el backend y,
@@ -133,6 +198,7 @@ class Equipamiento {
   ) async {
     _comprobarSitio(sitio, sitiosPrenda);
     final logros = await equiparEnBackend(usuarioId, productoId);
+    _cambios++;
     final prendas = {...prendasEquipadasNotifier.value, sitio: codigo};
     aplicarPrendasEquipadas(prendas);
     await _guardarPrendas(usuarioId, prendas);
@@ -148,6 +214,7 @@ class Equipamiento {
   ) async {
     _comprobarSitio(sitio, sitiosPrenda);
     await desequiparEnBackend(usuarioId, productoId);
+    _cambios++;
     final prendas = {...prendasEquipadasNotifier.value}..remove(sitio);
     aplicarPrendasEquipadas(prendas);
     await _guardarPrendas(usuarioId, prendas);
@@ -169,6 +236,7 @@ class Equipamiento {
   ) async {
     _comprobarSitio(sitio, casillasCasa);
     final logros = await equiparEnBackend(usuarioId, productoId);
+    _cambios++;
     final casa = {...casaEquipadaNotifier.value, sitio: codigo};
     aplicarCasaEquipada(casa);
     await _guardarCasa(usuarioId, casa);
@@ -184,6 +252,7 @@ class Equipamiento {
   ) async {
     _comprobarSitio(sitio, casillasCasa);
     await desequiparEnBackend(usuarioId, productoId);
+    _cambios++;
     final casa = {...casaEquipadaNotifier.value}..remove(sitio);
     aplicarCasaEquipada(casa);
     await _guardarCasa(usuarioId, casa);
@@ -205,6 +274,7 @@ class Equipamiento {
     try {
       for (final e in piezas.entries) {
         await desequiparEnBackend(usuarioId, e.value);
+        _cambios++;
         quitadas.add(e.key);
       }
     } finally {
@@ -346,9 +416,10 @@ class Equipamiento {
   static void _programarReintento(int usuarioId, int intento) {
     if (intento > _maxReintentos) return;
     _reintento = Timer(esperaReintento, () async {
+      final antes = _cambios;
       try {
         final inventario = await obtenerInventario(usuarioId);
-        await _aplicarYGuardar(usuarioId, inventario);
+        if (antes == _cambios) await _aplicarYGuardar(usuarioId, inventario);
         _reintento = null;
       } catch (_) {
         _programarReintento(usuarioId, intento + 1);

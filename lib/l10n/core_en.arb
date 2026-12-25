@@ -194,7 +194,7 @@
   "perfilPassNueva": "New password",
   "perfilPassActualVacia": "Enter your current password",
   "perfilPassNuevaVacia": "Enter the new password",
-  "perfilMinimo6": "At least 6 characters",
+  "perfilMinimo8": "At least 8 characters",
   "perfilCambiarPass": "Change password",
   "perfilZonaPeligro": "Danger zone",
   "perfilEliminarCuenta": "Delete my account",

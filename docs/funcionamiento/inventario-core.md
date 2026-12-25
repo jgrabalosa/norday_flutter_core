@@ -16,8 +16,9 @@ la 0.76.0** (25-dic-2026).
   `IdiomaService`, `ZonaService`, `OrigenInstalacionService` (install referrer
   de Play, enviado una vez por dispositivo tras el primer login),
   `ComoNosConociste` («¿Cómo nos conociste?», D-132: la app llama a
-  `preguntarSiToca(context)` al final de su bienvenida; sale una vez por
-  móvil y app, un toque o «Saltar», y la respuesta va suelta a
+  `preguntarDesdeElSegundoDia(context)`, que nunca la enseña el primer día
+  (D-157), o a `preguntarSiToca(context)` si ya lleva su cuenta; sale una vez
+  por móvil y app, un toque o «Saltar», y la respuesta va suelta a
   `POST /api/como-nos-conociste`, sin el usuario; si no llega, se reintenta
   al entrar, junto al origen),
   `ValoracionPlay` (la valoración de Play, D-132: `pedirSiToca()` abre la
@@ -34,7 +35,8 @@ la 0.76.0** (25-dic-2026).
   tope de 3 s y sin bloquear la salida),
   `VersionMinimaService` (la versión mínima por app, `GET
   /api/version/{appId}`: la app pregunta en su splash con
-  `hayQueActualizar()` y, si toca, `bloquear()` abre
+  `hayQueActualizarAlArrancar()`, que no espera a la red si la última mínima
+  guardada ya deja pasar, y, si toca, `bloquear()` abre
   `ActualizacionObligatoriaScreen`; `vigilarAlVolver()`, llamado en `main()`,
   comprueba al volver a primer plano, pero no en la primera llegada de un
   arranque en frío, desde 0.55.0. Nunca bloquea por un fallo de red),

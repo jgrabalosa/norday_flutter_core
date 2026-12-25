@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/norday_core_localizations.dart';
 import '../l10n/catalogos_core.dart';
 import '../models/logros_progreso.dart';
@@ -9,6 +8,7 @@ import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../widgets/celebracion_nivel.dart';
 import '../widgets/medalla_logro.dart';
+import '../widgets/nori_logro.dart';
 import '../widgets/objeto/icono_moneda.dart';
 import '../widgets/superficie_identidad.dart';
 import 'api_service_core.dart';
@@ -139,7 +139,7 @@ class _CelebracionDialog extends StatelessWidget {
     this.conEnlace = false,
   });
 
-  /// Lado de la insignia del trofeo. Manda en el diálogo, como mandaba el
+  /// Lado de la insignia de Nori. Manda en el diálogo, como mandaba el
   /// confeti de 140 que había antes en su sitio.
   static const double _ladoInsignia = 120;
 
@@ -255,10 +255,8 @@ class _CelebracionDialog extends StatelessWidget {
     );
   }
 
-  /// El trofeo en la figura de la identidad, con el color de puntos y su
-  /// resplandor. Sustituye al emoji 🏆, que lo pintaba la fuente del sistema y
-  /// cambiaba de dibujo entre plataformas — el mismo criterio que ya se siguió
-  /// en la tienda y en logros.
+  /// Nori contento en la figura de la identidad, con el color de puntos y su
+  /// resplandor ([NoriLogro]).
   Widget _insignia(IdentidadPaleta id, TokensContextuales t) {
     return Container(
       width: _ladoInsignia,
@@ -275,7 +273,7 @@ class _CelebracionDialog extends StatelessWidget {
           BoxShadow(color: t.points.withValues(alpha: 0.30), blurRadius: 22),
         ],
       ),
-      child: Icon(LucideIcons.trophy, size: 56, color: t.points),
+      child: const NoriLogro(tamano: 88),
     );
   }
 }

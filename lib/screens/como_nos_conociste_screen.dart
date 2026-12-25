@@ -8,7 +8,7 @@ import '../widgets/nori_marca.dart';
 import '../widgets/opcion_elegible.dart';
 
 /// «¿Cómo me has encontrado?» (D-132): Nori, la pregunta, las nueve
-/// opciones de un toque y «Saltar». Devuelve el código elegido
+/// opciones de un toque y «Saltar», siempre a la vista. Devuelve el código elegido
 /// ([ComoNosConociste.opciones] o [ComoNosConociste.saltado]); volver atrás
 /// devuelve `null`. No manda nada: lo hace [ComoNosConociste.preguntarSiToca].
 class ComoNosConocisteScreen extends StatelessWidget {
@@ -40,60 +40,73 @@ class ComoNosConocisteScreen extends StatelessWidget {
         children: [
           const FondoIdentidad(),
           SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Center(
-                        child: NoriMarca(
-                          tamano: 96,
-                          intensidadHalo: 0.5,
-                          vestida: true,
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 460),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Center(
+                              child: NoriMarca(
+                                tamano: 96,
+                                intensidadHalo: 0.5,
+                                vestida: true,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                l.comoNosConocisteTitulo,
+                                textAlign: TextAlign.center,
+                                style: texto.headlineSmall?.copyWith(
+                                  color: t.text,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            for (final codigo in ComoNosConociste.opciones) ...[
+                              OpcionElegible(
+                                key: ValueKey('como_nos_conociste_$codigo'),
+                                titulo: etiqueta(l, codigo),
+                                elegida: false,
+                                alPulsar: () =>
+                                    Navigator.of(context).pop(codigo),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                          ],
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          l.comoNosConocisteTitulo,
-                          textAlign: TextAlign.center,
-                          style: texto.headlineSmall?.copyWith(color: t.text),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      for (final codigo in ComoNosConociste.opciones) ...[
-                        OpcionElegible(
-                          key: ValueKey('como_nos_conociste_$codigo'),
-                          titulo: etiqueta(l, codigo),
-                          elegida: false,
-                          alPulsar: () => Navigator.of(context).pop(codigo),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
-                      const SizedBox(height: AppSpacing.sm),
-                      TextButton(
-                        onPressed: () =>
-                            Navigator.of(context).pop(ComoNosConociste.saltado),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        child: Text(
-                          l.comoNosConocisteSaltar,
-                          style: texto.labelLarge?.copyWith(
-                            color: t.text,
-                            decoration: TextDecoration.underline,
-                            decorationColor: t.text,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                // Fuera de lo que se desliza: a la vista también en un móvil bajo
+                // (P9, D-157).
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: TextButton(
+                    onPressed: () =>
+                        Navigator.of(context).pop(ComoNosConociste.saltado),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    child: Text(
+                      l.comoNosConocisteSaltar,
+                      style: texto.labelLarge?.copyWith(
+                        color: t.text,
+                        decoration: TextDecoration.underline,
+                        decorationColor: t.text,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

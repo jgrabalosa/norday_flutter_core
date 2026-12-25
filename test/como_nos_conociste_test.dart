@@ -154,6 +154,67 @@ void main() {
     expect(enviados, ['INSTAGRAM']);
   });
 
+  testWidgets('«Saltar» se ve sin deslizar en un móvil de 360 × 780, también '
+      'con la letra al doble (P9)', (tester) async {
+    await montar(tester);
+    tester.view.physicalSize = const Size(360, 780);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await preguntar(tester);
+
+    final saltar = find.text(l.comoNosConocisteSaltar);
+    expect(tester.getBottomLeft(saltar).dy, lessThanOrEqualTo(780));
+    expect(saltar.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  group('desde el segundo día (P9, D-157)', () {
+    late DateTime ahora;
+    late BuildContext contexto;
+
+    Future<bool> llamar(WidgetTester tester) async {
+      bool? sale;
+      ComoNosConociste.ahora = () => ahora;
+      ComoNosConociste.preguntarDesdeElSegundoDia(
+        contexto,
+      ).then((v) => sale = v).ignore();
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // Con la pregunta a la vista aún no ha vuelto.
+      return sale ?? true;
+    }
+
+    testWidgets('el primer día no sale; al siguiente, sí', (tester) async {
+      await montar(tester);
+      contexto = tester.element(find.text('preguntar'));
+      ahora = DateTime(2026, 12, 25, 9);
+      expect(await llamar(tester), isFalse);
+      ahora = DateTime(2026, 12, 25, 23, 59);
+      expect(await llamar(tester), isFalse);
+      expect(find.byType(ComoNosConocisteScreen), findsNothing);
+
+      ahora = DateTime(2026, 12, 26, 0, 5);
+      expect(await llamar(tester), isTrue);
+      expect(find.byType(ComoNosConocisteScreen), findsOneWidget);
+    });
+
+    testWidgets('a quien ya contestó no se le vuelve a preguntar', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        ComoNosConociste.claveHecho: true,
+        ComoNosConociste.clavePrimerDia: '2026-01-01',
+      });
+      await montar(tester);
+      contexto = tester.element(find.text('preguntar'));
+      ahora = DateTime(2026, 12, 26);
+      expect(await llamar(tester), isFalse);
+      expect(find.byType(ComoNosConocisteScreen), findsNothing);
+    });
+  });
+
   test('sin respuesta pendiente, enviarPendiente no manda nada', () async {
     await ComoNosConociste.enviarPendiente();
     expect(enviados, isEmpty);

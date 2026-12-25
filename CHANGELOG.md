@@ -9,10 +9,20 @@ está en `git log`.
 
 - **Salir más de 10 s con 10 minutos hechos ya no pierde la sesión** (D-155): `SesionConcentracion` acaba `terminada`, con el fin en la salida, y `acabadaAlSalir` lo dice. Con menos de 10, `perdida`, como antes. Solo se nota en Norday Focus, la única que usa la sesión del core.
 - **El aviso fijo de la sesión** (`sesionAvisoSalir`) dice que la sesión se acaba, no que se pierde (es, en y pt).
+- **Elegir la primera identidad entra directo** (D-157): su logro se da igual, pero sin la ventana de celebración. La identidad elegida se guarda ya en el móvil (`Equipamiento.recordarElegida`).
+- **«¿Cómo nos conociste?», con «Saltar» siempre a la vista**, fuera de lo que se desliza (D-157).
+- **Un logro suelto sale con Nori** (`NoriLogro`) y no con un trofeo, en «Conseguido» y en su celebración (D-157). Los de una serie siguen con su medalla.
+- **Una contraseña nueva pide 8 caracteres** (antes 6): crear la cuenta, «Guarda a Nori», cambiarla y recuperarla, con la ayuda bajo el campo (D-157). Entrar con una más corta de antes sigue valiendo. El texto es `perfilMinimo8`; `perfilMinimo6` ya no existe.
+- **La muestra de una identidad**: sin la pastilla de monedas, y una pestaña de nombre largo se encoge en vez de cortarse (D-157).
 
 ### Añadido
 
 - `SesionConcentracion.contaraSiNoVuelve`, para saber en la gracia si lo hecho cuenta, y su texto del aviso, `sesionAvisoGraciaCuerpoCuenta` (es, en y pt).
+- **Arrancar sin esperar a la red** (D-157), para el splash de cada app. Nada cambia hasta que la app los llame:
+  - `VersionMinimaService.hayQueActualizarAlArrancar()` decide con la última versión mínima guardada en el móvil y pregunta por detrás; solo espera si esa ya no llega.
+  - `Equipamiento.cargarAlArrancar(usuarioId)` pone la identidad, las prendas y la casa guardadas y pide el inventario por detrás; sin copia, espera 5 s como mucho.
+- `ComoNosConociste.preguntarDesdeElSegundoDia(context)`: la pregunta, pero nunca el primer día (D-157).
+- `TextosApp.muestraIdentidad`: lo que enseña la muestra de una identidad lo pone cada app, con `MaquetaPreviewIdentidad.decoracionTarjeta` para sus tarjetas (D-157). Sin registrar, «Hoy» con dos hábitos.
 
 ## 0.76.0 — 25-dic-2026
 
