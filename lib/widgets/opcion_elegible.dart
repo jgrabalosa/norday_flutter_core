@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
@@ -59,6 +60,25 @@ class OpcionElegible extends StatelessWidget {
 
   static const double altoMinimo = 48;
 
+  /// La letra del título. En Dulce, a mano, como los demás nombres (D-158).
+  /// Público para quien tenga que medirlo antes de pintarlo.
+  static TextStyle? estiloTitulo(
+    IdentidadPaleta id,
+    TextTheme texto, {
+    required bool elegida,
+  }) {
+    final estilo = texto.bodyMedium?.copyWith(
+      fontWeight: elegida ? FontWeight.w700 : FontWeight.w600,
+    );
+    final nombres = id.fontNombres;
+    if (estilo == null || nombres == null) return estilo;
+    return GoogleFonts.getFont(
+      nombres,
+      textStyle: estilo,
+      fontSize: tamanoNombres(id, estilo.fontSize!),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final id = identidad(context);
@@ -75,10 +95,11 @@ class OpcionElegible extends StatelessWidget {
         Text(
           titulo,
           textAlign: centrada ? TextAlign.center : null,
-          style: texto.bodyMedium?.copyWith(
-            color: elegida ? t.successText : t.text,
-            fontWeight: elegida ? FontWeight.w700 : FontWeight.w600,
-          ),
+          style: estiloTitulo(
+            id,
+            texto,
+            elegida: elegida,
+          )?.copyWith(color: elegida ? t.successText : t.text),
         ),
         if (subtitulo != null)
           Text(

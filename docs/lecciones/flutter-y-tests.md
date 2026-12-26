@@ -26,7 +26,7 @@ Errores que ya se cometieron una vez. No se vuelven a cometer.
 - **Para comprobar que algo NO se oye, `find.semantics.byLabel`, no `find.bySemanticsLabel`.** El segundo mira el nodo que guarda el render object, que se queda viejo cuando un `ExcludeSemantics` lo saca del árbol: «encuentra» lo que el lector ya no lee.
 
 - **`clamp(a, b)` lanza `ArgumentError` si `a > b`, y un recorrido calculado
-  puede salir negativo o cero.** `BurbujaFlotante` se cerraba al arrastrarla
+  puede salir negativo o cero.** `BurbujaFlotante` (ya no existe) se cerraba al arrastrarla
   en un área baja (11 fallos en Crashlytics): `minY > maxY`, `maxX < margen` y
   una división por `maxY - minY` a cero. Todo recorrido calculado se protege
   (`max(0.0, …)`) antes de usarlo como límite de `clamp`, como divisor o como

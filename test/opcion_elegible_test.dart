@@ -215,6 +215,22 @@ void main() {
     expect(forma.side.width, OpcionElegible.grosorLapiz);
   });
 
+  test('el título, a mano solo en Dulce (D-158)', () {
+    for (final id in catalogoIdentidades.values) {
+      aplicarIdentidadEquipada(id.codigo);
+      final texto = AppTheme.deTema(temaEquipadoNotifier.value).textTheme;
+      final e = OpcionElegible.estiloTitulo(id, texto, elegida: true)!;
+      expect(e.fontWeight, FontWeight.w700, reason: id.codigo);
+      if (id.fontNombres == null) {
+        expect(e.fontSize, 14, reason: id.codigo);
+        expect(e.fontFamily, texto.bodyMedium!.fontFamily, reason: id.codigo);
+      } else {
+        expect(e.fontSize, closeTo(17.5, 1e-9), reason: id.codigo);
+        expect(e.fontFamily, startsWith('Caveat'), reason: id.codigo);
+      }
+    }
+  });
+
   test('centrada con inicio o con fin lanza AssertionError', () {
     expect(
       () => OpcionElegible(

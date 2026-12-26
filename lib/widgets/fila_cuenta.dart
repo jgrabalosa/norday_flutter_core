@@ -37,6 +37,12 @@ class FilaCuenta extends StatelessWidget {
     final t = tokens(context);
     final texto = Theme.of(context).textTheme;
     final tocable = alTocar != null;
+    final titulo = Text(
+      etiqueta,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: texto.bodyLarge?.copyWith(color: t.text),
+    );
 
     return MergeSemantics(
       child: Semantics(
@@ -64,20 +70,19 @@ class FilaCuenta extends StatelessWidget {
                         children: [
                           Icon(icono, size: 20, color: t.textMuted),
                           const SizedBox(width: AppSpacing.ms),
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: mitad),
-                            child: Text(
-                              etiqueta,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: texto.bodyLarge?.copyWith(color: t.text),
+                          // Con un control, todo el sitio que quede; con un
+                          // valor, como mucho la mitad.
+                          if (control != null)
+                            Expanded(child: titulo)
+                          else
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: mitad),
+                              child: titulo,
                             ),
-                          ),
                           const SizedBox(width: AppSpacing.md),
-                          if (control != null) ...[
-                            const Spacer(),
-                            control!,
-                          ] else ...[
+                          if (control != null)
+                            control!
+                          else ...[
                             Expanded(
                               child: Text(
                                 valor ?? '',

@@ -56,6 +56,25 @@ void main() {
       expect(toques, 1);
     });
 
+    testWidgets('con un interruptor, el nombre se queda con lo que sobra', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        FilaCuenta(
+          icono: Icons.notifications,
+          etiqueta: 'Un nombre bastante largo',
+          control: Switch(value: true, onChanged: (_) {}),
+        ),
+      );
+      final nombre = tester.getRect(find.text('Un nombre bastante largo'));
+      expect(nombre.width, greaterThan(180));
+      expect(
+        nombre.right,
+        lessThanOrEqualTo(tester.getRect(find.byType(Switch)).left),
+      );
+    });
+
     testWidgets('un valor largo sale con «…» y la etiqueta entera', (
       tester,
     ) async {

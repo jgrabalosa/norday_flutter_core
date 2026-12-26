@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_theme.dart';
 import 'identidad_paleta.dart';
 
@@ -197,6 +198,20 @@ final ValueNotifier<IdentidadPaleta> identidadEquipadaNotifier =
 /// vez, así que este valor nunca se queda atrás del color.
 IdentidadPaleta identidad(BuildContext context) =>
     identidadEquipadaNotifier.value;
+
+/// `labelLarge` para un dato —una cuenta, unos minutos, un saldo— y no para un
+/// botón: el mismo tamaño y el mismo peso, en la letra de lectura. Solo cambia
+/// en la identidad que escribe los botones a mano (Dulce, D-158).
+TextStyle? estiloDato(BuildContext context) {
+  final id = identidad(context);
+  final boton = Theme.of(context).textTheme.labelLarge;
+  if (boton == null || id.fontNombres == null) return boton;
+  return GoogleFonts.getFont(
+    id.fontBody,
+    textStyle: boton,
+    fontSize: boton.fontSize! / id.escalaNombres,
+  );
+}
 
 void aplicarIdentidadEquipada(String? codigo) {
   final identidad = (codigo != null) ? catalogoIdentidades[codigo] : null;

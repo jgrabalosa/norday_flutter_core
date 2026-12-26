@@ -99,6 +99,34 @@ void main() {
     },
   );
 
+  testWidgets('estiloDato: el tamaño de un botón, en la letra que se lee', (
+    tester,
+  ) async {
+    for (final (codigo, familia) in [
+      ('TEMA_DULCE', 'Quicksand'),
+      ('TEMA_PROFUNDIDAD', 'Manrope'),
+      ('TEMA_NEOTOKYO_PLUS', 'IBMPlexSans'),
+    ]) {
+      aplicarIdentidadEquipada(codigo);
+      late TextStyle estilo;
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey(codigo),
+          theme: AppTheme.deTema(temaEquipadoNotifier.value),
+          home: Builder(
+            builder: (context) {
+              estilo = estiloDato(context)!;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(estilo.fontFamily, startsWith(familia), reason: codigo);
+      expect(estilo.fontSize, closeTo(14, 1e-9), reason: codigo);
+      expect(estilo.fontWeight, FontWeight.w600, reason: codigo);
+    }
+  });
+
   test('tamanoNombres solo agranda si hay letra para los nombres', () {
     expect(
       tamanoNombres(catalogoIdentidades['TEMA_DULCE']!, 16),

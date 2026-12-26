@@ -19,9 +19,10 @@ superficie, fondo y ritmo de animación (`IdentidadPaleta`, en
 | Dulce | `TEMA_DULCE` | Quicksand | Quicksand | `pill` a lápiz | papel claro (y burbujas) |
 
 Dulce escribe a mano, en Caveat y un 25 % más grande (`fontNombres` y
-`escalaNombres`), solo los nombres de ítem (`titleMedium`) y los botones
-(`labelLarge`). Lo que se lee va en Quicksand a 500 (`pesoLectura`): hasta la
-D-158 iba todo en Caveat y los párrafos costaban.
+`escalaNombres`), solo los nombres de ítem (`titleMedium`), los botones
+(`labelLarge`) y el título de una `OpcionElegible`. Lo que se lee va en Quicksand a 500 (`pesoLectura`): hasta la
+D-158 iba todo en Caveat y los párrafos costaban. Un dato que quiera el tamaño de
+`labelLarge` (una cuenta, unos minutos, un saldo) va con `estiloDato(context)`.
 
 **La pestaña elegida** de la barra de abajo va en una pastilla, la misma en las
 tres apps (`barraNavegacionIdentidad`, `widgets/barra_navegacion.dart`, D-158).

@@ -15,10 +15,13 @@ está en `git log`.
 - **Una contraseña nueva pide 8 caracteres** (antes 6): crear la cuenta, «Guarda a Nori», cambiarla y recuperarla, con la ayuda bajo el campo (D-157). Entrar con una más corta de antes sigue valiendo. El texto es `perfilMinimo8`; `perfilMinimo6` ya no existe.
 - **Dulce se lee en letra redonda** (D-158): los párrafos, los datos y las etiquetas van en Quicksand; en Caveat quedan los nombres y los botones. `IdentidadPaleta` y `FuentesIdentidad` cambian `escalaLectura` y `nombresEnLectura` por `pesoLectura`, `fontNombres` (`nombres`) y `escalaNombres`, y `tamanoLectura()` por `tamanoNombres()`.
 - **El cielo de Profundidad, sin estrellas grandes en las pantallas de nivel 2** ni donde se use `FondoIdentidad.conTexto()` (D-158).
+- **`MiniMascota` ya no flota** (D-158): es una Nori de 56 que va en una fila de la app, con `alTocar`. Fuera `areaSize` y `margenDerecho`, y fuera `BurbujaFlotante`, que solo usaba ella.
+- **`FilaCuenta` con un interruptor** da a su nombre todo el sitio que queda: «Recordatorio diario» salía cortado en un móvil de 360.
 - **La muestra de una identidad**: sin la pastilla de monedas, y una pestaña de nombre largo se encoge en vez de cortarse (D-157).
 
 ### Añadido
 
+- `estiloDato(context)`: la letra de un dato (una cuenta, unos minutos, un saldo), para que en Dulce no salga con la manuscrita de los botones (D-158).
 - `barraNavegacionIdentidad`: el tema de la barra de abajo, con la pestaña elegida en una pastilla, el mismo en las tres apps (D-158).
 - `FondoIdentidad.conTexto()`: el fondo de las pestañas y las pantallas que se leen (D-158).
 - `SesionConcentracion.contaraSiNoVuelve`, para saber en la gracia si lo hecho cuenta, y su texto del aviso, `sesionAvisoGraciaCuerpoCuenta` (es, en y pt).
