@@ -153,13 +153,14 @@ const Map<String, IdentidadPaleta> catalogoIdentidades = {
       fondoNota: Color(0xFFFFF4D6),
     ),
     fontDisplay: 'Quicksand',
-    // Caveat escribe todo el texto de lectura, agrandada un 25 %, y también los
-    // nombres de ítem. Los titulares siguen en Quicksand.
-    fontBody: 'Caveat',
-    escalaLectura: 1.25,
-    nombresEnLectura: true,
-    // La misma letra que el cuerpo. Se invoca a mano en la frase del post-it
-    // (BurbujaContexto), que ya va a tamaño fijo.
+    // Lo que se lee, en la redonda de los titulares, a 500: a 400 es fina para
+    // el papel claro. Hasta la D-158 iba todo en Caveat, y un párrafo costaba.
+    fontBody: 'Quicksand',
+    pesoLectura: FontWeight.w500,
+    // La manuscrita, en los nombres de ítem y los botones, un 25 % más grande.
+    fontNombres: 'Caveat',
+    escalaNombres: 1.25,
+    // Y en la frase del post-it (BurbujaContexto), a mano y a tamaño fijo.
     fontAcento: 'Caveat',
     radioHero: 26, // casi píldora
     radioSecundario: 20,
@@ -207,8 +208,9 @@ void aplicarIdentidadEquipada(String? codigo) {
   fuentesEquipadasNotifier.value = FuentesIdentidad(
     display: resuelta.fontDisplay,
     body: resuelta.fontBody,
-    escalaLectura: resuelta.escalaLectura,
-    nombresEnLectura: resuelta.nombresEnLectura,
+    pesoLectura: resuelta.pesoLectura,
+    nombres: resuelta.fontNombres,
+    escalaNombres: resuelta.escalaNombres,
     forma: resuelta.forma,
   );
   // Compatibilidad con los consumidores solo-color existentes: las pantallas

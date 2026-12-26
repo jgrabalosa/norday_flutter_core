@@ -171,7 +171,16 @@ class FondoEstelar extends StatefulWidget {
   /// Ver [NivelFondo].
   final NivelFondo nivel;
 
-  const FondoEstelar({super.key, required this.tokens, required this.nivel});
+  /// Si salen las destacadas. Debajo de unas letras se leen como suciedad, así
+  /// que las pantallas con texto no las llevan (D-158).
+  final bool conDestacadas;
+
+  const FondoEstelar({
+    super.key,
+    required this.tokens,
+    required this.nivel,
+    this.conDestacadas = true,
+  });
 
   @override
   State<FondoEstelar> createState() => _FondoEstelarState();
@@ -188,7 +197,7 @@ class _FondoEstelarState extends State<FondoEstelar>
 
   /// Cuánta luz llega. Es el mismo cielo en los dos casos —las mismas
   /// estrellas en las mismas posiciones, las mismas nebulosas—, sólo que más
-  /// lejos. Menos estrellas sería OTRO cielo.
+  /// lejos. Las destacadas van aparte: [FondoEstelar.conDestacadas].
   ///
   /// Un solo factor para nebulosas y estrellas, y no uno por cosa, porque es
   /// lo que hace la distancia de verdad: todo se apaga a la vez.
@@ -225,6 +234,7 @@ class _FondoEstelarState extends State<FondoEstelar>
           painter: _FondoEstelarPainter(
             widget.tokens,
             _atenuacion,
+            conDestacadas: widget.conDestacadas,
             animada: _animar,
             conFugaz: _animar && widget.nivel == NivelFondo.mundo,
             segundos: _reloj.value * _bucleSegundos,
@@ -243,6 +253,9 @@ class _FondoEstelarPainter extends CustomPainter {
   /// Ver [_FondoEstelarState._atenuacion].
   final double atenuacion;
 
+  /// Ver [FondoEstelar.conDestacadas].
+  final bool conDestacadas;
+
   /// Si el cielo parpadea. Quieto, las estrellas van a su opacidad completa.
   final bool animada;
 
@@ -255,6 +268,7 @@ class _FondoEstelarPainter extends CustomPainter {
   const _FondoEstelarPainter(
     this.tokens,
     this.atenuacion, {
+    required this.conDestacadas,
     required this.animada,
     required this.conFugaz,
     required this.segundos,
@@ -300,6 +314,7 @@ class _FondoEstelarPainter extends CustomPainter {
 
     final pinturaEstrella = Paint();
     for (final estrella in _estrellas) {
+      if (estrella.destacada && !conDestacadas) continue;
       final minimo = estrella.destacada
           ? _parpadeoMinDestacada
           : _parpadeoMinNormal;
@@ -399,6 +414,7 @@ class _FondoEstelarPainter extends CustomPainter {
       oldDelegate.tokens.points != tokens.points ||
       oldDelegate.tokens.text != tokens.text ||
       oldDelegate.atenuacion != atenuacion ||
+      oldDelegate.conDestacadas != conDestacadas ||
       oldDelegate.animada != animada ||
       oldDelegate.conFugaz != conFugaz ||
       oldDelegate.segundos != segundos;

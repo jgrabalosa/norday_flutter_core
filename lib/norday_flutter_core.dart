@@ -82,6 +82,7 @@ export 'widgets/animacion_puntos.dart';
 export 'widgets/aro_cuenta_atras.dart';
 export 'widgets/ayuda_campo.dart';
 export 'widgets/boton_google.dart';
+export 'widgets/barra_navegacion.dart';
 export 'widgets/burbuja_contexto.dart';
 export 'widgets/burbuja_flotante.dart';
 export 'widgets/medalla_logro.dart';

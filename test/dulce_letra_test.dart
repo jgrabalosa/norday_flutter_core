@@ -5,9 +5,9 @@ import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidad_paleta.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 
-/// Dulce escribe el texto de lectura en Caveat, agrandada un 25 %, y sus
-/// nombres de ítem también. Los titulares siguen en Quicksand. Profundidad y
-/// Neotokyo+ no cambian en nada.
+/// Dulce escribe a mano (Caveat, un 25 % más grande) solo los nombres de ítem y
+/// los botones; lo que se lee y los titulares, en Quicksand (D-158). Profundidad
+/// y Neotokyo+ no tienen letra aparte para los nombres.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -24,18 +24,32 @@ void main() {
     return elegir(tt)!;
   }
 
-  test('en Dulce, el texto de lectura y los nombres van en Caveat', () {
-    final cuerpoGrande = rol('TEMA_DULCE', (t) => t.bodyLarge);
-    expect(cuerpoGrande.fontFamily, startsWith('Caveat'));
-    expect(cuerpoGrande.fontSize, closeTo(20, 1e-9));
+  test('en Dulce, lo que se lee va en la redonda: párrafos y datos', () {
+    final esperados = <(String, TextStyle? Function(TextTheme), double)>[
+      ('bodyLarge', (t) => t.bodyLarge, 16),
+      ('bodyMedium', (t) => t.bodyMedium, 14),
+      ('bodySmall', (t) => t.bodySmall, 12),
+      ('labelMedium', (t) => t.labelMedium, 12),
+      ('labelSmall', (t) => t.labelSmall, 11),
+    ];
+    for (final (nombre, elegir, tamano) in esperados) {
+      final estilo = rol('TEMA_DULCE', elegir);
+      expect(estilo.fontFamily, startsWith('Quicksand'), reason: nombre);
+      expect(estilo.fontSize, closeTo(tamano, 1e-9), reason: nombre);
+      if (nombre.startsWith('body')) {
+        expect(estilo.fontWeight, FontWeight.w500, reason: nombre);
+      }
+    }
+  });
 
-    final cuerpoMediano = rol('TEMA_DULCE', (t) => t.bodyMedium);
-    expect(cuerpoMediano.fontFamily, startsWith('Caveat'));
-    expect(cuerpoMediano.fontSize, closeTo(17.5, 1e-9));
-
+  test('en Dulce, los nombres y los botones siguen a mano', () {
     final nombre = rol('TEMA_DULCE', (t) => t.titleMedium);
     expect(nombre.fontFamily, startsWith('Caveat'));
     expect(nombre.fontSize, closeTo(20, 1e-9));
+
+    final boton = rol('TEMA_DULCE', (t) => t.labelLarge);
+    expect(boton.fontFamily, startsWith('Caveat'));
+    expect(boton.fontSize, closeTo(17.5, 1e-9));
   });
 
   test('en Dulce, los titulares siguen en Quicksand con su tamaño', () {
@@ -85,13 +99,13 @@ void main() {
     },
   );
 
-  test('tamanoLectura multiplica por la escala de la identidad', () {
+  test('tamanoNombres solo agranda si hay letra para los nombres', () {
     expect(
-      tamanoLectura(catalogoIdentidades['TEMA_DULCE']!, 16),
+      tamanoNombres(catalogoIdentidades['TEMA_DULCE']!, 16),
       closeTo(20, 1e-9),
     );
-    expect(tamanoLectura(catalogoIdentidades['TEMA_PROFUNDIDAD']!, 16), 16);
-    expect(tamanoLectura(catalogoIdentidades['TEMA_NEOTOKYO_PLUS']!, 16), 16);
+    expect(tamanoNombres(catalogoIdentidades['TEMA_PROFUNDIDAD']!, 16), 16);
+    expect(tamanoNombres(catalogoIdentidades['TEMA_NEOTOKYO_PLUS']!, 16), 16);
   });
 
   test('los tokens de Dulce son el rosa de relleno y el rosa de texto', () {

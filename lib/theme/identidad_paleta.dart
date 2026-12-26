@@ -45,7 +45,8 @@ const double atenuacionFondoHabitacion = 0.8;
 /// Aquí se dice el nivel; la traducción es de cada
 /// identidad.
 enum NivelFondo {
-  /// Nivel 1 — las tres pestañas del shell. El mundo entero.
+  /// Nivel 1 — las pestañas del shell y las pantallas de mucho cielo. El mundo
+  /// entero.
   mundo,
 
   /// Nivel 2 — lo que se abre encima con `Navigator.push`: Colección, Logros,
@@ -91,14 +92,18 @@ class IdentidadPaleta {
   /// está usando mal.
   final String? fontAcento;
 
-  /// Multiplica el tamaño de los roles que van en la letra de lectura (`body*`
-  /// y `label*`). Existe porque las letras manuscritas son más pequeñas a igual
-  /// tamaño: a 16, Caveat se lee menos que Nunito.
-  final double escalaLectura;
+  /// El peso de `body*`: más de 400 si la letra de lectura es fina.
+  final FontWeight pesoLectura;
 
-  /// Si es cierto, `titleMedium` (nombre de ítem: hábito, producto, logro) va en
-  /// la letra de lectura y con [escalaLectura], no en la de titulares.
-  final bool nombresEnLectura;
+  /// Familia de los nombres de ítem (`titleMedium`: un hábito, un producto, un
+  /// logro) y de los botones (`labelLarge`). `null`, las de siempre. Dulce pone
+  /// aquí su manuscrita: tiene encanto en una palabra y cansa en un párrafo
+  /// (D-158).
+  final String? fontNombres;
+
+  /// Multiplica el tamaño de lo que va en [fontNombres]. Existe porque las
+  /// letras manuscritas son más pequeñas a igual tamaño.
+  final double escalaNombres;
 
   /// Radio del elemento protagonista de la pantalla: tarjeta de identidad,
   /// burbuja de mascota, tarjeta de swipe.
@@ -183,8 +188,9 @@ class IdentidadPaleta {
     required this.fontDisplay,
     required this.fontBody,
     this.fontAcento,
-    this.escalaLectura = 1.0,
-    this.nombresEnLectura = false,
+    this.pesoLectura = FontWeight.w400,
+    this.fontNombres,
+    this.escalaNombres = 1.0,
     required this.radioHero,
     required this.radioSecundario,
     this.chaflan = 10.0,
@@ -198,7 +204,7 @@ class IdentidadPaleta {
   });
 }
 
-/// El tamaño [base] en la letra de lectura de esta identidad. Para los pocos
-/// textos que no salen de la escala del tema.
-double tamanoLectura(IdentidadPaleta id, double base) =>
-    base * id.escalaLectura;
+/// El tamaño [base] en la letra de los nombres y los botones de esta identidad.
+/// Para los pocos que no salen de la escala del tema.
+double tamanoNombres(IdentidadPaleta id, double base) =>
+    id.fontNombres == null ? base : base * id.escalaNombres;

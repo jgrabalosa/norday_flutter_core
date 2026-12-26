@@ -20,10 +20,25 @@ class FondoIdentidad extends StatelessWidget {
   /// Ver [NivelFondo].
   final NivelFondo nivel;
 
-  const FondoIdentidad({super.key}) : nivel = NivelFondo.mundo;
+  /// Si encima hay texto o listas: el fondo no lleva nada que compita con las
+  /// letras (D-158). En Profundidad, sin estrellas grandes.
+  final bool conTexto;
 
-  /// El fondo del nivel 2. Ver [NivelFondo.habitacion].
-  const FondoIdentidad.habitacion({super.key}) : nivel = NivelFondo.habitacion;
+  /// Para una pantalla de mucho fondo y poco texto: la bienvenida, una sesión.
+  const FondoIdentidad({super.key})
+    : nivel = NivelFondo.mundo,
+      conTexto = false;
+
+  /// El de las pestañas del shell y demás pantallas de nivel 1 que se leen: el
+  /// mismo mundo, a la misma luz, con [conTexto].
+  const FondoIdentidad.conTexto({super.key})
+    : nivel = NivelFondo.mundo,
+      conTexto = true;
+
+  /// El fondo del nivel 2. Ver [NivelFondo.habitacion]. Siempre se leen.
+  const FondoIdentidad.habitacion({super.key})
+    : nivel = NivelFondo.habitacion,
+      conTexto = true;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +48,11 @@ class FondoIdentidad extends StatelessWidget {
         final Widget adorno;
         switch (id.fondo) {
           case FondoIdentidadTipo.cielo:
-            adorno = FondoEstelar(tokens: id.tokens, nivel: nivel);
+            adorno = FondoEstelar(
+              tokens: id.tokens,
+              nivel: nivel,
+              conDestacadas: !conTexto,
+            );
           case FondoIdentidadTipo.ciudad:
             adorno = FondoCiudad(tokens: id.tokens, nivel: nivel);
           case FondoIdentidadTipo.acumulacion:

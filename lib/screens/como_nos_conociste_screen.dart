@@ -41,7 +41,7 @@ class ComoNosConocisteScreen extends StatelessWidget {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const FondoIdentidad(),
+            const FondoIdentidad.conTexto(),
             SafeArea(
               child: Column(
                 children: [

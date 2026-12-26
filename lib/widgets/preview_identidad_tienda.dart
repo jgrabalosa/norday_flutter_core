@@ -256,8 +256,8 @@ class MaquetaPreviewIdentidad extends StatelessWidget {
             child: Text(
               texto,
               style: GoogleFonts.getFont(
-                id.fontBody,
-                fontSize: tamanoLectura(id, 15),
+                id.fontNombres ?? id.fontBody,
+                fontSize: tamanoNombres(id, 15),
                 fontWeight: FontWeight.w600,
                 color: p.text,
               ),

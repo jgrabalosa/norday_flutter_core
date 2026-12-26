@@ -448,7 +448,7 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
     );
     final estiloDespedida = GoogleFonts.getFont(
       id.fontBody,
-      fontSize: tamanoLectura(id, 16),
+      fontSize: 16,
       color: t.textMuted,
     );
 

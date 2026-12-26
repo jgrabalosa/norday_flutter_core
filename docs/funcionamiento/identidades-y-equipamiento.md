@@ -16,10 +16,20 @@ superficie, fondo y ritmo de animación (`IdentidadPaleta`, en
 |---|---|---|---|---|---|
 | Profundidad | `TEMA_PROFUNDIDAD` | Space Grotesk | Manrope | `glass` | cielo estelar, con constelación |
 | Neotokyo+ | `TEMA_NEOTOKYO_PLUS` | Chakra Petch | IBM Plex Sans | `chamfer` | ciudad |
-| Dulce | `TEMA_DULCE` | Quicksand | Caveat | `pill` a lápiz | papel claro (y burbujas) |
+| Dulce | `TEMA_DULCE` | Quicksand | Quicksand | `pill` a lápiz | papel claro (y burbujas) |
 
-Dulce escribe en Caveat, agrandada un 25 % (`escalaLectura`), y sus nombres de
-ítem van también en Caveat (`nombresEnLectura`). Los titulares, en Quicksand.
+Dulce escribe a mano, en Caveat y un 25 % más grande (`fontNombres` y
+`escalaNombres`), solo los nombres de ítem (`titleMedium`) y los botones
+(`labelLarge`). Lo que se lee va en Quicksand a 500 (`pesoLectura`): hasta la
+D-158 iba todo en Caveat y los párrafos costaban.
+
+**La pestaña elegida** de la barra de abajo va en una pastilla, la misma en las
+tres apps (`barraNavegacionIdentidad`, `widgets/barra_navegacion.dart`, D-158).
+
+**El cielo de Profundidad** no lleva estrellas grandes debajo de un texto
+(D-158): `FondoIdentidad()` es para pantallas de mucho cielo (bienvenida,
+sesión, tarjetas de compartir), `FondoIdentidad.conTexto()` para las pestañas y
+demás pantallas que se leen, y `FondoIdentidad.habitacion()` para el nivel 2.
 
 **Son tres.** Alba se eliminó del cliente el 8-oct-2026: ya no está en el
 catálogo ni existe `FormaIdentidad.hairline`. En el backend, `TEMA_ALBA`
@@ -56,16 +66,17 @@ al deshacer); Neotokyo+ y Dulce pintan el check como siempre.
 
 Hay tres notifiers y
 `aplicarIdentidadEquipada` mueve los tres: `identidadEquipadaNotifier` (la
-identidad completa), `fuentesEquipadasNotifier` (las familias, la escala de
-lectura, `nombresEnLectura` y la forma: lo que `AppTheme.deTema` necesita sin
-poder importar el catálogo) y
+identidad completa), `fuentesEquipadasNotifier` (las familias, con el peso de
+lo que se lee, la escala de los nombres y la forma: lo que `AppTheme.deTema`
+necesita sin poder importar el catálogo) y
 `temaEquipadoNotifier` (sólo los colores, que es lo que escucha el
 `MaterialApp` de cada app y las pantallas aún sin migrar). El color va el
 último a propósito: es el que dispara el repintado, así que cuando salta, la
 letra ya está puesta.
 
 El `TextTheme` sale de la identidad equipada: `display*`/`headline*`/`title*`
-en `fontDisplay`, `body*`/`label*` en `fontBody`. `fontAcento` no entra en ese
+en `fontDisplay`, `body*`/`label*` en `fontBody`, y `titleMedium`/`labelLarge`
+en `fontNombres` si la identidad la tiene. `fontAcento` no entra en ese
 mapeo —se invoca a mano en el único detalle que la usa—, y **las mayúsculas,
 el tracking y la itálica tampoco**: eso lo aplica cada pantalla donde tiene
 sentido. En el tema global, Neotokyo+ pondría en mayúsculas hasta el cuerpo de

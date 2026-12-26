@@ -68,7 +68,7 @@ void main() {
   testWidgets(
     'las tarjetas usan la fuente de la identidad listada, no la equipada',
     (tester) async {
-      // Equipada: Profundidad. Listada: Dulce (Caveat en el cuerpo).
+      // Equipada: Profundidad. Listada: Dulce (Caveat en los nombres).
       aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
       final dulce = catalogoIdentidades['TEMA_DULCE']!;
       await montarEnLista(tester, dulce);
@@ -76,8 +76,8 @@ void main() {
       final texto = tester.widget<Text>(find.text('Beber agua'));
       expect(
         _familia(texto.style),
-        contains(_normalizar(dulce.fontBody)),
-        reason: 'el cuerpo debe ir en la letra de Dulce',
+        contains(_normalizar(dulce.fontNombres!)),
+        reason: 'el nombre de un hábito va en la manuscrita de Dulce',
       );
       final titulo = tester.widget<Text>(find.text('Hoy').first);
       expect(_familia(titulo.style), contains(_normalizar(dulce.fontDisplay)));

@@ -13,10 +13,14 @@ está en `git log`.
 - **«¿Cómo nos conociste?», con «Saltar» siempre a la vista**, fuera de lo que se desliza (D-157).
 - **Un logro suelto sale con Nori** (`NoriLogro`) y no con un trofeo, en «Conseguido» y en su celebración (D-157). Los de una serie siguen con su medalla.
 - **Una contraseña nueva pide 8 caracteres** (antes 6): crear la cuenta, «Guarda a Nori», cambiarla y recuperarla, con la ayuda bajo el campo (D-157). Entrar con una más corta de antes sigue valiendo. El texto es `perfilMinimo8`; `perfilMinimo6` ya no existe.
+- **Dulce se lee en letra redonda** (D-158): los párrafos, los datos y las etiquetas van en Quicksand; en Caveat quedan los nombres y los botones. `IdentidadPaleta` y `FuentesIdentidad` cambian `escalaLectura` y `nombresEnLectura` por `pesoLectura`, `fontNombres` (`nombres`) y `escalaNombres`, y `tamanoLectura()` por `tamanoNombres()`.
+- **El cielo de Profundidad, sin estrellas grandes en las pantallas de nivel 2** ni donde se use `FondoIdentidad.conTexto()` (D-158).
 - **La muestra de una identidad**: sin la pastilla de monedas, y una pestaña de nombre largo se encoge en vez de cortarse (D-157).
 
 ### Añadido
 
+- `barraNavegacionIdentidad`: el tema de la barra de abajo, con la pestaña elegida en una pastilla, el mismo en las tres apps (D-158).
+- `FondoIdentidad.conTexto()`: el fondo de las pestañas y las pantallas que se leen (D-158).
 - `SesionConcentracion.contaraSiNoVuelve`, para saber en la gracia si lo hecho cuenta, y su texto del aviso, `sesionAvisoGraciaCuerpoCuenta` (es, en y pt).
 - **Arrancar sin esperar a la red** (D-157), para el splash de cada app. Nada cambia hasta que la app los llame:
   - `VersionMinimaService.hayQueActualizarAlArrancar()` decide con la última versión mínima guardada en el móvil y pregunta por detrás; solo espera si esa ya no llega.

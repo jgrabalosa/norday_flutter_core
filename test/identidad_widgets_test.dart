@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:norday_flutter_core/theme/identidad_paleta.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -179,7 +178,7 @@ void main() {
     await tester.pump();
     final ctx = tester.element(find.byType(BurbujaContexto));
     final texto = tester.widget<Text>(find.byType(Text));
-    expect(texto.style?.fontSize, tamanoLectura(identidad(ctx), 14));
+    expect(texto.style?.fontSize, 14);
     expect(texto.style?.color, tokens(ctx).textMuted);
     expect(
       tester

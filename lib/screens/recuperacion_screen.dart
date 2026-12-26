@@ -209,7 +209,7 @@ class _RecuperacionScreenState extends State<RecuperacionScreen> {
                               : l.recBotonEnviar,
                           style: TextStyle(
                             color: t.tinta,
-                            fontSize: tamanoLectura(identidad(context), 16),
+                            fontSize: tamanoNombres(identidad(context), 16),
                           ),
                         ),
                 ),

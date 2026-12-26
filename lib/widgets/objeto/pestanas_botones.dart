@@ -112,7 +112,7 @@ class PestanasBotones extends StatelessWidget {
   ) {
     final base = GoogleFonts.getFont(
       id.fontBody,
-      fontSize: tamanoLectura(id, 12),
+      fontSize: 12,
       fontWeight: FontWeight.w700,
       height: 1.1,
       color: color,
