@@ -19,6 +19,9 @@ está en `git log`.
 - **`FilaCuenta` con un interruptor** da a su nombre todo el sitio que queda: «Recordatorio diario» salía cortado en un móvil de 360.
 - **La muestra de una identidad**: sin la pastilla de monedas, y una pestaña de nombre largo se encoge en vez de cortarse (D-157).
 
+- **Una cuenta borrada se cierra en todas las apps** (28-dic): el backend contesta 401 a sus sesiones y cada app hace lo de siempre con una caducada. Mientras se borra desde esta, un 401 de otra petición ya no saca «Tu sesión ha caducado»; si ya se había borrado desde otra, la sesión se cierra en vez de dar error.
+- **Al cambiar la contraseña, este móvil vuelve a apuntarse para los avisos:** el backend quita los de los móviles que se quedan fuera.
+
 ### Añadido
 
 - `estiloDato(context)`: la letra de un dato (una cuenta, unos minutos, un saldo), para que en Dulce no salga con la manuscrita de los botones (D-158).
