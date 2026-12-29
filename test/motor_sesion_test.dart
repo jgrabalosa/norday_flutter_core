@@ -1165,4 +1165,80 @@ void main() {
     expect(motor.sesion.value!.estado, EstadoSesion.perdida);
     await alFrente(tester);
   });
+
+  group('con margen para salir (D-163)', () {
+    Future<MotorSesion> salirConMargen(WidgetTester tester) async {
+      final motor = nuevoMotor(tester);
+      await motor.iniciar();
+      await motor.empezar(duracionObjetivo: const Duration(minutes: 90));
+      reloj.avanzar(const Duration(minutes: 3));
+      expect(await motor.darMargen(const Duration(minutes: 2)), isTrue);
+      await ciclo(tester, irse);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+      return motor;
+    }
+
+    testWidgets('el aviso dice los 2 minutos, y a los 60 s sigue viva', (
+      tester,
+    ) async {
+      final motor = await salirConMargen(tester);
+      expect(avisos.ultimaGracia, const Duration(minutes: 2));
+      for (var i = 0; i < 30; i++) {
+        reloj.avanzar(const Duration(seconds: 2));
+        await tester.pump(const Duration(seconds: 2));
+      }
+      expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+      await ciclo(tester, volver);
+      await tester.pump();
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+      await alFrente(tester);
+      await motor.rendirse();
+    });
+
+    testWidgets('poner la música y bloquear el móvil sin volver: la sesión '
+        'sigue hasta el final', (tester) async {
+      final motor = await salirConMargen(tester);
+      reloj.avanzar(const Duration(seconds: 40));
+      pantalla.valor = false;
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+      reloj.avanzar(const Duration(minutes: 87));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(motor.sesion.value!.estado, EstadoSesion.completada);
+      await alFrente(tester);
+    });
+
+    testWidgets('bloqueado y dormido antes de que nos enteremos: al despertar, '
+        'pasado el margen, también sigue', (tester) async {
+      final motor = await salirConMargen(tester);
+      pantalla.valor = false;
+      reloj.avanzar(const Duration(minutes: 10));
+      await motor.comprobar();
+      await tester.pump();
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+      await alFrente(tester);
+      await motor.rendirse();
+    });
+
+    testWidgets('sin volver ni bloquear, se para al acabar el margen', (
+      tester,
+    ) async {
+      final motor = await salirConMargen(tester);
+      reloj.avanzar(const Duration(minutes: 2, seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(motor.sesion.value!.estado, EstadoSesion.perdida);
+      await alFrente(tester);
+    });
+
+    testWidgets('sin sesión en marcha, no hay margen', (tester) async {
+      final motor = nuevoMotor(tester);
+      await motor.iniciar();
+      expect(await motor.darMargen(const Duration(minutes: 2)), isFalse);
+    });
+  });
 }

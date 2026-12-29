@@ -353,6 +353,21 @@ class MotorSesion {
     return nueva;
   });
 
+  /// Deja salir de la app durante [margen], desde ahora, sin que la sesión se
+  /// acabe: para algo que la app misma manda a hacer fuera. El aviso de la
+  /// gracia dice lo que queda. Si estando fuera se bloquea el móvil, la sesión
+  /// sigue; si no se vuelve ni se bloquea, se acaba como cualquier salida.
+  /// `false` si no hay una sesión corriendo.
+  Future<bool> darMargen(Duration margen) async {
+    final s = await _aplicar((s, m) => s.actualizar(m).darMargen(m, margen));
+    return s?.estado == EstadoSesion.corriendo;
+  }
+
+  /// Mira ahora lo que toque: si ha llegado la meta o el final de la gracia y,
+  /// con la app detrás, la pantalla. Para una alarma de la app que despierta el
+  /// móvil. Antes de hora no cambia nada.
+  Future<void> comprobar() => _vigilar();
+
   /// Olvida la sesión acabada, cuando la app ya la ha recogido. Lanza
   /// [StateError] si sigue activa: una sesión en curso se termina o se
   /// rinde, no se borra.
@@ -507,6 +522,15 @@ class MotorSesion {
   Future<void> _vigilar() async {
     final s = _sesion.value;
     if (s == null || !s.estado.activa || _desechado) return;
+    // Fuera con margen y con el móvil bloqueado: no se ha ido a otra cosa.
+    // Antes que la hora: si dormía, el margen puede haber pasado de largo.
+    if (_detras &&
+        s.estado == EstadoSesion.enGracia &&
+        s.margenHastaMonoMs != null &&
+        !await _consultarPantalla()) {
+      await _aplicar((s, m) => s.bloquearFuera(m));
+      return;
+    }
     try {
       final mono = await reloj.monotonicoMs();
       if (!s.actualizar(mono).estado.activa) {
@@ -614,7 +638,10 @@ class MotorSesion {
     var objetivo = s.metaMonoMs!;
     final finGracia = s.finGraciaMonoMs;
     if (finGracia != null && finGracia + 1 < objetivo) objetivo = finGracia + 1;
-    _tic = Timer(Duration(milliseconds: math.max(0, objetivo - mono)), _tictac);
+    _tic = Timer(
+      Duration(milliseconds: math.max(0, objetivo - mono)),
+      _vigilar,
+    );
   }
 
   /// La sesión guardada. Lo ilegible se borra, salvo lo escrito por una

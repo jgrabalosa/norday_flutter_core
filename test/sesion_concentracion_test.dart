@@ -787,4 +787,81 @@ void main() {
       expect(s.transcurrido(inicio + 40 * min), const Duration(minutes: 40));
     });
   });
+
+  // «Mi música» de Norday Focus (D-163): salir con permiso.
+  group('el margen para salir', () {
+    const seg = 1000;
+    SesionConcentracion conMargen() =>
+        corriendo().darMargen(inicio + 5 * min, const Duration(minutes: 2));
+
+    test('fuera, la gracia dura hasta el final del margen', () {
+      final fuera = conMargen().salir(inicio + 5 * min + 3 * seg);
+      expect(fuera.estado, EstadoSesion.enGracia);
+      expect(fuera.finGraciaMonoMs, inicio + 7 * min);
+      expect(fuera.actualizar(inicio + 7 * min).estado, EstadoSesion.enGracia);
+      final tarde = fuera.actualizar(inicio + 7 * min + 1);
+      expect(tarde.estado, EstadoSesion.perdida);
+      expect(tarde.motivoPerdida, MotivoPerdida.salida);
+    });
+
+    test('saliendo al final del margen quedan los 10 segundos de siempre', () {
+      final fuera = conMargen().salir(inicio + 7 * min - 1 * seg);
+      expect(fuera.finGraciaMonoMs, inicio + 7 * min + 9 * seg);
+    });
+
+    test('volver lo gasta: la siguiente salida es la de siempre', () {
+      final vuelta = conMargen()
+          .salir(inicio + 5 * min + 3 * seg)
+          .volver(inicio + 5 * min + 40 * seg);
+      expect(vuelta.estado, EstadoSesion.corriendo);
+      expect(vuelta.margenHastaMonoMs, isNull);
+      final otra = vuelta.salir(inicio + 5 * min + 50 * seg);
+      expect(otra.finGraciaMonoMs, inicio + 6 * min);
+    });
+
+    test('bloquear el móvil fuera, con margen, no la para: sigue contando', () {
+      final fuera = conMargen().salir(inicio + 5 * min + 3 * seg);
+      final bloqueada = fuera.bloquearFuera(inicio + 6 * min);
+      expect(bloqueada.estado, EstadoSesion.corriendo);
+      // Lo que quede de margen sigue valiendo si desbloquea enseguida.
+      expect(bloqueada.margenHastaMonoMs, inicio + 7 * min);
+      // Y si nos enteramos tarde, porque el móvil dormía, también.
+      expect(
+        fuera.bloquearFuera(inicio + 20 * min).estado,
+        EstadoSesion.corriendo,
+      );
+      expect(
+        fuera.bloquearFuera(inicio + 26 * min).estado,
+        EstadoSesion.completada,
+      );
+    });
+
+    test('sin margen, bloquear fuera no cambia nada', () {
+      final fuera = corriendo().salir(inicio + 5 * min);
+      expect(fuera.bloquearFuera(inicio + 5 * min + 2 * seg), same(fuera));
+    });
+
+    test('solo corriendo, y va y vuelve del JSON; sin él, como siempre', () {
+      final acabada = corriendo().terminar(inicio + 12 * min);
+      expect(
+        acabada.darMargen(inicio + 13 * min, const Duration(minutes: 2)),
+        same(acabada),
+      );
+      final fuera = conMargen().salir(inicio + 5 * min + 3 * seg);
+      final vuelta = SesionConcentracion.fromJson(
+        (jsonDecode(jsonEncode(fuera.toJson())) as Map).cast<String, Object?>(),
+      );
+      expect(vuelta, fuera);
+      expect(vuelta!.finGraciaMonoMs, inicio + 7 * min);
+      expect(corriendo().toJson().containsKey('margenHastaMonoMs'), isFalse);
+    });
+
+    test('alargar lo conserva', () {
+      final s = conMargen().alargar(
+        const Duration(minutes: 5),
+        maximo: const Duration(minutes: 120),
+      );
+      expect(s.margenHastaMonoMs, inicio + 7 * min);
+    });
+  });
 }

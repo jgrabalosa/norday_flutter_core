@@ -27,6 +27,7 @@ está en `git log`.
 
 ### Añadido
 
+- **`MotorSesion.darMargen(Duration)`**: salir de la app con permiso durante un rato sin que la sesión se acabe, para algo que la app misma manda a hacer fuera («Mi música» de Norday Focus). Si estando fuera se bloquea el móvil, la sesión sigue. Y `MotorSesion.comprobar()`, para la alarma de la app que despierta el móvil.
 - `estiloDato(context)`: la letra de un dato (una cuenta, unos minutos, un saldo), para que en Dulce no salga con la manuscrita de los botones (D-158).
 - `barraNavegacionIdentidad`: el tema de la barra de abajo, con la pestaña elegida en una pastilla, el mismo en las tres apps (D-158).
 - `FondoIdentidad.conTexto()`: el fondo de las pestañas y las pantallas que se leen (D-158).
