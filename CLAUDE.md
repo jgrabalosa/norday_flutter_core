@@ -8,8 +8,8 @@ Consumidores hoy (detalle en `docs/funcionamiento/consumidores.md`):
 
 - `habitos_app_mobile` (Norday Habits) — por tag: `main` en `v0.73.0` (la 2.1,
   publicada; la app, en pausa).
-- `enfoque_app_mobile` (Norday Focus) — por tag: `main` en `v0.73.0` (la
-  1.0.0) y la rama de la 1.0.1, en pruebas, en `v0.75.0`; sin publicar.
+- `enfoque_app_mobile` (Norday Focus) — por tag: `main` en `v0.77.0` (la
+  1.0.1, enviada a la prueba cerrada de Play).
 - `conocimiento_app_mobile` (Norday Conocimiento) — por tag:
   `wip-conocimiento` en `v0.75.0` (en construcción, sin publicar).
 
