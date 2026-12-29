@@ -2,7 +2,7 @@
 
 La regla Motor vs Disparadores está en el `CLAUDE.md`; aquí, el inventario
 detallado de lo que hay en cada carpeta, y qué se queda en la app. **Al día con
-la 0.76.0** (25-dic-2026).
+la 0.77.0** (29-dic-2026).
 
 **Aquí (motor):**
 

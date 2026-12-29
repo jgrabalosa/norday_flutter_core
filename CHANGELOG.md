@@ -5,6 +5,8 @@ está en `git log`.
 
 ## Sin publicar
 
+## 0.77.0 — 29-dic-2026
+
 ### Cambiado
 
 - **Salir más de 10 s con 10 minutos hechos ya no pierde la sesión** (D-155): `SesionConcentracion` acaba `terminada`, con el fin en la salida, y `acabadaAlSalir` lo dice. Con menos de 10, `perdida`, como antes. Solo se nota en Norday Focus, la única que usa la sesión del core.
@@ -18,13 +20,10 @@ está en `git log`.
 - **`MiniMascota` ya no flota** (D-158): es una Nori de 56 que va en una fila de la app, con `alTocar`. Fuera `areaSize` y `margenDerecho`, y fuera `BurbujaFlotante`, que solo usaba ella.
 - **`FilaCuenta` con un interruptor** da a su nombre todo el sitio que queda: «Recordatorio diario» salía cortado en un móvil de 360.
 - **La muestra de una identidad**: sin la pastilla de monedas, y una pestaña de nombre largo se encoge en vez de cortarse (D-157).
-
 - **Una cuenta borrada se cierra en todas las apps** (28-dic): el backend contesta 401 a sus sesiones y cada app hace lo de siempre con una caducada. Mientras se borra desde esta, un 401 de otra petición ya no saca «Tu sesión ha caducado»; si ya se había borrado desde otra, la sesión se cierra en vez de dar error.
 - **Al cambiar la contraseña, este móvil vuelve a apuntarse para los avisos:** el backend quita los de los móviles que se quedan fuera.
-
 - **La sesión de concentración se vigila también con la actividad destruida** (`detached`, si la app conserva el motor de Flutter), y un aviso que no contesta en 3 s ya no la deja sin acabar (`MotorSesion.topeAviso`). Solo se nota en Norday Focus.
 - **Con el móvil dormido más allá de la meta, la sesión acaba en cuanto despierta** (2 s como mucho), sin esperar a volver a la app: los temporizadores de Dart no cuentan lo que duerme el procesador.
-
 - **Los apartados de «Cómo funciona» van en su tarjeta también en Profundidad** (`ApartadoDesplegable`, con `elegible`): salían sueltos sobre el cielo. En Neotokyo+ y en Dulce, igual.
 
 ### Arreglado
