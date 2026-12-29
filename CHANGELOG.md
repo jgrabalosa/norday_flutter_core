@@ -23,6 +23,7 @@ está en `git log`.
 - **Al cambiar la contraseña, este móvil vuelve a apuntarse para los avisos:** el backend quita los de los móviles que se quedan fuera.
 
 - **La sesión de concentración se vigila también con la actividad destruida** (`detached`, si la app conserva el motor de Flutter), y un aviso que no contesta en 3 s ya no la deja sin acabar (`MotorSesion.topeAviso`). Solo se nota en Norday Focus.
+- **Con el móvil dormido más allá de la meta, la sesión acaba en cuanto despierta** (2 s como mucho), sin esperar a volver a la app: los temporizadores de Dart no cuentan lo que duerme el procesador.
 
 ### Añadido
 

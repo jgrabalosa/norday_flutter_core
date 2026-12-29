@@ -148,7 +148,9 @@ class AvisosSesionNulos implements AvisosSesion {
 /// salir llevaba el mínimo hecho y perdida si no (D-155). El fin
 /// por tiempo se detecta con un temporizador (cada segundo con la app
 /// delante; con la app detrás, uno solo a la meta o al fin de la gracia) y,
-/// si el proceso estaba dormido, al volver.
+/// si el proceso estaba dormido, en la primera vigilancia tras despertar o al
+/// volver. Con el procesador dormido no corre nada de aquí: a la hora en punto
+/// tiene que despertarlo la app, con una alarma suya.
 ///
 /// Escucha con [AppLifecycleListener]
 /// (https://api.flutter.dev/flutter/widgets/AppLifecycleListener-class.html),
@@ -187,7 +189,7 @@ class MotorSesion {
   final Duration esperaSegundaConsulta;
 
   /// Cada cuánto se consulta la pantalla mientras la app está en `paused`
-  /// con la sesión corriendo (ver la limitación en la clase).
+  /// con la sesión activa (ver la limitación en la clase).
   final Duration intervaloVigilancia;
 
   /// Dónde se guarda la sesión en `SharedPreferences`.
@@ -498,6 +500,25 @@ class MotorSesion {
 
   Future<void> _tictac() => _aplicar((s, m) => s.actualizar(m));
 
+  /// Cada [intervaloVigilancia] con la app detrás. Además de la pantalla, mira
+  /// si ya ha llegado la meta o el final de la gracia: los temporizadores de
+  /// Dart no cuentan lo que el procesador ha dormido, así que el de la meta
+  /// llega tarde justo eso, y este, en cuanto el móvil despierta.
+  Future<void> _vigilar() async {
+    final s = _sesion.value;
+    if (s == null || !s.estado.activa || _desechado) return;
+    try {
+      final mono = await reloj.monotonicoMs();
+      if (!s.actualizar(mono).estado.activa) {
+        await _tictac();
+        return;
+      }
+    } catch (e) {
+      debugPrint('MotorSesion: no se pudo mirar la hora: $e');
+    }
+    await _comprobarSalida(_generacion);
+  }
+
   /// Pone [nueva], la guarda si ha cambiado, lanza los avisos y reprograma
   /// el temporizador.
   Future<void> _poner(
@@ -570,15 +591,14 @@ class MotorSesion {
     _tic?.cancel();
     _tic = null;
     final s = _sesion.value;
-    final vigilar =
-        !_desechado && _detras && s?.estado == EstadoSesion.corriendo;
+    final vigilar = !_desechado && _detras && (s?.estado.activa ?? false);
     if (!vigilar) {
       _vigia?.cancel();
       _vigia = null;
     } else {
       _vigia ??= Timer.periodic(
         intervaloVigilancia,
-        (_) => _comprobarSalida(_generacion),
+        (_) => unawaited(_vigilar()),
       );
     }
     if (_desechado) return;

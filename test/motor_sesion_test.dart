@@ -1130,4 +1130,39 @@ void main() {
       motor.dispose();
     });
   });
+
+  testWidgets('bloqueado y dormido más allá de la meta: en cuanto el '
+      'procesador corre, la vigilancia la cierra, sin esperar a un '
+      'temporizador que se quedó atrás (29-dic-2026)', (tester) async {
+    final motor = nuevoMotor(tester);
+    await motor.iniciar();
+    pantalla.valor = false;
+    await motor.empezar(duracionObjetivo: const Duration(minutes: 90));
+    await ciclo(tester, irse);
+    // El móvil duerme hora y media: pasa el reloj, no los temporizadores.
+    reloj.avanzar(const Duration(minutes: 91));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(motor.sesion.value!.estado, EstadoSesion.completada);
+    expect(motor.sesion.value!.duracion, const Duration(minutes: 90));
+    await alFrente(tester);
+  });
+
+  testWidgets('en la gracia, igual: dormido más allá de su final, se acaba al '
+      'despertar', (tester) async {
+    final motor = nuevoMotor(tester);
+    await motor.iniciar();
+    await motor.empezar(duracionObjetivo: const Duration(minutes: 90));
+    reloj.avanzar(const Duration(minutes: 3));
+    await ciclo(tester, irse);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+    pantalla.valor = false;
+    reloj.avanzar(const Duration(minutes: 5));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(motor.sesion.value!.estado, EstadoSesion.perdida);
+    await alFrente(tester);
+  });
 }
