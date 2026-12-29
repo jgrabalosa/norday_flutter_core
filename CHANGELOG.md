@@ -22,6 +22,8 @@ está en `git log`.
 - **Una cuenta borrada se cierra en todas las apps** (28-dic): el backend contesta 401 a sus sesiones y cada app hace lo de siempre con una caducada. Mientras se borra desde esta, un 401 de otra petición ya no saca «Tu sesión ha caducado»; si ya se había borrado desde otra, la sesión se cierra en vez de dar error.
 - **Al cambiar la contraseña, este móvil vuelve a apuntarse para los avisos:** el backend quita los de los móviles que se quedan fuera.
 
+- **La sesión de concentración se vigila también con la actividad destruida** (`detached`, si la app conserva el motor de Flutter), y un aviso que no contesta en 3 s ya no la deja sin acabar (`MotorSesion.topeAviso`). Solo se nota en Norday Focus.
+
 ### Añadido
 
 - `estiloDato(context)`: la letra de un dato (una cuenta, unos minutos, un saldo), para que en Dulce no salga con la manuscrita de los botones (D-158).

@@ -55,10 +55,14 @@ class AvisosFalsos implements AvisosSesion {
   Duration? ultimaGracia;
   DateTime? ultimoFin;
 
+  /// El aviso de gracia no contesta nunca (un plugin colgado).
+  bool graciaColgada = false;
+
   @override
   Future<void> avisarGracia(Duration quedan) async {
     ultimaGracia = quedan;
     llamadas.add('gracia');
+    if (graciaColgada) await Completer<void>().future;
   }
 
   @override
@@ -540,6 +544,55 @@ void main() {
       motor.dispose();
     });
 
+    // 29-dic-2026: Android destruye la pantalla de Focus con la app detrás y el
+    // servicio la mantiene viva. La sesión tiene que seguir vigilada.
+    testWidgets('con la actividad destruida se sigue vigilando la pantalla', (
+      tester,
+    ) async {
+      final motor = await empezado(tester);
+      pantalla.valor = false;
+      await ciclo(tester, [...irse, AppLifecycleState.detached]);
+      expect(motor.sesion.value!.estado, EstadoSesion.corriendo);
+
+      reloj.avanzar(const Duration(minutes: 12));
+      pantalla.valor = true;
+      await tester.pump(const Duration(seconds: 2));
+      await segundaConsulta(tester);
+      expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+
+      reloj.avanzar(const Duration(seconds: 11));
+      await tester.pump(const Duration(seconds: 11));
+      final s = motor.sesion.value!;
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.acabadaAlSalir, isTrue);
+      motor.dispose();
+    });
+
+    testWidgets('con la actividad destruida, el desbloqueo también cuenta', (
+      tester,
+    ) async {
+      final motor = await empezado(tester);
+      pantalla.valor = false;
+      await ciclo(tester, [...irse, AppLifecycleState.detached]);
+      pantalla.valor = true;
+      final aviso = motor.avisarDesbloqueo();
+      await segundaConsulta(tester);
+      await aviso;
+      expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+      motor.dispose();
+    });
+
+    testWidgets('con la actividad destruida y la pantalla apagada, se completa '
+        'a su hora', (tester) async {
+      final motor = await empezado(tester);
+      pantalla.valor = false;
+      await ciclo(tester, [...irse, AppLifecycleState.detached]);
+      reloj.avanzar(const Duration(minutes: 25));
+      await tester.pump(const Duration(minutes: 25));
+      expect(motor.sesion.value!.estado, EstadoSesion.completada);
+      motor.dispose();
+    });
+
     testWidgets('al volver se deja de vigilar', (tester) async {
       pantalla.valor = false;
       final motor = await empezado(tester);
@@ -600,6 +653,21 @@ void main() {
       await tester.pump();
       await segundaConsulta(tester);
       expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+      motor.dispose();
+    });
+
+    testWidgets('un aviso que no contesta nunca no deja la sesión sin acabar', (
+      tester,
+    ) async {
+      final motor = await empezado(tester);
+      avisos.graciaColgada = true;
+      await ciclo(tester, irse);
+      await segundaConsulta(tester);
+      expect(motor.sesion.value!.estado, EstadoSesion.enGracia);
+      reloj.avanzar(const Duration(seconds: 11));
+      await tester.pump(MotorSesion.topeAviso);
+      await tester.pump(const Duration(seconds: 11));
+      expect(motor.sesion.value!.estado, EstadoSesion.perdida);
       motor.dispose();
     });
 

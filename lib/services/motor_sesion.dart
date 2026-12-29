@@ -138,6 +138,12 @@ class AvisosSesionNulos implements AvisosSesion {
 /// garantía completa. Lo que se escape se resuelve como mucho al volver: la
 /// sesión sigue y se completa o se pierde por tiempo.
 ///
+/// Android puede también destruir la actividad con la app detrás y dejar vivo
+/// el proceso (su servicio en primer plano). Con ella se va el motor de
+/// Flutter, y con él este, **salvo que la app lo conserve**
+/// (`shouldDestroyEngineWithHost`); si lo conserva, llega `detached` y aquí
+/// todo sigue: la vigilancia, la meta y los avisos.
+///
 /// `resumed` dentro de la gracia vuelve a corriendo; fuera, terminada si al
 /// salir llevaba el mínimo hecho y perdida si no (D-155). El fin
 /// por tiempo se detecta con un temporizador (cada segundo con la app
@@ -191,6 +197,10 @@ class MotorSesion {
   /// `WidgetsBinding.instance`.
   final WidgetsBinding? binding;
 
+  /// Lo más que se espera a un aviso. Van dentro de la cola del motor: uno que
+  /// no contestara dejaría la sesión sin acabar.
+  static const Duration topeAviso = Duration(seconds: 3);
+
   final ValueNotifier<SesionConcentracion?> _sesion = ValueNotifier(null);
   final ValueNotifier<Duration> _restante = ValueNotifier(Duration.zero);
   final ValueNotifier<Duration> _transcurrido = ValueNotifier(Duration.zero);
@@ -223,6 +233,13 @@ class MotorSesion {
       _ciclo == null ||
       _ciclo == AppLifecycleState.resumed ||
       _ciclo == AppLifecycleState.inactive;
+
+  /// Detrás del todo: `paused`, o `detached` con el proceso vivo (Android ha
+  /// destruido la actividad y la app conserva el motor de Flutter mientras hay
+  /// sesión). En los dos, la pantalla se vigila igual.
+  bool get _detras =>
+      _ciclo == AppLifecycleState.paused ||
+      _ciclo == AppLifecycleState.detached;
 
   /// Engancha el ciclo de vida y recompone la sesión guardada, si la hay.
   /// Hay que llamarlo una vez, antes de [empezar].
@@ -292,8 +309,7 @@ class MotorSesion {
   /// `paused` llegó antes de que hubiera sesión que vigilar), hace ahora la
   /// comprobación de salida. Fuera de la cola: se llama desde dentro.
   void _siSigueDetras() {
-    if (_ciclo == AppLifecycleState.paused &&
-        _sesion.value?.estado == EstadoSesion.corriendo) {
+    if (_detras && _sesion.value?.estado == EstadoSesion.corriendo) {
       unawaited(_comprobarSalida(_generacion));
     }
   }
@@ -359,9 +375,9 @@ class MotorSesion {
   /// (https://developer.android.com/reference/android/content/Intent#ACTION_USER_PRESENT),
   /// para el caso de bloquear con la sesión delante, desbloquear y abrir
   /// otra app sin que la nuestra llegue a `resumed`. Si el ciclo sigue en
-  /// `paused`, hace la misma doble consulta que un `paused`; si no, nada.
+  /// `paused` (o `detached`), hace la misma doble consulta que un `paused`; si no, nada.
   Future<void> avisarDesbloqueo() {
-    if (_ciclo != AppLifecycleState.paused) return Future<void>.value();
+    if (!_detras) return Future<void>.value();
     return _comprobarSalida(_generacion);
   }
 
@@ -544,7 +560,7 @@ class MotorSesion {
 
   Future<void> _seguro(Future<void> Function() aviso) async {
     try {
-      await aviso();
+      await aviso().timeout(topeAviso);
     } catch (e) {
       debugPrint('MotorSesion: aviso fallido: $e');
     }
@@ -555,9 +571,7 @@ class MotorSesion {
     _tic = null;
     final s = _sesion.value;
     final vigilar =
-        !_desechado &&
-        _ciclo == AppLifecycleState.paused &&
-        s?.estado == EstadoSesion.corriendo;
+        !_desechado && _detras && s?.estado == EstadoSesion.corriendo;
     if (!vigilar) {
       _vigia?.cancel();
       _vigia = null;
