@@ -17,6 +17,7 @@ import '../theme/mascota_refresh.dart';
 import '../widgets/barra_progreso.dart';
 import '../widgets/fondo_identidad.dart';
 import '../widgets/medalla_logro.dart';
+import '../widgets/nori_logro.dart';
 import '../widgets/nori_vestida.dart';
 import '../widgets/objeto/pastilla_saldo.dart';
 import '../widgets/skeleton.dart';
@@ -726,7 +727,7 @@ class _LogrosScreenState extends State<LogrosScreen> {
     ];
   }
 
-  /// El trofeo (o el candado) en la figura de la identidad. Conseguido lleva
+  /// Nori (o el candado) en la figura de la identidad. Conseguido lleva
   /// resplandor; pendiente, ni relleno ni luz.
   Widget _insignia(IdentidadPaleta id, TokensContextuales t, bool conseguido) {
     final color = conseguido ? t.points : t.textMuted;
@@ -753,11 +754,9 @@ class _LogrosScreenState extends State<LogrosScreen> {
               ]
             : const [],
       ),
-      child: Icon(
-        conseguido ? LucideIcons.trophy : LucideIcons.lock,
-        size: 22,
-        color: color,
-      ),
+      child: conseguido
+          ? const NoriLogro(tamano: 34)
+          : Icon(LucideIcons.lock, size: 22, color: color),
     );
   }
 

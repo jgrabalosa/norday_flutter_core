@@ -118,7 +118,11 @@ está en `sesion-concentracion.md`.
    los del invitado, `invitadoGuardar`, `invitadoPerfil` e `invitadoBorrar`,
    cuya caída sí habla de hábitos (`cuenta-invitado.md`); y `pestanas` (una
    lista de `PestanaDeApp`: icono y texto), las de la vista previa de una
-   identidad, que sin registrar son las de Habits. El core lee con `TextosApp.nombreDe(context)` y
+   identidad, que sin registrar son las de Habits; y `muestraIdentidad`
+   (`MuestraDeApp`), lo que esa vista enseña encima: la pantalla principal de
+   la app en pequeño, pintada con la identidad que recibe y nunca con la
+   equipada (`MaquetaPreviewIdentidad.decoracionTarjeta` da la superficie).
+   Sin registrar, «Hoy» con dos hábitos. El core lee con `TextosApp.nombreDe(context)` y
    sus hermanos, nunca la clave directamente. El título de la tarea
    (`onGenerateTitle`) es de cada app: no lo pinta el core.
    `TextosApp.noriBienvenida` (`WidgetBuilder?`, T-228) es el Nori de la

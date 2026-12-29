@@ -13,8 +13,9 @@ import 'superficie_identidad.dart';
 /// Así la pantalla decide si se abre uno a la vez (como «Cómo funciona») o
 /// varios.
 ///
-/// - La tarjeta es [SuperficieIdentidad] (en Dulce, con su filo a lápiz). El
-///   toque es solo de la cabecera, de [altoMinimoCabecera] como mínimo y con
+/// - La tarjeta es [SuperficieIdentidad] (en Dulce, con su filo a lápiz) y va
+///   en modo `elegible`: sin él, en Profundidad no pinta ni fondo ni filo y los
+///   apartados salían sueltos sobre el cielo. El toque es solo de la cabecera, de [altoMinimoCabecera] como mínimo y con
 ///   la forma de la tarjeta.
 /// - Abre y cierra con `AnimatedSize` ([AppMovimiento.corto]). Con «reducir
 ///   movimiento», de golpe y **sin** `AnimatedSize`: con duración cero se
@@ -66,6 +67,7 @@ class ApartadoDesplegable extends StatelessWidget {
 
     return SuperficieIdentidad(
       relleno: EdgeInsets.zero,
+      elegible: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

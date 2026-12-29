@@ -50,6 +50,26 @@ void main() {
     expect(await ApiServiceCore.getToken(), 'viejo');
   });
 
+  test('este móvil vuelve a apuntarse para los avisos', () async {
+    final apuntados = <(int, String?)>[];
+    ApiServiceCore.volverAApuntarAvisos = (id) async =>
+        apuntados.add((id, await ApiServiceCore.getToken()));
+    addTearDown(ApiServiceCore.reiniciarAvisosParaTest);
+
+    respuesta = http.Response(jsonEncode({'token': 'nuevo'}), 200);
+    await ApiServiceCore.cambiarContrasena(7, 'antes', 'despues');
+    await Future<void>.delayed(Duration.zero);
+    expect(apuntados, [(7, 'nuevo')]);
+
+    respuesta = http.Response(jsonEncode({'token': 'x'}), 400);
+    await expectLater(
+      ApiServiceCore.cambiarContrasena(7, 'mal', 'despues'),
+      throwsA(isA<ApiException>()),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(apuntados, hasLength(1));
+  });
+
   test('la contraseña va en el perfil solo si se da', () async {
     respuesta = http.Response('ok', 200);
     await ApiServiceCore.actualizarUsuario(7, 'Ana', 'ana', 'a@a.es');

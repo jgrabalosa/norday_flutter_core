@@ -116,6 +116,10 @@ void main() {
   }
 
   Future<void> abrir(WidgetTester tester) async {
+    // Un móvil de verdad: la superficie por defecto de los tests es baja.
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('es'),
@@ -212,6 +216,29 @@ void main() {
     expect(eventos.last.$2, {'origen': 'menu', 'metodo': 'correo'});
     final alta = eventos.firstWhere((e) => e.$1 == 'registro_completado');
     expect(alta.$2, {'metodo': 'correo', 'desde_invitado': 'si'});
+  });
+
+  testWidgets('con una contraseña de menos de 8 lo dice y no llama al servidor '
+      '(P9, D-157)', (tester) async {
+    await abrir(tester);
+    await tester.tap(find.text(l.guardaConCorreo));
+    await bombear(tester);
+    peticiones.clear();
+    expect(find.text(l.perfilMinimo8), findsOneWidget); // la ayuda del campo
+    await tester.enterText(
+      find.widgetWithText(CampoIdentidad, l.perfilLabelEmail),
+      'ana@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(CampoIdentidad, l.loginLabelContrasena),
+      '1234567',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, l.guardaGuardar));
+    await bombear(tester);
+
+    expect(find.text(l.perfilMinimo8), findsNWidgets(2));
+    expect(peticiones, isEmpty);
+    expect(resultado, isNull);
   });
 
   testWidgets('Google con un usuario: guardada y metodo google', (
@@ -472,6 +499,10 @@ void main() {
     );
 
     Future<void> abrirConPantallaDeAntes(WidgetTester tester) async {
+      // Un móvil de verdad: la superficie por defecto de los tests es baja.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('es'),

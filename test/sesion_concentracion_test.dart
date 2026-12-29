@@ -142,12 +142,97 @@ void main() {
       expect(s.minutos, 25);
     });
 
-    test('si la meta llega después de la gracia, perdida', () {
+    test('si la meta llega después de la gracia, cuenta hasta la salida', () {
       final s = corriendo()
           .salir(inicio + 25 * min - 11 * seg)
           .actualizar(inicio + 25 * min);
-      expect(s.estado, EstadoSesion.perdida);
-      expect(s.motivoPerdida, MotivoPerdida.salida);
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.minutos, 24);
+    });
+
+    test('con el mínimo hecho, no volver la da por terminada en la salida '
+        '(D-155)', () {
+      final s = corriendo()
+          .salir(inicio + 12 * min + 30 * seg)
+          .volver(inicio + 40 * min);
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.acabadaAlSalir, isTrue);
+      expect(s.motivoPerdida, isNull);
+      expect(s.salidaMonoMs, isNull);
+      expect(s.finMonoMs, inicio + 12 * min + 30 * seg);
+      expect(s.minutos, 12);
+    });
+
+    test('el borde de los 10 minutos se mide en la salida, no al vencer la '
+        'gracia', () {
+      final justo = corriendo()
+          .salir(inicio + 10 * min)
+          .actualizar(inicio + 11 * min);
+      expect(justo.estado, EstadoSesion.terminada);
+      expect(justo.minutos, 10);
+
+      // A 9:59,999 no llega, aunque la gracia venza pasados los 10.
+      final casi = corriendo()
+          .salir(inicio + 10 * min - 1)
+          .actualizar(inicio + 11 * min);
+      expect(casi.estado, EstadoSesion.perdida);
+      expect(casi.motivoPerdida, MotivoPerdida.salida);
+      expect(casi.acabadaAlSalir, isFalse);
+      expect(casi.minutos, 0);
+    });
+
+    test('contaraSiNoVuelve lo dice en la gracia, y solo en ella', () {
+      expect(corriendo().salir(inicio + 9 * min).contaraSiNoVuelve, isFalse);
+      expect(corriendo().salir(inicio + 10 * min).contaraSiNoVuelve, isTrue);
+      expect(corriendo().contaraSiNoVuelve, isFalse);
+      expect(
+        corriendo().terminar(inicio + 15 * min).contaraSiNoVuelve,
+        isFalse,
+      );
+    });
+
+    test('terminar a mano no es acabar al salir', () {
+      final s = corriendo().terminar(inicio + 15 * min);
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.acabadaAlSalir, isFalse);
+    });
+
+    test('con el proceso muerto entre las dos consultas, la marca vale como '
+        'salida', () {
+      final s = corriendo()
+          .marcarSalidaPendiente(inicio + 20 * min)
+          .recomponer(
+            monoMs: inicio + 50 * min,
+            ahoraUtc: inicioUtc.add(const Duration(minutes: 50)),
+          );
+      expect(s.estado, EstadoSesion.terminada);
+      expect(s.acabadaAlSalir, isTrue);
+      expect(s.minutos, 20);
+    });
+
+    test('acabadaAlSalir se guarda y vuelve; sin la clave, falso', () {
+      final s = corriendo()
+          .salir(inicio + 15 * min)
+          .actualizar(inicio + min * 20);
+      final json = s.toJson();
+      expect(SesionConcentracion.fromJson(json), s);
+      expect(SesionConcentracion.fromJson(json)!.acabadaAlSalir, isTrue);
+      final vieja = SesionConcentracion.fromJson(
+        {...json}..remove('acabadaAlSalir'),
+      )!;
+      expect(vieja.estado, EstadoSesion.terminada);
+      expect(vieja.acabadaAlSalir, isFalse);
+      // En otro estado no cuadra: ilegible.
+      final perdida = corriendo()
+          .salir(inicio + min)
+          .actualizar(inicio + 5 * min);
+      expect(
+        SesionConcentracion.fromJson({
+          ...perdida.toJson(),
+          'acabadaAlSalir': true,
+        }),
+        isNull,
+      );
     });
 
     test('salir dos veces no mueve el inicio de la gracia', () {
@@ -641,8 +726,12 @@ void main() {
       expect(a.modo, ModoSesion.cronometro);
 
       final tarde = fuera.actualizar(inicio + 30 * min + 10 * seg + 1);
-      expect(tarde.estado, EstadoSesion.perdida);
-      expect(tarde.motivoPerdida, MotivoPerdida.salida);
+      expect(tarde.estado, EstadoSesion.terminada);
+      expect(tarde.acabadaAlSalir, isTrue);
+      expect(tarde.minutos, 30);
+
+      final corta = cronometro().salir(inicio + 9 * min);
+      expect(corta.actualizar(inicio + 10 * min).estado, EstadoSesion.perdida);
     });
 
     test('no se alarga', () {
@@ -696,6 +785,83 @@ void main() {
       expect(s.estado, EstadoSesion.corriendo);
       expect(s.modo, ModoSesion.cronometro);
       expect(s.transcurrido(inicio + 40 * min), const Duration(minutes: 40));
+    });
+  });
+
+  // «Mi música» de Norday Focus (D-163): salir con permiso.
+  group('el margen para salir', () {
+    const seg = 1000;
+    SesionConcentracion conMargen() =>
+        corriendo().darMargen(inicio + 5 * min, const Duration(minutes: 2));
+
+    test('fuera, la gracia dura hasta el final del margen', () {
+      final fuera = conMargen().salir(inicio + 5 * min + 3 * seg);
+      expect(fuera.estado, EstadoSesion.enGracia);
+      expect(fuera.finGraciaMonoMs, inicio + 7 * min);
+      expect(fuera.actualizar(inicio + 7 * min).estado, EstadoSesion.enGracia);
+      final tarde = fuera.actualizar(inicio + 7 * min + 1);
+      expect(tarde.estado, EstadoSesion.perdida);
+      expect(tarde.motivoPerdida, MotivoPerdida.salida);
+    });
+
+    test('saliendo al final del margen quedan los 10 segundos de siempre', () {
+      final fuera = conMargen().salir(inicio + 7 * min - 1 * seg);
+      expect(fuera.finGraciaMonoMs, inicio + 7 * min + 9 * seg);
+    });
+
+    test('volver lo gasta: la siguiente salida es la de siempre', () {
+      final vuelta = conMargen()
+          .salir(inicio + 5 * min + 3 * seg)
+          .volver(inicio + 5 * min + 40 * seg);
+      expect(vuelta.estado, EstadoSesion.corriendo);
+      expect(vuelta.margenHastaMonoMs, isNull);
+      final otra = vuelta.salir(inicio + 5 * min + 50 * seg);
+      expect(otra.finGraciaMonoMs, inicio + 6 * min);
+    });
+
+    test('bloquear el móvil fuera, con margen, no la para: sigue contando', () {
+      final fuera = conMargen().salir(inicio + 5 * min + 3 * seg);
+      final bloqueada = fuera.bloquearFuera(inicio + 6 * min);
+      expect(bloqueada.estado, EstadoSesion.corriendo);
+      // Lo que quede de margen sigue valiendo si desbloquea enseguida.
+      expect(bloqueada.margenHastaMonoMs, inicio + 7 * min);
+      // Y si nos enteramos tarde, porque el móvil dormía, también.
+      expect(
+        fuera.bloquearFuera(inicio + 20 * min).estado,
+        EstadoSesion.corriendo,
+      );
+      expect(
+        fuera.bloquearFuera(inicio + 26 * min).estado,
+        EstadoSesion.completada,
+      );
+    });
+
+    test('sin margen, bloquear fuera no cambia nada', () {
+      final fuera = corriendo().salir(inicio + 5 * min);
+      expect(fuera.bloquearFuera(inicio + 5 * min + 2 * seg), same(fuera));
+    });
+
+    test('solo corriendo, y va y vuelve del JSON; sin él, como siempre', () {
+      final acabada = corriendo().terminar(inicio + 12 * min);
+      expect(
+        acabada.darMargen(inicio + 13 * min, const Duration(minutes: 2)),
+        same(acabada),
+      );
+      final fuera = conMargen().salir(inicio + 5 * min + 3 * seg);
+      final vuelta = SesionConcentracion.fromJson(
+        (jsonDecode(jsonEncode(fuera.toJson())) as Map).cast<String, Object?>(),
+      );
+      expect(vuelta, fuera);
+      expect(vuelta!.finGraciaMonoMs, inicio + 7 * min);
+      expect(corriendo().toJson().containsKey('margenHastaMonoMs'), isFalse);
+    });
+
+    test('alargar lo conserva', () {
+      final s = conMargen().alargar(
+        const Duration(minutes: 5),
+        maximo: const Duration(minutes: 120),
+      );
+      expect(s.margenHastaMonoMs, inicio + 7 * min);
     });
   });
 }

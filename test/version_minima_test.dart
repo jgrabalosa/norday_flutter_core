@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -8,6 +10,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/actualizacion_obligatoria_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/services/version_minima_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Lo que contesta el cliente HTTP falso. `ApiServiceCore.cliente` es un
 /// `static final`: se crea una vez, dentro de `http.runWithClient`, y cada
@@ -79,6 +82,54 @@ void main() {
       ApiServiceCore.appId = '';
       expect(await VersionMinimaService.hayQueActualizar(), isFalse);
       expect(preguntadas, isEmpty);
+    });
+  });
+
+  group('hayQueActualizarAlArrancar (P8, D-157)', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('sin mínima guardada no espera al backend: deja pasar', () async {
+      final nunca = Completer<int>();
+      VersionMinimaService.pedirVersionMinima = (_) => nunca.future;
+      expect(await VersionMinimaService.hayQueActualizarAlArrancar(), isFalse);
+    });
+
+    test(
+      'pregunta por detrás y guarda la mínima para la próxima vez',
+      () async {
+        VersionMinimaService.pedirVersionMinima = (_) async => 4;
+        expect(
+          await VersionMinimaService.hayQueActualizarAlArrancar(),
+          isFalse,
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getInt('version_minima_habitos'), 4);
+      },
+    );
+
+    test('si la guardada ya no llega, espera al backend: bloquea', () async {
+      SharedPreferences.setMockInitialValues({'version_minima_habitos': 6});
+      VersionMinimaService.pedirVersionMinima = (_) async => 6;
+      expect(await VersionMinimaService.hayQueActualizarAlArrancar(), isTrue);
+    });
+
+    test(
+      'si la guardada no llega pero el backend la ha bajado, pasa',
+      () async {
+        SharedPreferences.setMockInitialValues({'version_minima_habitos': 6});
+        expect(
+          await VersionMinimaService.hayQueActualizarAlArrancar(),
+          isFalse,
+        );
+      },
+    );
+
+    test('si la guardada no llega y no hay red, no encierra a nadie', () async {
+      SharedPreferences.setMockInitialValues({'version_minima_habitos': 6});
+      VersionMinimaService.pedirVersionMinima = (_) async =>
+          throw Exception('sin red');
+      expect(await VersionMinimaService.hayQueActualizarAlArrancar(), isFalse);
     });
   });
 

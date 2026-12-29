@@ -604,7 +604,7 @@ En modo zona, mientras carga sale `EsqueletoCuarto` (pared y suelo lisos de
 `PaletaCuarto`, barra y botones en esqueleto; con las casillas cargadas, la
 línea del suelo es la de `GeometriaCuarto`). Si `getMascota` falla y nunca había
 cargado, o si fallan las casillas, sale `ErrorCuarto` (Nori, `cuartoError` y
-«Reintentar», que lo vuelve a cargar): nunca se pinta el cuarto con valores de
+«Reintentar», que lo vuelve a cargar; si no cabe, se desplaza): nunca se pinta el cuarto con valores de
 partida. Si la mascota ya había cargado y falla al volver a la pestaña, se
 quedan los datos y sale el `SnackBar` de siempre. La pantalla antigua (sin
 `disenoZona`) no cambia. Seam de test: `MascotaScreen.cargarCasillas`.

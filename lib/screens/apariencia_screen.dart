@@ -171,7 +171,7 @@ class _AparienciaScreenState extends State<AparienciaScreen> {
         widget.usuarioId,
         productoId,
       );
-      aplicarIdentidadEquipada(codigo);
+      await Equipamiento.recordarElegida(widget.usuarioId, codigo);
     } catch (e) {
       if (e is ApiException && e.codigoEstado == 409) {
         await Equipamiento.cargarDeUsuarioSiSePuede(widget.usuarioId);

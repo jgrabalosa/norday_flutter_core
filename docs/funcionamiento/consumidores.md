@@ -1,9 +1,10 @@
 # Consumidores del core
 
-En el `CLAUDE.md` queda una línea por app. **Al día el 25-dic-2026**
+En el `CLAUDE.md` queda una línea por app. **Al día el 29-dic-2026**
 (comprobado en el `pubspec.yaml` de cada app, en la rama que se cita). La
-**0.76.0** aún no la usa ninguna: Focus y Conocimiento pasan a ella en su próxima
-APK.
+**0.77.0** sale para la 1.0.1 de Focus, que va a la prueba cerrada; Habits y
+Conocimiento pasan a ella en su próxima versión. La 0.76.0 no la llegó a
+publicar ninguna.
 
 - `habitos_app_mobile` (Norday Habits) — por tag (`ref: vX.Y.Z`):
   - **`main`: `v0.73.0`**: la 2.1.0 (14), publicada en Play el 20-dic-2026.

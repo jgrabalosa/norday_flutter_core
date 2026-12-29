@@ -42,20 +42,13 @@ void main() {
         supportedLocales: NordayCoreLocalizations.supportedLocales,
         home: const MediaQuery(
           data: MediaQueryData(size: Size(400, 800), disableAnimations: true),
-          child: Stack(
-            children: [MiniMascota(usuarioId: 7, areaSize: Size(400, 800))],
-          ),
+          child: Center(child: MiniMascota(usuarioId: 7)),
         ),
       ),
     );
     for (var i = 0; i < 5; i++) {
       await tester.pump();
     }
-  }
-
-  Future<void> desmontar(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 5));
   }
 
   testWidgets('con hipo, su Nori lo recibe', (tester) async {
@@ -70,7 +63,6 @@ void main() {
       EstadoComida.hipo,
     );
     reiniciarEstadoComidaParaTest();
-    await desmontar(tester);
   });
 
   testWidgets('sin estado, su Nori no lo tiene', (tester) async {
@@ -82,6 +74,5 @@ void main() {
           .estadoComida,
       isNull,
     );
-    await desmontar(tester);
   });
 }

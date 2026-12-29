@@ -8,7 +8,8 @@ import 'package:flutter/foundation.dart';
 /// ```text
 /// preparada ─empezar─▶ corriendo ─salir─▶ enGracia ─volver (≤ gracia)─▶ corriendo
 ///                         │                  │
-///                         │                  └─ gracia vencida ─▶ perdida
+///                         │                  ├─ gracia vencida (≥ mínimo) ─▶ terminada
+///                         │                  └─ gracia vencida (< mínimo) ─▶ perdida
 ///                         ├─ llega la meta ─▶ completada
 ///                         ├─ terminar (≥ mínimo) ─▶ terminada
 ///                         ├─ terminar (< mínimo) ─▶ descartada
@@ -28,11 +29,12 @@ enum EstadoSesion {
   /// Ha llegado a la duración objetivo.
   completada,
 
-  /// Terminada a mano antes de la meta, con al menos el mínimo hecho.
+  /// Acabada antes de la meta con al menos el mínimo hecho: a mano o, desde
+  /// D-155, por salir de la app y no volver ([SesionConcentracion.acabadaAlSalir]).
   terminada,
 
-  /// Rendida, fuera de la gracia o rota por un reinicio del móvil. Nunca
-  /// suma minutos.
+  /// Rendida, fuera de la gracia sin el mínimo hecho o rota por un reinicio
+  /// del móvil. Nunca suma minutos.
   perdida,
 
   /// Terminada a mano antes del mínimo: no cuenta, pero tampoco castiga.
@@ -58,7 +60,7 @@ enum MotivoPerdida {
   /// El usuario pulsó rendirse.
   rendicion,
 
-  /// Salió a otra app y no volvió dentro de la gracia.
+  /// Salió a otra app sin el mínimo hecho y no volvió dentro de la gracia.
   salida,
 
   /// El móvil se reinició (o cambió de hora a mano) a mitad de sesión: no
@@ -81,12 +83,13 @@ enum ModoSesion {
 /// empezó.
 @immutable
 class ReglasSesion {
-  /// Cuánto se puede estar fuera de la app sin perder la sesión. El borde
-  /// entra: volver justo a los 10 s todavía vale.
+  /// Cuánto se puede estar fuera de la app sin que se acabe la sesión. El
+  /// borde entra: volver justo a los 10 s todavía vale.
   final Duration gracia;
 
-  /// Lo mínimo para que terminar antes cuente. El borde entra: 10:00 cuenta,
-  /// 9:59 se descarta.
+  /// Lo mínimo para que cuente una sesión que no llega a la meta, se termine
+  /// a mano o por salir y no volver. El borde entra: 10:00 cuenta; a 9:59,
+  /// terminar la descarta y no volver la pierde.
   final Duration minimoParaContar;
 
   /// Diferencia máxima entre el arranque del móvil que se calculó al empezar
@@ -166,11 +169,20 @@ class SesionConcentracion {
   /// marca.
   final int? salidaPendienteMonoMs;
 
+  /// Hasta cuándo se puede estar fuera sin que se acabe, en reloj monótono
+  /// ([darMargen]). `null`, solo la gracia de siempre.
+  final int? margenHastaMonoMs;
+
   /// Reloj monótono en que terminó. Solo en los estados finales.
   final int? finMonoMs;
 
   /// Solo en [EstadoSesion.perdida].
   final MotivoPerdida? motivoPerdida;
+
+  /// Salió a otra app con el mínimo hecho y no volvió dentro de la gracia: es
+  /// [EstadoSesion.terminada] y cuenta hasta la salida (D-155). Para que la
+  /// app lo explique; una terminada a mano lo lleva en falso.
+  final bool acabadaAlSalir;
 
   const SesionConcentracion._({
     required this.clave,
@@ -183,8 +195,10 @@ class SesionConcentracion {
     this.inicioMonoMs,
     this.salidaMonoMs,
     this.salidaPendienteMonoMs,
+    this.margenHastaMonoMs,
     this.finMonoMs,
     this.motivoPerdida,
+    this.acabadaAlSalir = false,
   });
 
   /// Una sesión nueva, sin empezar. Sin [clave], se genera un UUID v4.
@@ -258,8 +272,10 @@ class SesionConcentracion {
     required EstadoSesion estado,
     int? salidaMonoMs,
     int? salidaPendienteMonoMs,
+    int? margenHastaMonoMs,
     int? finMonoMs,
     MotivoPerdida? motivoPerdida,
+    bool acabadaAlSalir = false,
   }) => SesionConcentracion._(
     clave: clave,
     duracionObjetivo: duracionObjetivo,
@@ -271,8 +287,10 @@ class SesionConcentracion {
     estado: estado,
     salidaMonoMs: salidaMonoMs,
     salidaPendienteMonoMs: salidaPendienteMonoMs,
+    margenHastaMonoMs: margenHastaMonoMs,
     finMonoMs: finMonoMs,
     motivoPerdida: motivoPerdida,
+    acabadaAlSalir: acabadaAlSalir,
   );
 
   int get _objetivoMs => duracionObjetivo.inMilliseconds;
@@ -281,10 +299,23 @@ class SesionConcentracion {
   int? get metaMonoMs =>
       inicioMonoMs == null ? null : inicioMonoMs! + _objetivoMs;
 
-  /// Reloj monótono en que vence la gracia. Solo en [EstadoSesion.enGracia].
+  /// Reloj monótono en que vence la gracia, o el margen si acaba más tarde.
+  /// Solo en [EstadoSesion.enGracia].
   int? get finGraciaMonoMs => salidaMonoMs == null
       ? null
-      : salidaMonoMs! + reglas.gracia.inMilliseconds;
+      : max(
+          salidaMonoMs! + reglas.gracia.inMilliseconds,
+          margenHastaMonoMs ?? 0,
+        );
+
+  bool _llegaAlMinimo(int monoMs) =>
+      monoMs - inicioMonoMs! >= reglas.minimoParaContar.inMilliseconds;
+
+  /// En la gracia, si la sesión cuenta aunque no se vuelva: al salir ya
+  /// llevaba [ReglasSesion.minimoParaContar]. Fuera de ella, falso. Decide
+  /// qué dice el aviso de gracia.
+  bool get contaraSiNoVuelve =>
+      estado == EstadoSesion.enGracia && _llegaAlMinimo(salidaMonoMs!);
 
   // ── Transiciones ──────────────────────────────────────
 
@@ -314,7 +345,9 @@ class SesionConcentracion {
   /// - corriendo y alcanzada la meta → completada, con el fin en la meta;
   /// - en gracia, si la meta llega antes de que venza la gracia → completada
   ///   (el tiempo de gracia es tiempo de sesión);
-  /// - en gracia y vencida → perdida por salida, con el fin en la salida.
+  /// - en gracia y vencida, con el fin en la salida → terminada si al salir
+  ///   llevaba [ReglasSesion.minimoParaContar] ([acabadaAlSalir]); si no,
+  ///   perdida por salida.
   SesionConcentracion actualizar(int monoMs) {
     if (!estado.activa) return this;
     if (monoMs < inicioMonoMs!) {
@@ -337,6 +370,13 @@ class SesionConcentracion {
       return _con(estado: EstadoSesion.completada, finMonoMs: meta);
     }
     if (monoMs > finGracia) {
+      if (_llegaAlMinimo(salidaMonoMs!)) {
+        return _con(
+          estado: EstadoSesion.terminada,
+          finMonoMs: salidaMonoMs,
+          acabadaAlSalir: true,
+        );
+      }
       return _con(
         estado: EstadoSesion.perdida,
         finMonoMs: salidaMonoMs,
@@ -384,8 +424,10 @@ class SesionConcentracion {
       inicioMonoMs: inicioMonoMs,
       salidaMonoMs: salidaMonoMs,
       salidaPendienteMonoMs: salidaPendienteMonoMs,
+      margenHastaMonoMs: margenHastaMonoMs,
       finMonoMs: finMonoMs,
       motivoPerdida: motivoPerdida,
+      acabadaAlSalir: acabadaAlSalir,
     );
   }
 
@@ -393,13 +435,42 @@ class SesionConcentracion {
   /// hubiera). Solo en una sesión corriendo; en cualquier otra, nada.
   SesionConcentracion marcarSalidaPendiente(int monoMs) {
     if (estado != EstadoSesion.corriendo) return this;
-    return _con(estado: estado, salidaPendienteMonoMs: monoMs);
+    return _con(
+      estado: estado,
+      salidaPendienteMonoMs: monoMs,
+      margenHastaMonoMs: margenHastaMonoMs,
+    );
   }
 
   /// Quita la marca provisional: la segunda consulta dijo que no era salir.
   SesionConcentracion quitarSalidaPendiente() {
     if (salidaPendienteMonoMs == null) return this;
-    return _con(estado: estado);
+    return _con(estado: estado, margenHastaMonoMs: margenHastaMonoMs);
+  }
+
+  /// La persona va a salir con permiso: desde [monoMs] puede estar fuera
+  /// [margen] (o la gracia, si acaba más tarde). Vale para una salida: volver
+  /// lo gasta. Solo en una sesión corriendo; en cualquier otra, nada.
+  SesionConcentracion darMargen(int monoMs, Duration margen) {
+    if (estado != EstadoSesion.corriendo) return this;
+    return _con(
+      estado: estado,
+      salidaPendienteMonoMs: salidaPendienteMonoMs,
+      margenHastaMonoMs: monoMs + margen.inMilliseconds,
+    );
+  }
+
+  /// Ha bloqueado el móvil estando fuera con margen: no se ha ido a otra cosa,
+  /// así que sigue corriendo, como si lo hubiera bloqueado con la app delante.
+  /// Vale aunque [monoMs] ya pase del margen: con el móvil dormido, nadie lo
+  /// mira hasta que despierta. Sin margen, nada: la gracia sigue.
+  SesionConcentracion bloquearFuera(int monoMs) {
+    final margen = margenHastaMonoMs;
+    if (estado != EstadoSesion.enGracia || margen == null) return this;
+    return _con(
+      estado: EstadoSesion.corriendo,
+      margenHastaMonoMs: margen,
+    ).actualizar(monoMs);
   }
 
   /// El usuario se ha ido a otra app con la pantalla encendida y
@@ -408,12 +479,16 @@ class SesionConcentracion {
   SesionConcentracion salir(int monoMs) {
     final s = actualizar(monoMs);
     if (s.estado != EstadoSesion.corriendo) return s;
-    return s._con(estado: EstadoSesion.enGracia, salidaMonoMs: monoMs);
+    return s._con(
+      estado: EstadoSesion.enGracia,
+      salidaMonoMs: monoMs,
+      margenHastaMonoMs: margenHastaMonoMs,
+    );
   }
 
   /// La app vuelve a primer plano. Dentro de la gracia, sigue corriendo;
-  /// fuera, perdida (eso lo resuelve [actualizar]). Volver quita también la
-  /// marca provisional: si está delante, no se ha ido.
+  /// fuera, terminada o perdida (eso lo resuelve [actualizar]). Volver quita
+  /// también la marca provisional: si está delante, no se ha ido.
   SesionConcentracion volver(int monoMs) {
     final s = actualizar(monoMs);
     if (s.estado == EstadoSesion.enGracia) {
@@ -427,9 +502,8 @@ class SesionConcentracion {
   SesionConcentracion terminar(int monoMs) {
     final s = actualizar(monoMs);
     if (!s.estado.activa) return s;
-    final hecho = monoMs - inicioMonoMs!;
     return s._con(
-      estado: hecho >= reglas.minimoParaContar.inMilliseconds
+      estado: _llegaAlMinimo(monoMs)
           ? EstadoSesion.terminada
           : EstadoSesion.descartada,
       finMonoMs: monoMs,
@@ -519,7 +593,8 @@ class SesionConcentracion {
   /// Para cambiar el formato: subir este número y añadir en [_migrar] el paso
   /// de la versión anterior a la nueva. Nunca descartar sin más: una sesión
   /// acabada y aún sin enviar se perdería. Un campo nuevo que pueda faltar
-  /// (como `salidaPendienteMonoMs` o `modo`) no necesita versión: se lee como `null`.
+  /// (`salidaPendienteMonoMs`, `modo`, `acabadaAlSalir`, `margenHastaMonoMs`) no necesita
+  /// versión: se lee como `null`.
   static const int versionFormato = 1;
 
   Map<String, Object?> toJson() => {
@@ -536,8 +611,10 @@ class SesionConcentracion {
     'inicioMonoMs': inicioMonoMs,
     'salidaMonoMs': salidaMonoMs,
     'salidaPendienteMonoMs': salidaPendienteMonoMs,
+    'margenHastaMonoMs': ?margenHastaMonoMs,
     'finMonoMs': finMonoMs,
     'motivoPerdida': motivoPerdida?.name,
+    'acabadaAlSalir': acabadaAlSalir,
   };
 
   /// Lleva [json] de su versión a [versionFormato]. `null` si la versión no
@@ -581,10 +658,12 @@ class SesionConcentracion {
         inicioMonoMs: json['inicioMonoMs'] as int?,
         salidaMonoMs: json['salidaMonoMs'] as int?,
         salidaPendienteMonoMs: json['salidaPendienteMonoMs'] as int?,
+        margenHastaMonoMs: json['margenHastaMonoMs'] as int?,
         finMonoMs: json['finMonoMs'] as int?,
         motivoPerdida: motivo == null
             ? null
             : MotivoPerdida.values.byName(motivo),
+        acabadaAlSalir: json['acabadaAlSalir'] as bool? ?? false,
       );
       return s._esCoherente ? s : null;
     } catch (_) {
@@ -600,6 +679,7 @@ class SesionConcentracion {
         reglas.toleranciaArranque.isNegative) {
       return false;
     }
+    if (acabadaAlSalir && estado != EstadoSesion.terminada) return false;
     if (estado == EstadoSesion.preparada) {
       return inicioMonoMs == null &&
           inicioUtc == null &&
@@ -642,8 +722,10 @@ class SesionConcentracion {
       other.inicioMonoMs == inicioMonoMs &&
       other.salidaMonoMs == salidaMonoMs &&
       other.salidaPendienteMonoMs == salidaPendienteMonoMs &&
+      other.margenHastaMonoMs == margenHastaMonoMs &&
       other.finMonoMs == finMonoMs &&
-      other.motivoPerdida == motivoPerdida;
+      other.motivoPerdida == motivoPerdida &&
+      other.acabadaAlSalir == acabadaAlSalir;
 
   @override
   int get hashCode => Object.hash(
@@ -656,8 +738,10 @@ class SesionConcentracion {
     inicioMonoMs,
     salidaMonoMs,
     salidaPendienteMonoMs,
+    margenHastaMonoMs,
     finMonoMs,
     motivoPerdida,
+    acabadaAlSalir,
   );
 
   @override

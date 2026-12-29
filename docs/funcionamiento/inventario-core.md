@@ -2,7 +2,7 @@
 
 La regla Motor vs Disparadores está en el `CLAUDE.md`; aquí, el inventario
 detallado de lo que hay en cada carpeta, y qué se queda en la app. **Al día con
-la 0.76.0** (25-dic-2026).
+la 0.77.0** (29-dic-2026).
 
 **Aquí (motor):**
 
@@ -16,8 +16,9 @@ la 0.76.0** (25-dic-2026).
   `IdiomaService`, `ZonaService`, `OrigenInstalacionService` (install referrer
   de Play, enviado una vez por dispositivo tras el primer login),
   `ComoNosConociste` («¿Cómo nos conociste?», D-132: la app llama a
-  `preguntarSiToca(context)` al final de su bienvenida; sale una vez por
-  móvil y app, un toque o «Saltar», y la respuesta va suelta a
+  `preguntarDesdeElSegundoDia(context)`, que nunca la enseña el primer día
+  (D-157), o a `preguntarSiToca(context)` si ya lleva su cuenta; sale una vez
+  por móvil y app, un toque o «Saltar», y la respuesta va suelta a
   `POST /api/como-nos-conociste`, sin el usuario; si no llega, se reintenta
   al entrar, junto al origen),
   `ValoracionPlay` (la valoración de Play, D-132: `pedirSiToca()` abre la
@@ -34,7 +35,8 @@ la 0.76.0** (25-dic-2026).
   tope de 3 s y sin bloquear la salida),
   `VersionMinimaService` (la versión mínima por app, `GET
   /api/version/{appId}`: la app pregunta en su splash con
-  `hayQueActualizar()` y, si toca, `bloquear()` abre
+  `hayQueActualizarAlArrancar()`, que no espera a la red si la última mínima
+  guardada ya deja pasar, y, si toca, `bloquear()` abre
   `ActualizacionObligatoriaScreen`; `vigilarAlVolver()`, llamado en `main()`,
   comprueba al volver a primer plano, pero no en la primera llegada de un
   arranque en frío, desde 0.55.0. Nunca bloquea por un fallo de red),
@@ -122,7 +124,9 @@ la 0.76.0** (25-dic-2026).
     `sistema-de-diseno.md`;
   - fila de cuenta (1): `FilaCuenta` (`widgets/fila_cuenta.dart`, T-185a), la
     fila de lista común (icono, etiqueta y valor con flecha, o un interruptor,
-    con `ayuda` opcional); la usa `SelectorPreferencias`;
+    con `ayuda` opcional); la etiqueta sale siempre entera, y con la letra
+    grande lo de la derecha baja si no cabe; la usan `SelectorPreferencias` y
+    el Perfil;
   - datos de la casa (1): `theme/casa_nori.dart` (`casillasCasa`,
     `nombreCasilla`, `casaEquipadaNotifier`, `aplicarCasaEquipada`); ver
     `casa-nori.md`;
@@ -151,7 +155,7 @@ la 0.76.0** (25-dic-2026).
   - escena de mascota (9): `MascotaAnimadaViva` (con `vestida`, la pinta
     `NoriVestida` dentro de la misma animación; con `reaccion`, un
     `Listenable` cuyo aviso lanza el gesto del toque sin ser un toque: la
-    pantalla de la Mascota lo avisa al comer con XP, T-051), `MiniMascota` (vestida),
+    pantalla de la Mascota lo avisa al comer con XP, T-051), `MiniMascota` (vestida; de 56, en una fila de la app, y tocable con `alTocar`: ya no flota, D-158),
     `NoriVestida` (Nori con lo que lleva puesto, por capas sobre la canónica;
     sin prendas, el dibujo de siempre; ver `nori-canonica.md`),
     `ImagenMascota` (Nori descodificada a su tamaño en pantalla: todo lo que
@@ -221,15 +225,9 @@ la 0.76.0** (25-dic-2026).
     la tienda (ver `ayudas-y-pistas.md`);
   - sesión (1): `AroCuentaAtras`, la cuenta atrás `mm:ss` dentro del
     `AnilloIdentidad`, que se vacía con el tiempo; con `AroCuentaAtras.haciaArriba`, el del cronómetro: cuenta hacia arriba, una vuelta por hora y un punto en el minuto 10 (T-279, ver `sesion-concentracion.md`);
-  - genéricos (10): anillo de progreso, `+X` flotante, check, skeleton,
+  - genéricos (9): anillo de progreso, `+X` flotante, check, skeleton,
     splash, hoja de valoración, selector de idioma y zona,
-    `EstrellaValoracion` (la estrella de la valoración: a lápiz en Dulce),
-    `BurbujaFlotante` (arrastre que gana al pager; se queda donde se suelta,
-    sin imán a los lados; `MiniMascota` la usa con toda la altura del área
-    y una franja derecha de 86, que sale de la lista de Hoy: 16 + 16 de
-    relleno y 56 de caja del check, más 12 de margen y 10 de hueco; guarda su
-    posición una sola vez en el formato nuevo con
-    `MiniMascota.claveFormatoNuevo`) e
+    `EstrellaValoracion` (la estrella de la valoración: a lápiz en Dulce) e
     `IndicadorNivel` (un nivel de 1 a 5 con el dibujo de la identidad:
     estrellas en Profundidad, ventanas en Neotokyo+ y burbujas a lápiz en
     Dulce);

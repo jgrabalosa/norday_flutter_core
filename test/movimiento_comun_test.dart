@@ -10,7 +10,6 @@ void main() {
     'lib/widgets/coach_mark.dart',
     'lib/widgets/campo_identidad.dart',
     'lib/widgets/ayuda_campo.dart',
-    'lib/widgets/burbuja_flotante.dart',
     'lib/screens/mascota_screen.dart',
   ];
 

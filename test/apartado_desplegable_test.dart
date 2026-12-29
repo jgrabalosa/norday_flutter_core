@@ -85,6 +85,25 @@ void main() {
     });
   }
 
+  testWidgets('en Profundidad tiene tarjeta: fondo y filo', (tester) async {
+    aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+    await tester.pumpWidget(montar(abierto: false));
+    final caja =
+        tester
+                .widget<Container>(
+                  find
+                      .descendant(
+                        of: find.byType(SuperficieIdentidad),
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration!
+            as ShapeDecoration;
+    expect(caja.color, isNotNull);
+    expect((caja.shape as OutlinedBorder).side.style, BorderStyle.solid);
+  });
+
   testWidgets('tocar el título llama a alPulsar; el cuerpo no', (tester) async {
     var veces = 0;
     await tester.pumpWidget(montar(abierto: false, alPulsar: () => veces++));

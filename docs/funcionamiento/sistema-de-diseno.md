@@ -75,7 +75,8 @@ Los esqueletos de carga son de T-180b; el error del cuarto de Nori es de T-179
 su título, el de «Cómo funciona» de Norday Habits hecho pieza común (A12 de
 la auditoría de Focus).
 
-- **Aspecto:** `SuperficieIdentidad` sin relleno; la cabecera con el título
+- **Aspecto:** `SuperficieIdentidad` sin relleno y `elegible` (sin él, en
+  Profundidad no hay tarjeta); la cabecera con el título
   en `titleMedium` y el chevrón Lucide (abajo, cerrado; arriba, abierto) de
   20 en `points`. Abierto, el cuerpo debajo con 16 a los lados y abajo; un
   `Text` sin estilo sale en `bodyMedium` y `text`.

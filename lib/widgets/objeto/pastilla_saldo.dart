@@ -86,9 +86,7 @@ class PastillaSaldo extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Text(
                 cifra,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: colorCifra),
+                style: estiloDato(context)?.copyWith(color: colorCifra),
               ),
             ],
           ),

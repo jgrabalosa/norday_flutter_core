@@ -672,7 +672,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get perfilPassNuevaVacia => 'Introduce la nueva contraseña';
 
   @override
-  String get perfilMinimo6 => 'Mínimo 6 caracteres';
+  String get perfilMinimo8 => 'Mínimo 8 caracteres';
 
   @override
   String get perfilCambiarPass => 'Cambiar contraseña';
@@ -1656,7 +1656,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String sesionAvisoSalir(int segundos) {
-    return 'Si sales más de $segundos segundos, pierdes la sesión';
+    return 'Si sales más de $segundos segundos, se acaba la sesión';
   }
 
   @override
@@ -1665,6 +1665,11 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   @override
   String sesionAvisoGraciaCuerpo(int segundos) {
     return 'Si no vuelves en $segundos s, la pierdes.';
+  }
+
+  @override
+  String sesionAvisoGraciaCuerpoCuenta(int segundos) {
+    return 'Si no vuelves en $segundos s, se acaba aquí. Lo hecho cuenta.';
   }
 
   @override

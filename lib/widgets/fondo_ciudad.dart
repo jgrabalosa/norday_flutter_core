@@ -188,7 +188,16 @@ class FondoCiudad extends StatefulWidget {
   /// Ver [NivelFondo].
   final NivelFondo nivel;
 
-  const FondoCiudad({super.key, required this.tokens, required this.nivel});
+  /// Las líneas de neón de las azoteas. Debajo de un texto, no: cruzan las
+  /// letras como un tachado.
+  final bool conCantos;
+
+  const FondoCiudad({
+    super.key,
+    required this.tokens,
+    required this.nivel,
+    this.conCantos = true,
+  });
 
   @override
   State<FondoCiudad> createState() => _FondoCiudadState();
@@ -277,6 +286,7 @@ class _FondoCiudadState extends State<FondoCiudad>
           widget.tokens,
           _atenuacion,
           _progreso,
+          conCantos: widget.conCantos,
           desde: _desde,
           gesto: _gesto.value,
           segundos: _bucle.value * _bucleAmbienteSegundos,
@@ -291,6 +301,9 @@ class _FondoCiudadPainter extends CustomPainter {
   final TokensContextuales tokens;
   final double atenuacion;
   final ProgresoDia progreso;
+
+  /// Ver [FondoCiudad.conCantos].
+  final bool conCantos;
 
   /// Ver `_FondoCiudadState._desde`.
   final double? desde;
@@ -309,6 +322,7 @@ class _FondoCiudadPainter extends CustomPainter {
     this.tokens,
     this.atenuacion,
     this.progreso, {
+    this.conCantos = true,
     this.desde,
     this.gesto = 1.0,
     this.segundos = 0.0,
@@ -400,7 +414,8 @@ class _FondoCiudadPainter extends CustomPainter {
     // El canto iluminado del edificio. Es una LÍNEA, no una superficie: no
     // aclara ningún área donde pueda caer texto, que es justo lo que impide
     // subir el halo de arriba. Alterna el rosa y el tercer color de la
-    // identidad (el cian): la tríada del neón también en la silueta.
+    // identidad (el cian): la tríada del neón también en la silueta. Solo sin
+    // texto encima ([conCantos]).
     final canto = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
@@ -423,11 +438,13 @@ class _FondoCiudadPainter extends CustomPainter {
         Rect.fromLTWH(izquierda, arriba, ancho, alto),
         pinturaBloque,
       );
-      canvas.drawLine(
-        Offset(izquierda, arriba),
-        Offset(izquierda + ancho, arriba),
-        i.isEven ? canto : cantoAcento,
-      );
+      if (conCantos) {
+        canvas.drawLine(
+          Offset(izquierda, arriba),
+          Offset(izquierda + ancho, arriba),
+          i.isEven ? canto : cantoAcento,
+        );
+      }
 
       var columna = 0;
       for (
@@ -484,6 +501,7 @@ class _FondoCiudadPainter extends CustomPainter {
       oldDelegate.tokens.primary != tokens.primary ||
       oldDelegate.tokens.streak != tokens.streak ||
       oldDelegate.atenuacion != atenuacion ||
+      oldDelegate.conCantos != conCantos ||
       oldDelegate.progreso != progreso ||
       oldDelegate.desde != desde ||
       oldDelegate.gesto != gesto ||

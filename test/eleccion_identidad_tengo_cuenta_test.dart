@@ -22,6 +22,14 @@ void main() {
   Completer<void>? puerta;
   final falso = MockClient((p) async {
     if (puerta != null) await puerta!.future;
+    if (p.method == 'POST') {
+      return http.Response(
+        jsonEncode({
+          'logrosNuevos': ['IDENTIDAD_ELEGIDA'],
+        }),
+        200,
+      );
+    }
     final catalogo = [
       for (final c in ['TEMA_PROFUNDIDAD', 'TEMA_NEOTOKYO_PLUS', 'TEMA_DULCE'])
         {'codigo': c, 'productoId': c.length, 'activo': true},
@@ -39,6 +47,7 @@ void main() {
   Future<void> montar(
     WidgetTester tester, {
     VoidCallback? alTenerCuenta,
+    VoidCallback? alElegir,
   }) async {
     // Un móvil de verdad: la superficie por defecto de los tests es baja.
     tester.view.physicalSize = const Size(800, 1600);
@@ -51,7 +60,7 @@ void main() {
         supportedLocales: NordayCoreLocalizations.supportedLocales,
         home: EleccionIdentidadScreen(
           usuarioId: 1,
-          alElegir: () {},
+          alElegir: alElegir ?? () {},
           alTenerCuenta: alTenerCuenta,
         ),
       ),
@@ -94,5 +103,20 @@ void main() {
     expect(find.text('Ya tengo cuenta'), findsOneWidget);
     await tester.tap(find.text('Ya tengo cuenta'));
     expect(llamado, 1);
+  });
+
+  testWidgets('elegir entra directo: sin la ventana del logro, y la identidad '
+      'queda guardada en el móvil (P9, D-157)', (tester) async {
+    var elegida = 0;
+    await montar(tester, alElegir: () => elegida++);
+    await tester.tap(find.text('Elegir esta'));
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(elegida, 1);
+    expect(find.byType(Dialog), findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('identidad_equipada_1'), 'TEMA_PROFUNDIDAD');
   });
 }

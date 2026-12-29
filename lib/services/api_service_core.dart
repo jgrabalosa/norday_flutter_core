@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -275,6 +276,11 @@ class ApiServiceCore {
 
   static bool _caducando = false;
 
+  /// Mientras se borra la cuenta: el backend ya puede haberla borrado y
+  /// contestar 401 a otra petición antes que a la nuestra. No es una sesión
+  /// caducada, es la que se está borrando.
+  static bool _eliminando = false;
+
   /// Una sola vez aunque fallen varias peticiones a la vez, y sólo si el
   /// token rechazado es el de la sesión actual: una respuesta atrasada de
   /// antes de volver a entrar no puede echar al usuario.
@@ -282,7 +288,7 @@ class ApiServiceCore {
   /// No cierra Google: el usuario no ha pedido salir, le ha caducado, y
   /// volver a entrar es un toque con la misma cuenta.
   static Future<void> _sesionCaducada(String cabecera) async {
-    if (_caducando) return;
+    if (_caducando || _eliminando) return;
     _caducando = true;
     try {
       final token = await getToken();
@@ -485,8 +491,23 @@ class ApiServiceCore {
     );
     verificar(response);
     final token = _tokenDelCuerpo(response.body);
-    if (token != null) await saveToken(token);
+    if (token == null) return;
+    await saveToken(token);
+    // Con las sesiones, el backend quita los avisos de los móviles que se
+    // quedan fuera: este sigue dentro y dice que es él.
+    unawaited(volverAApuntarAvisos(usuarioId));
   }
+
+  @visibleForTesting
+  static Future<void> Function(int usuarioId) volverAApuntarAvisos =
+      _apuntarAvisos;
+
+  @visibleForTesting
+  static void reiniciarAvisosParaTest() =>
+      volverAApuntarAvisos = _apuntarAvisos;
+
+  static Future<void> _apuntarAvisos(int usuarioId) =>
+      NotificacionesService.registrarSiHayPermiso(usuarioId, forzar: true);
 
   /// El `token` de una respuesta, o null si el cuerpo no es un JSON que lo traiga.
   static String? _tokenDelCuerpo(String cuerpo) {
@@ -529,21 +550,31 @@ class ApiServiceCore {
     verificar(response);
   }
 
+  /// Borra la cuenta y limpia la sesión de este móvil. Las otras apps y los
+  /// otros móviles la cierran solos: el backend les contesta 401. Si ya se
+  /// había borrado desde uno de ellos, aquí llega ese 401 y la sesión se cierra
+  /// como caducada.
   static Future<void> eliminarUsuario(int usuarioId) async {
     final headers = await getHeaders();
-    final response = await enviar(
-      () => cliente.delete(
-        Uri.parse('$baseUrl/usuarios/$usuarioId'),
-        headers: headers,
-      ),
-    );
-    verificar(response);
+    _eliminando = true;
+    try {
+      final response = await enviar(
+        () => cliente.delete(
+          Uri.parse('$baseUrl/usuarios/$usuarioId'),
+          headers: headers,
+        ),
+      );
+      if (response.statusCode == 401) _eliminando = false;
+      verificar(response);
 
-    // Cuenta eliminada: se limpia la sesión local como en logout(), y en
-    // Google se revoca el permiso en vez de sólo cerrar sesión.
-    final eraInvitado = await esInvitado();
-    await _limpiarSesionLocal(revocarGoogle: true);
-    if (eraInvitado) await _olvidarInvitado();
+      // Cuenta eliminada: se limpia la sesión local como en logout(), y en
+      // Google se revoca el permiso en vez de sólo cerrar sesión.
+      final eraInvitado = await esInvitado();
+      await _limpiarSesionLocal(revocarGoogle: true);
+      if (eraInvitado) await _olvidarInvitado();
+    } finally {
+      _eliminando = false;
+    }
   }
 
   // ── Gamificación ───────────────────────────────────────
