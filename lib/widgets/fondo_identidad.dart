@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
-import 'capa_constelacion.dart';
 import 'fondo_burbujas.dart';
 import 'fondo_ciudad.dart';
 import 'fondo_estelar.dart';
@@ -67,41 +66,6 @@ class FondoIdentidad extends StatelessWidget {
         // dibujos solo pintan lo suyo, y una pantalla con el `Scaffold`
         // transparente se quedaba sin fondo.
         return ColoredBox(color: id.tokens.bg, child: adorno);
-      },
-    );
-  }
-}
-
-/// La capa que reacciona al progreso del día, POR DELANTE del contenido.
-///
-/// Va aparte del fondo porque en Profundidad las tarjetas tapaban la
-/// constelación. Solo la usa Profundidad: el letrero de Neotokyo+ y el ramo
-/// de Dulce tienen su sitio en la lista de Hoy (D-41: `LetreroDelDia` y
-/// `RamoDelDia`, que monta la app), porque aquí se formaban detrás de los
-/// hábitos.
-///
-/// Cada implementación pone su propio `IgnorePointer`: esta capa nunca debe
-/// robar los toques de lo que hay debajo.
-class CapaProgresoIdentidad extends StatelessWidget {
-  /// Si la capa está encima de la pantalla Hoy. El estado de día cerrado de
-  /// Profundidad sólo se pinta ahí: la capa también va encima de otras
-  /// pestañas, y la pestaña la conoce la app, no el core.
-  final bool enHoy;
-
-  const CapaProgresoIdentidad({super.key, this.enHoy = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<IdentidadPaleta>(
-      valueListenable: identidadEquipadaNotifier,
-      builder: (context, id, _) {
-        switch (id.fondo) {
-          case FondoIdentidadTipo.cielo:
-            return CapaConstelacion(tokens: id.tokens, enHoy: enHoy);
-          case FondoIdentidadTipo.ciudad:
-          case FondoIdentidadTipo.acumulacion:
-            return const SizedBox.shrink();
-        }
       },
     );
   }

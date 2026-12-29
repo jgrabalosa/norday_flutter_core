@@ -205,7 +205,7 @@ class _PintorNivel extends CustomPainter {
   }
 
   /// La astroide del cielo de Profundidad (x = r·cos³t, y = r·sin³t), la
-  /// misma silueta que `_destello` en capa_constelacion.dart.
+  /// misma silueta que `_destello` en constelacion_del_dia.dart.
   Path _astroide(Rect caja) {
     const pasos = 48;
     final c = caja.center;

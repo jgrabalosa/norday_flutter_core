@@ -5,37 +5,46 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/progreso_dia.dart';
+import 'cierre_del_dia.dart';
 import 'constelaciones.dart';
 
-/// La constelación del día de Profundidad, en su propia capa por ENCIMA del
-/// contenido.
+/// La constelación del día de Profundidad en su sitio de la lista de Hoy
+/// (D-166), como el letrero de Neotokyo+ y el ramo de Dulce: una estrella por
+/// hábito hecho. Antes iba en una capa de toda la pantalla y se formaba detrás
+/// de los hábitos.
 ///
-/// NO se exporta en el barrel. La puerta es `CapaProgresoIdentidad`. Pinta con
-/// mezcla aditiva (ver [PintorConstelacion]) y lleva [IgnorePointer]
-/// dentro, imprescindible para que la capa no se coma los toques de lo que hay
-/// debajo.
+/// Lee el progreso del día ([progresoDiaNotifier]) y si está cerrado
+/// ([diaCerradoNotifier]); no sabe qué se cuenta. Ocupa siempre [alto] y pinta
+/// la figura en el cuadrado del centro, con las estrellas a [escalaEstrellas].
 ///
-/// Tiene estado por las animaciones: al marcar un hábito, su estrella entra
-/// como fugaz; al desmarcarlo, se desvanece. Sólo se anima un cambio de
-/// `completas` dentro del MISMO día y la MISMA figura. Al montarse, al
-/// cambiar de día o al cambiar el número de hábitos, las estrellas aparecen
-/// quietas en su sitio: la capa se vuelve a montar cada vez que se pasa por
-/// Mascota, y si volaran también entonces dejarían de ser un premio.
-class CapaConstelacion extends StatefulWidget {
-  /// Los colores de la identidad, que los da el despachador.
-  final TokensContextuales tokens;
+/// - **De día:** al marcar, la estrella entra como fugaz (900 ms); al
+///   desmarcar, se apaga donde está (400 ms). La siguiente brilla según lo que
+///   se lleve de ella ([ProgresoDia.resto]).
+/// - **En la ceremonia del cierre** la figura grande la pinta la ceremonia
+///   (`mostrarCierreDelDia`); esta se va con el velo y vuelve con él (si no,
+///   se vería doble a través del velo).
+/// - **Con el día cerrado** brilla más (el realce, 600 ms). Montada con el día
+///   ya cerrado, sale así de golpe.
+///
+/// Sólo se anima un cambio de `completas` del mismo día y con el mismo
+/// `total`; al montarse, al cambiar de día o de número de hábitos, aparece
+/// quieta. Con «reducir movimiento», todo de golpe. Pinta con mezcla aditiva,
+/// no lleva semántica propia (la pone la app) y no recibe toques.
+class ConstelacionDelDia extends StatefulWidget {
+  /// Alto del sitio en la lista.
+  final double alto;
 
-  /// Si la capa está encima de Hoy. Con el día cerrado ([diaCerradoNotifier])
-  /// y en Hoy, lo de debajo se oscurece un poco y la figura brilla más.
-  final bool enHoy;
+  const ConstelacionDelDia({super.key, required this.alto});
 
-  const CapaConstelacion({super.key, required this.tokens, this.enHoy = false});
+  /// Las estrellas de la lista, más pequeñas que las de la ceremonia: a su
+  /// tamaño, el cinturón de Orión se pisaría.
+  static const double escalaEstrellas = 0.62;
 
   @override
-  State<CapaConstelacion> createState() => _CapaConstelacionState();
+  State<ConstelacionDelDia> createState() => _ConstelacionDelDiaState();
 }
 
-class _CapaConstelacionState extends State<CapaConstelacion>
+class _ConstelacionDelDiaState extends State<ConstelacionDelDia>
     with TickerProviderStateMixin {
   static const _duracionVuelo = Duration(milliseconds: 900);
   static const _duracionApagado = Duration(milliseconds: 400);
@@ -55,12 +64,8 @@ class _CapaConstelacionState extends State<CapaConstelacion>
   /// pinta nada.
   final Map<int, AnimationController> _apagados = {};
 
-  /// El realce del día cerrado, de 0 a 1: el velo de debajo y el brillo de
-  /// más. Al montarse arranca ya en su sitio, sin fundido, igual que las
-  /// estrellas: la capa se vuelve a montar al pasar por Mascota.
+  /// El realce del día cerrado, de 0 a 1: el brillo de más.
   late final AnimationController _realce;
-
-  bool get _realzado => widget.enHoy && diaCerradoNotifier.value;
 
   @override
   void initState() {
@@ -70,21 +75,15 @@ class _CapaConstelacionState extends State<CapaConstelacion>
     _realce = AnimationController(
       vsync: this,
       duration: _duracionRealce,
-      value: _realzado ? 1.0 : 0.0,
+      value: diaCerradoNotifier.value ? 1.0 : 0.0,
     );
     diaCerradoNotifier.addListener(_actualizarRealce);
-  }
-
-  @override
-  void didUpdateWidget(covariant CapaConstelacion oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.enHoy != widget.enHoy) _actualizarRealce();
   }
 
   /// Lleva el realce adonde toca: con fundido, o de golpe con «reducir
   /// movimiento».
   void _actualizarRealce() {
-    final objetivo = _realzado ? 1.0 : 0.0;
+    final objetivo = diaCerradoNotifier.value ? 1.0 : 0.0;
     if (_sinMovimiento) {
       _realce.value = objetivo;
     } else {
@@ -157,30 +156,49 @@ class _CapaConstelacionState extends State<CapaConstelacion>
     controlador.forward();
   }
 
+  /// La figura, en el cuadrado del centro, con sitio para el halo de las
+  /// estrellas de los bordes.
+  static Rect _cuadro(Size size) => Rect.fromCenter(
+    center: size.center(Offset.zero),
+    width: size.shortestSide * 0.94,
+    height: size.shortestSide * 0.94,
+  );
+
   @override
   Widget build(BuildContext context) {
-    // El realce se repinta con su propio AnimatedBuilder, sin setState:
-    // puede cambiar desde didUpdateWidget.
     return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _realce,
-        builder: (context, _) => CustomPaint(
-          painter: PintorConstelacion(
-            widget.tokens,
-            _progreso,
-            vuelos: {for (final e in _vuelos.entries) e.key: e.value.value},
-            apagados: {for (final e in _apagados.entries) e.key: e.value.value},
-            realce: _realce.value,
+      child: ExcludeSemantics(
+        child: SizedBox(
+          height: widget.alto,
+          width: double.infinity,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_realce, cambiosCierreDelDia]),
+            builder: (context, _) => CustomPaint(
+              painter: PintorConstelacion(
+                tokens(context),
+                _progreso,
+                vuelos: {for (final e in _vuelos.entries) e.key: e.value.value},
+                apagados: {
+                  for (final e in _apagados.entries) e.key: e.value.value,
+                },
+                realce: _realce.value,
+                cuadro: _cuadro,
+                escala: ConstelacionDelDia.escalaEstrellas,
+                // La fugaz entra de más arriba y de más a la izquierda.
+                desborde: widget.alto,
+                alfa: hayCierreDelDiaEnCurso ? 1 - veloCierreDelDia : 1,
+              ),
+              size: Size.infinite,
+            ),
           ),
-          size: Size.infinite,
         ),
       ),
     );
   }
 }
 
-/// Lo que pinta la constelación: la capa del día y, quieta y entera,
-/// `FiguraDelDia`. No se exporta en el barrel.
+/// Lo que pinta la constelación: [ConstelacionDelDia], la ceremonia del cierre
+/// en grande y, quieta y entera, `FiguraDelDia`.
 class PintorConstelacion extends CustomPainter {
   /// Los tokens de la identidad equipada, pasados por el widget: el painter
   /// no lee ningún notifier global.
@@ -199,13 +217,18 @@ class PintorConstelacion extends CustomPainter {
   /// El realce del día cerrado, de 0 a 1.
   final double realce;
 
-  /// Si el realce también oscurece lo de debajo. La figura suelta
-  /// (`FiguraDelDia`) no tiene nada debajo que apagar.
-  final bool velo;
-
-  /// Dónde va la figura dentro de la capa. Por defecto, la banda central
-  /// ([cuadroConstelacion]); la figura suelta ocupa todo su tamaño.
+  /// Dónde va la figura dentro de su caja. Por defecto, la banda central de
+  /// la pantalla ([cuadroConstelacion]), que es la de la ceremonia.
   final Rect Function(Size) cuadro;
+
+  /// El tamaño de las estrellas y de los trazos: 1, el de la ceremonia.
+  final double escala;
+
+  /// Cuánto puede pintar fuera de su caja: la estela de una fugaz.
+  final double desborde;
+
+  /// Cuánto se ve la figura entera, de 0 a 1.
+  final double alfa;
 
   const PintorConstelacion(
     this.tokens,
@@ -213,18 +236,16 @@ class PintorConstelacion extends CustomPainter {
     required this.vuelos,
     required this.apagados,
     required this.realce,
-    this.velo = true,
     this.cuadro = cuadroConstelacion,
+    this.escala = 1,
+    this.desborde = 0,
+    this.alfa = 1,
   });
 
-  /// La constelación ocupa la banda central de la pantalla, no la parte
-  /// alta: la cabecera de Hoy ("Hoy" y la fecha) es el único texto que NO va
-  /// sobre tarjeta opaca, y una figura brillante detrás de ella rompería el
-  /// contraste. En la banda central el texto va siempre sobre tarjeta.
   @override
   void paint(Canvas canvas, Size size) {
     final figura = constelacionPara(progreso.total);
-    if (figura == null) return;
+    if (figura == null || alfa <= 0) return;
 
     final marco = cuadro(size);
     Offset situar(Offset p) => Offset(
@@ -254,22 +275,15 @@ class PintorConstelacion extends CustomPainter {
           : math.max(base, 1.0 - Curves.easeOut.transform(apagado));
     }
 
-    // El día cerrado, en Hoy: un velo que apaga un poco lo de debajo para
-    // que la figura terminada destaque. Va fuera de la capa aditiva porque
-    // tiene que oscurecer, y la mezcla aditiva sólo sabe sumar luz.
-    if (velo && realce > 0) {
-      canvas.drawRect(
-        Offset.zero & size,
-        Paint()..color = Colors.black.withValues(alpha: 0.25 * realce),
-      );
-    }
-
-    // Toda la constelación va dentro de una capa aditiva: la capa va
-    // DELANTE del contenido, así que no hay superficie que atenúe la luz
-    // como pasaba detrás. La luz se suma a lo que hay debajo en vez de
-    // sustituirlo — una estrella sobre texto blanco lo vuelve más blanco,
-    // nunca lo borra — y es además lo que hace la luz de verdad.
-    canvas.saveLayer(Offset.zero & size, Paint()..blendMode = BlendMode.plus);
+    // Toda la constelación va dentro de una capa aditiva: la luz se suma al
+    // cielo que hay debajo en vez de taparlo, que es lo que hace la luz de
+    // verdad. El color del Paint solo lleva la opacidad de la capa.
+    canvas.saveLayer(
+      (Offset.zero & size).inflate(desborde),
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..color = Colors.black.withValues(alpha: alfa),
+    );
 
     for (final (a, b) in figura.segmentos) {
       final pa = situar(figura.puntos[a]);
@@ -283,7 +297,7 @@ class PintorConstelacion extends CustomPainter {
           pb,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
+            ..strokeWidth = 1.2 * _trazo
             ..color = tokens.streak.withValues(
               alpha: (0.38 + 0.22 * realce) * math.min(luzA, luzB),
             ),
@@ -308,7 +322,7 @@ class PintorConstelacion extends CustomPainter {
           hacia,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
+            ..strokeWidth = 1.2 * _trazo
             ..strokeCap = StrokeCap.round
             ..shader = ui.Gradient.linear(
               desde,
@@ -329,17 +343,17 @@ class PintorConstelacion extends CustomPainter {
       final centro = situar(figura.puntos[i]);
       final vuelo = i < encendidas ? vuelos[i] : null;
       if (i < encendidas && (vuelo == null || vuelo >= 1.0)) {
-        _pintarEstrella(canvas, centro, 1.0, 1.0);
+        _pintarEstrella(canvas, centro, escala, 1.0);
       } else {
         // El punto apagado. Durante un vuelo marca el sitio adonde va la
         // estrella; durante un apagado, el sitio donde se queda.
-        canvas.drawCircle(centro, 1.6, apagada);
+        canvas.drawCircle(centro, 1.6 * _trazo, apagada);
         if (vuelo != null) {
           _pintarVuelo(canvas, size, centro, vuelo);
         } else {
           final luzQueQueda = luz(i);
           if (luzQueQueda > 0) {
-            _pintarEstrella(canvas, centro, 1.0, luzQueQueda);
+            _pintarEstrella(canvas, centro, escala, luzQueQueda);
           }
         }
       }
@@ -347,6 +361,10 @@ class PintorConstelacion extends CustomPainter {
 
     canvas.restore();
   }
+
+  /// Los trazos y los puntos apagados encogen menos que las estrellas: a su
+  /// misma escala no se verían.
+  double get _trazo => (1 + escala) / 2;
 
   /// Una estrella encendida en [centro], a [escala] de su tamaño y con
   /// [opacidad] de su luz.
@@ -438,12 +456,12 @@ class PintorConstelacion extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
-          ..strokeWidth = 0.3 + 2.1 * resto
+          ..strokeWidth = (0.3 + 2.1 * resto) * _trazo
           ..color = tokens.streak.withValues(alpha: 0.8 * resto),
       );
     }
 
-    _pintarEstrella(canvas, punto(avance), 0.8 + 0.2 * avance, 1.0);
+    _pintarEstrella(canvas, punto(avance), (0.8 + 0.2 * avance) * escala, 1.0);
   }
 
   /// Una astroide de radio [r] centrada en [c]: x = r·cos³t, y = r·sin³t.
@@ -497,7 +515,9 @@ class PintorConstelacion extends CustomPainter {
       oldDelegate.tokens.streak != tokens.streak ||
       oldDelegate.progreso != progreso ||
       oldDelegate.realce != realce ||
-      oldDelegate.velo != velo ||
+      oldDelegate.escala != escala ||
+      oldDelegate.desborde != desborde ||
+      oldDelegate.alfa != alfa ||
       !_mismosAvances(oldDelegate.vuelos, vuelos) ||
       !_mismosAvances(oldDelegate.apagados, apagados);
 

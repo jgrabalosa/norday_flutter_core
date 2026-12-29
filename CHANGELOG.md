@@ -17,6 +17,7 @@ está en `git log`.
 - **El cielo de Profundidad, sin estrellas grandes en las pantallas de nivel 2** ni donde se use `FondoIdentidad.conTexto()` (D-158).
 - **`MiniMascota` ya no flota** (D-158): es una Nori de 56 que va en una fila de la app, con `alTocar`. Fuera `areaSize` y `margenDerecho`, y fuera `BurbujaFlotante`, que solo usaba ella.
 - **`FilaCuenta` con un interruptor** da a su nombre todo el sitio que queda: «Recordatorio diario» salía cortado en un móvil de 360.
+- **La constelación de Profundidad tiene su sitio en la lista de Hoy** (D-166), como el letrero y el ramo: `ConstelacionDelDia(alto:)`, que monta la app. Fuera `CapaProgresoIdentidad` y su capa por encima de la pantalla. En la ceremonia del cierre, las estrellas entran una a una en grande (`duracionConstelacionCierre`) y los textos esperan a que estén todas, como en las otras dos identidades.
 - **La muestra de una identidad**: sin la pastilla de monedas, y una pestaña de nombre largo se encoge en vez de cortarse (D-157).
 
 - **Una cuenta borrada se cierra en todas las apps** (28-dic): el backend contesta 401 a sus sesiones y cada app hace lo de siempre con una caducada. Mientras se borra desde esta, un 401 de otra petición ya no saca «Tu sesión ha caducado»; si ya se había borrado desde otra, la sesión se cierra en vez de dar error.

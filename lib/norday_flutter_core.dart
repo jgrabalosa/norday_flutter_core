@@ -108,6 +108,7 @@ export 'widgets/objeto/pestanas_objeto.dart';
 export 'widgets/objeto/tarjeta_objeto.dart';
 export 'widgets/ramo_del_dia.dart';
 export 'widgets/letrero_del_dia.dart';
+export 'widgets/constelacion_del_dia.dart' show ConstelacionDelDia;
 export 'widgets/letreros.dart' show nombreLetrero;
 export 'widgets/coach_mark.dart';
 export 'widgets/titulo_con_firma.dart';

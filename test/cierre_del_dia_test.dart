@@ -10,6 +10,7 @@ import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
 import 'package:norday_flutter_core/widgets/cierre_del_dia.dart';
+import 'package:norday_flutter_core/widgets/constelacion_del_dia.dart';
 import 'package:norday_flutter_core/widgets/letreros.dart';
 import 'package:norday_flutter_core/widgets/ramo_dulce.dart';
 
@@ -66,6 +67,16 @@ void main() {
           ),
         ),
       ),
+    );
+    await tester.pump();
+  }
+
+  /// Las estrellas entran antes que los textos (D-166): deja pasar su tiempo y
+  /// un frame más, que es cuando los textos toman su hora. El milisegundo de
+  /// más: una animación acaba al pasar su duración, no al llegar.
+  Future<void> dejarEntrarEstrellas(WidgetTester tester) async {
+    await tester.pump(
+      duracionConstelacionCierre(3) + const Duration(milliseconds: 1),
     );
     await tester.pump();
   }
@@ -141,7 +152,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1000));
       expect(find.semantics.byLabel('debajo'), findsNothing);
 
-      await tester.pump(const Duration(milliseconds: 2000));
+      await dejarEntrarEstrellas(tester);
+      await tester.pump(const Duration(milliseconds: 3000));
       tester.semantics.tap(nodoCierreSemantico());
       // Como en el test 3: el ticker del velo de salida toma su hora en el
       // primer tic, y la petición a null necesita otro frame.
@@ -155,9 +167,8 @@ void main() {
     }
   });
 
-  testWidgets('un toque semántico antes de los 2900 ms no cierra; después sí', (
-    tester,
-  ) async {
+  testWidgets('un toque semántico antes de que entren las estrellas y los '
+      'textos no cierra; después sí', (tester) async {
     final semantica = tester.ensureSemantics();
     await montar(tester);
     var cerrado = false;
@@ -168,6 +179,7 @@ void main() {
       ).then((_) => cerrado = true),
     );
     await tester.pump();
+    await dejarEntrarEstrellas(tester);
     await tester.pump(const Duration(milliseconds: 500));
 
     tester.semantics.tap(nodoCierreSemantico());
@@ -195,6 +207,7 @@ void main() {
       unawaited(mostrarCierreDelDia(titulo: 'T', despedida: 'D'));
       await tester.pump();
 
+      await dejarEntrarEstrellas(tester);
       await tester.pump(const Duration(milliseconds: 1300));
       expect(vibraciones, isEmpty);
 
@@ -262,6 +275,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1000));
       expect(find.semantics.byLabel('barra'), findsNothing);
 
+      await dejarEntrarEstrellas(tester);
       await tester.pump(const Duration(milliseconds: 3000));
       tester.semantics.tap(nodoCierreSemantico());
       await tester.pump(const Duration(milliseconds: 600));
@@ -505,6 +519,41 @@ void main() {
         expect(p.alfa, inExclusiveRange(0, 1), reason: 'a media entrada');
       },
     );
+
+    testWidgets('en Profundidad, las estrellas entran una detrás de otra, y '
+        'con todas puestas brillan más (D-166)', (tester) async {
+      await montar(tester);
+      PintorConstelacion figura() => tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((c) => c.painter)
+          .whereType<PintorConstelacion>()
+          .single;
+
+      unawaited(mostrarCierreDelDia(titulo: 'T', despedida: 'D'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(figura().progreso.completas, 3);
+      expect(figura().vuelos[0], inExclusiveRange(0, 1));
+      expect(figura().vuelos[1], inExclusiveRange(0, figura().vuelos[0]!));
+      expect(figura().vuelos[2], inExclusiveRange(0, figura().vuelos[1]!));
+      expect(figura().realce, 0, reason: 'aún no están todas');
+
+      await tester.pump(const Duration(milliseconds: 1100));
+      final titulo = find.ancestor(
+        of: find.text('T'),
+        matching: find.byType(Opacity),
+      );
+      expect(
+        tester.widget<Opacity>(titulo.first).opacity,
+        0,
+        reason: 'los textos esperan a las estrellas',
+      );
+
+      await tester.pump(duracionConstelacionCierre(3));
+      expect(figura().vuelos.values, everyElement(1.0));
+      expect(figura().realce, 1);
+      expect(figura().alfa, 1);
+    });
 
     testWidgets('en Profundidad no pinta ni ramo ni letrero', (tester) async {
       await montar(tester);
