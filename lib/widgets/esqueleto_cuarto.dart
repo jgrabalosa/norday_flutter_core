@@ -99,7 +99,8 @@ class EsqueletoCuarto extends StatelessWidget {
 }
 
 /// El error del cuarto de Nori (T-179): el mismo fondo y, en el centro, Nori,
-/// el [texto] y «Reintentar». Nunca datos falsos.
+/// el [texto] y «Reintentar». Nunca datos falsos. Si no cabe (una pantalla
+/// baja, la letra grande), se desplaza.
 class ErrorCuarto extends StatelessWidget {
   final String texto;
   final VoidCallback alReintentar;
@@ -120,7 +121,7 @@ class ErrorCuarto extends StatelessWidget {
         const Positioned.fill(child: _FondoCuarto()),
         SafeArea(
           child: Center(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 320),

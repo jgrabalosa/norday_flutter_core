@@ -124,7 +124,9 @@ la 0.76.0** (25-dic-2026).
     `sistema-de-diseno.md`;
   - fila de cuenta (1): `FilaCuenta` (`widgets/fila_cuenta.dart`, T-185a), la
     fila de lista común (icono, etiqueta y valor con flecha, o un interruptor,
-    con `ayuda` opcional); la usa `SelectorPreferencias`;
+    con `ayuda` opcional); la etiqueta sale siempre entera, y con la letra
+    grande lo de la derecha baja si no cabe; la usan `SelectorPreferencias` y
+    el Perfil;
   - datos de la casa (1): `theme/casa_nori.dart` (`casillasCasa`,
     `nombreCasilla`, `casaEquipadaNotifier`, `aplicarCasaEquipada`); ver
     `casa-nori.md`;

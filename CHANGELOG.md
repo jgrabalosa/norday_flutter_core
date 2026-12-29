@@ -25,6 +25,14 @@ está en `git log`.
 - **La sesión de concentración se vigila también con la actividad destruida** (`detached`, si la app conserva el motor de Flutter), y un aviso que no contesta en 3 s ya no la deja sin acabar (`MotorSesion.topeAviso`). Solo se nota en Norday Focus.
 - **Con el móvil dormido más allá de la meta, la sesión acaba en cuanto despierta** (2 s como mucho), sin esperar a volver a la app: los temporizadores de Dart no cuentan lo que duerme el procesador.
 
+- **Los apartados de «Cómo funciona» van en su tarjeta también en Profundidad** (`ApartadoDesplegable`, con `elegible`): salían sueltos sobre el cielo. En Neotokyo+ y en Dulce, igual.
+
+### Arreglado
+
+- **Neotokyo+: las líneas de neón de las azoteas ya no tachan el texto.** Con texto encima (`FondoIdentidad.conTexto()` y `FondoIdentidad.habitacion()`) la ciudad va sin ellas; la abierta (`FondoIdentidad()`) las conserva. Es `FondoCiudad.conCantos`.
+- **Los nombres de Ajustes y del Perfil salen enteros con la letra grande** (`FilaCuenta`): pasan de línea en vez de acabar en «…». Con la letra por encima de 1,3, un valor que no cabe a su lado va debajo; un interruptor, solo si a su lado se partiría una palabra. Con la letra de siempre no cambia nada, salvo un nombre muy largo, que ya no se corta.
+- **El error del cuarto de Nori se desplaza si no cabe** (`ErrorCuarto`): se desbordaba en un móvil pequeño con la letra al doble.
+
 ### Añadido
 
 - **`MotorSesion.darMargen(Duration)`**: salir de la app con permiso durante un rato sin que la sesión se acabe, para algo que la app misma manda a hacer fuera («Mi música» de Norday Focus). Si estando fuera se bloquea el móvil, la sesión sigue. Y `MotorSesion.comprobar()`, para la alarma de la app que despierta el móvil.

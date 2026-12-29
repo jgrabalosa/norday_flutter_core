@@ -21,7 +21,8 @@ class FondoIdentidad extends StatelessWidget {
   final NivelFondo nivel;
 
   /// Si encima hay texto o listas: el fondo no lleva nada que compita con las
-  /// letras (D-158). En Profundidad, sin estrellas grandes.
+  /// letras (D-158). En Profundidad, sin estrellas grandes; en Neotokyo+, sin
+  /// las líneas de neón de las azoteas.
   final bool conTexto;
 
   /// Para una pantalla de mucho fondo y poco texto: la bienvenida, una sesión.
@@ -54,7 +55,11 @@ class FondoIdentidad extends StatelessWidget {
               conDestacadas: !conTexto,
             );
           case FondoIdentidadTipo.ciudad:
-            adorno = FondoCiudad(tokens: id.tokens, nivel: nivel);
+            adorno = FondoCiudad(
+              tokens: id.tokens,
+              nivel: nivel,
+              conCantos: !conTexto,
+            );
           case FondoIdentidadTipo.acumulacion:
             adorno = FondoBurbujas(tokens: id.tokens, nivel: nivel);
         }

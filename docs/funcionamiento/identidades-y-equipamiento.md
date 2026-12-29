@@ -31,6 +31,8 @@ tres apps (`barraNavegacionIdentidad`, `widgets/barra_navegacion.dart`, D-158).
 (D-158): `FondoIdentidad()` es para pantallas de mucho cielo (bienvenida,
 sesión, tarjetas de compartir), `FondoIdentidad.conTexto()` para las pestañas y
 demás pantallas que se leen, y `FondoIdentidad.habitacion()` para el nivel 2.
+Lo mismo en Neotokyo+ con las líneas de neón de las azoteas (`conCantos`): solo
+en la ciudad abierta, porque sobre un texto parecían un tachado. Dulce no cambia.
 
 **Son tres.** Alba se eliminó del cliente el 8-oct-2026: ya no está en el
 catálogo ni existe `FormaIdentidad.hairline`. En el backend, `TEMA_ALBA`
