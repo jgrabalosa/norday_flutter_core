@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
+import 'package:norday_flutter_core/widgets/constelacion_del_dia.dart';
 import 'package:norday_flutter_core/widgets/fondo_ciudad.dart';
 import 'package:norday_flutter_core/widgets/fondo_identidad.dart';
 
@@ -40,7 +41,7 @@ void main() {
           home: const Scaffold(
             body: Stack(
               fit: StackFit.expand,
-              children: [FondoIdentidad(), CapaProgresoIdentidad(enHoy: true)],
+              children: [FondoIdentidad(), ConstelacionDelDia(alto: 144)],
             ),
           ),
         ),

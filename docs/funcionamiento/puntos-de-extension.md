@@ -52,10 +52,10 @@ está en `sesion-concentracion.md`.
 5. **`EleccionIdentidadScreen.alElegir`** — qué hace la app cuando el usuario
    ha elegido su identidad gratis en el onboarding.
 6. **El progreso del día**: la app publica cuántos hay y cuántos hechos con
-   `publicarProgresoDia` (y `limpiarProgresoDia`), y monta
-   `CapaProgresoIdentidad` donde quiera la constelación (solo Profundidad la
-   usa) y, en su lista de Hoy, `LetreroDelDia` (Neotokyo+) y `RamoDelDia`
-   (Dulce), cada uno con su `alto` (D-41). Puede pasar además
+   `publicarProgresoDia` (y `limpiarProgresoDia`), y monta en su lista de
+   Hoy la figura de la identidad: `ConstelacionDelDia` (Profundidad, D-166),
+   `LetreroDelDia` (Neotokyo+) o `RamoDelDia` (Dulce), cada una con su
+   `alto` (D-41). Puede pasar además
    el `avance` del día, de 0 a 1 con lo hecho a medias; sin él vale
    `hechos / total`. El core no sabe qué se cuenta. Si la app ha iniciado
    `WidgetNori`, el progreso **de hoy** también llega al widget de Nori (ver
@@ -64,8 +64,8 @@ está en `sesion-concentracion.md`.
    `mostrarCierreDelDia(titulo:, despedida:)` con los textos ya traducidos,
    cuando se completa lo último del día. La app decide cuándo y cuántas veces
    (Norday Habits: una vez al día por usuario, nunca en el onboarding). Hoy
-   hace algo en las tres: en Profundidad (la constelación, que realza su
-   capa), en Dulce (el ramo de todas las flores, a grafito como en Hoy, que
+   hace algo en las tres: en Profundidad (las estrellas, que entran una a una
+   en grande y se realzan en `duracionConstelacionCierre`), en Dulce (el ramo de todas las flores, a grafito como en Hoy, que
    se colorea y se ata en `duracionRamoCierre`) y en Neotokyo+ (el letrero de
    neón, un tubo por hábito, que la ceremonia enciende en grande; los textos
    esperan a `duracionEncendidoLetrero`). El ramo de la lista queda
@@ -78,7 +78,8 @@ está en `sesion-concentracion.md`.
    `compartir`, cualquier otro cierre `cerrado`. Sin texto, todo como antes.
    La app (T-043) hace la postal con `FiguraDelDia`. El letrero de la
    lista espera apagado mientras dura la ceremonia y se enciende al ritmo del
-   velo que se va (si no, se veía doble a través del velo: 20-nov-2026). Lleva lector de pantalla (los tres textos y la acción Cerrar) y vibra al salir el nombre de la constelación. La app envuelve las páginas y la barra con `OcultoAlLectorDuranteCierre` para que el lector no llegue a lo de debajo durante la ceremonia.
+   velo que se va (si no, se veía doble a través del velo: 20-nov-2026); la
+   constelación de la lista se va y vuelve con el velo por lo mismo. Lleva lector de pantalla (los tres textos y la acción Cerrar) y vibra al salir el nombre de la constelación. La app envuelve las páginas y la barra con `OcultoAlLectorDuranteCierre` para que el lector no llegue a lo de debajo durante la ceremonia.
 8. **`SplashGenerico.rutaImagen`** — el símbolo de cada app. Sin él, el
    splash pinta a Nori (`NoriMarca`). **`rutaMarca`** (T-145): la imagen de
    marca de la app abajo, centrada, como la `branding` de
