@@ -5,6 +5,16 @@ está en `git log`.
 
 ## Sin publicar
 
+## 0.78.0 — 30-dic-2026
+
+### Cambiado
+
+- **La constelación de Profundidad tiene su sitio en la lista de Hoy** (D-166), como el letrero y el ramo: `ConstelacionDelDia(alto:)`, que monta la app. Fuera `CapaProgresoIdentidad` y su capa por encima de la pantalla. En la ceremonia del cierre, las estrellas entran una a una en grande (`duracionConstelacionCierre`) y los textos esperan a que estén todas, como en las otras dos identidades. Solo la usa Norday Habits.
+
+### Arreglado
+
+- **Un error al guardar en una hoja se ve en la hoja** (T-396): el nombre, el correo y la contraseña del Perfil, y comprar o ponerse algo en la ficha de la Tienda. Salía en un aviso de la pantalla de debajo, tapado por la propia hoja: con la contraseña mal parecía que no pasaba nada. La pieza es `AvisoError`; si la hoja ya se ha cerrado, el aviso de siempre.
+
 ## 0.77.0 — 29-dic-2026
 
 ### Cambiado

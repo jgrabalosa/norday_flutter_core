@@ -22,6 +22,7 @@ import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/equipamiento.dart';
 import '../theme/prendas.dart';
+import '../widgets/aviso_error.dart';
 import '../widgets/ayuda_campo.dart';
 import '../widgets/burbuja_contexto.dart';
 import '../widgets/cuarto_en_pequeno.dart';
@@ -171,6 +172,10 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// pantalla.
   final ValueNotifier<int> _cambios = ValueNotifier(0);
 
+  /// La ficha de un objeto está abierta, y lo último que ha fallado en ella.
+  bool _fichaAbierta = false;
+  String? _errorFicha;
+
   @override
   void dispose() {
     for (final n in _soloPrenda.values) {
@@ -282,6 +287,7 @@ class _TiendaScreenState extends State<TiendaScreen>
   }
 
   Future<void> _comprar(int productoId) async {
+    _errorFicha = null;
     setState(() => _procesando = productoId);
     _cambios.value++;
     List<String> logros = const [];
@@ -329,6 +335,7 @@ class _TiendaScreenState extends State<TiendaScreen>
     String? codigo,
     String categoria,
   ) async {
+    _errorFicha = null;
     // Sin la casilla que necesita (el despertador sin mesilla) no se pone.
     if (codigo != null &&
         casillasCasa.contains(categoria) &&
@@ -396,19 +403,27 @@ class _TiendaScreenState extends State<TiendaScreen>
     if (alCuarto) widget.alIrANori?.call();
   }
 
+  /// Con una ficha abierta, dentro de ella (T-396): abajo lo taparía. Sin
+  /// ficha, el aviso de siempre.
   void _avisar(String texto) {
     if (!mounted) return;
+    if (_fichaAbierta) {
+      _errorFicha = texto;
+      _cambios.value++;
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
   }
 
   void _mostrarError(Object e) {
-    if (mounted) {
-      MensajesError.enSnackBar(
+    if (!mounted) return;
+    _avisar(
+      MensajesError.de(
         context,
         e,
         generico: NordayCoreLocalizations.of(context)!.tiendaError,
-      );
-    }
+      ),
+    );
   }
 
   @override
@@ -1065,7 +1080,9 @@ class _TiendaScreenState extends State<TiendaScreen>
   /// «Seguir mirando» la cierra.
   void _abrirFicha(Map producto) {
     final productoId = producto['productoId'] as int;
-    showModalBottomSheet<void>(
+    _fichaAbierta = true;
+    _errorFicha = null;
+    final cerrada = showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -1099,11 +1116,13 @@ class _TiendaScreenState extends State<TiendaScreen>
                 ? () => _ponermeloAhora(hoja, actual)
                 : null,
             precio: _precioHoy(actual)?.precio ?? 0,
+            error: _errorFicha,
             alSeguirMirando: () => Navigator.pop(hoja),
           );
         },
       ),
     );
+    unawaited(cerrada.whenComplete(() => _fichaAbierta = false));
   }
 
   /// «Ponérmelo ahora»: lo tuyo que no es consumible y no llevas puesto.
@@ -1914,6 +1933,9 @@ class _FichaTienda extends StatelessWidget {
   final int precio;
   final bool comprando;
 
+  /// Lo que ha fallado al comprarlo o ponérselo.
+  final String? error;
+
   /// `null`: ya es tuyo y no se vuelve a comprar.
   final VoidCallback? alComprar;
 
@@ -1934,6 +1956,7 @@ class _FichaTienda extends StatelessWidget {
     required this.saldo,
     required this.precio,
     required this.comprando,
+    required this.error,
     required this.alComprar,
     required this.alPonermelo,
     required this.alSeguirMirando,
@@ -2002,6 +2025,10 @@ class _FichaTienda extends StatelessWidget {
               ),
             ],
             const SizedBox(height: AppSpacing.md),
+            if (error != null) ...[
+              AvisoError(error!),
+              const SizedBox(height: AppSpacing.md),
+            ],
             if (alComprar != null)
               BotonPrecio(
                 key: ValueKey('${clave}_comprar'),

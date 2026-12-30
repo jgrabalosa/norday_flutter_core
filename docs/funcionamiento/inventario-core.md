@@ -2,7 +2,7 @@
 
 La regla Motor vs Disparadores está en el `CLAUDE.md`; aquí, el inventario
 detallado de lo que hay en cada carpeta, y qué se queda en la app. **Al día con
-la 0.77.0** (29-dic-2026).
+la 0.78.0** (30-dic-2026).
 
 **Aquí (motor):**
 
@@ -199,21 +199,20 @@ la 0.77.0** (29-dic-2026).
     del fondo y las del ritmo (`IndicadorNivel`) también van a lápiz.
   - papel (1): `grano_papel.dart`, el grano de Dulce, encima de toda la
     pantalla. No recibe toques ni semántica; la app lo monta en Dulce;
-  - fondos y cierre del día (12): `FondoIdentidad` y `CapaProgresoIdentidad`
-    (las únicas puertas al fondo y a la capa de la constelación;
-    `FondoIdentidad` pinta `t.bg` opaco debajo de los adornos, T-219), los tres
+  - fondos y cierre del día (12): `FondoIdentidad`
+    (la única puerta al fondo; pinta `t.bg` opaco debajo de los adornos, T-219), los tres
     dibujos —cielo estelar (vivo desde H38: parpadeo y estrella fugaz en un
     solo `AnimationController`, quieto con «reducir movimiento»; ajustes en
     las constantes de arriba de `fondo_estelar.dart`), ciudad y burbujas, los
     tres a `atenuacionFondoHabitacion` = 0,8 en las pantallas de nivel 2—, el catálogo de
-    constelaciones, su capa, el cierre del día, el ramo de Dulce
+    constelaciones, el cierre del día, el ramo de Dulce
     (`RamoDulce`, con `boceto` a grafito, y `nombreRamo`) y el letrero de
     Neotokyo+ (`letreros.dart` con sus datos generados en
-    `letreros_datos.dart`; D-35). **El letrero y el ramo del día tienen su
-    sitio en la lista de Hoy** (D-41, 20-nov-2026): `LetreroDelDia` y
-    `RamoDelDia`, que monta la app y que crecen ahí con cada hábito hecho.
-    Antes el letrero iba en una capa por encima de la pantalla y se formaba
-    detrás de los hábitos;
+    `letreros_datos.dart`; D-35). **La figura del día tiene su sitio en la
+    lista de Hoy**: `LetreroDelDia` y `RamoDelDia` (D-41, 20-nov-2026) y
+    `ConstelacionDelDia` (D-166, 29-dic-2026), que monta la app y que crecen
+    ahí con cada hábito hecho. Antes el letrero y la constelación iban en una
+    capa de toda la pantalla y se formaban detrás de los hábitos;
   - guía (2): `AyudaCampo` (el interrogante junto a un campo) y `CoachMark`
     (el foco del recorrido guiado). `AyudaCampo` acepta un `id` opcional
     (minúsculas y guiones bajos: `tienda`): con él, abrir la
@@ -300,7 +299,7 @@ Una línea por pieza; el detalle, en el documento que se cita.
 - `SplashGenerico` (el arranque con Nori), `BotonGoogle` (el único botón de Google, blanco), `TituloConFirma` (los títulos con la marca de la identidad).
 
 **El día y las identidades**
-- `CheckCircular` (el gesto de marcar), `check_vivo.dart` (la vuelta de la figura al marcar), `cierre_del_dia.dart` (el cierre al completar el día), `capa_constelacion.dart` (la constelación de Profundidad, por encima del contenido), `AnilloProgreso`.
+- `CheckCircular` (el gesto de marcar), `check_vivo.dart` (la vuelta de la figura al marcar), `cierre_del_dia.dart` (el cierre al completar el día), `constelacion_del_dia.dart` (la constelación de Profundidad, en su sitio de la lista de Hoy, y su pintor), `AnilloProgreso`.
 - Los fondos de cada identidad: `fondo_ciudad.dart` (Neotokyo+) y `fondo_burbujas.dart` (Dulce); el de Profundidad, en `fondo_estelar.dart`.
 - `ValoracionSheet`: el diálogo genérico de valoración tras una acción.
 

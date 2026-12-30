@@ -15,6 +15,7 @@ import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/prendas.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:norday_flutter_core/widgets/aviso_error.dart';
 import 'package:norday_flutter_core/widgets/ayuda_campo.dart';
 import 'package:norday_flutter_core/widgets/cuarto_en_pequeno.dart';
 import 'package:norday_flutter_core/widgets/dibujo_comida.dart';
@@ -320,7 +321,7 @@ void main() {
     });
 
     testWidgets('cargada bien, una compra cuya recarga falla deja los '
-        'productos y avisa con un SnackBar', (tester) async {
+        'productos y avisa en la ficha, que sigue abierta', (tester) async {
       TiendaScreen.comprar = (u, p) async {
         comprados.add(p);
         TiendaScreen.obtenerCatalogo = () async => throw Exception('sin red');
@@ -336,8 +337,34 @@ void main() {
 
       expect(comprados, [1]);
       expect(find.byKey(const ValueKey('estado_error')), findsNothing);
-      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.byType(AvisoError).hitTestable(), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
       expect(find.text('Prenda rara'), findsWidgets);
+    });
+
+    testWidgets('una compra que falla se dice en la ficha y, al reintentar, se '
+        'va (T-396)', (tester) async {
+      Future<void> comprar() async {
+        await tester.tap(find.byKey(const ValueKey('tienda_ficha_1_comprar')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      final bien = TiendaScreen.comprar;
+      TiendaScreen.comprar = (u, p) async => throw Exception('sin red');
+      await montar(tester);
+      await tester.tap(find.byKey(const ValueKey('tarjeta_tienda_1')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await comprar();
+      // A la vista de verdad: no detrás de la ficha.
+      expect(find.byType(AvisoError).hitTestable(), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+
+      TiendaScreen.comprar = bien;
+      await comprar();
+      expect(comprados, [1]);
+      expect(find.byType(AvisoError), findsNothing);
     });
   });
 

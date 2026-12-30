@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/progreso_dia.dart';
-import 'capa_constelacion.dart';
 import 'cierre_del_dia.dart';
+import 'constelacion_del_dia.dart';
 import 'ramo_dulce.dart';
 
 /// La figura del día de la identidad equipada, quieta y en su estado final,
@@ -39,7 +39,6 @@ class FiguraDelDia extends StatelessWidget {
               vuelos: const {},
               apagados: const {},
               realce: 1.0,
-              velo: false,
               cuadro: _todo,
             ),
           ),

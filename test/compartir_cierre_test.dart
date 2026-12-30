@@ -68,6 +68,15 @@ void main() {
     );
   }
 
+  /// Lo que tardan las estrellas y, después, los textos (D-166).
+  Future<void> esperarTextos(WidgetTester tester) async {
+    await tester.pump(
+      duracionConstelacionCierre(3) + const Duration(milliseconds: 1),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 3000));
+  }
+
   Future<void> esperarSalida(WidgetTester tester) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
@@ -93,7 +102,7 @@ void main() {
     final r = <ResultadoCierreDelDia>[];
     lanzar(r);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 3000));
+    await esperarTextos(tester);
     expect(find.byType(ElevatedButton), findsNothing);
 
     await tester.tapAt(const Offset(200, 300));
@@ -115,7 +124,7 @@ void main() {
     await esperarSalida(tester);
     expect(r, isEmpty, reason: 'no responde antes de tiempo');
 
-    await tester.pump(const Duration(milliseconds: 2500));
+    await esperarTextos(tester);
     expect(opacidadBoton(tester), 1);
     // Centrado: el centro del botón cae en el eje de la pantalla.
     expect(tester.getCenter(find.byType(ElevatedButton)).dx, 400);
@@ -132,7 +141,7 @@ void main() {
     final r = <ResultadoCierreDelDia>[];
     lanzar(r, compartir: 'Compartir');
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 3200));
+    await esperarTextos(tester);
 
     await tester.tapAt(const Offset(30, 30));
     await esperarSalida(tester);
@@ -163,7 +172,7 @@ void main() {
     final r = <ResultadoCierreDelDia>[];
     lanzar(r, compartir: 'Compartir');
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 3200));
+    await esperarTextos(tester);
 
     final buscado = find.semantics.byPredicate(
       (n) => n.label.contains('Orión'),
@@ -194,7 +203,7 @@ void main() {
     final r = <ResultadoCierreDelDia>[];
     lanzar(r);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 3200));
+    await esperarTextos(tester);
     final nodo = find.semantics
         .byPredicate((n) => n.label.contains('Orión'))
         .evaluate()
