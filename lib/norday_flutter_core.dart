@@ -45,6 +45,7 @@ export 'theme/identidades_paleta.dart';
 export 'theme/paleta_cuarto.dart';
 export 'theme/progreso_dia.dart';
 export 'widgets/avatar_usuario.dart';
+export 'widgets/aviso_error.dart';
 export 'theme/equipamiento.dart';
 export 'theme/casa_nori.dart';
 export 'theme/cuarto_nori_estado.dart';
