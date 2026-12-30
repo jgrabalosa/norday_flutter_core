@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/models/logros_progreso.dart';
 import 'package:norday_flutter_core/screens/logros_screen.dart';
 import 'package:norday_flutter_core/services/fuente_logros.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/widgets/medalla_logro.dart';
+import 'package:norday_flutter_core/widgets/nori_logro.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Abrir Logros en un logro (`LogrosScreen.irA`) y las series con el nombre que
@@ -208,7 +208,7 @@ void main() {
   });
 
   testWidgets('en «Conseguido», el de una serie lleva su medalla y el suelto, '
-      'el trofeo', (tester) async {
+      'Nori', (tester) async {
     final plata = conseguido(1, '2026-12-16T10:00:00');
     (plata['logro'] as Map<String, dynamic>)['medalla'] = 'PLATA';
     await montar(
@@ -220,7 +220,7 @@ void main() {
       tester.widget<MedallaLogro>(find.byType(MedallaLogro)).medalla,
       Medalla.plata,
     );
-    expect(find.byIcon(LucideIcons.trophy), findsOneWidget);
+    expect(find.byType(NoriLogro), findsOneWidget);
   });
 
   test('ProgresoSerie.nombre: el del servidor, o null', () {

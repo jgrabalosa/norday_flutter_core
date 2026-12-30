@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../theme/identidad_paleta.dart';
 import 'norday_core_localizations.dart';
 
 /// Un texto que pone la app, ya traducido al idioma de [context].
@@ -9,6 +10,11 @@ typedef TextoDeApp = String Function(BuildContext context);
 
 /// Una pestaña de la barra de abajo de la app: icono y texto.
 typedef PestanaDeApp = ({IconData icono, TextoDeApp texto});
+
+/// El dibujo de la app en la muestra de una identidad, con los colores y la
+/// letra de [identidad] (la que se mira), nunca con los de la equipada.
+typedef MuestraDeApp =
+    Widget Function(BuildContext context, IdentidadPaleta identidad);
 
 /// Los textos del core que dependen de qué app es: su nombre, el lema del
 /// login, la explicación de la actualización obligatoria y lo que se pierde
@@ -70,6 +76,11 @@ abstract final class TextosApp {
   /// previa de las identidades. Caída: las de Habits.
   static List<PestanaDeApp>? pestanas;
 
+  /// Lo que enseña la muestra de una identidad encima de esas pestañas: la
+  /// pantalla principal de la app, en pequeño (P9, D-157). Caída: «Hoy» con dos
+  /// hábitos.
+  static MuestraDeApp? muestraIdentidad;
+
   /// La línea del widget grande (4×2) en la hoja que lo ofrece. Caída: «Tu
   /// lista de hoy. Márcala sin abrir la app.», sin nombrar ningún dominio.
   static TextoDeApp? widgetGrande;
@@ -90,12 +101,14 @@ abstract final class TextosApp {
     TextoDeApp? invitadoPerfil,
     TextoDeApp? invitadoBorrar,
     List<PestanaDeApp>? pestanas,
+    MuestraDeApp? muestraIdentidad,
     TextoDeApp? widgetGrande,
     WidgetBuilder? noriBienvenida,
   }) {
     TextosApp.widgetGrande = widgetGrande;
     TextosApp.noriBienvenida = noriBienvenida;
     TextosApp.pestanas = pestanas;
+    TextosApp.muestraIdentidad = muestraIdentidad;
     TextosApp.nombre = nombre;
     TextosApp.lemaLogin = lemaLogin;
     TextosApp.actualizacionObligatoria = actualizacionObligatoria;

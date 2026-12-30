@@ -248,7 +248,7 @@ void main() {
               .widget<Text>(find.text('Identidades'))
               .style!
               .fontSize!;
-          final encogida = tam < tamanoLectura(id, 12) - 0.001;
+          final encogida = tam < 12 - 0.001;
           if (escala == 1.0 && ancho == 560) {
             expect(encogida, isTrue, reason: r);
           }
@@ -274,14 +274,10 @@ void main() {
     tester,
   ) async {
     await montar(tester, ancho: 560, alElegir: (_) {});
-    final id = catalogoIdentidades.values.first;
-    expect(
-      tester.widget<Text>(find.text('Casa')).style!.fontSize,
-      tamanoLectura(id, 12),
-    );
+    expect(tester.widget<Text>(find.text('Casa')).style!.fontSize, 12);
     expect(
       tester.widget<Text>(find.text('Identidades')).style!.fontSize,
-      lessThan(tamanoLectura(id, 12)),
+      lessThan(12),
     );
   });
 

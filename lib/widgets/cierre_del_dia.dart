@@ -10,7 +10,7 @@ import '../theme/app_theme.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/progreso_dia.dart';
-import 'capa_constelacion.dart';
+import 'constelacion_del_dia.dart';
 import 'constelaciones.dart';
 import 'letreros.dart';
 import 'ramo_dulce.dart';
@@ -22,16 +22,17 @@ import 'superficie_identidad.dart';
 /// en Dulce (una flor por hábito) y el letrero de neón en Neotokyo+ (un tubo
 /// por hábito, D-35). Un toque lo cierra, y el Future termina entonces.
 ///
-/// La constelación la pinta su capa (`CapaProgresoIdentidad`), que va por
-/// encima de esta: al marcar el día como cerrado se realza. El ramo y el
-/// letrero viven en la lista de Hoy (D-41: `RamoDelDia` y `LetreroDelDia`),
-/// debajo del velo, así que la ceremonia los pinta en grande:
+/// Las tres figuras viven en la lista de Hoy (`ConstelacionDelDia`,
+/// `RamoDelDia` y `LetreroDelDia`), debajo del velo, así que la ceremonia las
+/// pinta en grande:
+/// - **Profundidad:** las estrellas entran una a una como fugaces, se unen y
+///   brillan más ([duracionConstelacionCierre]);
 /// - **Dulce:** el ramo de todas las flores, a grafito como se veía en Hoy,
 ///   se colorea (900 ms) y se ata (500 ms);
 /// - **Neotokyo+:** el letrero se enciende tubo a tubo, con su parpadeo y el
 ///   zumbido ([duracionEncendidoLetrero]).
 ///
-/// En los dos, los textos esperan a que la figura esté hecha. Si no hay nada
+/// En los tres, los textos esperan a que la figura esté hecha. Si no hay nada
 /// que contar (ningún hábito del día), termina en el acto. Los textos los
 /// pone la app, como el resto de textos que hablan de hábitos.
 ///
@@ -84,6 +85,21 @@ enum ResultadoCierreDelDia {
 /// boceto, 900 de coloreado y 500 de atado. No depende de cuántos hábitos
 /// hay: las flores ya salieron durante el día (D-41).
 const Duration duracionRamoCierre = Duration(milliseconds: 1900);
+
+/// Lo que tarda en Profundidad la constelación de la ceremonia, para [total]
+/// elementos: el velo, las estrellas una detrás de otra y el realce.
+Duration duracionConstelacionCierre(int total) => Duration(
+  milliseconds:
+      _esperaEstrellas +
+      _pasoEstrella * (total.clamp(1, 8) - 1) +
+      _vueloEstrella +
+      _realceEstrellas,
+);
+
+const int _esperaEstrellas = 350;
+const int _pasoEstrella = 170;
+const int _vueloEstrella = 900;
+const int _realceEstrellas = 400;
 
 /// Si hay una ceremonia del cierre en curso. El letrero y el ramo de la lista
 /// lo miran al ver el día cerrado: con ceremonia, el letrero espera apagado y
@@ -149,10 +165,9 @@ abstract final class _Cierre {
   static int capas = 0;
 }
 
-/// La capa del cierre del día. Va en el `Stack` de la pantalla principal,
-/// ENTRE las páginas y la capa de la constelación: así el velo oscurece el
-/// contenido y las estrellas brillan por encima. La constelación deja pasar
-/// los toques, así que el toque llega a esta capa.
+/// La capa del cierre del día. Va en el `Stack` de la pantalla principal, por
+/// encima de las páginas: el velo oscurece el contenido y la figura brilla
+/// encima.
 ///
 /// Mientras no hay cierre no pinta nada y no roba ningún toque.
 class CapaCierreDelDia extends StatefulWidget {
@@ -180,9 +195,9 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
   late final AnimationController _velo;
   late final AnimationController _textos;
 
-  /// La figura de Dulce o de Neotokyo+: el ramo que se colorea y se ata, o
-  /// el letrero que se enciende. Su duración se fija al empezar.
-  late final AnimationController _ramo;
+  /// La figura: las estrellas que entran, el ramo que se colorea y se ata, o el
+  /// letrero que se enciende. Su duración se fija al empezar.
+  late final AnimationController _figura;
   bool _sinMovimiento = false;
   bool _cerrando = false;
 
@@ -210,10 +225,10 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
       ..addListener(() => _Cierre.velo.value = _velo.value);
     _textos = AnimationController(vsync: this, duration: _duracionTextos)
       ..addListener(_alMoverTextos);
-    _ramo = AnimationController(
+    _figura = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
-    )..addStatusListener(_alTerminarRamo);
+    )..addStatusListener(_alTerminarFigura);
     _Cierre.capas++;
     _Cierre.alTocar = _alTocar;
     _Cierre.peticion.addListener(_alCambiarPeticion);
@@ -238,12 +253,9 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
     HapticFeedback.heavyImpact();
   }
 
-  /// En Dulce, los textos esperan a que el ramo esté formado; en Neotokyo+,
-  /// a que el letrero esté encendido.
-  void _alTerminarRamo(AnimationStatus estado) {
-    if (estado == AnimationStatus.completed &&
-        (_enDulce || _enNeotokyo) &&
-        !_sinMovimiento) {
+  /// Los textos esperan a que la figura esté hecha.
+  void _alTerminarFigura(AnimationStatus estado) {
+    if (estado == AnimationStatus.completed && !_sinMovimiento) {
       _textos.forward(from: 0);
     }
   }
@@ -257,23 +269,22 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
     _enNeotokyo = fondo == FondoIdentidadTipo.ciudad;
     // En Dulce, ya no depende de cuántos hábitos hay: las flores salieron
     // durante el día. En Neotokyo+, lo que tarda el letrero en encenderse,
-    // que ya incluye el velo.
-    _ramo.duration = _enNeotokyo
-        ? duracionEncendidoLetrero(progresoDiaNotifier.value.total)
-        : duracionRamoCierre;
+    // que ya incluye el velo. En Profundidad, según cuántas estrellas entran.
+    final total = progresoDiaNotifier.value.total;
+    _figura.duration = _enNeotokyo
+        ? duracionEncendidoLetrero(total)
+        : _enDulce
+        ? duracionRamoCierre
+        : duracionConstelacionCierre(total);
     if (_sinMovimiento) {
       _vibro = true;
       HapticFeedback.heavyImpact();
       _velo.value = 1;
-      _ramo.value = 1;
+      _figura.value = 1;
       _textos.value = 1;
     } else {
       _velo.forward();
-      if (_enDulce || _enNeotokyo) {
-        _ramo.forward(from: 0);
-      } else {
-        _textos.forward(from: 0);
-      }
+      _figura.forward(from: 0);
     }
   }
 
@@ -285,12 +296,33 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
     return nombreConstelacion(l, total);
   }
 
+  /// Las estrellas en el momento que toca: entran una detrás de otra, y con la
+  /// última puesta la figura entera brilla más.
+  PintorConstelacion _constelacionEnCurso(TokensContextuales t, double v) {
+    final total = progresoDiaNotifier.value.total;
+    final ms = _figura.value * duracionConstelacionCierre(total).inMilliseconds;
+    final ultima = total.clamp(1, 8) - 1;
+    final posadas = _esperaEstrellas + _pasoEstrella * ultima + _vueloEstrella;
+    return PintorConstelacion(
+      t,
+      ProgresoDia(hechos: total, total: total, avance: 1),
+      vuelos: {
+        for (var i = 0; i <= ultima; i++)
+          i: ((ms - _esperaEstrellas - _pasoEstrella * i) / _vueloEstrella)
+              .clamp(0.0, 1.0),
+      },
+      apagados: const {},
+      realce: ((ms - posadas) / _realceEstrellas).clamp(0.0, 1.0),
+      alfa: v,
+    );
+  }
+
   /// El ramo en el momento que toca: todas las flores a grafito, como se
   /// veía en Hoy; después se colorea y, al final, se ata. Cada paso entra
   /// encima del anterior, así que lo que no cambia no parpadea.
   Widget _ramoEnCurso(double alto) {
     final total = progresoDiaNotifier.value.total;
-    final ms = _ramo.value * duracionRamoCierre.inMilliseconds;
+    final ms = _figura.value * duracionRamoCierre.inMilliseconds;
     final inicioColor = _esperaRamo.inMilliseconds;
     final inicioAtado = inicioColor + _colorear.inMilliseconds;
     final color = ((ms - inicioColor) / _colorear.inMilliseconds).clamp(
@@ -339,7 +371,7 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
   void dispose() {
     _Cierre.peticion.removeListener(_alCambiarPeticion);
     _Cierre.capas--;
-    _ramo.dispose();
+    _figura.dispose();
     if (_Cierre.alTocar == _alTocar) _Cierre.alTocar = null;
     // Si la pantalla se va a media ceremonia, quien espera no se queda
     // colgado. Tras el frame: avisar ahora a los que escuchan, con el árbol
@@ -358,7 +390,7 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([_velo, _textos, _ramo, _Cierre.peticion]),
+      animation: Listenable.merge([_velo, _textos, _figura, _Cierre.peticion]),
       builder: (context, _) {
         final peticion = _Cierre.peticion.value;
         if (peticion == null) return const SizedBox.shrink();
@@ -448,13 +480,18 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
     );
     final estiloDespedida = GoogleFonts.getFont(
       id.fontBody,
-      fontSize: tamanoLectura(id, 16),
+      fontSize: 16,
       color: t.textMuted,
     );
 
     return Stack(
       children: [
         Positioned.fill(child: ColoredBox(color: _colorVelo(v))),
+        // En Profundidad, la constelación en grande, en el mismo cuadro.
+        if (!_enDulce && !_enNeotokyo)
+          Positioned.fill(
+            child: CustomPaint(painter: _constelacionEnCurso(t, v)),
+          ),
         // En Dulce, el ramo ocupa el cuadro de la figura y entra con el velo.
         if (_enDulce)
           Positioned.fromRect(
@@ -476,7 +513,7 @@ class _CapaCierreDelDiaState extends State<CapaCierreDelDia>
               painter: PintorLetreroCeremonia(
                 t,
                 progresoDiaNotifier.value.total,
-                _ramo.value,
+                _figura.value,
                 alfa: v,
               ),
             ),

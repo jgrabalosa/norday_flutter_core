@@ -54,8 +54,10 @@ abstract interface class FuentePantalla {
 ///
 /// Los textos pueden salir del core sin `BuildContext`:
 /// `lookupNordayCoreLocalizations(IdiomaService.localeNotifier.value)` y
-/// `sesionAvisoGraciaTitulo`, `sesionAvisoGraciaCuerpo(segundos)`,
-/// `sesionAvisoFinTitulo` y `sesionAvisoFinCuerpo`.
+/// `sesionAvisoGraciaTitulo`, `sesionAvisoGraciaCuerpo(segundos)` (o, si
+/// [SesionConcentracion.contaraSiNoVuelve],
+/// `sesionAvisoGraciaCuerpoCuenta(segundos)`), `sesionAvisoFinTitulo` y
+/// `sesionAvisoFinCuerpo`.
 ///
 /// El permiso (`POST_NOTIFICATIONS`, Android 13+,
 /// https://developer.android.com/develop/ui/views/notifications/notification-permission)
@@ -66,6 +68,7 @@ abstract interface class FuentePantalla {
 /// al recomponer, el motor vuelve a programar el fin.
 abstract interface class AvisosSesion {
   /// Aviso inmediato: el usuario ha salido y le quedan [quedan] de gracia.
+  /// `MotorSesion.sesion` ya es la que está en la gracia.
   /// Conviene que la notificación caduque sola a ese plazo (en Android,
   /// `setTimeoutAfter(quedan)` del `NotificationCompat.Builder`; en
   /// `flutter_local_notifications`, `timeoutAfter`): pasada la gracia ya no
@@ -135,10 +138,19 @@ class AvisosSesionNulos implements AvisosSesion {
 /// garantía completa. Lo que se escape se resuelve como mucho al volver: la
 /// sesión sigue y se completa o se pierde por tiempo.
 ///
-/// `resumed` dentro de la gracia vuelve a corriendo; fuera, perdida. El fin
+/// Android puede también destruir la actividad con la app detrás y dejar vivo
+/// el proceso (su servicio en primer plano). Con ella se va el motor de
+/// Flutter, y con él este, **salvo que la app lo conserve**
+/// (`shouldDestroyEngineWithHost`); si lo conserva, llega `detached` y aquí
+/// todo sigue: la vigilancia, la meta y los avisos.
+///
+/// `resumed` dentro de la gracia vuelve a corriendo; fuera, terminada si al
+/// salir llevaba el mínimo hecho y perdida si no (D-155). El fin
 /// por tiempo se detecta con un temporizador (cada segundo con la app
 /// delante; con la app detrás, uno solo a la meta o al fin de la gracia) y,
-/// si el proceso estaba dormido, al volver.
+/// si el proceso estaba dormido, en la primera vigilancia tras despertar o al
+/// volver. Con el procesador dormido no corre nada de aquí: a la hora en punto
+/// tiene que despertarlo la app, con una alarma suya.
 ///
 /// Escucha con [AppLifecycleListener]
 /// (https://api.flutter.dev/flutter/widgets/AppLifecycleListener-class.html),
@@ -177,7 +189,7 @@ class MotorSesion {
   final Duration esperaSegundaConsulta;
 
   /// Cada cuánto se consulta la pantalla mientras la app está en `paused`
-  /// con la sesión corriendo (ver la limitación en la clase).
+  /// con la sesión activa (ver la limitación en la clase).
   final Duration intervaloVigilancia;
 
   /// Dónde se guarda la sesión en `SharedPreferences`.
@@ -186,6 +198,10 @@ class MotorSesion {
   /// El binding cuyo ciclo de vida se escucha. Por defecto,
   /// `WidgetsBinding.instance`.
   final WidgetsBinding? binding;
+
+  /// Lo más que se espera a un aviso. Van dentro de la cola del motor: uno que
+  /// no contestara dejaría la sesión sin acabar.
+  static const Duration topeAviso = Duration(seconds: 3);
 
   final ValueNotifier<SesionConcentracion?> _sesion = ValueNotifier(null);
   final ValueNotifier<Duration> _restante = ValueNotifier(Duration.zero);
@@ -219,6 +235,13 @@ class MotorSesion {
       _ciclo == null ||
       _ciclo == AppLifecycleState.resumed ||
       _ciclo == AppLifecycleState.inactive;
+
+  /// Detrás del todo: `paused`, o `detached` con el proceso vivo (Android ha
+  /// destruido la actividad y la app conserva el motor de Flutter mientras hay
+  /// sesión). En los dos, la pantalla se vigila igual.
+  bool get _detras =>
+      _ciclo == AppLifecycleState.paused ||
+      _ciclo == AppLifecycleState.detached;
 
   /// Engancha el ciclo de vida y recompone la sesión guardada, si la hay.
   /// Hay que llamarlo una vez, antes de [empezar].
@@ -288,8 +311,7 @@ class MotorSesion {
   /// `paused` llegó antes de que hubiera sesión que vigilar), hace ahora la
   /// comprobación de salida. Fuera de la cola: se llama desde dentro.
   void _siSigueDetras() {
-    if (_ciclo == AppLifecycleState.paused &&
-        _sesion.value?.estado == EstadoSesion.corriendo) {
+    if (_detras && _sesion.value?.estado == EstadoSesion.corriendo) {
       unawaited(_comprobarSalida(_generacion));
     }
   }
@@ -331,6 +353,21 @@ class MotorSesion {
     return nueva;
   });
 
+  /// Deja salir de la app durante [margen], desde ahora, sin que la sesión se
+  /// acabe: para algo que la app misma manda a hacer fuera. El aviso de la
+  /// gracia dice lo que queda. Si estando fuera se bloquea el móvil, la sesión
+  /// sigue; si no se vuelve ni se bloquea, se acaba como cualquier salida.
+  /// `false` si no hay una sesión corriendo.
+  Future<bool> darMargen(Duration margen) async {
+    final s = await _aplicar((s, m) => s.actualizar(m).darMargen(m, margen));
+    return s?.estado == EstadoSesion.corriendo;
+  }
+
+  /// Mira ahora lo que toque: si ha llegado la meta o el final de la gracia y,
+  /// con la app detrás, la pantalla. Para una alarma de la app que despierta el
+  /// móvil. Antes de hora no cambia nada.
+  Future<void> comprobar() => _vigilar();
+
   /// Olvida la sesión acabada, cuando la app ya la ha recogido. Lanza
   /// [StateError] si sigue activa: una sesión en curso se termina o se
   /// rinde, no se borra.
@@ -355,9 +392,9 @@ class MotorSesion {
   /// (https://developer.android.com/reference/android/content/Intent#ACTION_USER_PRESENT),
   /// para el caso de bloquear con la sesión delante, desbloquear y abrir
   /// otra app sin que la nuestra llegue a `resumed`. Si el ciclo sigue en
-  /// `paused`, hace la misma doble consulta que un `paused`; si no, nada.
+  /// `paused` (o `detached`), hace la misma doble consulta que un `paused`; si no, nada.
   Future<void> avisarDesbloqueo() {
-    if (_ciclo != AppLifecycleState.paused) return Future<void>.value();
+    if (!_detras) return Future<void>.value();
     return _comprobarSalida(_generacion);
   }
 
@@ -478,6 +515,34 @@ class MotorSesion {
 
   Future<void> _tictac() => _aplicar((s, m) => s.actualizar(m));
 
+  /// Cada [intervaloVigilancia] con la app detrás. Además de la pantalla, mira
+  /// si ya ha llegado la meta o el final de la gracia: los temporizadores de
+  /// Dart no cuentan lo que el procesador ha dormido, así que el de la meta
+  /// llega tarde justo eso, y este, en cuanto el móvil despierta.
+  Future<void> _vigilar() async {
+    final s = _sesion.value;
+    if (s == null || !s.estado.activa || _desechado) return;
+    // Fuera con margen y con el móvil bloqueado: no se ha ido a otra cosa.
+    // Antes que la hora: si dormía, el margen puede haber pasado de largo.
+    if (_detras &&
+        s.estado == EstadoSesion.enGracia &&
+        s.margenHastaMonoMs != null &&
+        !await _consultarPantalla()) {
+      await _aplicar((s, m) => s.bloquearFuera(m));
+      return;
+    }
+    try {
+      final mono = await reloj.monotonicoMs();
+      if (!s.actualizar(mono).estado.activa) {
+        await _tictac();
+        return;
+      }
+    } catch (e) {
+      debugPrint('MotorSesion: no se pudo mirar la hora: $e');
+    }
+    await _comprobarSalida(_generacion);
+  }
+
   /// Pone [nueva], la guarda si ha cambiado, lanza los avisos y reprograma
   /// el temporizador.
   Future<void> _poner(
@@ -540,7 +605,7 @@ class MotorSesion {
 
   Future<void> _seguro(Future<void> Function() aviso) async {
     try {
-      await aviso();
+      await aviso().timeout(topeAviso);
     } catch (e) {
       debugPrint('MotorSesion: aviso fallido: $e');
     }
@@ -550,17 +615,14 @@ class MotorSesion {
     _tic?.cancel();
     _tic = null;
     final s = _sesion.value;
-    final vigilar =
-        !_desechado &&
-        _ciclo == AppLifecycleState.paused &&
-        s?.estado == EstadoSesion.corriendo;
+    final vigilar = !_desechado && _detras && (s?.estado.activa ?? false);
     if (!vigilar) {
       _vigia?.cancel();
       _vigia = null;
     } else {
       _vigia ??= Timer.periodic(
         intervaloVigilancia,
-        (_) => _comprobarSalida(_generacion),
+        (_) => unawaited(_vigilar()),
       );
     }
     if (_desechado) return;
@@ -576,7 +638,10 @@ class MotorSesion {
     var objetivo = s.metaMonoMs!;
     final finGracia = s.finGraciaMonoMs;
     if (finGracia != null && finGracia + 1 < objetivo) objetivo = finGracia + 1;
-    _tic = Timer(Duration(milliseconds: math.max(0, objetivo - mono)), _tictac);
+    _tic = Timer(
+      Duration(milliseconds: math.max(0, objetivo - mono)),
+      _vigilar,
+    );
   }
 
   /// La sesión guardada. Lo ilegible se borra, salvo lo escrito por una

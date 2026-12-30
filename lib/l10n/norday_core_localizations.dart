@@ -1081,6 +1081,30 @@ abstract class NordayCoreLocalizations {
   /// **'No se pudo cambiar la contraseña. Revisa los datos e inténtalo de nuevo.'**
   String get perfilErrorPass;
 
+  /// No description provided for @perfilErrorCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cambiar el email. Revisa la contraseña, o puede que ese correo ya tenga cuenta.'**
+  String get perfilErrorCorreo;
+
+  /// TalkBack: el ojo de un campo de contraseña oculto
+  ///
+  /// In es, this message translates to:
+  /// **'Ver la contraseña'**
+  String get verContrasena;
+
+  /// TalkBack: el ojo de un campo de contraseña a la vista
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar la contraseña'**
+  String get ocultarContrasena;
+
+  /// TalkBack: cada estrella de «¿Cómo te ha ido?»
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 estrella} other{{n} estrellas}}'**
+  String valEstrellas(int n);
+
   /// No description provided for @perfilErrorEliminar.
   ///
   /// In es, this message translates to:
@@ -1201,11 +1225,11 @@ abstract class NordayCoreLocalizations {
   /// **'Introduce la nueva contraseña'**
   String get perfilPassNuevaVacia;
 
-  /// No description provided for @perfilMinimo6.
+  /// No description provided for @perfilMinimo8.
   ///
   /// In es, this message translates to:
-  /// **'Mínimo 6 caracteres'**
-  String get perfilMinimo6;
+  /// **'Mínimo 8 caracteres'**
+  String get perfilMinimo8;
 
   /// No description provided for @perfilCambiarPass.
   ///
@@ -2824,7 +2848,7 @@ abstract class NordayCoreLocalizations {
   /// Sesión con bloqueo suave: aviso fijo en la pantalla de la sesión. La app pasa los segundos de la gracia (ReglasSesion.gracia, 10 por defecto)
   ///
   /// In es, this message translates to:
-  /// **'Si sales más de {segundos} segundos, pierdes la sesión'**
+  /// **'Si sales más de {segundos} segundos, se acaba la sesión'**
   String sesionAvisoSalir(int segundos);
 
   /// Notificación local al salir de la app durante una sesión: título
@@ -2833,11 +2857,17 @@ abstract class NordayCoreLocalizations {
   /// **'Vuelve a tu sesión'**
   String get sesionAvisoGraciaTitulo;
 
-  /// Notificación local al salir de la app durante una sesión: cuerpo
+  /// Notificación local al salir de la app durante una sesión que aún no llega al mínimo (10 min): cuerpo
   ///
   /// In es, this message translates to:
   /// **'Si no vuelves en {segundos} s, la pierdes.'**
   String sesionAvisoGraciaCuerpo(int segundos);
+
+  /// Notificación local al salir de la app con el mínimo ya hecho (10 min): si no vuelve, la sesión acaba y cuenta hasta ahí (D-155). Cuerpo
+  ///
+  /// In es, this message translates to:
+  /// **'Si no vuelves en {segundos} s, se acaba aquí. Lo hecho cuenta.'**
+  String sesionAvisoGraciaCuerpoCuenta(int segundos);
 
   /// Notificación local al llegar a la meta de una sesión: título
   ///

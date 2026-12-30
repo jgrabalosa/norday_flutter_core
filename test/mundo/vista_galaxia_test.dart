@@ -72,6 +72,37 @@ void main() {
     });
   });
 
+  group('AtlasGalaxia', () {
+    testWidgets('las motas son redondas y no tocan a sus vecinas', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        final arte = await arteDeMentira();
+        final imagen = arte.atlas.imagen;
+        final b = (await imagen.toByteData())!;
+        int alfa(double x, double y) =>
+            b.getUint8((y.floor() * imagen.width + x.floor()) * 4 + 3);
+        const t = AtlasGalaxia.mota;
+        final fin = t.izquierda + t.lado;
+        final medio = t.izquierda + t.lado / 2;
+        expect(alfa(medio, t.arriba + t.lado / 2), 255);
+        for (final (x, y) in [
+          (t.izquierda, t.arriba),
+          (fin - 1, t.arriba),
+          (t.izquierda, t.arriba + t.lado - 1),
+          (fin - 1, t.arriba + t.lado - 1),
+        ]) {
+          expect(alfa(x, y), 0, reason: 'esquina ($x, $y)');
+        }
+        for (var y = 0.0; y < t.lado; y++) {
+          expect(alfa(fin + 1, t.arriba + y), 0, reason: 'al lado, $y');
+          expect(alfa(t.izquierda + y, t.arriba + t.lado + 1), 0);
+        }
+        arte.dispose();
+      });
+    });
+  });
+
   group('PintorGalaxia', () {
     testWidgets('tapa toda la pantalla, de cerca y de lejos', (tester) async {
       await tester.runAsync(() async {

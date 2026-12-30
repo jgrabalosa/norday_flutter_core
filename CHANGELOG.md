@@ -9,6 +9,68 @@ está en `git log`.
 
 - **La galaxia de Profundidad, en pruebas** (los mundos, D-152): `VistaGalaxia` y `ArteGalaxia`, con dos shaders. No la usa ninguna app publicada; ver `docs/funcionamiento/mundos.md`.
 
+## 0.78.0 — 30-dic-2026
+
+### Cambiado
+
+- **La constelación de Profundidad tiene su sitio en la lista de Hoy** (D-166), como el letrero y el ramo: `ConstelacionDelDia(alto:)`, que monta la app. Fuera `CapaProgresoIdentidad` y su capa por encima de la pantalla. En la ceremonia del cierre, las estrellas entran una a una en grande (`duracionConstelacionCierre`) y los textos esperan a que estén todas, como en las otras dos identidades. Solo la usa Norday Habits.
+
+### Arreglado
+
+- **Un error al guardar en una hoja se ve en la hoja** (T-396): el nombre, el correo y la contraseña del Perfil, y comprar o ponerse algo en la ficha de la Tienda. Salía en un aviso de la pantalla de debajo, tapado por la propia hoja: con la contraseña mal parecía que no pasaba nada. La pieza es `AvisoError`; si la hoja ya se ha cerrado, el aviso de siempre.
+
+## 0.77.0 — 29-dic-2026
+
+### Cambiado
+
+- **Salir más de 10 s con 10 minutos hechos ya no pierde la sesión** (D-155): `SesionConcentracion` acaba `terminada`, con el fin en la salida, y `acabadaAlSalir` lo dice. Con menos de 10, `perdida`, como antes. Solo se nota en Norday Focus, la única que usa la sesión del core.
+- **El aviso fijo de la sesión** (`sesionAvisoSalir`) dice que la sesión se acaba, no que se pierde (es, en y pt).
+- **Elegir la primera identidad entra directo** (D-157): su logro se da igual, pero sin la ventana de celebración. La identidad elegida se guarda ya en el móvil (`Equipamiento.recordarElegida`).
+- **«¿Cómo nos conociste?», con «Saltar» siempre a la vista**, fuera de lo que se desliza (D-157).
+- **Un logro suelto sale con Nori** (`NoriLogro`) y no con un trofeo, en «Conseguido» y en su celebración (D-157). Los de una serie siguen con su medalla.
+- **Una contraseña nueva pide 8 caracteres** (antes 6): crear la cuenta, «Guarda a Nori», cambiarla y recuperarla, con la ayuda bajo el campo (D-157). Entrar con una más corta de antes sigue valiendo. El texto es `perfilMinimo8`; `perfilMinimo6` ya no existe.
+- **Dulce se lee en letra redonda** (D-158): los párrafos, los datos y las etiquetas van en Quicksand; en Caveat quedan los nombres y los botones. `IdentidadPaleta` y `FuentesIdentidad` cambian `escalaLectura` y `nombresEnLectura` por `pesoLectura`, `fontNombres` (`nombres`) y `escalaNombres`, y `tamanoLectura()` por `tamanoNombres()`.
+- **El cielo de Profundidad, sin estrellas grandes en las pantallas de nivel 2** ni donde se use `FondoIdentidad.conTexto()` (D-158).
+- **`MiniMascota` ya no flota** (D-158): es una Nori de 56 que va en una fila de la app, con `alTocar`. Fuera `areaSize` y `margenDerecho`, y fuera `BurbujaFlotante`, que solo usaba ella.
+- **`FilaCuenta` con un interruptor** da a su nombre todo el sitio que queda: «Recordatorio diario» salía cortado en un móvil de 360.
+- **La muestra de una identidad**: sin la pastilla de monedas, y una pestaña de nombre largo se encoge en vez de cortarse (D-157).
+- **Una cuenta borrada se cierra en todas las apps** (28-dic): el backend contesta 401 a sus sesiones y cada app hace lo de siempre con una caducada. Mientras se borra desde esta, un 401 de otra petición ya no saca «Tu sesión ha caducado»; si ya se había borrado desde otra, la sesión se cierra en vez de dar error.
+- **Al cambiar la contraseña, este móvil vuelve a apuntarse para los avisos:** el backend quita los de los móviles que se quedan fuera.
+- **La sesión de concentración se vigila también con la actividad destruida** (`detached`, si la app conserva el motor de Flutter), y un aviso que no contesta en 3 s ya no la deja sin acabar (`MotorSesion.topeAviso`). Solo se nota en Norday Focus.
+- **Con el móvil dormido más allá de la meta, la sesión acaba en cuanto despierta** (2 s como mucho), sin esperar a volver a la app: los temporizadores de Dart no cuentan lo que duerme el procesador.
+- **Los apartados de «Cómo funciona» van en su tarjeta también en Profundidad** (`ApartadoDesplegable`, con `elegible`): salían sueltos sobre el cielo. En Neotokyo+ y en Dulce, igual.
+
+### Arreglado
+
+- **Neotokyo+: las líneas de neón de las azoteas ya no tachan el texto.** Con texto encima (`FondoIdentidad.conTexto()` y `FondoIdentidad.habitacion()`) la ciudad va sin ellas; la abierta (`FondoIdentidad()`) las conserva. Es `FondoCiudad.conCantos`.
+- **Los nombres de Ajustes y del Perfil salen enteros con la letra grande** (`FilaCuenta`): pasan de línea en vez de acabar en «…». Con la letra por encima de 1,3, un valor que no cabe a su lado va debajo; un interruptor, solo si a su lado se partiría una palabra. Con la letra de siempre no cambia nada, salvo un nombre muy largo, que ya no se corta.
+- **El error del cuarto de Nori se desplaza si no cabe** (`ErrorCuarto`): se desbordaba en un móvil pequeño con la letra al doble.
+
+### Añadido
+
+- **`MotorSesion.darMargen(Duration)`**: salir de la app con permiso durante un rato sin que la sesión se acabe, para algo que la app misma manda a hacer fuera («Mi música» de Norday Focus). Si estando fuera se bloquea el móvil, la sesión sigue. Y `MotorSesion.comprobar()`, para la alarma de la app que despierta el móvil.
+- `estiloDato(context)`: la letra de un dato (una cuenta, unos minutos, un saldo), para que en Dulce no salga con la manuscrita de los botones (D-158).
+- `barraNavegacionIdentidad`: el tema de la barra de abajo, con la pestaña elegida en una pastilla, el mismo en las tres apps (D-158).
+- `FondoIdentidad.conTexto()`: el fondo de las pestañas y las pantallas que se leen (D-158).
+- `SesionConcentracion.contaraSiNoVuelve`, para saber en la gracia si lo hecho cuenta, y su texto del aviso, `sesionAvisoGraciaCuerpoCuenta` (es, en y pt).
+- **Arrancar sin esperar a la red** (D-157), para el splash de cada app. Nada cambia hasta que la app los llame:
+  - `VersionMinimaService.hayQueActualizarAlArrancar()` decide con la última versión mínima guardada en el móvil y pregunta por detrás; solo espera si esa ya no llega.
+  - `Equipamiento.cargarAlArrancar(usuarioId)` pone la identidad, las prendas y la casa guardadas y pide el inventario por detrás; sin copia, espera 5 s como mucho.
+- `ComoNosConociste.preguntarDesdeElSegundoDia(context)`: la pregunta, pero nunca el primer día (D-157).
+- `TextosApp.muestraIdentidad`: lo que enseña la muestra de una identidad lo pone cada app, con `MaquetaPreviewIdentidad.decoracionTarjeta` para sus tarjetas (D-157). Sin registrar, «Hoy» con dos hábitos.
+
+## 0.76.0 — 25-dic-2026
+
+### Añadido
+
+- **Cambiar el correo pide la contraseña actual**, en la misma hoja, y la manda al backend (`ApiServiceCore.actualizarUsuario(…, contrasena:)`). Uno anterior la ignora.
+- **Apariencia, para quien aún no tiene ninguna identidad**, las enseña todas, y tocar una es su elección gratuita. Antes salía vacía; se nota en Norday Conocimiento, que la ofrece a partir del segundo día.
+- **Nombre para TalkBack** en el ojo de las contraseñas y en las estrellas de «¿Cómo te ha ido?».
+
+### Cambiado
+
+- **Cambiar la contraseña no te echa.** El backend nuevo (V55) cierra todas las sesiones de la cuenta y contesta con una; `ApiServiceCore.cambiarContrasena` la guarda. Con uno anterior, nada cambia.
+
 ## 0.75.0 — 23-dic-2026
 
 ### Añadido

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_theme.dart';
 import 'identidad_paleta.dart';
 
@@ -153,13 +154,14 @@ const Map<String, IdentidadPaleta> catalogoIdentidades = {
       fondoNota: Color(0xFFFFF4D6),
     ),
     fontDisplay: 'Quicksand',
-    // Caveat escribe todo el texto de lectura, agrandada un 25 %, y también los
-    // nombres de ítem. Los titulares siguen en Quicksand.
-    fontBody: 'Caveat',
-    escalaLectura: 1.25,
-    nombresEnLectura: true,
-    // La misma letra que el cuerpo. Se invoca a mano en la frase del post-it
-    // (BurbujaContexto), que ya va a tamaño fijo.
+    // Lo que se lee, en la redonda de los titulares, a 500: a 400 es fina para
+    // el papel claro. Hasta la D-158 iba todo en Caveat, y un párrafo costaba.
+    fontBody: 'Quicksand',
+    pesoLectura: FontWeight.w500,
+    // La manuscrita, en los nombres de ítem y los botones, un 25 % más grande.
+    fontNombres: 'Caveat',
+    escalaNombres: 1.25,
+    // Y en la frase del post-it (BurbujaContexto), a mano y a tamaño fijo.
     fontAcento: 'Caveat',
     radioHero: 26, // casi píldora
     radioSecundario: 20,
@@ -197,6 +199,20 @@ final ValueNotifier<IdentidadPaleta> identidadEquipadaNotifier =
 IdentidadPaleta identidad(BuildContext context) =>
     identidadEquipadaNotifier.value;
 
+/// `labelLarge` para un dato —una cuenta, unos minutos, un saldo— y no para un
+/// botón: el mismo tamaño y el mismo peso, en la letra de lectura. Solo cambia
+/// en la identidad que escribe los botones a mano (Dulce, D-158).
+TextStyle? estiloDato(BuildContext context) {
+  final id = identidad(context);
+  final boton = Theme.of(context).textTheme.labelLarge;
+  if (boton == null || id.fontNombres == null) return boton;
+  return GoogleFonts.getFont(
+    id.fontBody,
+    textStyle: boton,
+    fontSize: boton.fontSize! / id.escalaNombres,
+  );
+}
+
 void aplicarIdentidadEquipada(String? codigo) {
   final identidad = (codigo != null) ? catalogoIdentidades[codigo] : null;
   final resuelta = identidad ?? catalogoIdentidades['TEMA_PROFUNDIDAD']!;
@@ -207,8 +223,9 @@ void aplicarIdentidadEquipada(String? codigo) {
   fuentesEquipadasNotifier.value = FuentesIdentidad(
     display: resuelta.fontDisplay,
     body: resuelta.fontBody,
-    escalaLectura: resuelta.escalaLectura,
-    nombresEnLectura: resuelta.nombresEnLectura,
+    pesoLectura: resuelta.pesoLectura,
+    nombres: resuelta.fontNombres,
+    escalaNombres: resuelta.escalaNombres,
     forma: resuelta.forma,
   );
   // Compatibilidad con los consumidores solo-color existentes: las pantallas

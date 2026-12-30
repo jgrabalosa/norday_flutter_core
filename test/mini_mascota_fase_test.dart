@@ -46,22 +46,13 @@ void main() {
         supportedLocales: NordayCoreLocalizations.supportedLocales,
         home: const MediaQuery(
           data: MediaQueryData(size: Size(400, 800), disableAnimations: true),
-          child: Stack(
-            children: [MiniMascota(usuarioId: 7, areaSize: Size(400, 800))],
-          ),
+          child: Center(child: MiniMascota(usuarioId: 7)),
         ),
       ),
     );
     for (var i = 0; i < 5; i++) {
       await tester.pump();
     }
-  }
-
-  /// El vagabundeo de la burbuja deja un `Future.delayed` de unos segundos:
-  /// se deja correr tras desmontar.
-  Future<void> desmontar(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 5));
   }
 
   testWidgets('llena el notifier con la fase elegida de la respuesta', (
@@ -75,7 +66,6 @@ void main() {
 
     expect(pedidas.single.path, endsWith('/mascota/7'));
     expect(faseMascotaNotifier.value, 'ADULTO');
-    await desmontar(tester);
   });
 
   testWidgets('la elegida, nunca la real', (tester) async {
@@ -86,7 +76,6 @@ void main() {
     await montar(tester);
 
     expect(faseMascotaNotifier.value, 'CRIA');
-    await desmontar(tester);
   });
 
   testWidgets('si la lectura falla, no la toca', (tester) async {
@@ -96,6 +85,5 @@ void main() {
 
     expect(pedidas, hasLength(1));
     expect(faseMascotaNotifier.value, 'ADULTO');
-    await desmontar(tester);
   });
 }

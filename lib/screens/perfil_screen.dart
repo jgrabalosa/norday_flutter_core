@@ -4,12 +4,14 @@ import '../l10n/mensajes_error.dart';
 import '../l10n/textos_app.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../services/api_service_core.dart';
+import '../services/contrasena.dart';
 import '../services/politica_privacidad.dart';
 import '../theme/app_theme.dart';
 import '../widgets/avatar_usuario.dart';
 import '../theme/identidad_paleta.dart';
 import '../theme/identidades_paleta.dart';
 import '../theme/tono_error.dart';
+import '../widgets/aviso_error.dart';
 import '../widgets/campo_identidad.dart';
 import '../widgets/confirmar_cerrar_sesion.dart';
 import '../widgets/fila_cuenta.dart';
@@ -42,8 +44,14 @@ class PerfilScreen extends StatefulWidget {
 
   /// Seams de test: por defecto, el servicio.
   @visibleForTesting
-  static Future<void> Function(int, String, String, String) actualizarUsuario =
-      ApiServiceCore.actualizarUsuario;
+  static Future<void> Function(
+    int,
+    String,
+    String,
+    String, {
+    String? contrasena,
+  })
+  actualizarUsuario = ApiServiceCore.actualizarUsuario;
   @visibleForTesting
   static Future<void> Function(int, String, String) cambiarContrasena =
       ApiServiceCore.cambiarContrasena;
@@ -106,8 +114,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
     }
   }
 
-  /// Guarda nombre y email. Devuelve si salió bien.
-  Future<bool> _guardar() async {
+  /// Guarda nombre y email. Devuelve `null` si salió bien o el error, que la
+  /// hoja enseña dentro (T-396). [contrasena], la actual, solo al cambiar el
+  /// correo.
+  Future<String?> _guardar({String? contrasena}) async {
     final l = NordayCoreLocalizations.of(context)!;
     try {
       await PerfilScreen.actualizarUsuario(
@@ -115,31 +125,27 @@ class _PerfilScreenState extends State<PerfilScreen> {
         _nombreController.text.trim(),
         _usernameController.text.trim(),
         _emailController.text.trim(),
+        contrasena: contrasena,
       );
       if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(l.perfilActualizado)));
       }
-      return true;
+      return null;
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              MensajesError.de(context, e, generico: l.perfilErrorGuardar),
-            ),
-          ),
-        );
-      }
-      return false;
+      final generico = contrasena == null
+          ? l.perfilErrorGuardar
+          : l.perfilErrorCorreo;
+      if (!mounted) return generico;
+      return MensajesError.de(context, e, generico: generico);
     }
   }
 
-  Future<bool> _cambiarContrasena() async {
+  /// Cambia la contraseña. Devuelve `null` si salió bien o el error, como
+  /// [_guardar].
+  Future<String?> _cambiarContrasena() async {
     final l = NordayCoreLocalizations.of(context)!;
-    if (!_formContrasenaKey.currentState!.validate()) return false;
-
     setState(() => _cambiandoContrasena = true);
     try {
       await PerfilScreen.cambiarContrasena(
@@ -154,21 +160,19 @@ class _PerfilScreenState extends State<PerfilScreen> {
           context,
         ).showSnackBar(SnackBar(content: Text(l.perfilPassActualizada)));
       }
-      return true;
+      return null;
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              MensajesError.de(context, e, generico: l.perfilErrorPass),
-            ),
-          ),
-        );
-      }
-      return false;
+      if (!mounted) return l.perfilErrorPass;
+      return MensajesError.de(context, e, generico: l.perfilErrorPass);
     } finally {
       if (mounted) setState(() => _cambiandoContrasena = false);
     }
+  }
+
+  /// El error de una hoja que ya se ha cerrado: en la pantalla, como siempre.
+  void _avisarSinHoja(String? error) {
+    if (error == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
   }
 
   Future<void> _confirmarEliminarCuenta() async {
@@ -444,6 +448,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     controlador: _emailController,
                     etiqueta: l.perfilLabelEmail,
                     icono: LucideIcons.mail,
+                    pideContrasena: true,
                     validador: (v) {
                       if (v == null || v.trim().isEmpty) {
                         return l.perfilEmailVacio;
@@ -485,17 +490,22 @@ class _PerfilScreenState extends State<PerfilScreen> {
   }
 
   /// Hoja de nombre o email: un campo sobre una copia del controlador y
-  /// «Guardar cambios». Si el guardado falla, la fila vuelve a su valor.
+  /// «Guardar cambios». Si el guardado falla, la fila vuelve a su valor. Con
+  /// [pideContrasena] (el correo) lleva también la contraseña actual.
   Future<void> _editar({
     required TextEditingController controlador,
     required String etiqueta,
     required IconData icono,
     required String? Function(String?) validador,
     TextCapitalization capitalizacion = TextCapitalization.none,
+    bool pideContrasena = false,
   }) async {
     final copia = TextEditingController(text: controlador.text);
+    final contrasena = TextEditingController();
+    var verContrasena = false;
     final clave = GlobalKey<FormState>();
     var enMarcha = false;
+    String? error;
     await _hoja(
       (ctx) => StatefulBuilder(
         builder: (ctx, setHoja) {
@@ -514,6 +524,29 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   prefijo: Icon(icono, size: 18),
                   validador: validador,
                 ),
+                if (pideContrasena) ...[
+                  const SizedBox(height: AppSpacing.ms),
+                  CampoIdentidad(
+                    controlador: contrasena,
+                    etiqueta: l.perfilPassActual,
+                    oculto: !verContrasena,
+                    prefijo: const Icon(LucideIcons.lock, size: 18),
+                    sufijo: _ojo(
+                      l,
+                      t,
+                      visible: verContrasena,
+                      alPulsar: () =>
+                          setHoja(() => verContrasena = !verContrasena),
+                    ),
+                    validador: (v) => (v == null || v.isEmpty)
+                        ? l.perfilPassActualVacia
+                        : null,
+                  ),
+                ],
+                if (error != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AvisoError(error!),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton(
                   onPressed: enMarcha
@@ -522,12 +555,20 @@ class _PerfilScreenState extends State<PerfilScreen> {
                           if (!clave.currentState!.validate()) return;
                           final anterior = controlador.text;
                           controlador.text = copia.text;
-                          setHoja(() => enMarcha = true);
-                          final ok = await _guardar();
-                          if (!ok) controlador.text = anterior;
-                          if (!ctx.mounted) return;
-                          setHoja(() => enMarcha = false);
-                          if (ok) Navigator.pop(ctx);
+                          setHoja(() {
+                            enMarcha = true;
+                            error = null;
+                          });
+                          final fallo = await _guardar(
+                            contrasena: pideContrasena ? contrasena.text : null,
+                          );
+                          if (fallo != null) controlador.text = anterior;
+                          if (!ctx.mounted) return _avisarSinHoja(fallo);
+                          setHoja(() {
+                            enMarcha = false;
+                            error = fallo;
+                          });
+                          if (fallo == null) Navigator.pop(ctx);
                         },
                   child: enMarcha
                       ? SizedBox(
@@ -550,8 +591,25 @@ class _PerfilScreenState extends State<PerfilScreen> {
     if (mounted) setState(() {});
   }
 
+  /// El ojo de una contraseña, con su nombre para TalkBack.
+  Widget _ojo(
+    NordayCoreLocalizations l,
+    TokensContextuales t, {
+    required bool visible,
+    required VoidCallback alPulsar,
+  }) => IconButton(
+    icon: Icon(
+      visible ? LucideIcons.eyeOff : LucideIcons.eye,
+      size: 18,
+      color: t.textMuted,
+    ),
+    tooltip: visible ? l.ocultarContrasena : l.verContrasena,
+    onPressed: alPulsar,
+  );
+
   /// Hoja de la contraseña: los dos campos de siempre y su botón.
   Future<void> _editarContrasena() async {
+    String? error;
     await _hoja(
       (ctx) => StatefulBuilder(
         builder: (ctx, setHoja) {
@@ -584,39 +642,41 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   etiqueta: l.perfilPassNueva,
                   oculto: !_verContrasenas,
                   prefijo: const Icon(LucideIcons.keyRound, size: 18),
-                  sufijo: IconButton(
-                    icon: Icon(
-                      _verContrasenas ? LucideIcons.eyeOff : LucideIcons.eye,
-                      size: 18,
-                      color: t.textMuted,
-                    ),
-                    onPressed: () =>
+                  sufijo: _ojo(
+                    l,
+                    t,
+                    visible: _verContrasenas,
+                    alPulsar: () =>
                         setHoja(() => _verContrasenas = !_verContrasenas),
                   ),
                   validador: (v) {
                     if (v == null || v.isEmpty) {
                       return l.perfilPassNuevaVacia;
                     }
-                    if (v.length < 6) {
-                      return l.perfilMinimo6;
+                    if (!contrasenaValida(v)) {
+                      return l.perfilMinimo8;
                     }
                     return null;
                   },
                 ),
+                if (error != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AvisoError(error!),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton(
                   onPressed: _cambiandoContrasena
                       ? null
                       : () async {
-                          final futuro = _cambiarContrasena();
-                          setHoja(() {});
-                          final ok = await futuro;
-                          if (!ctx.mounted) return;
-                          if (ok) {
-                            Navigator.pop(ctx);
-                          } else {
-                            setHoja(() {});
+                          if (!_formContrasenaKey.currentState!.validate()) {
+                            return;
                           }
+                          final futuro = _cambiarContrasena();
+                          setHoja(() => error = null);
+                          final fallo = await futuro;
+                          if (!ctx.mounted) return _avisarSinHoja(fallo);
+                          setHoja(() => error = fallo);
+                          if (fallo == null) Navigator.pop(ctx);
                         },
                   child: _cambiandoContrasena
                       ? SizedBox(

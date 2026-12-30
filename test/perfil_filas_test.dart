@@ -9,6 +9,7 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/screens/perfil_screen.dart';
 import 'package:norday_flutter_core/services/api_service_core.dart';
 import 'package:norday_flutter_core/widgets/avatar_usuario.dart';
+import 'package:norday_flutter_core/widgets/aviso_error.dart';
 import 'package:norday_flutter_core/widgets/campo_identidad.dart';
 import 'package:norday_flutter_core/widgets/fila_cuenta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,9 +26,10 @@ void main() {
 
   setUp(() {
     llamadas.clear();
-    PerfilScreen.actualizarUsuario = (id, nombre, username, email) async {
-      llamadas.add([id, nombre, username, email]);
-    };
+    PerfilScreen.actualizarUsuario =
+        (id, nombre, username, email, {contrasena}) async {
+          llamadas.add([id, nombre, username, email, ?contrasena]);
+        };
   });
 
   Future<void> asentar(WidgetTester tester) async {
@@ -100,6 +102,79 @@ void main() {
     ]);
     expect(find.byType(CampoIdentidad), findsNothing);
     expect(find.text('Ana'), findsOneWidget);
+  });
+
+  testWidgets('cambiar el correo pide la contraseña actual y la manda', (
+    tester,
+  ) async {
+    await montar(tester, 'LOCAL');
+    await tester.tap(find.text('Email'));
+    await tester.pumpAndSettle();
+    final campos = find.byType(TextFormField);
+    expect(campos, findsNWidgets(2));
+    await tester.enterText(campos.first, 'otra@example.com');
+    await tester.tap(find.text('Guardar cambios'));
+    await tester.pumpAndSettle();
+    expect(find.text(_l(tester).perfilPassActualVacia), findsOneWidget);
+    expect(llamadas, isEmpty);
+
+    await tester.enterText(campos.last, 'mi-clave');
+    expect(find.byTooltip('Ver la contraseña'), findsOneWidget);
+    await tester.tap(find.text('Guardar cambios'));
+    await tester.pumpAndSettle();
+    expect(llamadas, [
+      [7, 'Ana', 'ana', 'otra@example.com', 'mi-clave'],
+    ]);
+    expect(find.text('otra@example.com'), findsOneWidget);
+  });
+
+  group('si el servidor lo rechaza, el error sale en la hoja (T-396)', () {
+    /// A la vista de verdad: no detrás de la hoja.
+    void seVe(WidgetTester tester) {
+      expect(find.byType(AvisoError).hitTestable(), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+    }
+
+    testWidgets('el nombre: se dice, la hoja sigue y al reintentar se va', (
+      tester,
+    ) async {
+      final bien = PerfilScreen.actualizarUsuario;
+      PerfilScreen.actualizarUsuario =
+          (id, nombre, username, email, {contrasena}) async =>
+              throw Exception('sin red');
+      await montar(tester, 'LOCAL');
+      await tester.tap(find.text('Nombre'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'Ana María');
+      await tester.tap(find.text('Guardar cambios'));
+      await tester.pumpAndSettle();
+      seVe(tester);
+      expect(find.byType(CampoIdentidad), findsOneWidget);
+
+      PerfilScreen.actualizarUsuario = bien;
+      await tester.tap(find.text('Guardar cambios'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AvisoError), findsNothing);
+      expect(find.byType(CampoIdentidad), findsNothing);
+      expect(find.text('Ana María'), findsOneWidget);
+    });
+
+    testWidgets('la contraseña de ahora, mal', (tester) async {
+      final antes = PerfilScreen.cambiarContrasena;
+      addTearDown(() => PerfilScreen.cambiarContrasena = antes);
+      PerfilScreen.cambiarContrasena = (id, actual, nueva) async =>
+          throw Exception('no');
+      await montar(tester, 'LOCAL');
+      await tester.tap(find.widgetWithText(FilaCuenta, 'Cambiar contraseña'));
+      await tester.pumpAndSettle();
+      final campos = find.byType(TextFormField);
+      await tester.enterText(campos.first, 'la-que-no-es');
+      await tester.enterText(campos.last, 'una-nueva-8');
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      seVe(tester);
+      expect(campos, findsNWidgets(2));
+    });
   });
 
   testWidgets('nombre vacío: error y no se llama', (tester) async {

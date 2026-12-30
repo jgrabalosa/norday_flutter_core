@@ -191,7 +191,8 @@ void main() {
     TiendaScreen.obtenerInventario = (_) async => inventario;
     AparienciaScreen.obtenerCatalogo = () async => catalogo;
     AparienciaScreen.obtenerInventario = (_) async => inventario;
-    PerfilScreen.actualizarUsuario = (id, nombre, username, email) async {};
+    PerfilScreen.actualizarUsuario =
+        (id, nombre, username, email, {contrasena}) async {};
     LoginScreen.entrarConGoogle = () async => null;
   });
 

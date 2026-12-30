@@ -388,13 +388,18 @@ class FuentesIdentidad {
   /// Texto de lectura.
   final String body;
 
-  /// Cuánto se agranda el texto de lectura (`body*`, `label*`) respecto a la
-  /// escala. Sólo Dulce la usa, por la letra manuscrita de Caveat.
-  final double escalaLectura;
+  /// El peso de `body*`. Quicksand (Dulce) es fina: a 400 se pierde en el
+  /// papel claro.
+  final FontWeight pesoLectura;
 
-  /// Si `titleMedium` (nombre de ítem) va en la familia de lectura, con
-  /// [escalaLectura], en vez de en la de titulares.
-  final bool nombresEnLectura;
+  /// La familia de los nombres de ítem (`titleMedium`) y de los botones
+  /// (`labelLarge`), si la identidad tiene una propia. Solo Dulce: Caveat, su
+  /// manuscrita. Lo que se lee nunca va en ella (D-158).
+  final String? nombres;
+
+  /// Cuánto se agrandan los roles de [nombres]: una manuscrita se lee menos a
+  /// igual tamaño.
+  final double escalaNombres;
 
   /// La forma de la identidad. Los temas de Material (botones, diálogos,
   /// tarjetas, hojas) la leen de aquí: `deTema` sólo recibe colores y fuentes.
@@ -404,8 +409,9 @@ class FuentesIdentidad {
     this.forma = FormaIdentidad.glass,
     required this.display,
     required this.body,
-    this.escalaLectura = 1.0,
-    this.nombresEnLectura = false,
+    this.pesoLectura = FontWeight.w400,
+    this.nombres,
+    this.escalaNombres = 1.0,
   });
 }
 
@@ -684,15 +690,16 @@ class AppTheme {
   /// La escala tipográfica de la identidad equipada.
   ///
   /// La escala se declara aquí entera —tamaño y peso— y es la misma para las
-  /// identidades. Lo que cambia con la identidad es la familia y, sólo en el
-  /// texto de lectura, una escala ([FuentesIdentidad.escalaLectura]): la letra
+  /// identidades. Lo que cambia con la identidad es la familia, el peso de lo
+  /// que se lee ([FuentesIdentidad.pesoLectura]) y, sólo en los nombres y los
+  /// botones, una escala ([FuentesIdentidad.escalaNombres]): la letra
   /// manuscrita de Dulce se lee menos a igual tamaño. Ninguna identidad toca
-  /// pesos ni los tamaños de titular.
+  /// los tamaños de titular ni los de lectura.
   /// Los roles de titular, cifra y etiqueta corta (`display*`, `headline*`,
   /// `title*`) van en [FuentesIdentidad.display]; los de texto de lectura
   /// (`body*`, `label*`) en [FuentesIdentidad.body], que es SIEMPRE la más
-  /// legible de la identidad. `titleMedium` (el nombre de ítem) va también en
-  /// la de lectura si [FuentesIdentidad.nombresEnLectura] lo pide.
+  /// legible de la identidad. `titleMedium` (el nombre de ítem) y `labelLarge`
+  /// (los botones) van en [FuentesIdentidad.nombres] si la identidad la tiene.
   ///
   /// `fontAcento` no entra aquí a propósito: es un detalle puntual que se
   /// invoca a mano donde toca, nunca una familia de uso general.
@@ -711,8 +718,9 @@ class AppTheme {
 
   static TextTheme _tipografia(FuentesIdentidad fuentes) {
     final base = ThemeData.dark().textTheme;
-    // El tamaño de un rol de lectura, por la escala de la identidad.
-    double lectura(double tamano) => tamano * fuentes.escalaLectura;
+    // El tamaño de un nombre de ítem o un botón, por la escala de su letra.
+    double nombre(double tamano) =>
+        fuentes.nombres == null ? tamano : tamano * fuentes.escalaNombres;
     final escala = base.copyWith(
       // ── Titulares — familia display ──────────────────────────────────────
       // La cifra. Hoy, el saldo de puntos de Tienda y Logros.
@@ -739,10 +747,9 @@ class AppTheme {
       ),
       // Nombre de ítem: un hábito, un producto, un logro. Va en la display a
       // propósito —es lo que se nombra, no lo que se lee—, salvo que la
-      // identidad lo pida en la de lectura (Dulce), y entonces se agranda con
-      // ella.
+      // identidad tenga una letra para los nombres (Dulce).
       titleMedium: base.titleMedium?.copyWith(
-        fontSize: fuentes.nombresEnLectura ? lectura(16) : 16,
+        fontSize: nombre(16),
         fontWeight: FontWeight.w700,
       ),
       // Antetítulo: la etiqueta que encabeza un grupo. El tracking es suyo,
@@ -768,44 +775,46 @@ class AppTheme {
       // ── Cuerpo — familia body ────────────────────────────────────────────
       // Texto largo, y título de `ListTile`, que hereda de aquí.
       bodyLarge: base.bodyLarge?.copyWith(
-        fontSize: lectura(16),
-        fontWeight: FontWeight.w400,
+        fontSize: 16,
+        fontWeight: fuentes.pesoLectura,
       ),
       // Texto corriente.
       bodyMedium: base.bodyMedium?.copyWith(
-        fontSize: lectura(14),
-        fontWeight: FontWeight.w400,
+        fontSize: 14,
+        fontWeight: fuentes.pesoLectura,
       ),
       // Metadato y subtítulo.
       bodySmall: base.bodySmall?.copyWith(
-        fontSize: lectura(12),
-        fontWeight: FontWeight.w400,
+        fontSize: 12,
+        fontWeight: fuentes.pesoLectura,
       ),
       // Botones.
       labelLarge: base.labelLarge?.copyWith(
-        fontSize: lectura(14),
+        fontSize: nombre(14),
         fontWeight: FontWeight.w600,
       ),
       // Chips y contadores.
       labelMedium: base.labelMedium?.copyWith(
-        fontSize: lectura(12),
+        fontSize: 12,
         fontWeight: FontWeight.w600,
       ),
       // Micro-etiqueta: el pie de una cifra, la leyenda de un heatmap. Es el
-      // suelo de la escala: 11 en las identidades de escala 1 (Profundidad,
-      // Neotokyo+) y 13,75 en Dulce, que agranda su lectura un 25 % (escala
-      // 1,25). No hay nada por debajo: si algo pide menos de 11, el problema es
-      // el sitio, no el tamaño.
+      // suelo de la escala, igual en las tres. No hay nada por debajo: si algo
+      // pide menos de 11, el problema es el sitio, no el tamaño.
       labelSmall: base.labelSmall?.copyWith(
-        fontSize: lectura(11),
+        fontSize: 11,
         fontWeight: FontWeight.w600,
       ),
     );
 
-    // Dos pasadas sobre la misma escala: cada una devuelve los quince roles en
-    // su familia, y de cada una se conservan los que le tocan.
+    // Una pasada por familia sobre la misma escala: cada una devuelve los
+    // quince roles en la suya, y de cada una se conservan los que le tocan.
     final display = GoogleFonts.getTextTheme(fuentes.display, escala);
     final cuerpo = GoogleFonts.getTextTheme(fuentes.body, escala);
+    final nombres = switch (fuentes.nombres) {
+      final familia? => GoogleFonts.getTextTheme(familia, escala),
+      null => null,
+    };
 
     return TextTheme(
       displayLarge: display.displayLarge,
@@ -815,14 +824,12 @@ class AppTheme {
       headlineMedium: display.headlineMedium,
       headlineSmall: display.headlineSmall,
       titleLarge: display.titleLarge,
-      titleMedium: fuentes.nombresEnLectura
-          ? cuerpo.titleMedium
-          : display.titleMedium,
+      titleMedium: (nombres ?? display).titleMedium,
       titleSmall: display.titleSmall,
       bodyLarge: cuerpo.bodyLarge,
       bodyMedium: cuerpo.bodyMedium,
       bodySmall: cuerpo.bodySmall,
-      labelLarge: cuerpo.labelLarge,
+      labelLarge: (nombres ?? cuerpo).labelLarge,
       labelMedium: cuerpo.labelMedium,
       labelSmall: cuerpo.labelSmall,
     );

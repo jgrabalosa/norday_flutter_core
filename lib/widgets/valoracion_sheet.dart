@@ -145,12 +145,16 @@ class _ValoracionDialogContentState extends State<_ValoracionDialogContent> {
                         final valor = i + 1;
                         final marcada =
                             _valoracion != null && valor <= _valoracion!;
-                        return IconButton(
-                          iconSize: 36,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          constraints: const BoxConstraints(),
-                          onPressed: () => _seleccionarEstrella(valor),
-                          icon: EstrellaValoracion(marcada: marcada),
+                        return Semantics(
+                          selected: valor == _valoracion,
+                          child: IconButton(
+                            iconSize: 36,
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            constraints: const BoxConstraints(),
+                            tooltip: l.valEstrellas(valor),
+                            onPressed: () => _seleccionarEstrella(valor),
+                            icon: EstrellaValoracion(marcada: marcada),
+                          ),
                         );
                       }),
                     ),

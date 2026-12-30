@@ -41,7 +41,9 @@ difuminados).
   que aprobó Quim: de 0,2 a 0,7 de diferencia media sobre 255, a 390×844. Dos
   cambios a propósito: la franja de abajo, que en la página se estiraba, va en
   espejo; y la constelación 20 y la 21 (y la 30 y la 31…) ya no repiten figura.
-- **Sin medir en un móvil**: imágenes por segundo, memoria y batería. Para eso
-  es el laboratorio.
+- **En el Xiaomi (28-dic-2026)** va fluida: de 104 a 119 imágenes por segundo.
+  Sin medir, la batería: para eso es el laboratorio.
+- Las motas de los hilos eran cuadrados y en el móvil se notaba; ahora son
+  discos de borde suave (30-dic-2026). Sin ver en un móvil.
 - En los tests de este paquete los shaders están en `shaders/`; en una app, en
   `packages/norday_flutter_core/shaders/` (`ArteGalaxia.carpetaShaders`).

@@ -39,8 +39,9 @@ class AtlasGalaxia {
   final TrozoAtlas cruz;
   final TrozoAtlas rosa;
 
-  /// Un cuadrado blanco, para las motas.
-  static const TrozoAtlas punto = TrozoAtlas(4, 4, 4);
+  /// Un disco blanco de borde suave, para las motas: en un cuadrado se les ven
+  /// las esquinas en el móvil.
+  static const TrozoAtlas mota = TrozoAtlas(0, 0, 20);
 
   bool _borrado;
 
@@ -60,9 +61,9 @@ class AtlasGalaxia {
   static Future<AtlasGalaxia> dibuja(ui.Image sol) async {
     final grabadora = ui.PictureRecorder();
     final lienzo = Canvas(grabadora);
-    var x = 16.0;
+    var x = mota.lado + _hueco;
     var y = 0.0;
-    var alto = 16.0;
+    var alto = mota.lado;
     TrozoAtlas sitio(double lado) {
       if (x + lado + _hueco > _ancho) {
         x = 0;
@@ -75,10 +76,7 @@ class AtlasGalaxia {
       return t;
     }
 
-    lienzo.drawRect(
-      const Rect.fromLTWH(0, 0, 12, 12),
-      Paint()..color = const Color(0xFFFFFFFF),
-    );
+    _dibujaMota(lienzo);
     final cruz = sitio(256);
     _dibujaCruz(lienzo, cruz);
     final rosa = sitio(128);
@@ -111,6 +109,17 @@ class AtlasGalaxia {
 
   static Rect _rect(TrozoAtlas t) =>
       Rect.fromLTWH(t.izquierda, t.arriba, t.lado, t.lado);
+
+  static void _dibujaMota(Canvas lienzo) => lienzo.drawRect(
+    _rect(mota),
+    Paint()
+      ..shader = ui.Gradient.radial(
+        _rect(mota).center,
+        mota.lado / 2,
+        const [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+        const [0, .6, 1],
+      ),
+  );
 
   static void _dibujaHalo(Canvas lienzo, TrozoAtlas t, List<double> luz) {
     final centro = [for (final v in luz) mezclaMundo(v, 1, .65)];

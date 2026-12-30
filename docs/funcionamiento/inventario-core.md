@@ -2,7 +2,7 @@
 
 La regla Motor vs Disparadores está en el `CLAUDE.md`; aquí, el inventario
 detallado de lo que hay en cada carpeta, y qué se queda en la app. **Al día con
-la 0.75.0** (23-dic-2026).
+la 0.78.0** (30-dic-2026).
 
 **Aquí (motor):**
 
@@ -16,8 +16,9 @@ la 0.75.0** (23-dic-2026).
   `IdiomaService`, `ZonaService`, `OrigenInstalacionService` (install referrer
   de Play, enviado una vez por dispositivo tras el primer login),
   `ComoNosConociste` («¿Cómo nos conociste?», D-132: la app llama a
-  `preguntarSiToca(context)` al final de su bienvenida; sale una vez por
-  móvil y app, un toque o «Saltar», y la respuesta va suelta a
+  `preguntarDesdeElSegundoDia(context)`, que nunca la enseña el primer día
+  (D-157), o a `preguntarSiToca(context)` si ya lleva su cuenta; sale una vez
+  por móvil y app, un toque o «Saltar», y la respuesta va suelta a
   `POST /api/como-nos-conociste`, sin el usuario; si no llega, se reintenta
   al entrar, junto al origen),
   `ValoracionPlay` (la valoración de Play, D-132: `pedirSiToca()` abre la
@@ -34,7 +35,8 @@ la 0.75.0** (23-dic-2026).
   tope de 3 s y sin bloquear la salida),
   `VersionMinimaService` (la versión mínima por app, `GET
   /api/version/{appId}`: la app pregunta en su splash con
-  `hayQueActualizar()` y, si toca, `bloquear()` abre
+  `hayQueActualizarAlArrancar()`, que no espera a la red si la última mínima
+  guardada ya deja pasar, y, si toca, `bloquear()` abre
   `ActualizacionObligatoriaScreen`; `vigilarAlVolver()`, llamado en `main()`,
   comprueba al volver a primer plano, pero no en la primera llegada de un
   arranque en frío, desde 0.55.0. Nunca bloquea por un fallo de red),
@@ -124,7 +126,9 @@ la 0.75.0** (23-dic-2026).
     `sistema-de-diseno.md`;
   - fila de cuenta (1): `FilaCuenta` (`widgets/fila_cuenta.dart`, T-185a), la
     fila de lista común (icono, etiqueta y valor con flecha, o un interruptor,
-    con `ayuda` opcional); la usa `SelectorPreferencias`;
+    con `ayuda` opcional); la etiqueta sale siempre entera, y con la letra
+    grande lo de la derecha baja si no cabe; la usan `SelectorPreferencias` y
+    el Perfil;
   - datos de la casa (1): `theme/casa_nori.dart` (`casillasCasa`,
     `nombreCasilla`, `casaEquipadaNotifier`, `aplicarCasaEquipada`); ver
     `casa-nori.md`;
@@ -153,7 +157,7 @@ la 0.75.0** (23-dic-2026).
   - escena de mascota (9): `MascotaAnimadaViva` (con `vestida`, la pinta
     `NoriVestida` dentro de la misma animación; con `reaccion`, un
     `Listenable` cuyo aviso lanza el gesto del toque sin ser un toque: la
-    pantalla de la Mascota lo avisa al comer con XP, T-051), `MiniMascota` (vestida),
+    pantalla de la Mascota lo avisa al comer con XP, T-051), `MiniMascota` (vestida; de 56, en una fila de la app, y tocable con `alTocar`: ya no flota, D-158),
     `NoriVestida` (Nori con lo que lleva puesto, por capas sobre la canónica;
     sin prendas, el dibujo de siempre; ver `nori-canonica.md`),
     `ImagenMascota` (Nori descodificada a su tamaño en pantalla: todo lo que
@@ -197,21 +201,20 @@ la 0.75.0** (23-dic-2026).
     del fondo y las del ritmo (`IndicadorNivel`) también van a lápiz.
   - papel (1): `grano_papel.dart`, el grano de Dulce, encima de toda la
     pantalla. No recibe toques ni semántica; la app lo monta en Dulce;
-  - fondos y cierre del día (12): `FondoIdentidad` y `CapaProgresoIdentidad`
-    (las únicas puertas al fondo y a la capa de la constelación;
-    `FondoIdentidad` pinta `t.bg` opaco debajo de los adornos, T-219), los tres
+  - fondos y cierre del día (12): `FondoIdentidad`
+    (la única puerta al fondo; pinta `t.bg` opaco debajo de los adornos, T-219), los tres
     dibujos —cielo estelar (vivo desde H38: parpadeo y estrella fugaz en un
     solo `AnimationController`, quieto con «reducir movimiento»; ajustes en
     las constantes de arriba de `fondo_estelar.dart`), ciudad y burbujas, los
     tres a `atenuacionFondoHabitacion` = 0,8 en las pantallas de nivel 2—, el catálogo de
-    constelaciones, su capa, el cierre del día, el ramo de Dulce
+    constelaciones, el cierre del día, el ramo de Dulce
     (`RamoDulce`, con `boceto` a grafito, y `nombreRamo`) y el letrero de
     Neotokyo+ (`letreros.dart` con sus datos generados en
-    `letreros_datos.dart`; D-35). **El letrero y el ramo del día tienen su
-    sitio en la lista de Hoy** (D-41, 20-nov-2026): `LetreroDelDia` y
-    `RamoDelDia`, que monta la app y que crecen ahí con cada hábito hecho.
-    Antes el letrero iba en una capa por encima de la pantalla y se formaba
-    detrás de los hábitos;
+    `letreros_datos.dart`; D-35). **La figura del día tiene su sitio en la
+    lista de Hoy**: `LetreroDelDia` y `RamoDelDia` (D-41, 20-nov-2026) y
+    `ConstelacionDelDia` (D-166, 29-dic-2026), que monta la app y que crecen
+    ahí con cada hábito hecho. Antes el letrero y la constelación iban en una
+    capa de toda la pantalla y se formaban detrás de los hábitos;
   - guía (2): `AyudaCampo` (el interrogante junto a un campo) y `CoachMark`
     (el foco del recorrido guiado). `AyudaCampo` acepta un `id` opcional
     (minúsculas y guiones bajos: `tienda`): con él, abrir la
@@ -223,15 +226,9 @@ la 0.75.0** (23-dic-2026).
     la tienda (ver `ayudas-y-pistas.md`);
   - sesión (1): `AroCuentaAtras`, la cuenta atrás `mm:ss` dentro del
     `AnilloIdentidad`, que se vacía con el tiempo; con `AroCuentaAtras.haciaArriba`, el del cronómetro: cuenta hacia arriba, una vuelta por hora y un punto en el minuto 10 (T-279, ver `sesion-concentracion.md`);
-  - genéricos (10): anillo de progreso, `+X` flotante, check, skeleton,
+  - genéricos (9): anillo de progreso, `+X` flotante, check, skeleton,
     splash, hoja de valoración, selector de idioma y zona,
-    `EstrellaValoracion` (la estrella de la valoración: a lápiz en Dulce),
-    `BurbujaFlotante` (arrastre que gana al pager; se queda donde se suelta,
-    sin imán a los lados; `MiniMascota` la usa con toda la altura del área
-    y una franja derecha de 86, que sale de la lista de Hoy: 16 + 16 de
-    relleno y 56 de caja del check, más 12 de margen y 10 de hueco; guarda su
-    posición una sola vez en el formato nuevo con
-    `MiniMascota.claveFormatoNuevo`) e
+    `EstrellaValoracion` (la estrella de la valoración: a lápiz en Dulce) e
     `IndicadorNivel` (un nivel de 1 a 5 con el dibujo de la identidad:
     estrellas en Profundidad, ventanas en Neotokyo+ y burbujas a lápiz en
     Dulce);
@@ -282,7 +279,7 @@ Una línea por pieza; el detalle, en el documento que se cita.
 - `LoginScreen` y `RecuperacionScreen`: el login con correo o Google y la recuperación de contraseña; tras entrar, `destinoTrasLogin` (`puntos-de-extension.md`).
 - `EleccionIdentidadScreen`: la identidad gratis del alta (carrusel).
 - `ComoNosConocisteScreen`: «¿Cómo me has encontrado?», Nori, las nueve opciones (`OpcionElegible`) y «Saltar»; devuelve el código y no manda nada (lo hace `ComoNosConociste`).
-- `AparienciaScreen`: cambiar de identidad entre las que tienes (sustituyó a la antigua Colección, retirada en T-262).
+- `AparienciaScreen`: cambiar de identidad entre las que tienes; quien no tiene ninguna, elige ahí la primera (0.76.0). Sustituyó a la antigua Colección, retirada en T-262.
 - `TiendaScreen`: el escaparate de cuatro pestañas, la ficha con el cuarto en pequeño y «Ponérmelo ahora». `tienda-escaparate.md`.
 - `LogrosScreen`: las series con medalla, «Esta semana» y «Este mes»; con `irA`, se abre en un logro. `logros.md`.
 - `PerfilScreen`: «Mi cuenta» (preferencias, idioma, zona, cerrar sesión —con `alCerrarSesion`— y borrar cuenta). Al final, discreto y también para el invitado, el enlace «Política de privacidad» (0.73.0; Play lo pide dentro de la app): `services/politica_privacidad.dart` abre `urlPoliticaPrivacidad` (`https://api.norday.app/privacidad.html`, la misma que en Play Console: no se cambia aquí sin cambiarla antes allí) en el navegador; seam de test, `abrirEnlacePrivacidad`.
@@ -304,7 +301,7 @@ Una línea por pieza; el detalle, en el documento que se cita.
 - `SplashGenerico` (el arranque con Nori), `BotonGoogle` (el único botón de Google, blanco), `TituloConFirma` (los títulos con la marca de la identidad).
 
 **El día y las identidades**
-- `CheckCircular` (el gesto de marcar), `check_vivo.dart` (la vuelta de la figura al marcar), `cierre_del_dia.dart` (el cierre al completar el día), `capa_constelacion.dart` (la constelación de Profundidad, por encima del contenido), `AnilloProgreso`.
+- `CheckCircular` (el gesto de marcar), `check_vivo.dart` (la vuelta de la figura al marcar), `cierre_del_dia.dart` (el cierre al completar el día), `constelacion_del_dia.dart` (la constelación de Profundidad, en su sitio de la lista de Hoy, y su pintor), `AnilloProgreso`.
 - Los fondos de cada identidad: `fondo_ciudad.dart` (Neotokyo+) y `fondo_burbujas.dart` (Dulce); el de Profundidad, en `fondo_estelar.dart`.
 - `ValoracionSheet`: el diálogo genérico de valoración tras una acción.
 

@@ -549,6 +549,10 @@ class _Dibujo {
     }
   }
 
+  /// Con el borde suave, lo que se ve son 1,6 de ancho: la misma luz que el
+  /// cuadrado de 1,4 de la página.
+  static const double _ladoMota = 2;
+
   /// Los hilos que unen las estrellas y las motas que corren por ellos.
   void _hilos() {
     if (fase.de != 0 || fase.t > .5) {
@@ -583,10 +587,10 @@ class _Dibujo {
           final fuerza = math.sin(w * math.pi);
           final o = (azarMundo(i + k * 13.0 + m * 3) - .5) * 9 * fuerza;
           luces.pon(
-            AtlasGalaxia.punto,
-            a.dx + d.dx * w - d.dy / largo * o + .7,
-            a.dy + d.dy * w + d.dx / largo * o + .7,
-            1.4,
+            AtlasGalaxia.mota,
+            a.dx + d.dx * w - d.dy / largo * o,
+            a.dy + d.dy * w + d.dx / largo * o,
+            _ladoMota,
             fuerza * .75,
             0xFFDCA4,
           );

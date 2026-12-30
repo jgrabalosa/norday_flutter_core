@@ -216,3 +216,15 @@ Test: `bienvenida_screen_test.dart`.
 
 Tests: `invitado_entrar_test.dart`, `invitado_caducidad_test.dart`,
 `invitado_convertir_test.dart`.
+
+## La contraseña y el correo de una cuenta (24-dic-2026)
+
+- **Cambiar la contraseña** cierra en el backend todas las sesiones de la cuenta, en
+  todos los móviles y apps. La respuesta trae una nueva y `cambiarContrasena` la
+  guarda: quien la ha cambiado sigue dentro; las demás apps vuelven a pedir entrar. Una
+  app con un core anterior a esto también vuelve a pedirlo.
+- **Cambiar el correo** (Perfil) pide la contraseña actual. El backend hoy la comprueba
+  si llega; la exigirá cuando todas las apps publicadas la manden
+  (`norday.cuenta.correo-pide-contrasena`, en su `seguridad-cuenta.md`).
+
+Tests: `cambiar_contrasena_sesion_test.dart` y `perfil_filas_test.dart`.

@@ -7,10 +7,8 @@ import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
 import 'package:norday_flutter_core/theme/progreso_dia.dart';
-import 'package:norday_flutter_core/widgets/capa_constelacion.dart';
 import 'package:norday_flutter_core/widgets/letrero_del_dia.dart';
 import 'package:norday_flutter_core/widgets/cierre_del_dia.dart';
-import 'package:norday_flutter_core/widgets/fondo_identidad.dart';
 import 'package:norday_flutter_core/widgets/letreros.dart';
 
 /// El letrero del día de Neotokyo+ (D-35): el catálogo, sus nombres y el
@@ -149,42 +147,6 @@ void main() {
                 )
                 .painter!
             as PintorLetreroDelDia;
-
-    testWidgets(
-      'la capa por encima de la pantalla ya no pinta el letrero (D-41): solo '
-      'la constelación de Profundidad',
-      (tester) async {
-        publicarProgresoDia(hechos: 1, total: 3, fecha: dia);
-        Future<void> capa(String codigo) async {
-          aplicarIdentidadEquipada(codigo);
-          await tester.pumpWidget(
-            MaterialApp(
-              key: ValueKey(codigo),
-              theme: AppTheme.deTema(temaEquipadoNotifier.value),
-              home: const Scaffold(
-                body: SizedBox.expand(
-                  child: CapaProgresoIdentidad(enHoy: true),
-                ),
-              ),
-            ),
-          );
-          await tester.pump();
-        }
-
-        await capa('TEMA_NEOTOKYO_PLUS');
-        expect(
-          find.descendant(
-            of: find.byType(CapaProgresoIdentidad),
-            matching: find.byType(CustomPaint),
-          ),
-          findsNothing,
-        );
-        expect(find.byType(LetreroDelDia), findsNothing);
-
-        await capa('TEMA_PROFUNDIDAD');
-        expect(find.byType(CapaConstelacion), findsOneWidget);
-      },
-    );
 
     testWidgets('ocupa su alto y pinta en el cuadrado del centro', (
       tester,

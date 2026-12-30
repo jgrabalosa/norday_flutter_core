@@ -83,7 +83,7 @@ de Conocimiento es «Memoria».
 ### La insignia de un logro conseguido
 
 El que es de una serie (el servidor manda `medalla`) sale con su `MedallaLogro`,
-como en «Tus series»; el suelto, con el trofeo en la figura de la identidad. Lo
+como en «Tus series»; el suelto, con Nori (`NoriLogro`, D-157) en la figura de la identidad. Lo
 mismo en el diálogo de la celebración. Uno por conseguir lleva siempre el candado.
 
 ### Abrirla en un logro (`irA`)

@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/l10n/norday_core_localizations.dart';
+import 'package:norday_flutter_core/l10n/textos_app.dart';
 import 'package:norday_flutter_core/theme/app_theme.dart';
 import 'package:norday_flutter_core/theme/identidad_paleta.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
@@ -67,7 +68,7 @@ void main() {
   testWidgets(
     'las tarjetas usan la fuente de la identidad listada, no la equipada',
     (tester) async {
-      // Equipada: Profundidad. Listada: Dulce (Caveat en el cuerpo).
+      // Equipada: Profundidad. Listada: Dulce (Caveat en los nombres).
       aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
       final dulce = catalogoIdentidades['TEMA_DULCE']!;
       await montarEnLista(tester, dulce);
@@ -75,35 +76,33 @@ void main() {
       final texto = tester.widget<Text>(find.text('Beber agua'));
       expect(
         _familia(texto.style),
-        contains(_normalizar(dulce.fontBody)),
-        reason: 'el cuerpo debe ir en la letra de Dulce',
+        contains(_normalizar(dulce.fontNombres!)),
+        reason: 'el nombre de un hábito va en la manuscrita de Dulce',
       );
       final titulo = tester.widget<Text>(find.text('Hoy').first);
       expect(_familia(titulo.style), contains(_normalizar(dulce.fontDisplay)));
     },
   );
 
-  testWidgets('la cifra de puntos va en pointsText y llega a 4,5:1', (
+  testWidgets('no enseña monedas: al elegir identidad nadie sabe aún qué son', (
     tester,
   ) async {
-    double contraste(Color a, Color b) {
-      final la = a.computeLuminance();
-      final lb = b.computeLuminance();
-      final claro = la > lb ? la : lb;
-      final oscuro = la > lb ? lb : la;
-      return (claro + 0.05) / (oscuro + 0.05);
-    }
+    await montarEnLista(tester, catalogoIdentidades.values.first);
+    expect(find.text('120'), findsNothing);
+  });
 
-    for (final id in catalogoIdentidades.values) {
-      await montarEnLista(tester, id);
-      final cifra = tester.widget<Text>(find.text('120'));
-      expect(cifra.style!.color, id.tokens.pointsText, reason: id.codigo);
-      expect(
-        contraste(cifra.style!.color!, id.tokens.surface),
-        greaterThanOrEqualTo(4.5),
-        reason: id.codigo,
-      );
-    }
+  testWidgets('la app pone su muestra, con la identidad que se lista (P9)', (
+    tester,
+  ) async {
+    addTearDown(TextosApp.reiniciar);
+    TextosApp.registrar(
+      muestraIdentidad: (_, id) => Text('la de la app en ${id.codigo}'),
+    );
+    aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+    await montarEnLista(tester, catalogoIdentidades['TEMA_DULCE']!);
+
+    expect(find.text('la de la app en TEMA_DULCE'), findsOneWidget);
+    expect(find.text('Beber agua'), findsNothing);
   });
 
   for (final id in catalogoIdentidades.values) {

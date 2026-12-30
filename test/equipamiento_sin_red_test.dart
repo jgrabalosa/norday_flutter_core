@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:norday_flutter_core/theme/equipamiento.dart';
 import 'package:norday_flutter_core/theme/identidades_paleta.dart';
@@ -126,5 +128,84 @@ void main() {
     await Equipamiento.cargarDeUsuarioSiSePuede(7);
 
     expect(identidadEquipadaNotifier.value.codigo, 'TEMA_PROFUNDIDAD');
+  });
+
+  group('cargarAlArrancar (P8, D-157)', () {
+    test('con copia local no espera al inventario: la pone y contesta true; '
+        'lo del backend llega después', () async {
+      SharedPreferences.setMockInitialValues({
+        'identidad_equipada_7': 'TEMA_DULCE',
+      });
+      final llegada = Completer<List<dynamic>>();
+      Equipamiento.obtenerInventario = (_) => llegada.future;
+
+      expect(await Equipamiento.cargarAlArrancar(7), isTrue);
+      expect(identidadEquipadaNotifier.value.codigo, 'TEMA_DULCE');
+
+      llegada.complete(_inventarioEquipando('TEMA_NEOTOKYO_PLUS'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(identidadEquipadaNotifier.value.codigo, 'TEMA_NEOTOKYO_PLUS');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('identidad_equipada_7'), 'TEMA_NEOTOKYO_PLUS');
+    });
+
+    test('lo que se equipa mientras tanto no lo pisa el inventario que salió '
+        'antes', () async {
+      SharedPreferences.setMockInitialValues({
+        'identidad_equipada_7': 'TEMA_DULCE',
+      });
+      final llegada = Completer<List<dynamic>>();
+      Equipamiento.obtenerInventario = (_) => llegada.future;
+      Equipamiento.equiparEnBackend = (_, _) async => <String>[];
+
+      await Equipamiento.cargarAlArrancar(7);
+      await Equipamiento.equiparTema(7, 3, 'TEMA_NEOTOKYO_PLUS');
+      llegada.complete(_inventarioEquipando('TEMA_DULCE'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(identidadEquipadaNotifier.value.codigo, 'TEMA_NEOTOKYO_PLUS');
+    });
+
+    test(
+      'si entra otra cuenta, el inventario de la anterior no se aplica',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'identidad_equipada_7': 'TEMA_DULCE',
+        });
+        final deLaAnterior = Completer<List<dynamic>>();
+        Equipamiento.obtenerInventario = (id) => id == 7
+            ? deLaAnterior.future
+            : Future.value(_inventarioEquipando('TEMA_NEOTOKYO_PLUS'));
+
+        await Equipamiento.cargarAlArrancar(7);
+        await Equipamiento.cargarDeUsuarioSiSePuede(8);
+        deLaAnterior.complete(_inventarioEquipando('TEMA_DULCE'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(identidadEquipadaNotifier.value.codigo, 'TEMA_NEOTOKYO_PLUS');
+      },
+    );
+
+    test('sin copia espera al inventario, que dice si posee alguna', () async {
+      SharedPreferences.setMockInitialValues({});
+      Equipamiento.obtenerInventario = (_) async => [];
+      expect(await Equipamiento.cargarAlArrancar(7), isFalse);
+    });
+
+    test(
+      'sin copia y con la red parada, espera lo justo y deja pasar',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        Equipamiento.esperaAlArrancar = const Duration(milliseconds: 20);
+        final llegada = Completer<List<dynamic>>();
+        Equipamiento.obtenerInventario = (_) => llegada.future;
+
+        expect(await Equipamiento.cargarAlArrancar(7), isNull);
+
+        llegada.complete(_inventarioEquipando('TEMA_DULCE'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(identidadEquipadaNotifier.value.codigo, 'TEMA_DULCE');
+      },
+    );
   });
 }

@@ -113,14 +113,8 @@ void main() {
       'labelSmall': tt.labelSmall,
     };
 
-    const rolesDeLectura = {
-      'bodyLarge',
-      'bodyMedium',
-      'bodySmall',
-      'labelLarge',
-      'labelMedium',
-      'labelSmall',
-    };
+    const rolesDeCuerpo = {'bodyLarge', 'bodyMedium', 'bodySmall'};
+    const rolesDeNombre = {'titleMedium', 'labelLarge'};
     Map<String, TextStyle?>? referencia;
     String? codigoReferencia;
 
@@ -136,12 +130,11 @@ void main() {
 
       for (final rol in referencia.keys) {
         final motivo = '$rol — ${entrada.key} frente a $codigoReferencia';
-        // La escala de lectura agranda los roles de lectura, y el nombre de
-        // ítem si la identidad lo pide en esa letra (Dulce). El resto, igual.
-        final enLectura =
-            rolesDeLectura.contains(rol) ||
-            (rol == 'titleMedium' && entrada.value.nombresEnLectura);
-        final factor = enLectura ? entrada.value.escalaLectura : 1.0;
+        // Los nombres y los botones se agrandan si la identidad tiene una
+        // letra para ellos (Dulce). El resto, igual.
+        final factor = rolesDeNombre.contains(rol)
+            ? tamanoNombres(entrada.value, 1)
+            : 1.0;
         // displayLarge y displayMedium no declaran tamaño: ahí siguen siendo
         // null en todas.
         final tamanoRef = referencia[rol]?.fontSize;
@@ -150,9 +143,12 @@ void main() {
           tamanoRef == null ? null : closeTo(tamanoRef * factor, 1e-9),
           reason: motivo,
         );
+        // El peso solo cambia en el cuerpo, si su letra es fina (Dulce).
         expect(
           roles[rol]?.fontWeight,
-          referencia[rol]?.fontWeight,
+          rolesDeCuerpo.contains(rol)
+              ? entrada.value.pesoLectura
+              : referencia[rol]?.fontWeight,
           reason: motivo,
         );
         expect(

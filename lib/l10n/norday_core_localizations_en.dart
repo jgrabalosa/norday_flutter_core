@@ -586,6 +586,27 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'Couldn\'t change your password. Check the details and try again.';
 
   @override
+  String get perfilErrorCorreo =>
+      'The email couldn\'t be changed. Check your password, or that email may already have an account.';
+
+  @override
+  String get verContrasena => 'Show password';
+
+  @override
+  String get ocultarContrasena => 'Hide password';
+
+  @override
+  String valEstrellas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get perfilErrorEliminar =>
       'Couldn\'t delete your account. Please try again.';
 
@@ -649,7 +670,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get perfilPassNuevaVacia => 'Enter the new password';
 
   @override
-  String get perfilMinimo6 => 'At least 6 characters';
+  String get perfilMinimo8 => 'At least 8 characters';
 
   @override
   String get perfilCambiarPass => 'Change password';
@@ -1625,7 +1646,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String sesionAvisoSalir(int segundos) {
-    return 'If you leave for more than $segundos seconds, you lose the session';
+    return 'If you leave for more than $segundos seconds, the session ends';
   }
 
   @override
@@ -1634,6 +1655,11 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   @override
   String sesionAvisoGraciaCuerpo(int segundos) {
     return 'If you\'re not back in $segundos s, you\'ll lose it.';
+  }
+
+  @override
+  String sesionAvisoGraciaCuerpoCuenta(int segundos) {
+    return 'If you\'re not back in $segundos s, it ends here. What you\'ve done counts.';
   }
 
   @override
