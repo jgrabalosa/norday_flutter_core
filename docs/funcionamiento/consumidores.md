@@ -2,8 +2,9 @@
 
 En el `CLAUDE.md` queda una línea por app. **Al día el 30-dic-2026**
 (comprobado en el `pubspec.yaml` de cada app, en la rama que se cita). La
-**0.77.0** salió para la 1.0.1 de Focus; Habits y Conocimiento pasan a ella en su
-próxima versión. La 0.76.0 no la llegó a
+**0.77.0** salió para la 1.0.1 de Focus. La **0.78.0** sale para la 2.1.1 de
+Habits, y Focus y Conocimiento pasarán a ella en su próxima versión: de lo que
+cambia, solo Habits usa algo. La 0.76.0 no la llegó a
 publicar ninguna.
 
 - `habitos_app_mobile` (Norday Habits) — por tag (`ref: vX.Y.Z`):
