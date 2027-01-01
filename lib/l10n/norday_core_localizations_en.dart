@@ -1447,7 +1447,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get tiendaAyuda =>
-      'Spend your coins here: food for Nori, themes, clothes and more.';
+      'Spend your coins here: food for Nori, identities, clothes and more.';
 
   @override
   String get tiendaPista =>
@@ -1905,83 +1905,83 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
       'Create your first custom category';
 
   @override
-  String get logroDescHabitosRacha3 => 'Complete the same habit 3 times';
+  String get logroDescHabitosRacha3 => 'Complete the same habit on 3 days';
 
   @override
-  String get logroDescHabitosRacha7 => 'Complete the same habit 7 times';
+  String get logroDescHabitosRacha7 => 'Complete the same habit on 7 days';
 
   @override
   String get logroDescHabitosRachaRecuperada =>
       'Come back to a habit after a few days away';
 
   @override
-  String get logroDescHabitosRacha10 => 'Complete the same habit 10 times';
+  String get logroDescHabitosRacha10 => 'Complete the same habit on 10 days';
 
   @override
-  String get logroDescHabitosRacha15 => 'Complete the same habit 15 times';
+  String get logroDescHabitosRacha15 => 'Complete the same habit on 15 days';
 
   @override
-  String get logroDescHabitosRacha20 => 'Complete the same habit 20 times';
+  String get logroDescHabitosRacha20 => 'Complete the same habit on 20 days';
 
   @override
-  String get logroDescHabitosRacha25 => 'Complete the same habit 25 times';
+  String get logroDescHabitosRacha25 => 'Complete the same habit on 25 days';
 
   @override
-  String get logroDescHabitosRacha30 => 'Complete the same habit 30 times';
+  String get logroDescHabitosRacha30 => 'Complete the same habit on 30 days';
 
   @override
-  String get logroDescHabitosRacha35 => 'Complete the same habit 35 times';
+  String get logroDescHabitosRacha35 => 'Complete the same habit on 35 days';
 
   @override
-  String get logroDescHabitosRacha40 => 'Complete the same habit 40 times';
+  String get logroDescHabitosRacha40 => 'Complete the same habit on 40 days';
 
   @override
-  String get logroDescHabitosRacha45 => 'Complete the same habit 45 times';
+  String get logroDescHabitosRacha45 => 'Complete the same habit on 45 days';
 
   @override
-  String get logroDescHabitosRacha50 => 'Complete the same habit 50 times';
+  String get logroDescHabitosRacha50 => 'Complete the same habit on 50 days';
 
   @override
-  String get logroDescHabitosRacha55 => 'Complete the same habit 55 times';
+  String get logroDescHabitosRacha55 => 'Complete the same habit on 55 days';
 
   @override
-  String get logroDescHabitosRacha60 => 'Complete the same habit 60 times';
+  String get logroDescHabitosRacha60 => 'Complete the same habit on 60 days';
 
   @override
-  String get logroDescHabitosRacha65 => 'Complete the same habit 65 times';
+  String get logroDescHabitosRacha65 => 'Complete the same habit on 65 days';
 
   @override
-  String get logroDescHabitosRacha70 => 'Complete the same habit 70 times';
+  String get logroDescHabitosRacha70 => 'Complete the same habit on 70 days';
 
   @override
-  String get logroDescHabitosRacha75 => 'Complete the same habit 75 times';
+  String get logroDescHabitosRacha75 => 'Complete the same habit on 75 days';
 
   @override
-  String get logroDescHabitosRacha80 => 'Complete the same habit 80 times';
+  String get logroDescHabitosRacha80 => 'Complete the same habit on 80 days';
 
   @override
-  String get logroDescHabitosRacha85 => 'Complete the same habit 85 times';
+  String get logroDescHabitosRacha85 => 'Complete the same habit on 85 days';
 
   @override
-  String get logroDescHabitosRacha90 => 'Complete the same habit 90 times';
+  String get logroDescHabitosRacha90 => 'Complete the same habit on 90 days';
 
   @override
-  String get logroDescHabitosRacha100 => 'Complete the same habit 100 times';
+  String get logroDescHabitosRacha100 => 'Complete the same habit on 100 days';
 
   @override
-  String get logroDescHabitosRacha150 => 'Complete the same habit 150 times';
+  String get logroDescHabitosRacha150 => 'Complete the same habit on 150 days';
 
   @override
-  String get logroDescHabitosRacha200 => 'Complete the same habit 200 times';
+  String get logroDescHabitosRacha200 => 'Complete the same habit on 200 days';
 
   @override
-  String get logroDescHabitosRacha250 => 'Complete the same habit 250 times';
+  String get logroDescHabitosRacha250 => 'Complete the same habit on 250 days';
 
   @override
-  String get logroDescHabitosRacha300 => 'Complete the same habit 300 times';
+  String get logroDescHabitosRacha300 => 'Complete the same habit on 300 days';
 
   @override
-  String get logroDescHabitosRacha365 => 'Complete the same habit 365 times';
+  String get logroDescHabitosRacha365 => 'Complete the same habit on 365 days';
 
   @override
   String get logroDescHabitosHabitosActivos3 => 'Keep 3 habits active at once';

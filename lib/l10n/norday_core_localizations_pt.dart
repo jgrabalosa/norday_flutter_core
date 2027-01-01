@@ -1452,7 +1452,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get tiendaAyuda =>
-      'Gasta aqui as tuas moedas: comida para o Nori, temas, roupa e mais.';
+      'Gasta aqui as tuas moedas: comida para o Nori, identidades, roupa e mais.';
 
   @override
   String get tiendaPista =>
@@ -1913,83 +1913,83 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
       'Cria a tua primeira categoria personalizada';
 
   @override
-  String get logroDescHabitosRacha3 => 'Completa o mesmo hábito 3 vezes';
+  String get logroDescHabitosRacha3 => 'Completa o mesmo hábito em 3 dias';
 
   @override
-  String get logroDescHabitosRacha7 => 'Completa o mesmo hábito 7 vezes';
+  String get logroDescHabitosRacha7 => 'Completa o mesmo hábito em 7 dias';
 
   @override
   String get logroDescHabitosRachaRecuperada =>
       'Volta a um hábito depois de uns dias sem o fazer';
 
   @override
-  String get logroDescHabitosRacha10 => 'Completa o mesmo hábito 10 vezes';
+  String get logroDescHabitosRacha10 => 'Completa o mesmo hábito em 10 dias';
 
   @override
-  String get logroDescHabitosRacha15 => 'Completa o mesmo hábito 15 vezes';
+  String get logroDescHabitosRacha15 => 'Completa o mesmo hábito em 15 dias';
 
   @override
-  String get logroDescHabitosRacha20 => 'Completa o mesmo hábito 20 vezes';
+  String get logroDescHabitosRacha20 => 'Completa o mesmo hábito em 20 dias';
 
   @override
-  String get logroDescHabitosRacha25 => 'Completa o mesmo hábito 25 vezes';
+  String get logroDescHabitosRacha25 => 'Completa o mesmo hábito em 25 dias';
 
   @override
-  String get logroDescHabitosRacha30 => 'Completa o mesmo hábito 30 vezes';
+  String get logroDescHabitosRacha30 => 'Completa o mesmo hábito em 30 dias';
 
   @override
-  String get logroDescHabitosRacha35 => 'Completa o mesmo hábito 35 vezes';
+  String get logroDescHabitosRacha35 => 'Completa o mesmo hábito em 35 dias';
 
   @override
-  String get logroDescHabitosRacha40 => 'Completa o mesmo hábito 40 vezes';
+  String get logroDescHabitosRacha40 => 'Completa o mesmo hábito em 40 dias';
 
   @override
-  String get logroDescHabitosRacha45 => 'Completa o mesmo hábito 45 vezes';
+  String get logroDescHabitosRacha45 => 'Completa o mesmo hábito em 45 dias';
 
   @override
-  String get logroDescHabitosRacha50 => 'Completa o mesmo hábito 50 vezes';
+  String get logroDescHabitosRacha50 => 'Completa o mesmo hábito em 50 dias';
 
   @override
-  String get logroDescHabitosRacha55 => 'Completa o mesmo hábito 55 vezes';
+  String get logroDescHabitosRacha55 => 'Completa o mesmo hábito em 55 dias';
 
   @override
-  String get logroDescHabitosRacha60 => 'Completa o mesmo hábito 60 vezes';
+  String get logroDescHabitosRacha60 => 'Completa o mesmo hábito em 60 dias';
 
   @override
-  String get logroDescHabitosRacha65 => 'Completa o mesmo hábito 65 vezes';
+  String get logroDescHabitosRacha65 => 'Completa o mesmo hábito em 65 dias';
 
   @override
-  String get logroDescHabitosRacha70 => 'Completa o mesmo hábito 70 vezes';
+  String get logroDescHabitosRacha70 => 'Completa o mesmo hábito em 70 dias';
 
   @override
-  String get logroDescHabitosRacha75 => 'Completa o mesmo hábito 75 vezes';
+  String get logroDescHabitosRacha75 => 'Completa o mesmo hábito em 75 dias';
 
   @override
-  String get logroDescHabitosRacha80 => 'Completa o mesmo hábito 80 vezes';
+  String get logroDescHabitosRacha80 => 'Completa o mesmo hábito em 80 dias';
 
   @override
-  String get logroDescHabitosRacha85 => 'Completa o mesmo hábito 85 vezes';
+  String get logroDescHabitosRacha85 => 'Completa o mesmo hábito em 85 dias';
 
   @override
-  String get logroDescHabitosRacha90 => 'Completa o mesmo hábito 90 vezes';
+  String get logroDescHabitosRacha90 => 'Completa o mesmo hábito em 90 dias';
 
   @override
-  String get logroDescHabitosRacha100 => 'Completa o mesmo hábito 100 vezes';
+  String get logroDescHabitosRacha100 => 'Completa o mesmo hábito em 100 dias';
 
   @override
-  String get logroDescHabitosRacha150 => 'Completa o mesmo hábito 150 vezes';
+  String get logroDescHabitosRacha150 => 'Completa o mesmo hábito em 150 dias';
 
   @override
-  String get logroDescHabitosRacha200 => 'Completa o mesmo hábito 200 vezes';
+  String get logroDescHabitosRacha200 => 'Completa o mesmo hábito em 200 dias';
 
   @override
-  String get logroDescHabitosRacha250 => 'Completa o mesmo hábito 250 vezes';
+  String get logroDescHabitosRacha250 => 'Completa o mesmo hábito em 250 dias';
 
   @override
-  String get logroDescHabitosRacha300 => 'Completa o mesmo hábito 300 vezes';
+  String get logroDescHabitosRacha300 => 'Completa o mesmo hábito em 300 dias';
 
   @override
-  String get logroDescHabitosRacha365 => 'Completa o mesmo hábito 365 vezes';
+  String get logroDescHabitosRacha365 => 'Completa o mesmo hábito em 365 dias';
 
   @override
   String get logroDescHabitosHabitosActivos3 =>

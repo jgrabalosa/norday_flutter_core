@@ -2500,7 +2500,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @tiendaAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Gasta aquí tus monedas: comida para Nori, temas, ropa y más.'**
+  /// **'Gasta aquí tus monedas: comida para Nori, identidades, ropa y más.'**
   String get tiendaAyuda;
 
   /// No description provided for @tiendaPista.
@@ -3304,13 +3304,13 @@ abstract class NordayCoreLocalizations {
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 3 veces'**
+  /// **'Completa un mismo hábito 3 días'**
   String get logroDescHabitosRacha3;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 7 veces'**
+  /// **'Completa un mismo hábito 7 días'**
   String get logroDescHabitosRacha7;
 
   /// Logro de Norday Habits: descripción
@@ -3322,139 +3322,139 @@ abstract class NordayCoreLocalizations {
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 10 veces'**
+  /// **'Completa un mismo hábito 10 días'**
   String get logroDescHabitosRacha10;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 15 veces'**
+  /// **'Completa un mismo hábito 15 días'**
   String get logroDescHabitosRacha15;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 20 veces'**
+  /// **'Completa un mismo hábito 20 días'**
   String get logroDescHabitosRacha20;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 25 veces'**
+  /// **'Completa un mismo hábito 25 días'**
   String get logroDescHabitosRacha25;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 30 veces'**
+  /// **'Completa un mismo hábito 30 días'**
   String get logroDescHabitosRacha30;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 35 veces'**
+  /// **'Completa un mismo hábito 35 días'**
   String get logroDescHabitosRacha35;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 40 veces'**
+  /// **'Completa un mismo hábito 40 días'**
   String get logroDescHabitosRacha40;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 45 veces'**
+  /// **'Completa un mismo hábito 45 días'**
   String get logroDescHabitosRacha45;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 50 veces'**
+  /// **'Completa un mismo hábito 50 días'**
   String get logroDescHabitosRacha50;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 55 veces'**
+  /// **'Completa un mismo hábito 55 días'**
   String get logroDescHabitosRacha55;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 60 veces'**
+  /// **'Completa un mismo hábito 60 días'**
   String get logroDescHabitosRacha60;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 65 veces'**
+  /// **'Completa un mismo hábito 65 días'**
   String get logroDescHabitosRacha65;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 70 veces'**
+  /// **'Completa un mismo hábito 70 días'**
   String get logroDescHabitosRacha70;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 75 veces'**
+  /// **'Completa un mismo hábito 75 días'**
   String get logroDescHabitosRacha75;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 80 veces'**
+  /// **'Completa un mismo hábito 80 días'**
   String get logroDescHabitosRacha80;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 85 veces'**
+  /// **'Completa un mismo hábito 85 días'**
   String get logroDescHabitosRacha85;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 90 veces'**
+  /// **'Completa un mismo hábito 90 días'**
   String get logroDescHabitosRacha90;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 100 veces'**
+  /// **'Completa un mismo hábito 100 días'**
   String get logroDescHabitosRacha100;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 150 veces'**
+  /// **'Completa un mismo hábito 150 días'**
   String get logroDescHabitosRacha150;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 200 veces'**
+  /// **'Completa un mismo hábito 200 días'**
   String get logroDescHabitosRacha200;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 250 veces'**
+  /// **'Completa un mismo hábito 250 días'**
   String get logroDescHabitosRacha250;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 300 veces'**
+  /// **'Completa un mismo hábito 300 días'**
   String get logroDescHabitosRacha300;
 
   /// Logro de Norday Habits: descripción
   ///
   /// In es, this message translates to:
-  /// **'Completa un mismo hábito 365 veces'**
+  /// **'Completa un mismo hábito 365 días'**
   String get logroDescHabitosRacha365;
 
   /// Logro de Norday Habits: descripción

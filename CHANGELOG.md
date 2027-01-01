@@ -5,6 +5,11 @@ está en `git log`.
 
 ## Sin publicar
 
+### Arreglado
+
+- **Los logros de un mismo hábito dicen días, no veces:** «Completa un mismo hábito 7 días» (es, en y pt). El servidor cuenta días hechos, y con un hábito de varias veces al día no es lo mismo; su serie ya se llamaba «Días con un mismo hábito».
+- **La ayuda de la tienda dice «identidades»,** como el resto de la app, y no «temas».
+
 ## 0.78.0 — 30-dic-2026
 
 ### Cambiado

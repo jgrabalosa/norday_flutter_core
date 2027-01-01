@@ -98,15 +98,15 @@ void main() {
   test('el texto de la tienda menciona la ropa en los tres idiomas', () {
     expect(
       NordayCoreLocalizationsEs().tiendaAyuda,
-      'Gasta aquí tus monedas: comida para Nori, temas, ropa y más.',
+      'Gasta aquí tus monedas: comida para Nori, identidades, ropa y más.',
     );
     expect(
       NordayCoreLocalizationsEn().tiendaAyuda,
-      'Spend your coins here: food for Nori, themes, clothes and more.',
+      'Spend your coins here: food for Nori, identities, clothes and more.',
     );
     expect(
       NordayCoreLocalizationsPt().tiendaAyuda,
-      'Gasta aqui as tuas moedas: comida para o Nori, temas, roupa e mais.',
+      'Gasta aqui as tuas moedas: comida para o Nori, identidades, roupa e mais.',
     );
   });
 

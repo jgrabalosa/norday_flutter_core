@@ -956,7 +956,7 @@
   "identidadErrorCatalogo": "No se pudieron cargar las identidades.",
   "reintentar": "Reintentar",
   "tiendaAyudaEtiqueta": "Ayuda sobre la tienda",
-  "tiendaAyuda": "Gasta aquí tus monedas: comida para Nori, temas, ropa y más.",
+  "tiendaAyuda": "Gasta aquí tus monedas: comida para Nori, identidades, ropa y más.",
   "tiendaPista": "Aquí gastas tus monedas. La comida le da experiencia a Nori.",
   "ayudaSaberMas": "Saber más →",
   "logroRecetario3": "Paladar curioso",
@@ -1428,11 +1428,11 @@
   "@logroDescHabitosPrimeraCategoria": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha3": "Completa un mismo hábito 3 veces",
+  "logroDescHabitosRacha3": "Completa un mismo hábito 3 días",
   "@logroDescHabitosRacha3": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha7": "Completa un mismo hábito 7 veces",
+  "logroDescHabitosRacha7": "Completa un mismo hábito 7 días",
   "@logroDescHabitosRacha7": {
     "description": "Logro de Norday Habits: descripción"
   },
@@ -1440,95 +1440,95 @@
   "@logroDescHabitosRachaRecuperada": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha10": "Completa un mismo hábito 10 veces",
+  "logroDescHabitosRacha10": "Completa un mismo hábito 10 días",
   "@logroDescHabitosRacha10": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha15": "Completa un mismo hábito 15 veces",
+  "logroDescHabitosRacha15": "Completa un mismo hábito 15 días",
   "@logroDescHabitosRacha15": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha20": "Completa un mismo hábito 20 veces",
+  "logroDescHabitosRacha20": "Completa un mismo hábito 20 días",
   "@logroDescHabitosRacha20": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha25": "Completa un mismo hábito 25 veces",
+  "logroDescHabitosRacha25": "Completa un mismo hábito 25 días",
   "@logroDescHabitosRacha25": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha30": "Completa un mismo hábito 30 veces",
+  "logroDescHabitosRacha30": "Completa un mismo hábito 30 días",
   "@logroDescHabitosRacha30": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha35": "Completa un mismo hábito 35 veces",
+  "logroDescHabitosRacha35": "Completa un mismo hábito 35 días",
   "@logroDescHabitosRacha35": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha40": "Completa un mismo hábito 40 veces",
+  "logroDescHabitosRacha40": "Completa un mismo hábito 40 días",
   "@logroDescHabitosRacha40": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha45": "Completa un mismo hábito 45 veces",
+  "logroDescHabitosRacha45": "Completa un mismo hábito 45 días",
   "@logroDescHabitosRacha45": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha50": "Completa un mismo hábito 50 veces",
+  "logroDescHabitosRacha50": "Completa un mismo hábito 50 días",
   "@logroDescHabitosRacha50": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha55": "Completa un mismo hábito 55 veces",
+  "logroDescHabitosRacha55": "Completa un mismo hábito 55 días",
   "@logroDescHabitosRacha55": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha60": "Completa un mismo hábito 60 veces",
+  "logroDescHabitosRacha60": "Completa un mismo hábito 60 días",
   "@logroDescHabitosRacha60": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha65": "Completa un mismo hábito 65 veces",
+  "logroDescHabitosRacha65": "Completa un mismo hábito 65 días",
   "@logroDescHabitosRacha65": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha70": "Completa un mismo hábito 70 veces",
+  "logroDescHabitosRacha70": "Completa un mismo hábito 70 días",
   "@logroDescHabitosRacha70": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha75": "Completa un mismo hábito 75 veces",
+  "logroDescHabitosRacha75": "Completa un mismo hábito 75 días",
   "@logroDescHabitosRacha75": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha80": "Completa un mismo hábito 80 veces",
+  "logroDescHabitosRacha80": "Completa un mismo hábito 80 días",
   "@logroDescHabitosRacha80": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha85": "Completa un mismo hábito 85 veces",
+  "logroDescHabitosRacha85": "Completa un mismo hábito 85 días",
   "@logroDescHabitosRacha85": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha90": "Completa un mismo hábito 90 veces",
+  "logroDescHabitosRacha90": "Completa un mismo hábito 90 días",
   "@logroDescHabitosRacha90": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha100": "Completa un mismo hábito 100 veces",
+  "logroDescHabitosRacha100": "Completa un mismo hábito 100 días",
   "@logroDescHabitosRacha100": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha150": "Completa un mismo hábito 150 veces",
+  "logroDescHabitosRacha150": "Completa un mismo hábito 150 días",
   "@logroDescHabitosRacha150": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha200": "Completa un mismo hábito 200 veces",
+  "logroDescHabitosRacha200": "Completa un mismo hábito 200 días",
   "@logroDescHabitosRacha200": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha250": "Completa un mismo hábito 250 veces",
+  "logroDescHabitosRacha250": "Completa un mismo hábito 250 días",
   "@logroDescHabitosRacha250": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha300": "Completa un mismo hábito 300 veces",
+  "logroDescHabitosRacha300": "Completa un mismo hábito 300 días",
   "@logroDescHabitosRacha300": {
     "description": "Logro de Norday Habits: descripción"
   },
-  "logroDescHabitosRacha365": "Completa un mismo hábito 365 veces",
+  "logroDescHabitosRacha365": "Completa un mismo hábito 365 días",
   "@logroDescHabitosRacha365": {
     "description": "Logro de Norday Habits: descripción"
   },

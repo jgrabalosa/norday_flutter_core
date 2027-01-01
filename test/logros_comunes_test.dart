@@ -146,23 +146,23 @@ void main() {
         'es': {
           'RACHA_150': [
             'Ciento cincuenta',
-            'Completa un mismo hábito 150 veces',
+            'Completa un mismo hábito 150 días',
           ],
-          'RACHA_300': ['Trescientas', 'Completa un mismo hábito 300 veces'],
+          'RACHA_300': ['Trescientas', 'Completa un mismo hábito 300 días'],
         },
         'en': {
           'RACHA_150': [
             'A hundred and fifty',
-            'Complete the same habit 150 times',
+            'Complete the same habit on 150 days',
           ],
-          'RACHA_300': ['Three hundred', 'Complete the same habit 300 times'],
+          'RACHA_300': ['Three hundred', 'Complete the same habit on 300 days'],
         },
         'pt': {
           'RACHA_150': [
             'Cento e cinquenta',
-            'Completa o mesmo hábito 150 vezes',
+            'Completa o mesmo hábito em 150 dias',
           ],
-          'RACHA_300': ['Trezentas', 'Completa o mesmo hábito 300 vezes'],
+          'RACHA_300': ['Trezentas', 'Completa o mesmo hábito em 300 dias'],
         },
       };
       for (final idioma in esperado.keys) {
