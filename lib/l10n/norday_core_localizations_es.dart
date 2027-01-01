@@ -455,7 +455,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get avisosAppErrorGuardar =>
-      'No se pudo guardar el cambio. Prueba de nuevo.';
+      'No se ha podido guardar el cambio. Prueba de nuevo.';
 
   @override
   String get cambiarZona => 'Cambiar zona horaria';
@@ -476,7 +476,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get comunContinuar => 'Continuar';
 
   @override
-  String get mascotaTitulo => 'Mascota';
+  String get mascotaTitulo => 'Nori';
 
   @override
   String get mascotaFaseHuevo => 'Huevo';
@@ -491,11 +491,11 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get mascotaPonleNombre => 'Ponle nombre';
 
   @override
-  String get mascotaHintNombre => 'Nombre de tu mascota';
+  String get mascotaHintNombre => 'El nombre de tu Nori';
 
   @override
   String get mascotaErrorNombre =>
-      'No se pudo guardar el nombre. Inténtalo de nuevo.';
+      'No se ha podido guardar el nombre. Inténtalo de nuevo.';
 
   @override
   String get mascotaAlimentar => 'Alimentar';
@@ -505,7 +505,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get mascotaErrorAlimentar =>
-      'No se pudo alimentar a tu mascota. Inténtalo de nuevo.';
+      'No se ha podido dar de comer a Nori. Inténtalo de nuevo.';
 
   @override
   String mascotaLleno(int n) {
@@ -578,18 +578,18 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get perfilErrorGuardar =>
-      'No se pudo guardar el perfil. Inténtalo de nuevo.';
+      'No se ha podido guardar el perfil. Inténtalo de nuevo.';
 
   @override
   String get perfilPassActualizada => 'Contraseña actualizada ✅';
 
   @override
   String get perfilErrorPass =>
-      'No se pudo cambiar la contraseña. Revisa los datos e inténtalo de nuevo.';
+      'No se ha podido cambiar la contraseña. Revisa los datos e inténtalo de nuevo.';
 
   @override
   String get perfilErrorCorreo =>
-      'No se pudo cambiar el email. Revisa la contraseña, o puede que ese correo ya tenga cuenta.';
+      'No se ha podido cambiar el correo. Revisa la contraseña, o puede que ese correo ya tenga cuenta.';
 
   @override
   String get verContrasena => 'Ver la contraseña';
@@ -610,7 +610,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get perfilErrorEliminar =>
-      'No se pudo eliminar la cuenta. Inténtalo de nuevo.';
+      'No se ha podido eliminar la cuenta. Inténtalo de nuevo.';
 
   @override
   String get perfilEliminarTitulo => '¿Eliminar tu cuenta?';
@@ -624,7 +624,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get perfilUltimaConfirmacionCuerpo =>
-      '¿Estás completamente seguro? Tu cuenta y todos tus datos se eliminarán de forma definitiva.';
+      '¿Seguro que quieres borrarla? Tu cuenta y todos tus datos se eliminarán de forma definitiva.';
 
   @override
   String get perfilNoVolver => 'No, volver';
@@ -639,7 +639,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get perfilLabelUsuario => 'Nombre de usuario';
 
   @override
-  String get perfilLabelEmail => 'Email';
+  String get perfilLabelEmail => 'Correo';
 
   @override
   String get perfilNombreVacio => 'El nombre no puede estar vacío';
@@ -648,10 +648,10 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get perfilUsuarioVacio => 'El nombre de usuario no puede estar vacío';
 
   @override
-  String get perfilEmailVacio => 'El email no puede estar vacío';
+  String get perfilEmailVacio => 'El correo no puede estar vacío';
 
   @override
-  String get perfilEmailInvalido => 'Introduce un email válido';
+  String get perfilEmailInvalido => 'Introduce un correo válido';
 
   @override
   String get perfilGestionadoGoogle => 'Gestionado por tu cuenta de Google';
@@ -715,7 +715,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get loginError =>
-      'No se pudo completar. Revisa tus datos e inténtalo de nuevo.';
+      'No se ha podido completar. Revisa tus datos e inténtalo de nuevo.';
 
   @override
   String get loginCancelado =>
@@ -767,17 +767,17 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get recIntro =>
-      'Escribe el email de tu cuenta y te enviaremos un código para restablecer la contraseña.';
+      'Escribe el correo de tu cuenta y te enviaremos un código para restablecer la contraseña.';
 
   @override
   String get recCodigoEnviado =>
-      'Revisa tu correo. Si el email está registrado, te hemos enviado un código de 6 dígitos (caduca en 15 minutos).';
+      'Revisa tu correo. Si esa dirección tiene cuenta, te hemos enviado un código de 6 dígitos (caduca en 15 minutos).';
 
   @override
   String get recLabelCodigo => 'Código de 6 dígitos';
 
   @override
-  String get recEscribeEmail => 'Escribe tu email';
+  String get recEscribeEmail => 'Escribe tu correo';
 
   @override
   String get recRellenaCampos => 'Rellena el código y la nueva contraseña';
@@ -797,11 +797,11 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get recErrorEnviar =>
-      'No se pudo enviar el código. Inténtalo de nuevo.';
+      'No se ha podido enviar el código. Inténtalo de nuevo.';
 
   @override
   String get recError =>
-      'No se pudo restablecer la contraseña. Revisa el código e inténtalo de nuevo.';
+      'No se ha podido restablecer la contraseña. Revisa el código e inténtalo de nuevo.';
 
   @override
   String get navHoy => 'Hoy';
@@ -894,7 +894,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get tiendaError =>
-      'No se pudo completar la operación. Inténtalo de nuevo.';
+      'No se ha podido completar la operación. Inténtalo de nuevo.';
 
   @override
   String get tiendaPreviewNavHabitos => 'Hábitos';
@@ -1149,10 +1149,10 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get logroDescIdentidadDulce => 'Consigue la identidad Dulce';
 
   @override
-  String get logroDescMascotaCria => 'Tu mascota evoluciona de huevo a cría';
+  String get logroDescMascotaCria => 'Nori pasa de huevo a cría';
 
   @override
-  String get logroDescMascotaAdulto => 'Tu mascota evoluciona de cría a adulto';
+  String get logroDescMascotaAdulto => 'Nori pasa de cría a adulto';
 
   @override
   String get prodDescEscudoRacha =>
@@ -1360,7 +1360,7 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get logroCatIdentidad => 'Identidad';
 
   @override
-  String get logroCatMascota => 'Mascota';
+  String get logroCatMascota => 'Nori';
 
   @override
   String get logroCatRitmo => 'Ritmo';
@@ -1404,10 +1404,10 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
 
   @override
   String get errorGenerico =>
-      'No se pudo completar la operación. Inténtalo de nuevo.';
+      'No se ha podido completar la operación. Inténtalo de nuevo.';
 
   @override
-  String get loginCredenciales => 'Email o contraseña incorrectos.';
+  String get loginCredenciales => 'Correo o contraseña incorrectos.';
 
   @override
   String get identidadTitulo => 'Elige tu identidad';
@@ -1443,10 +1443,11 @@ class NordayCoreLocalizationsEs extends NordayCoreLocalizations {
   String get perfilInvitadoSiBorrar => 'Sí, borrar mis datos';
 
   @override
-  String get identidadErrorGenerico => 'No se pudo guardar tu elección.';
+  String get identidadErrorGenerico => 'No se ha podido guardar tu elección.';
 
   @override
-  String get identidadErrorCatalogo => 'No se pudieron cargar las identidades.';
+  String get identidadErrorCatalogo =>
+      'No se han podido cargar las identidades.';
 
   @override
   String get reintentar => 'Reintentar';

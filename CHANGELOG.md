@@ -10,6 +10,10 @@ está en `git log`.
 - **Los logros de un mismo hábito dicen días, no veces:** «Completa un mismo hábito 7 días» (es, en y pt). El servidor cuenta días hechos, y con un hábito de varias veces al día no es lo mismo; su serie ya se llamaba «Días con un mismo hábito».
 - **La ayuda de la tienda dice «identidades»,** como el resto de la app, y no «temas».
 
+### Cambiado
+
+- **Los textos, con una sola forma de decir cada cosa** (D-170): los errores, «No se ha podido…»; «correo» y nunca «email» (en castellano); «Nori» en vez de «tu mascota» (es, en y pt); y la última confirmación de borrar la cuenta, «¿Seguro que quieres borrarla?». Los nombres de las claves no cambian.
+
 ## 0.78.0 — 30-dic-2026
 
 ### Cambiado

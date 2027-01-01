@@ -850,7 +850,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @avisosAppErrorGuardar.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo guardar el cambio. Prueba de nuevo.'**
+  /// **'No se ha podido guardar el cambio. Prueba de nuevo.'**
   String get avisosAppErrorGuardar;
 
   /// No description provided for @cambiarZona.
@@ -892,7 +892,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @mascotaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Mascota'**
+  /// **'Nori'**
   String get mascotaTitulo;
 
   /// No description provided for @mascotaFaseHuevo.
@@ -922,13 +922,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @mascotaHintNombre.
   ///
   /// In es, this message translates to:
-  /// **'Nombre de tu mascota'**
+  /// **'El nombre de tu Nori'**
   String get mascotaHintNombre;
 
   /// No description provided for @mascotaErrorNombre.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo guardar el nombre. Inténtalo de nuevo.'**
+  /// **'No se ha podido guardar el nombre. Inténtalo de nuevo.'**
   String get mascotaErrorNombre;
 
   /// No description provided for @mascotaAlimentar.
@@ -946,7 +946,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @mascotaErrorAlimentar.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo alimentar a tu mascota. Inténtalo de nuevo.'**
+  /// **'No se ha podido dar de comer a Nori. Inténtalo de nuevo.'**
   String get mascotaErrorAlimentar;
 
   /// Aviso cuando Nori ya ha comido el máximo de hoy. n: comidas del día.
@@ -1066,7 +1066,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @perfilErrorGuardar.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo guardar el perfil. Inténtalo de nuevo.'**
+  /// **'No se ha podido guardar el perfil. Inténtalo de nuevo.'**
   String get perfilErrorGuardar;
 
   /// No description provided for @perfilPassActualizada.
@@ -1078,13 +1078,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @perfilErrorPass.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo cambiar la contraseña. Revisa los datos e inténtalo de nuevo.'**
+  /// **'No se ha podido cambiar la contraseña. Revisa los datos e inténtalo de nuevo.'**
   String get perfilErrorPass;
 
   /// No description provided for @perfilErrorCorreo.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo cambiar el email. Revisa la contraseña, o puede que ese correo ya tenga cuenta.'**
+  /// **'No se ha podido cambiar el correo. Revisa la contraseña, o puede que ese correo ya tenga cuenta.'**
   String get perfilErrorCorreo;
 
   /// TalkBack: el ojo de un campo de contraseña oculto
@@ -1108,7 +1108,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @perfilErrorEliminar.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo eliminar la cuenta. Inténtalo de nuevo.'**
+  /// **'No se ha podido eliminar la cuenta. Inténtalo de nuevo.'**
   String get perfilErrorEliminar;
 
   /// No description provided for @perfilEliminarTitulo.
@@ -1132,7 +1132,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @perfilUltimaConfirmacionCuerpo.
   ///
   /// In es, this message translates to:
-  /// **'¿Estás completamente seguro? Tu cuenta y todos tus datos se eliminarán de forma definitiva.'**
+  /// **'¿Seguro que quieres borrarla? Tu cuenta y todos tus datos se eliminarán de forma definitiva.'**
   String get perfilUltimaConfirmacionCuerpo;
 
   /// No description provided for @perfilNoVolver.
@@ -1162,7 +1162,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @perfilLabelEmail.
   ///
   /// In es, this message translates to:
-  /// **'Email'**
+  /// **'Correo'**
   String get perfilLabelEmail;
 
   /// No description provided for @perfilNombreVacio.
@@ -1180,13 +1180,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @perfilEmailVacio.
   ///
   /// In es, this message translates to:
-  /// **'El email no puede estar vacío'**
+  /// **'El correo no puede estar vacío'**
   String get perfilEmailVacio;
 
   /// No description provided for @perfilEmailInvalido.
   ///
   /// In es, this message translates to:
-  /// **'Introduce un email válido'**
+  /// **'Introduce un correo válido'**
   String get perfilEmailInvalido;
 
   /// No description provided for @perfilGestionadoGoogle.
@@ -1312,7 +1312,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @loginError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo completar. Revisa tus datos e inténtalo de nuevo.'**
+  /// **'No se ha podido completar. Revisa tus datos e inténtalo de nuevo.'**
   String get loginError;
 
   /// No description provided for @loginCancelado.
@@ -1408,13 +1408,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @recIntro.
   ///
   /// In es, this message translates to:
-  /// **'Escribe el email de tu cuenta y te enviaremos un código para restablecer la contraseña.'**
+  /// **'Escribe el correo de tu cuenta y te enviaremos un código para restablecer la contraseña.'**
   String get recIntro;
 
   /// No description provided for @recCodigoEnviado.
   ///
   /// In es, this message translates to:
-  /// **'Revisa tu correo. Si el email está registrado, te hemos enviado un código de 6 dígitos (caduca en 15 minutos).'**
+  /// **'Revisa tu correo. Si esa dirección tiene cuenta, te hemos enviado un código de 6 dígitos (caduca en 15 minutos).'**
   String get recCodigoEnviado;
 
   /// No description provided for @recLabelCodigo.
@@ -1426,7 +1426,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @recEscribeEmail.
   ///
   /// In es, this message translates to:
-  /// **'Escribe tu email'**
+  /// **'Escribe tu correo'**
   String get recEscribeEmail;
 
   /// No description provided for @recRellenaCampos.
@@ -1462,13 +1462,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @recErrorEnviar.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo enviar el código. Inténtalo de nuevo.'**
+  /// **'No se ha podido enviar el código. Inténtalo de nuevo.'**
   String get recErrorEnviar;
 
   /// No description provided for @recError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo restablecer la contraseña. Revisa el código e inténtalo de nuevo.'**
+  /// **'No se ha podido restablecer la contraseña. Revisa el código e inténtalo de nuevo.'**
   String get recError;
 
   /// No description provided for @navHoy.
@@ -1564,7 +1564,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @tiendaError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo completar la operación. Inténtalo de nuevo.'**
+  /// **'No se ha podido completar la operación. Inténtalo de nuevo.'**
   String get tiendaError;
 
   /// No description provided for @tiendaPreviewNavHabitos.
@@ -1954,13 +1954,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @logroDescMascotaCria.
   ///
   /// In es, this message translates to:
-  /// **'Tu mascota evoluciona de huevo a cría'**
+  /// **'Nori pasa de huevo a cría'**
   String get logroDescMascotaCria;
 
   /// No description provided for @logroDescMascotaAdulto.
   ///
   /// In es, this message translates to:
-  /// **'Tu mascota evoluciona de cría a adulto'**
+  /// **'Nori pasa de cría a adulto'**
   String get logroDescMascotaAdulto;
 
   /// No description provided for @prodDescEscudoRacha.
@@ -2332,7 +2332,7 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @logroCatMascota.
   ///
   /// In es, this message translates to:
-  /// **'Mascota'**
+  /// **'Nori'**
   String get logroCatMascota;
 
   /// No description provided for @logroCatRitmo.
@@ -2404,13 +2404,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @errorGenerico.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo completar la operación. Inténtalo de nuevo.'**
+  /// **'No se ha podido completar la operación. Inténtalo de nuevo.'**
   String get errorGenerico;
 
   /// No description provided for @loginCredenciales.
   ///
   /// In es, this message translates to:
-  /// **'Email o contraseña incorrectos.'**
+  /// **'Correo o contraseña incorrectos.'**
   String get loginCredenciales;
 
   /// No description provided for @identidadTitulo.
@@ -2476,13 +2476,13 @@ abstract class NordayCoreLocalizations {
   /// No description provided for @identidadErrorGenerico.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo guardar tu elección.'**
+  /// **'No se ha podido guardar tu elección.'**
   String get identidadErrorGenerico;
 
   /// No description provided for @identidadErrorCatalogo.
   ///
   /// In es, this message translates to:
-  /// **'No se pudieron cargar las identidades.'**
+  /// **'No se han podido cargar las identidades.'**
   String get identidadErrorCatalogo;
 
   /// No description provided for @reintentar.

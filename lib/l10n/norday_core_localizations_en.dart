@@ -475,7 +475,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get comunContinuar => 'Continue';
 
   @override
-  String get mascotaTitulo => 'Pet';
+  String get mascotaTitulo => 'Nori';
 
   @override
   String get mascotaFaseHuevo => 'Egg';
@@ -490,7 +490,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get mascotaPonleNombre => 'Give him a name';
 
   @override
-  String get mascotaHintNombre => 'Your pet\'s name';
+  String get mascotaHintNombre => 'Your Nori\'s name';
 
   @override
   String get mascotaErrorNombre => 'Couldn\'t save the name. Please try again.';
@@ -502,8 +502,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get mascotaCompartir => 'Share Nori';
 
   @override
-  String get mascotaErrorAlimentar =>
-      'Couldn\'t feed your pet. Please try again.';
+  String get mascotaErrorAlimentar => 'Couldn\'t feed Nori. Please try again.';
 
   @override
   String mascotaLleno(int n) {
@@ -622,7 +621,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
 
   @override
   String get perfilUltimaConfirmacionCuerpo =>
-      'Are you absolutely sure? Your account and all your data will be permanently deleted.';
+      'Are you sure you want to delete it? Your account and all your data will be permanently deleted.';
 
   @override
   String get perfilNoVolver => 'No, go back';
@@ -1142,10 +1141,10 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get logroDescIdentidadDulce => 'Get the Dulce identity';
 
   @override
-  String get logroDescMascotaCria => 'Your pet grows from egg to hatchling';
+  String get logroDescMascotaCria => 'Nori grows from egg to hatchling';
 
   @override
-  String get logroDescMascotaAdulto => 'Your pet grows from hatchling to adult';
+  String get logroDescMascotaAdulto => 'Nori grows from hatchling to adult';
 
   @override
   String get prodDescEscudoRacha =>
@@ -1353,7 +1352,7 @@ class NordayCoreLocalizationsEn extends NordayCoreLocalizations {
   String get logroCatIdentidad => 'Identity';
 
   @override
-  String get logroCatMascota => 'Pet';
+  String get logroCatMascota => 'Nori';
 
   @override
   String get logroCatRitmo => 'Pace';

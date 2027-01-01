@@ -124,7 +124,7 @@ void main() {
       ),
     );
     for (final v in ['Mascota', 'MASCOTA', 'mascota']) {
-      expect(CatalogosCore.logroCategoria(ctx, v), 'Mascota');
+      expect(CatalogosCore.logroCategoria(ctx, v), 'Nori');
     }
     expect(CatalogosCore.logroCategoria(ctx, 'EXPLORACION'), 'Exploración');
     expect(CatalogosCore.logroNivel(ctx, 'FACIL'), 'Fácil');
@@ -135,7 +135,7 @@ void main() {
     expect(CatalogosCore.logroCategoria(ctx, 'Social'), 'Social');
   });
 
-  testWidgets('sin códigos crudos: «Mascota» y «Bronce», sin huecos', (
+  testWidgets('sin códigos crudos: «Nori» y «Bronce», sin huecos', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(800, 3000);
@@ -153,7 +153,7 @@ void main() {
         {...logro(2, categoria: 'HABITOS'), 'nivel': 'BRONCE'},
       ],
     );
-    expect(find.text('Hoy · Mascota'), findsOneWidget);
+    expect(find.text('Hoy · Nori'), findsOneWidget);
     expect(find.textContaining('MASCOTA'), findsNothing);
     expect(find.textContaining('HABITOS'), findsNothing);
     expect(find.textContaining('BRONCE'), findsNothing);

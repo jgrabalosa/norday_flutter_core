@@ -418,7 +418,9 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(
-        find.text('No se pudo completar la operación. Inténtalo de nuevo.'),
+        find.text(
+          'No se ha podido completar la operación. Inténtalo de nuevo.',
+        ),
         findsOneWidget,
       );
       expect(backend, ['comprar 1']);
@@ -494,7 +496,9 @@ void main() {
 
       expect(backend, ['comprar 1', 'saldo', 'catalogo', 'inventario']);
       expect(
-        find.text('No se pudo completar la operación. Inténtalo de nuevo.'),
+        find.text(
+          'No se ha podido completar la operación. Inténtalo de nuevo.',
+        ),
         findsOneWidget,
       );
       expect(

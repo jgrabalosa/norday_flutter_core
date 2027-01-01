@@ -111,12 +111,10 @@ void main() {
     }
   });
 
-  testWidgets('sin disenoZona la barra sigue como estaba: «Mascota»', (
-    tester,
-  ) async {
+  testWidgets('sin disenoZona la barra dice «Nori»', (tester) async {
     await montar(tester, identidad: 'TEMA_PROFUNDIDAD', disenoZona: false);
     expect(
-      find.descendant(of: find.byType(AppBar), matching: find.text('Mascota')),
+      find.descendant(of: find.byType(AppBar), matching: find.text('Nori')),
       findsOneWidget,
     );
     expect(tester.widget<AppBar>(find.byType(AppBar)).foregroundColor, isNull);

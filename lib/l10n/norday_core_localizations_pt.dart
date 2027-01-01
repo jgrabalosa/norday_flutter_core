@@ -475,7 +475,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get comunContinuar => 'Continuar';
 
   @override
-  String get mascotaTitulo => 'Mascote';
+  String get mascotaTitulo => 'Nori';
 
   @override
   String get mascotaFaseHuevo => 'Ovo';
@@ -490,7 +490,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get mascotaPonleNombre => 'Dá-lhe um nome';
 
   @override
-  String get mascotaHintNombre => 'Nome do teu bicho';
+  String get mascotaHintNombre => 'O nome do teu Nori';
 
   @override
   String get mascotaErrorNombre =>
@@ -504,7 +504,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get mascotaErrorAlimentar =>
-      'Não foi possível alimentar o teu bicho. Tenta novamente.';
+      'Não foi possível dar de comer ao Nori. Tenta novamente.';
 
   @override
   String mascotaLleno(int n) {
@@ -623,7 +623,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
 
   @override
   String get perfilUltimaConfirmacionCuerpo =>
-      'Tens a certeza absoluta? A tua conta e todos os teus dados serão eliminados definitivamente.';
+      'Queres mesmo eliminá-la? A tua conta e todos os teus dados serão eliminados definitivamente.';
 
   @override
   String get perfilNoVolver => 'Não, voltar';
@@ -1145,10 +1145,10 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get logroDescIdentidadDulce => 'Obtém a identidade Dulce';
 
   @override
-  String get logroDescMascotaCria => 'A tua mascote passa de ovo a cria';
+  String get logroDescMascotaCria => 'O Nori passa de ovo a cria';
 
   @override
-  String get logroDescMascotaAdulto => 'A tua mascote passa de cria a adulto';
+  String get logroDescMascotaAdulto => 'O Nori passa de cria a adulto';
 
   @override
   String get prodDescEscudoRacha =>
@@ -1356,7 +1356,7 @@ class NordayCoreLocalizationsPt extends NordayCoreLocalizations {
   String get logroCatIdentidad => 'Identidade';
 
   @override
-  String get logroCatMascota => 'Mascote';
+  String get logroCatMascota => 'Nori';
 
   @override
   String get logroCatRitmo => 'Ritmo';

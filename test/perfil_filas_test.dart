@@ -81,7 +81,7 @@ void main() {
   ) async {
     await montar(tester, 'LOCAL');
     expect(find.widgetWithText(FilaCuenta, 'Nombre'), findsOneWidget);
-    expect(find.widgetWithText(FilaCuenta, 'Email'), findsOneWidget);
+    expect(find.widgetWithText(FilaCuenta, 'Correo'), findsOneWidget);
     expect(
       find.widgetWithText(FilaCuenta, 'Cambiar contraseña'),
       findsOneWidget,
@@ -108,7 +108,7 @@ void main() {
     tester,
   ) async {
     await montar(tester, 'LOCAL');
-    await tester.tap(find.text('Email'));
+    await tester.tap(find.text('Correo'));
     await tester.pumpAndSettle();
     final campos = find.byType(TextFormField);
     expect(campos, findsNWidgets(2));
@@ -194,7 +194,7 @@ void main() {
   ) async {
     await montar(tester, 'GOOGLE');
     expect(find.widgetWithText(FilaCuenta, 'Nombre'), findsOneWidget);
-    final fila = find.widgetWithText(FilaCuenta, 'Email');
+    final fila = find.widgetWithText(FilaCuenta, 'Correo');
     expect(fila, findsOneWidget);
     expect(
       find.descendant(of: fila, matching: find.byType(Icon)).evaluate().length,
@@ -233,7 +233,7 @@ void main() {
   testWidgets('el invitado no ve las filas', (tester) async {
     await montar(tester, 'INVITADO');
     expect(find.widgetWithText(FilaCuenta, 'Nombre'), findsNothing);
-    expect(find.widgetWithText(FilaCuenta, 'Email'), findsNothing);
+    expect(find.widgetWithText(FilaCuenta, 'Correo'), findsNothing);
     expect(find.text('Guardar mi cuenta'), findsOneWidget);
   });
 }
